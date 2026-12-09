@@ -1,22 +1,51 @@
 # Bilingual-pair consistency record for session-telemetry.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/session-telemetry.md
 /sessiontelemetrybackend:
-  en: b82e4db22a4d58aa
-  zh: 439181fa2c27542d
+  en:
+    - 249d73be9bc0fa66
+    - 6a3f452afc7886d6
+    - 82248db4e832d192
+    - fd75d10b45e0a8cd
+  zh:
+    - 2eebfedad0e9a13a
+    - 32cdc99898d5cb0c
+    - 3b5d3a0b0a2be47e
+    - 4f965d0a6c956600
 /sessiontelemetrybackend/the-logical-record:
-  en: 9695489076496a76
-  zh: 457c54698bc38c2f
+  en:
+    - c64f483dbc2754be
+    - d442dbff3556cd92
+  zh:
+    - 7eb533732f2757b9
+    - dcdb7bb596340e5f
 /sessiontelemetrybackend/the-sharing-disclosure:
-  en: d74b6cd7635d230a
-  zh: 3beb7dbf28d83aa6
+  en:
+    - 0a2985720a74f366
+    - f41ba21f9b1798ce
+  zh:
+    - 04c2e81a5c160e95
+    - 4e4bc86e5a3f89d5
 /sessiontelemetrybackend/capture-policy:
-  en: 5a52371437ac4261
-  zh: 00fdd38d2e08346e
+  en:
+    - 6f94757ac4b6a376
+    - 934c6c3059efcb27
+  zh:
+    - 04c5d1e583681f0f
+    - 50bffd7f40664974
 /sessiontelemetrybackend/the-backend-contract:
-  en: 6d4467aeab2822be
-  zh: 6a874e8014c34683
+  en:
+    - 7e3ba358807e1670
+    - d303d5b0c8be2d65
+  zh:
+    - 43dc1254feb1a2cc
+    - 80015bc8d261e4f2
 /sessiontelemetrybackend/the-redact-waterfall-session-telemetry-record:
-  en: 15bd0919a8d4cea0
-  zh: 1ddaa1e8d84db66b
+  en:
+    - d6546fba0ea44ac9
+    - f7bdcee9646fa749
+  zh:
+    - b575284d522b4bc1
+    - d0ac54911acc4e9b

@@ -1,46 +1,161 @@
 # Bilingual-pair consistency record for 2026-07-22-slot-type-chain-implementation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-22-slot-type-chain-implementation.md
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat:
-  en: 0b4cb1d5ce96bedc
-  zh: 7c1bb3080595d445
+  en:
+    - 49a938065e731803
+    - afff0df7a6f9fb4b
+    - c5e98e3240f16d7c
+    - e4a7ddcece41bbc2
+  zh:
+    - 0408c9b70edef64a
+    - 53aa5aca99fac50a
+    - c5e98e3240f16d7c
+    - f7b37a6300e9816f
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/problem:
-  en: 4f8d6891a8ba7061
-  zh: 5a619e562e00458d
+  en:
+    - 70a969dce3283824
+    - d01b6a41b803a8fd
+  zh:
+    - 18c61bf840a6518a
+    - 3508e8094b40b5e4
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision:
-  en: b6c8cb5ad821e582
-  zh: 0a3fbb3752b33571
+  en:
+    - a15c7c13f167e5ac
+    - d609b97412dbaad6
+    - f097d9bcc7551c62
+  zh:
+    - 12e64eda81f5d1e5
+    - 63bcc2ef60c2f344
+    - d545cfb0d55dca3f
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/root-is-the-only-a-priori-slot:
-  en: 43b856b4a8cf371f
-  zh: cde298ab8b8a3815
+  en:
+    - 25d7bc0417cec8b1
+    - f6e233e9f0f1e1ad
+  zh:
+    - d7d338ee5bc79454
+    - e5d58e91dbcaa024
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/register-is-the-single-api-children-declaration-authorization-runtime-spec:
-  en: ce28268021a38b89
-  zh: 7802540e4ef04752
+  en:
+    - 20c426340d62742d
+    - 9535770674693384
+    - ad7177fd3ddb647c
+    - d2086b6e239f29e7
+    - deff1242b0c4c33f
+  zh:
+    - 20c473be7d99f6d9
+    - 5dd7ca030d88a0d3
+    - 660a34edf73e8de0
+    - 893e7e4b5a9c72ca
+    - b61fc4a2d4f7d0a6
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/component-props-four-shares-each-from-its-own-source-of-truth:
-  en: c1892cb7309c0824
-  zh: 21983594d0c7f24f
+  en:
+    - 0bc69715ba9d5115
+    - 4e66475bf41c9473
+    - 584bc0e5b74a8f95
+    - 5b580366528698e2
+    - 7c7d051ac059e9b5
+    - 7faecdc407d1a4c9
+    - da1d70400c13300e
+    - f7f576d7271c79c8
+  zh:
+    - 1a149cd8faa8ef21
+    - 2ec774f8935581bb
+    - 484ae97d85b6d1f6
+    - 72972cfec73b405c
+    - 9d3d426ad307913f
+    - 9e76641324614e84
+    - bd50cb806d5302a5
+    - fe30586a7a6dfef8
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/the-chain-kind-entries-self-nominate-first-match-renders:
-  en: dad15e2e1309c9a4
-  zh: ee2d13b27c92a73b
+  en:
+    - 5b42bf59648399e2
+    - 84beebd745e9d209
+    - b3f0d854e18f3a28
+    - b7ab872b0f5f7fe1
+  zh:
+    - 3343051ccbf7831c
+    - 48d50b7e83bfe4ca
+    - 6cb62b74a0bbf77f
+    - f3422801032ef038
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/the-store-seat-framework-engine-registrant-schema:
-  en: 2645acc9d29c20ec
-  zh: a8a2fd293ef5da04
+  en:
+    - 0250479278870483
+    - 10fb791e93624228
+    - dc08d0f852e30b4f
+    - f065ccaa2a11965b
+  zh:
+    - 01b3e6f8b17b42d7
+    - c1a0d88d2094013c
+    - c7779efcabae8fa1
+    - cf7c16486ae017fc
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/inject-the-registrant-s-business-face-on-its-own-ctx:
-  en: 66b311fad441400a
-  zh: 34f031e7f04d29e6
+  en:
+    - 34f13a30d6dfd085
+    - ff8f72cd514e120a
+  zh:
+    - 7d1b69ce7445e3ce
+    - c705d783773d4785
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/data-boundary-discipline:
-  en: 07b919360c8f65be
-  zh: 4c8a9915a2ed20af
+  en:
+    - 3a40f31faa8d52cc
+    - cd6e869b967fa968
+  zh:
+    - 6869d6da803180cf
+    - c3f26f9a2572bdfa
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/tree-context-and-the-renderer-contract:
-  en: d77ebd3f6b166194
-  zh: 57ba9fe864908d46
+  en:
+    - 14e908229e7899fa
+    - c60cf12a26a8f0c0
+    - dea6902f377a5e44
+  zh:
+    - 036c0794dea51193
+    - 840a5b5fe2741d90
+    - e933472d3f053f69
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/decision/type-chain-implementation-rulings:
-  en: 752bc30428dad374
-  zh: 3d729646468ecfde
+  en:
+    - 1a5a4daa6f2ad597
+    - 582fa596beb4d57b
+    - cc41af4aa94b318b
+    - de45395d9bfcce00
+  zh:
+    - 7a3646eab75750c6
+    - 8dedf247f907ad8c
+    - b3af045403b9eb25
+    - f5e8dfed004f977f
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/consequences:
-  en: 07228332f3d3c227
-  zh: 32525e1972acf156
+  en:
+    - 89452c3c3f042e75
+    - f82e3ad038bdfebe
+  zh:
+    - 9bcad00a60c65303
+    - b902705c5eea1c60
 /agent-note-the-slot-system-standard-single-register-four-props-shares-and-the-framework-store-seat/alternatives-considered:
-  en: 2bd28715f741ac04
-  zh: 8d6a0cb78a006533
+  en:
+    - 258c612f169c831d
+    - 31fdc394d80deb84
+    - 53df7df5dececd5c
+    - 6119e2aff3b6be5a
+    - 66409ba8848288d3
+    - 723562b3644b11c2
+    - 787a41f7b9c0dd07
+    - ab3d3d8191ba5025
+    - ac77f71bdbbffcb8
+    - bbc82d21cdf9ba92
+    - ee12916c89f3d398
+    - fd5685300458bdb1
+  zh:
+    - 0cbaa0c0a7559ac2
+    - 2680aed41646160b
+    - 33c29ef6de6c20e5
+    - 369bd07eb62e7cc9
+    - 3e5f09e204c5f79a
+    - 4237c596c10e1ee9
+    - 6410747c96f0100d
+    - 723562b3644b11c2
+    - 97f72f9f12559d7b
+    - d74f50b81f61dc84
+    - e84fc15aa4477f7a
+    - ea98ea079f6fc819

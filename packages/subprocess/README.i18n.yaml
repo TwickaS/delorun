@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subprocess/README.md
 /:
-  en: 8a625c05bd33b1ae
-  zh: ca401fbbcb64368f
+  en:
+    - 8a625c05bd33b1ae
+  zh:
+    - ca401fbbcb64368f
 /subprocess-subprocess-capability-family:
-  en: 5e231b038b3a2641
-  zh: 4cc7da13fb30c672
+  en:
+    - 176c621480b76460
+    - dc08d9d4dae14fd1
+  zh:
+    - 3c620b23e1a77160
+    - f59ba83e9796b118
 /subprocess-subprocess-capability-family/summary:
-  en: cccfd01eaced10a3
-  zh: b7372e340927a6ea
+  en:
+    - 30ac03ff33731529
+    - fd71b2690e93979a
+  zh:
+    - a166cd4942b3a912
+    - f384a2dd8ccda1c2
 /subprocess-subprocess-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /subprocess-subprocess-capability-family/packages:
-  en: a8043895aaaef16a
-  zh: 2171b5d972662b0d
+  en:
+    - 070f4c90834f959e
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 8c94623c5075d1e3
+    - d0787f610ebdd00c
+    - e747c4e297ff7593
+    - fb9f9664aa02550e
+    - fcf738b6e37c110f
+  zh:
+    - 246ea3cdc0088f5e
+    - 2dea58af7f4b6106
+    - 65162dd78420e9db
+    - 6b26e8767308e866
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /subprocess-subprocess-capability-family/related-documentation:
-  en: 6ad442808d72f9a0
-  zh: 482e8a1b15f4c7ba
+  en:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - a6bb844499813b81
+    - fa208b2253491b20
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 7894a76ca59c13b2
+    - c6204e747652ce31
 /subprocess-subprocess-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,28 +1,55 @@
 # Bilingual-pair consistency record for deliverables.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/deliverables.md
 /deliverables:
-  en: b7a2665f103d3e99
-  zh: ee642ed0d3385f67
+  en:
+    - 036d5790c331beda
+    - 3eece15845eff2ff
+    - c58f5dbf6992d16d
+    - e6672a66c3176bc4
+    - f2d21b3de0eb583a
+  zh:
+    - 1b064cee6f4a9a01
+    - 2847a097bbe60c76
+    - 43d7315f4d61c4d8
+    - 6b3087b72d2ad025
+    - d10ea9475917d269
 /deliverables/presentedfile-one-declared-delivery:
-  en: bf10a8aa233c61d9
-  zh: fdab894f8448c843
+  en:
+    - bf10a8aa233c61d9
+  zh:
+    - fdab894f8448c843
 /deliverables/workspacechangedfile-one-changed-file:
-  en: 2e1f9b9658d9a0bd
-  zh: a6df218327729abd
+  en:
+    - 2e1f9b9658d9a0bd
+  zh:
+    - a6df218327729abd
 /deliverables/workspacechangessummary-one-turn-s-change-summary:
-  en: 9fc7e9ab3e3a2e18
-  zh: b165a5ebfa1f258d
+  en:
+    - 9fc7e9ab3e3a2e18
+  zh:
+    - b165a5ebfa1f258d
 /deliverables/workspacediffhunk-one-unified-diff-hunk:
-  en: 460ee1e47584bb6d
-  zh: 459abc474276ae63
+  en:
+    - 460ee1e47584bb6d
+  zh:
+    - 459abc474276ae63
 /deliverables/workspacefilediff-one-file-s-comparison:
-  en: f46c513203b5c4b3
-  zh: 5462c4ab3370d719
+  en:
+    - f46c513203b5c4b3
+  zh:
+    - 5462c4ab3370d719
 /deliverables/workspacechanges-the-host-service-serving-summaries-and-comparisons:
-  en: d83ba5599b57425a
-  zh: 23fdbccf9173221d
+  en:
+    - d83ba5599b57425a
+  zh:
+    - 23fdbccf9173221d
 /deliverables/durable-events-and-the-served-summary:
-  en: 138e4540efe09196
-  zh: 3c50c4e650b19194
+  en:
+    - 1f6ce4954c4c77e5
+    - 261ddd7942754afb
+  zh:
+    - 5000f8baafb7002f
+    - 977c92bbe9cea98c

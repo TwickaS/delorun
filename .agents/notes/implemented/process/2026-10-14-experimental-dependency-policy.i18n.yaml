@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-14-experimental-dependency-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules:
-  en: ec44b9c40ce4bb25
-  zh: 2e5731c96fa82ba8
+  en:
+    - 32ec52da87a9d462
+    - 9531790cd03871f0
+    - c5e98e3240f16d7c
+  zh:
+    - 25c88e949c9dfb74
+    - b98f86dc417e1c37
+    - c5e98e3240f16d7c
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules/problem:
-  en: ee78aec260872b62
-  zh: 005e4c3c2b54a9ef
+  en:
+    - 2c50b1b0eebafc2e
+    - 70a969dce3283824
+    - 9e4ef64af0e3b19a
+  zh:
+    - 18c61bf840a6518a
+    - 2042543cb5b7c6d5
+    - 642db759f1581223
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules/decision:
-  en: 081508647fade940
-  zh: 496cffe0fba8544f
+  en:
+    - 7f642a47036fc0a4
+    - a15c7c13f167e5ac
+    - a2266b29a1eafcf6
+    - d5e495958ae30f13
+    - e70ff69295c1c452
+    - f4d3fb42f18cc12c
+  zh:
+    - 5fe275324f1fdb53
+    - 63bcc2ef60c2f344
+    - 965b4f9348a3e2a9
+    - ccad4f6d9721e041
+    - e3ad032c42a850a8
+    - e40a2dc0c4f621a4
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules/alternatives-considered:
-  en: 28c320fb3547502d
-  zh: 9563fd1709ed8b54
+  en:
+    - 4f823db8a8e139e7
+    - 6119e2aff3b6be5a
+    - b9aeb83684b70079
+  zh:
+    - 4237c596c10e1ee9
+    - 5fd43397942b8fa9
+    - e98683a3f8d0190c
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules/consequences:
-  en: cc50e617e4893a30
-  zh: c2d2b9efd2955127
+  en:
+    - 00636ec547b26b4e
+    - 5cf7df13a029f88a
+    - 86416f1195d3aed6
+    - 89452c3c3f042e75
+    - b630b4385c94fa71
+    - c3a7105b6e18c321
+    - e2114c5e79dd995e
+  zh:
+    - 0762c4649504d585
+    - 46ab623f01fc7cfe
+    - 7bfa3da25ddf5859
+    - 9bcad00a60c65303
+    - dda2323cf27f4b7e
+    - e902b43be4addcda
+    - ec30ec8cc765a948
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules/testing:
-  en: 9542331ca97ac00a
-  zh: 34857e7b85128c7b
+  en:
+    - 58c0e45301d54500
+    - e33965e131c71faf
+  zh:
+    - 7b9fc215b23c8d37
+    - d60fbec1d4ad6e29

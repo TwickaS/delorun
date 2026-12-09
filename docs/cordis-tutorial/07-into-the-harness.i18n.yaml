@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 07-into-the-harness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/07-into-the-harness.md
 /7-into-the-harness:
-  en: 470ff1f9eadc2663
-  zh: d92a95cc0058ed3b
+  en:
+    - 00ac00a9d9bbe214
+    - 215212f241cdf5f0
+    - 5f645e32b93b8d88
+  zh:
+    - 1114658ac90e775b
+    - 4e2d215c824bf953
+    - 7efdab8309cad7be
 /7-into-the-harness/a-tool-plugin:
-  en: 00ae7d882a28622d
-  zh: 6386dcfac5df1a70
+  en:
+    - 0885a2e14936a8de
+    - c82b594fa2964321
+    - dd9591b2426fcd6a
+  zh:
+    - 60b7a95a1d976779
+    - d66cd42a47a5c70a
+    - e9928a744a142384
 /7-into-the-harness/an-observer-plugin:
-  en: 144e0445e183588a
-  zh: f02cfb7e91fdbd24
+  en:
+    - 2251cf4409395c16
+    - ee01a1a524a0fef9
+    - fef2bdcb803cdacd
+  zh:
+    - 1fdccd09a881dec5
+    - 3d5d500781304fa0
+    - d6525e5453a363a5
 /7-into-the-harness/compose-and-run:
-  en: 64a9d7a1430b3d0e
-  zh: 034e95c7f08bd70c
+  en:
+    - 11ebb4d0f4b3b63c
+    - 6097c2b22276fc82
+    - 68dbcd2453b646d4
+  zh:
+    - 133be66fa879a1fe
+    - 77b1a0ca56849238
+    - f03b16fc6950fbb4
 /7-into-the-harness/from-here-to-a-full-agent:
-  en: a758f5739e30667b
-  zh: 3f9e0e2cc38af87b
+  en:
+    - 16f60d0632e67b1b
+    - 424d2649321466e8
+    - 4330b2b976bf5103
+    - 73dd633b0a92675e
+    - 806c03c0f226856d
+    - c8654761bd62fb8f
+    - c90827b30f923a15
+    - d4a74057d8c3ce02
+  zh:
+    - 1fa80cd72f82fc3d
+    - 4330b2b976bf5103
+    - 47f39709b726b4ff
+    - 5f22148379e6c9ec
+    - 86f4df04590dc3fd
+    - 87896a0135c7420b
+    - 9fbb5da9102e3b15
+    - c688dbd68b0ab3bc

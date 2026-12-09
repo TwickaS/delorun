@@ -1,229 +1,1134 @@
 # Bilingual-pair consistency record for 2026-08-23-client-derived-tool-presentation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-23-client-derived-tool-presentation.md
 /agent-note-client-derived-presentation-from-raw-session-tool-events:
-  en: de8d02e979715600
-  zh: 1db4d0364c30a7e3
+  en:
+    - 6d58f7c4bc0183eb
+    - c5e98e3240f16d7c
+    - f2fdb2cd01397620
+  zh:
+    - 4ad68c1df9b283cf
+    - 8363c42d919b750d
+    - c5e98e3240f16d7c
 /agent-note-client-derived-presentation-from-raw-session-tool-events/problem:
-  en: 9f34c53e647c69ca
-  zh: 551776c7cc9618b5
+  en:
+    - 05cba622fcf14e89
+    - 22aa0b4781e79706
+    - 2fef511bd27aac6e
+    - 3e80ffaf44294f67
+    - 70a969dce3283824
+    - 7bd6139b7959db2e
+    - e801d1cefeb3c32a
+    - fc11abe518008b24
+  zh:
+    - 388955308a7b7090
+    - 418595edb44a90f2
+    - 51aa6818d4174a5c
+    - 70a969dce3283824
+    - 7c3c994e864be6b2
+    - 8687f880b452e970
+    - bed60bf4ae23b79b
+    - dfd91a3f796e75be
 /agent-note-client-derived-presentation-from-raw-session-tool-events/decision:
-  en: 5fcc5a3de9f757cd
-  zh: a693cefdb82784ee
+  en:
+    - 135254ac42b4e6a0
+    - 197779c0fc377f1e
+    - 2f55ae046d1cb101
+    - 44f18afa3eec6781
+    - 52e1ecca2987bd51
+    - 574290f228cbceab
+    - 57d1f6d09ca581ae
+    - a15c7c13f167e5ac
+  zh:
+    - 281a622d0d0528b4
+    - 60f383206ac8119e
+    - 68bd3535b8ebc86a
+    - 82a81d97b7d29c10
+    - 831d4235c9e3cc3f
+    - 9ff50da74fa39a9d
+    - a15c7c13f167e5ac
+    - ca0ba61607f17825
 /agent-note-client-derived-presentation-from-raw-session-tool-events/decision/goals-and-non-goals:
-  en: 40aceb58d71303b5
-  zh: 6954e41ae2fd1efd
+  en:
+    - 0159676b198ac1de
+    - 3ad455130ee69027
+    - 48d270e747656637
+    - 5273c20e415f4a3b
+    - 5318e7552318ceb5
+    - 5386fcbdddf4f6fa
+    - 5a350459ce5ec4c2
+    - 5f323ff276081e44
+    - 6c56d9a123b50b70
+    - 72a4b3c62e59fa45
+    - 9d3d32c8a22adfb5
+    - bea9071d8963d50a
+    - da0fa1b06dac6e99
+    - e6eeb81b64354a0b
+    - fce2b46a17f6b299
+  zh:
+    - 0446b84f2de6ade6
+    - 2e82c4461a8c1b90
+    - 52601b35456c8f96
+    - 5acbf4fe0ef654a6
+    - 658bbf081042db95
+    - 7205bc9430cc4ec5
+    - 75a159e1f8cbd78d
+    - 97ffcd9d29479c4f
+    - 9c15d85033980e4d
+    - 9d31f695333a6b17
+    - a20877a527e52ca5
+    - cbbcc3a0c6d917cb
+    - d0acbd296eca5933
+    - e3ec4acaed50bb2f
+    - e3fdb162fd7d60f6
 /agent-note-client-derived-presentation-from-raw-session-tool-events/terminology:
-  en: 021106dd41176715
-  zh: 131caff7bd37251b
+  en:
+    - 57622ff7e72dc3aa
+    - 65e7a41c45a04f7c
+    - 66892c43d0565439
+    - 785666214cf3461b
+    - 87dadd380ab5e7ba
+    - 88c6ba526def6f8d
+    - e1bc5cebe9fa2243
+    - f1f5b56a78829ab2
+  zh:
+    - 0b29bf96882e43c4
+    - 29556ba43cb50dd8
+    - 7749dfc6a24b2faa
+    - 8c685ba4032e5c3a
+    - a79221791e33a0a1
+    - bd3efe0b33152222
+    - d2f774270eb267c9
+    - f15b85539e47309a
 /agent-note-client-derived-presentation-from-raw-session-tool-events/architecture-and-ownership:
-  en: 5cc496057205b298
-  zh: 160158394dfa2df3
+  en:
+    - 5cc496057205b298
+  zh:
+    - 160158394dfa2df3
 /agent-note-client-derived-presentation-from-raw-session-tool-events/architecture-and-ownership/tool-execution-and-persistence:
-  en: 675a1da36b918a3b
-  zh: 88b8d338e9cfcd79
+  en:
+    - 55b47647b706e1b8
+    - 75b29173d8b0c56c
+    - 88833bdbee5968f9
+    - a33467b39754e45c
+    - a49c0132c08651b6
+    - a7ffc1cc390eed59
+    - c6c33d686f6027c3
+    - e06a65dc90fce944
+  zh:
+    - 03e861429ae390a0
+    - 09ad6dbe61931c0e
+    - 1fb31a1ea891cd99
+    - 496d0c734231ad8d
+    - 84c9acf3d413c2e6
+    - c807e224336c00fc
+    - f22cc5ba601e92ae
+    - fae41a488efc5dbc
 /agent-note-client-derived-presentation-from-raw-session-tool-events/architecture-and-ownership/host-journal-reads:
-  en: 36345a3eb5801cdf
-  zh: 498fd14beaaadd9c
+  en:
+    - 6fb9eb56b2bc2a6f
+    - 8798065d1f38c9da
+    - b644d079760d7a02
+    - c2730c12bdd36e42
+    - c761044f3f5eed91
+    - f4ede1bf7ed896b9
+    - fbb448edea9c5f9b
+  zh:
+    - 0229dc17da00c28b
+    - 1b8a54a2478206e7
+    - 36a92c6a45f11093
+    - 441ac7e889b63634
+    - 7ecd735bf9dc018e
+    - a09867deead81d29
+    - f0a3e2cad486a179
 /agent-note-client-derived-presentation-from-raw-session-tool-events/architecture-and-ownership/client-data-and-presentation:
-  en: 72e14ba086d89e90
-  zh: a451a63c3ab9e5d8
+  en:
+    - 011c3c4acb28d620
+    - 15fa61d6a2d11b09
+    - 243b524690681caa
+    - 3b1f5b24bb8af72f
+    - 53b3b46658d8f1fa
+    - 77cb6b6b07073a97
+    - ee6c2f3954a2a80e
+    - facf9c29f81c5198
+  zh:
+    - 174227d80acd7c49
+    - 1fcb02f90130cbdc
+    - 2780c64b32819a38
+    - 42b6f6cec3ddc1e4
+    - 4c641d973d783c5c
+    - 56ebd8ce71c1d05a
+    - d64cf0246ba77ec9
+    - f0b05229467d887d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/architecture-and-ownership/production-consumer-audit:
-  en: 5351e75c1e417359
-  zh: b14b28c44f723de5
+  en:
+    - 1d85688f45f728f8
+    - 318e5ec6b241e637
+    - 779fc9ab2fa0dbb3
+    - 828b68ca7615c8d2
+    - 891b07f6f26fa6a8
+    - c176d4e8a8d06a77
+    - d1395e1635a6256d
+    - f931a9c77da0516c
+  zh:
+    - 37ba75fefa643b03
+    - 3e3e7425238b61c5
+    - 48baabc2ba994342
+    - 4dad11db9edce550
+    - 74f920b8abd512e3
+    - 809c410db9ba7eba
+    - d11dd93c8087f002
+    - f1bc8ed1e1c3613d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/data-flow:
-  en: 357a34a2f7796545
-  zh: 671b1ef7b2c64cec
+  en:
+    - 28a598b035fcef67
+    - 9ef36b779d16e9bf
+  zh:
+    - 72d1bfbc46554d34
+    - f3d50ef603c7d029
 /agent-note-client-derived-presentation-from-raw-session-tool-events/data-flow/layer-responsibilities:
-  en: f6c95424849ed9c8
-  zh: 0c7ef9254d9f20c0
+  en:
+    - 0a565e0f5209abb5
+    - 1251206c1dfb7d4f
+    - 38dab3d5f3cae250
+    - 5d71b6307580e5a8
+    - 821dcd242936035d
+    - 9148b32c7fed1008
+    - a3b750ecd2b6c1e7
+    - bf5b4a246aadf1ca
+    - c31a3da8c709a66b
+    - f7b24827edbceb5c
+  zh:
+    - 33518bf37575ad98
+    - 403f91c46d1747b8
+    - 57fc4985ee503f20
+    - 6badfdc7b36be81d
+    - aef59877dc576d3b
+    - c8e4210820463415
+    - cc36a0327b8ad2cc
+    - e0dece43b886afad
+    - e8443d029b0a19dc
+    - f16016a995a5526e
 /agent-note-client-derived-presentation-from-raw-session-tool-events/remote-and-durable-data-contracts:
-  en: 6d865d0eb0c5e003
-  zh: 1eb0fb7acfb30975
+  en:
+    - 6d865d0eb0c5e003
+  zh:
+    - 1eb0fb7acfb30975
 /agent-note-client-derived-presentation-from-raw-session-tool-events/remote-and-durable-data-contracts/sessionevententry:
-  en: 178513914d9c931c
-  zh: 23b39e82c90a247e
+  en:
+    - 2193354efd1404af
+    - 2ac13b606b6b79c8
+    - 2c10492f3e0c214d
+    - 4bb1e5a11d91ec18
+    - 89630416b416eb6d
+    - 8b37d52304fdd609
+    - 8eee622bfc830fb9
+  zh:
+    - 1a2c6e983df6156f
+    - 1ac2c2c2fc5d6dce
+    - 41a064ee3d9a8fe0
+    - 8b986976fb76d45e
+    - 8eee622bfc830fb9
+    - ab9d305f4ca43863
+    - fa975b57a5450a81
 /agent-note-client-derived-presentation-from-raw-session-tool-events/remote-and-durable-data-contracts/durable-log:
-  en: 6a0aa4dac1cf48d7
-  zh: 23753410e5056612
+  en:
+    - 2c32c2cf76598ae6
+    - 394a9ffc34ad89a0
+    - 3cbf9f3b684d8bbf
+    - 9461a658fd3a0150
+    - ae2e391eee4fb8d8
+    - cd2bc6e38dad5b87
+    - ce0982b9a2a99a17
+    - d852513b51173800
+    - f0cb07ed52b6249a
+  zh:
+    - 38a2c68067eaae21
+    - 5b9ac8a039210d33
+    - 754ba031f784d7b8
+    - 91ef676ce18190b8
+    - 945c12f50f8d9580
+    - 9d481031330fffda
+    - cbc8a85604530a94
+    - d70758cd3211bdb4
+    - e6c4c18ce7f9c1a1
 /agent-note-client-derived-presentation-from-raw-session-tool-events/remote-and-durable-data-contracts/presentationmeta:
-  en: 51f99cfca9c4c808
-  zh: ce95bab241d306f7
+  en:
+    - 2f240f157f899ed8
+    - 409ea6bb236709f8
+    - 76b04d3053e40ba3
+    - 947107b20c26031a
+    - a2c064045a11b739
+    - a42fc4b72f05f623
+    - b52eb97579bbbf22
+    - f4fc4cdb666210a5
+  zh:
+    - 100fabee024010c6
+    - 2f240f157f899ed8
+    - 2fb73ae380267980
+    - 4ad8f7ad00b0dceb
+    - 69369fdc9a1d5d02
+    - 96f78dd5f5801d1f
+    - a20dbd39564d823e
+    - e560036cc588e4c1
 /agent-note-client-derived-presentation-from-raw-session-tool-events/host-design:
-  en: d5e5d1376dc42558
-  zh: c2f302b2a5d1de39
+  en:
+    - 03d388e373df4139
+    - 2a0ba48d184b5d0a
+    - 2ecce1449e2cc727
+    - 9475450f65fb0a3e
+    - a9d1593fc4fb6a8f
+    - c7fcd434604d7997
+  zh:
+    - 1140389e4512e7a5
+    - 563d4c420cde9e87
+    - 65fd3926f18d9313
+    - 76bb68d5c8c759ea
+    - b0e2f7a7ac5f58b2
+    - b436baafce6f49cb
 /agent-note-client-derived-presentation-from-raw-session-tool-events/host-design/performance-constraints:
-  en: 102b14e3eb9367ff
-  zh: d391099dbc41db24
+  en:
+    - 0ad9a7b7a2fa547f
+    - 2ba9a2f754c6fce6
+    - 2f8cd3c7b55b7995
+    - 436823e2c4442bff
+    - 5afa206339aefa0c
+    - 5cbabdf144254ae2
+    - 6260c1cadae4a908
+    - 79604976bc608402
+    - 8266a9760f61bbd4
+    - b65573939c57884e
+    - d0e2fc1a16f7fea5
+  zh:
+    - 3b95ad8479b40afc
+    - 487fe56e22151730
+    - 586e2a4f2b8eec7f
+    - 60c9d11cafaa5488
+    - 65f601d222f6f226
+    - 7eb2d538fb0fa411
+    - 853399a5e791df51
+    - 8d8b1bcf3f0583b4
+    - 9955e0b93fbd3ad0
+    - a10b514bc926522d
+    - be97c1c0e5a30e10
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-session-and-conversation:
-  en: 46a772ac51da43a2
-  zh: 8709a7e3e6a872f1
+  en:
+    - 0806b69bd871ebe1
+    - 348b317432102aba
+    - 41131e1d80fe4bb1
+    - 430d114a9c36dcb7
+    - 578bdc276895614b
+    - 58e06f28472ec45b
+    - 6767fc20545e2fdc
+    - 6e19e700f8ed4359
+    - 8914b85dd6a01a50
+    - 944333a719d0a38c
+    - 9d9e47977f76f419
+    - aed6f721273dc6e1
+    - b0eb605638404329
+    - b79f3865c3cef435
+    - d362163c306bc781
+    - d705ead56a9894a8
+  zh:
+    - 1c17252d1ddadae3
+    - 21f0eb661cc32c6d
+    - 2dc3783f644f1c1d
+    - 739ecd6448cfb1d7
+    - 7883cf5c268dac68
+    - 8d68ddbe36968283
+    - a547382df05dea73
+    - a748b148e5bed4fe
+    - b916f29988894bdf
+    - bfbc084be69d9d5a
+    - c9024bf7145db1cc
+    - d463632c35d023c9
+    - daa0d258e5642426
+    - f1cff6111213be86
+    - f42b369fa7e45bc0
+    - ff466faf9e72fb7b
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-session-and-conversation/root-and-ptc-dispatch-subcalls:
-  en: 2c8ff511a5527a72
-  zh: 3eeddc9686ff1709
+  en:
+    - 62ab4ce8d2445344
+    - 64f6ad6003125708
+    - 69b2a52f34ca4649
+    - 78f196a1a52a6139
+    - e17e2f16307b20b3
+  zh:
+    - 09f7377be01c584b
+    - 4ea98ac5b2611511
+    - a36d397a66bf3665
+    - a868d0a4a3bbad8a
+    - d57ca6c3f7df78f9
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-session-and-conversation/missing-call-head:
-  en: b9efc339173e546e
-  zh: c7639861b3b96e83
+  en:
+    - 10ada0a3d49ae21c
+    - d8a2b66f560465f0
+    - ead29f03b1553ba9
+    - fcbec4ff8e6b19bd
+  zh:
+    - 5fea00f906d67be7
+    - a03ad0f5f5c94786
+    - bc060fcd3030e589
+    - d89e80623c6caac9
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-session-and-conversation/argument-and-metadata-narrowing:
-  en: 1ec566ca574374c7
-  zh: 4bab6b7050a57afa
+  en:
+    - 7e6a85848bf53081
+    - b6b29143bdb2be8b
+    - ec97038a1990a479
+    - ed0e6578b7edbb5d
+    - f7ec9e0c5a83f28b
+  zh:
+    - 2f9b3cacb95b73f4
+    - 3aa08fd4a7318c5d
+    - 3d7a73bf86c34a2c
+    - 5524704ac16e541e
+    - f9ef24e071b125ad
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design:
-  en: f40f0a8ee8c055c0
-  zh: 6957b7372956113c
+  en:
+    - 1febc085a69fdceb
+    - 338385b6b6925947
+    - 711bf4f4d1708773
+    - e464ec81b66efdc4
+  zh:
+    - 170c546cd3a97300
+    - 1bbd8442f43c043c
+    - b8fba0343de39333
+    - eb8389d92fcf674e
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/generic-tool-row:
-  en: d336c77d1b09f349
-  zh: 6e613f9c9108058f
+  en:
+    - 0154ddd9c3932088
+    - 055f00f54f94cbbc
+    - 11b51a42e9b55d7b
+    - 44c5e1372ebcfca6
+    - 4654970e871b2892
+    - 5745766e57d9b267
+    - 71426aac02a4b57d
+    - 726a1ad6f164c44e
+    - 8c6db62bc324a574
+    - 9f6d27ece847d748
+    - a350e9433708ffbb
+    - da43216efde520b0
+    - f6955779d88684a9
+  zh:
+    - 03eb37eef62edc41
+    - 0d5f64384969b972
+    - 1721891c376249f6
+    - 3b524e11578f2dc2
+    - 47ed8c57e1fe0871
+    - 4a6b9b7001704343
+    - 5f97f167c9486124
+    - 68159c99c833fd3b
+    - 70ab84d5171c2085
+    - 726a1ad6f164c44e
+    - 9471eb192d9fc697
+    - bffbf1c0474b5f28
+    - db05694adbea4b9b
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/terminal-card:
-  en: 492669c2134169b2
-  zh: 0247a38df2dd8a83
+  en:
+    - 257f1e31f4f4ee96
+    - 2b6e48f16ca2990f
+    - 353b98f4caf4d0db
+    - 3e42228cc1394667
+    - 4bc93bfeaafa874a
+    - 4edfa46e5b611884
+    - 5343cf007720b08d
+    - 6b401244955731d6
+    - 7e8d52d9f7fb515d
+    - b1f9829767230242
+    - bf18bc60049dfca2
+    - c7e41351c4359cd8
+    - caff2a9823299d0d
+    - d922e54be1db7109
+    - e56800d6d8f20d94
+    - eec4b989482dab87
+    - f94702b541ef4118
+  zh:
+    - 1372c25bb9f6a5e1
+    - 33a669f698d42f69
+    - 3877cc41bb784067
+    - 3e083a1994d6178e
+    - 4368f77789122c61
+    - 456ec0d87bcc9d10
+    - 45e5b80e189b0288
+    - 544c9e9cf783469d
+    - 5eaba87e477b3ae5
+    - 5fcc439ebd5cb074
+    - 70ea2d8a3e30577c
+    - 8dcee98d8685494f
+    - a1355845ac2aa7d3
+    - cfc470aa8b65d153
+    - d7056cccd0ee4a5d
+    - db3d1338445757d4
+    - fa9612c01693c0c6
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/diff-card:
-  en: ea384415c94f82da
-  zh: 5f146c6cb534e1db
+  en:
+    - 13803a0e21b8c80a
+    - 1991d57652adaedd
+    - 27454ac55dbd16b9
+    - 3f8284da3c6541b7
+    - 4bc93bfeaafa874a
+    - 641792678adcee73
+    - 8132891fd10ddd20
+    - a80e6b7ee722c6b7
+    - c5cd91dc59d35128
+    - de2871610139f62f
+    - dff9d871b00cc247
+  zh:
+    - 32dcd908e4ff460f
+    - 5eaba87e477b3ae5
+    - 6f83ba2cd861d7ff
+    - 8ac72a23d39e046f
+    - a7d30dfca944aa8c
+    - b16ac89a46ec9ff4
+    - bba3e0d862d2b2a7
+    - c1b14d05ac7bdf91
+    - de00c16b94711953
+    - e576d6056c379d3b
+    - eac293473704a97e
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/read-card:
-  en: 0fd9413ae837a36d
-  zh: 0e421eb162021983
+  en:
+    - 3810e14c24f09dd5
+    - 3c69798e2be07fcc
+    - 681b861c2588eb6f
+    - ce9cb926df32d3ad
+  zh:
+    - 3be9271bd99fe7d9
+    - 8f6b9fa1e8cc3cfb
+    - a0fee9e61050e950
+    - c65f78297cb91b5f
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/search-card:
-  en: 5a655646431ad75b
-  zh: 67cafcbead983495
+  en:
+    - 00c7e5273f341eeb
+    - 38cf4e26b334fcdf
+    - aa6b9d65661a8a69
+    - fb162aee12933d1b
+  zh:
+    - 715a7e0149df1c72
+    - 9f31af5330ecebd0
+    - b0cce38fc49c269e
+    - b6b91ccbe75058a4
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/web-card:
-  en: bc6415353d231ae0
-  zh: a4614630b60d1dc1
+  en:
+    - 0293af3de72a193a
+    - 895cb889e02dc73b
+    - f712222a17f1d25c
+    - fda18a7ecc4f111e
+  zh:
+    - 07adefc7c8d026be
+    - 4115cd54067d9fac
+    - f2e99c2d2a094670
+    - f318f5d091560019
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-card-model-design/renderers-already-using-raw-blocks:
-  en: b8fc7a1a4dbdd45e
-  zh: ea97490599b29481
+  en:
+    - 0ee72b02530e4870
+    - 9ccb1f637aa9d223
+    - 9de59a64526528ea
+    - b8ff0c696cf1bc20
+    - d9ed87123cf3902d
+    - fcdb4b9794df9d34
+  zh:
+    - 0af1e6805a5010bb
+    - 3d76c115529d61cc
+    - 487ce0041af30907
+    - f06ff5fca25490f8
+    - f3dfaf9a6557dd69
+    - f634bf6cf33f9585
 /agent-note-client-derived-presentation-from-raw-session-tool-events/deliverables:
-  en: f1769a479af834d4
-  zh: 083397eeed5263b8
+  en:
+    - 0fe8a617f68d7f20
+    - 16872e3ec161deb6
+    - 1b0cf369c0ff76fb
+    - 4472e53ca53624be
+    - 5010a927242a1210
+    - 5cc196cbf3f305e7
+    - 6f41c617f229db99
+    - c7b2f1af24fc208d
+    - de449daa4dddc111
+    - e758b045bdb31dd7
+    - ebcfc7f220a016d0
+  zh:
+    - 23c771a8469d0307
+    - 252bc744f6ce9721
+    - 2657b44ac82e1bb9
+    - 51922d2f640fa46c
+    - 6254d3a75034ca02
+    - 8d050c3b53b7b833
+    - 9cf48535fb2a119b
+    - bbcd32f30ccd0726
+    - bf96bd8e7046c7a3
+    - c7b2f1af24fc208d
+    - d3afd01b6e86ba59
 /agent-note-client-derived-presentation-from-raw-session-tool-events/fixtures-and-test-data:
-  en: e5b42aa311079bd7
-  zh: ec4cf97037ece7e0
+  en:
+    - 033c096a9ba144a4
+    - 07503b01ad7aefcd
+    - 85523ad917e00d7b
+    - 950963c2bc84f4f4
+    - 9e9a02d529f10b0c
+    - ad295f2a346dc510
+    - d9e198beb4c0125e
+    - e57029e6f7984757
+    - e978b19e6c044273
+    - fe3e3e1d61421394
+  zh:
+    - 0e218ca77f337a4d
+    - 4e1d822a9d1ee6ff
+    - 5b335b3e225d93b0
+    - 65c8e1632bbd745b
+    - 73cb77c13223cd07
+    - aacdbb42a31b018a
+    - c47b811b807d4d8b
+    - cb208ad066e247a4
+    - e4fd2cf4d2fbc7b5
+    - ffce00717bc242f3
 /agent-note-client-derived-presentation-from-raw-session-tool-events/presentation-equivalence-matrix:
-  en: 7974f20a6ac687ac
-  zh: cb4c350325a6da67
+  en:
+    - 1617bf984778895a
+    - 1a2d5cdbcb697999
+    - 4f075ef3fdba966a
+    - 52c6edc0438c9ffe
+    - 6e76705395f7b944
+    - 7460efb5a2146789
+    - 77515efe974e5b69
+    - 79c85f9134916cc3
+    - 79d22cbe918c4e0c
+    - 7da3affef0558a35
+    - 7efcf108ebc97dcd
+    - 98634f8cb4c4a5c8
+    - acd8585a12e3dad2
+    - b678acfe1c759acd
+    - bd792e558530cced
+    - c0e6fe8f71aa2075
+    - dec21991af3c9ecd
+    - df44e32bd3d008eb
+    - e5f0fc395ece0822
+    - ee2f9e1e1fb2bd4f
+    - f895890c256ca367
+  zh:
+    - 1f5ccb1d4129d1d7
+    - 2facf52edd45bb01
+    - 3c9b048acaf91798
+    - 42ac5d53e47efc1a
+    - 48011b6678a827c5
+    - 54f23568c0435d05
+    - 60a0d1bb765daab5
+    - 65653e60f5e45436
+    - 6a03b376ddd24465
+    - 6ebceb8bddddbd16
+    - 9145204f5c9fbb32
+    - a9b97de8d6cd6272
+    - ae597257bc62698e
+    - c23b660bde5948b9
+    - c3028fd7f1686314
+    - c6356787e8b45440
+    - d1e61f32d06b56f4
+    - d470c3245e7e355b
+    - dee6acb0dc502226
+    - f388d7064fa89853
+    - febf06810f12d4bb
 /agent-note-client-derived-presentation-from-raw-session-tool-events/client-extension-contract:
-  en: 96619dfd5ef299cf
-  zh: 253df98eb42ad75e
+  en:
+    - 0186cb92111e36e6
+    - 17ae037e2367f541
+    - d4a1b15ac716ada4
+    - ef94705dd6a16cb3
+    - fc21f016a8353bcd
+  zh:
+    - 18f7955ffdb0872b
+    - 1e36cfcec01e2619
+    - 597b35202f912982
+    - 9b3d5c4e9822458b
+    - b3ce393b7ed86bc5
 /agent-note-client-derived-presentation-from-raw-session-tool-events/failures-and-fallback:
-  en: 4cca3e16a9f2d13b
-  zh: 6952abf98801837d
+  en:
+    - 076109d767951e6c
+    - 338a77a1fac419c4
+    - 3ea114ef5d3473bf
+    - 81153f19af4bd49f
+    - 8edfae42e3ffa9c4
+    - b04dea25897a24d4
+    - cfd5a282057bc207
+    - e1382ee5b5fac1f9
+    - e3d5185497db1c2f
+    - f6367fd89e7385d6
+    - f86721fe577d14e0
+  zh:
+    - 174c5b330b45c61c
+    - 443eb241b4aa2a55
+    - 4cf0f3e82980c5a7
+    - 56c2c3c6973b3dd2
+    - 602b69ad2a8e0917
+    - 894843d5d06a43ae
+    - 99b940b16e2265bf
+    - a8724c399fa9b8f1
+    - bc7f6c1864853e53
+    - c33b24a40cfc8545
+    - dcf69764b204fd2c
 /agent-note-client-derived-presentation-from-raw-session-tool-events/same-named-host-providers:
-  en: 12b3304157f058ad
-  zh: 497fa0defe1bd2cd
+  en:
+    - 12c1d95641a3c93b
+    - a3fc1bf4e66f5d16
+    - f3d2ec58d162ce55
+    - f3d3908eba0a54a9
+  zh:
+    - 10aed9d84ef2e381
+    - 43751b0a3f6678c2
+    - 9b45fcd09c8731c1
+    - ed1dd42e07ebdf66
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope:
-  en: 25ddd2f604230fd0
-  zh: 7f3b1b5863252635
+  en:
+    - 25ddd2f604230fd0
+  zh:
+    - 7f3b1b5863252635
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope/session-controller:
-  en: 23ff740eb2e5245f
-  zh: 72c9907849e56656
+  en:
+    - 03df605c2c03a8b3
+    - 26798c2c39308bf6
+    - 33645bf18417f76a
+    - 4ef82b7e60d1a1a1
+    - 58305d49702dd4fc
+    - e8063f976a139bf9
+  zh:
+    - 2d5d4b14108ed34e
+    - 33645bf18417f76a
+    - 7eb4db9a9d4fd1ff
+    - 88e737a30369a607
+    - b2f0150fc2ef1352
+    - fd573e38e32b2f46
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope/session-controller-client:
-  en: 57d3babfb1ce3429
-  zh: 80284ebf7ad31446
+  en:
+    - 36a1219f5514f504
+    - 52c07a9b4419d4ca
+    - 59c85f2a0177ed70
+    - 86209a003477b9b9
+    - cc8fabd42986394a
+  zh:
+    - 36a1219f5514f504
+    - 5fc02ded8cb2408a
+    - 5fd384f1a2ea95a5
+    - 755fe2e6460060c8
+    - 89fe60150860bf5e
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope/ui-conversation-chat-and-trajectory:
-  en: dafc7a3c08c1823a
-  zh: 426ef3358597c64a
+  en:
+    - 025ac419cf052456
+    - 6297f00458349685
+    - ae52d159799b27a8
+    - b254d3df59bc1916
+    - cd01999c1d9900fa
+  zh:
+    - 190269f923b0bab5
+    - 487bd52030b51848
+    - d58f993d1d20dca9
+    - da99b562ec2ef565
+    - f40bb4cca0959cc8
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope/ui-tool-and-deliverables:
-  en: 9e090419d542afe8
-  zh: 8e1b743d750bd402
+  en:
+    - 01b9c2f3d79e02ab
+    - 15d423a267f39b04
+    - 5e25394e4424680b
+    - ba5c487566babc8d
+    - c20060f3c372eafa
+  zh:
+    - 24aa07293b508272
+    - 277f6e95ada73ec3
+    - 53b750c01160b2bc
+    - a12eb9cbf3a186e4
+    - a21e0018f084e38b
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-scope/fixtures-documentation-and-generated-artifacts:
-  en: 99f628433b484f98
-  zh: 65536e9b4c3dacc4
+  en:
+    - 36e3271f2df370bf
+    - 3c1e867eb7bad904
+    - aec1053aecc43ca5
+    - bb96654da841b41e
+    - cc47de0780a89d6d
+    - d3bffdca8950c015
+  zh:
+    - 1075b3fe4e6a30ab
+    - 2f156b75461d95f1
+    - 95b72d8b07387dbc
+    - a21238451ac85ddd
+    - cf2c4cb64d8bf570
+    - dbab016d07641c1c
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix:
-  en: 5fae53c1eaed3f11
-  zh: bbce23df01398151
+  en:
+    - 5fae53c1eaed3f11
+  zh:
+    - bbce23df01398151
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/host:
-  en: 0150b57068fef08a
-  zh: 5fe2e638b0fd1aa8
+  en:
+    - 0a91de2019bab666
+    - 2091d0c1672cb6e5
+    - 22b8349971be70e5
+    - 5aff3406e016c5cf
+    - 9aa977c4f209ec1a
+    - 9ea7d4060718270d
+    - cf1abd81c9d20704
+    - db7576c659c336d0
+    - e39592ff014388e9
+    - e4eed820b61bb32a
+    - f58dade51164dadf
+  zh:
+    - 05b417dda3a8759a
+    - 377dff6b53d25567
+    - 427eaefba0eea60b
+    - 6bbd92e13a769bbd
+    - 78da6fe5a4137c64
+    - 7fd80479787b4b4a
+    - a5859d7c3338a963
+    - abff39ee3cf6e6d3
+    - b5a02b1adf8b0757
+    - b80860ae28812b0a
+    - cf1abd81c9d20704
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/client-conversation:
-  en: b04bf4f1c89917b5
-  zh: 8757c90691c48712
+  en:
+    - 5cea36ba3e12664b
+    - 6cdc6991f63bc174
+    - 71cf18b10abe8515
+    - 96d9f37372aeca98
+    - ca67debfdfeae6d2
+    - e1914161f3798b4a
+    - e98af5cba7b0664f
+  zh:
+    - 0397ae987dd37831
+    - 1ce161c7b5902fed
+    - 1e8a504961848abf
+    - bb29dcbf9f9a083e
+    - e48d8f5fef0c1093
+    - e98af5cba7b0664f
+    - f99bbbb135ba1b04
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/client-card-model:
-  en: 7d57f2e54d287fce
-  zh: 6b96d4fa8e4a6b0f
+  en:
+    - 05f416772b17448f
+    - 1e3ee6340ea964cb
+    - 54ec8e2a9c75f4c4
+    - 6f8d8752e4dcd1eb
+    - 7b7ab50a4b9d1cbb
+    - 966d6f0e31c4ff94
+    - acf071b2d82f10b9
+    - b1a6eb3879d2aff5
+    - d4c82e7af2980393
+  zh:
+    - 1238f82c3f8f7a10
+    - 401ce6e9f0117e0e
+    - 63fd5d968a441ff6
+    - 6f8d8752e4dcd1eb
+    - 8a0155bad8ed78fc
+    - 9896826ad65ab4da
+    - adf67b59d79a0908
+    - c71c5bd04c302ed5
+    - f3f55a48aa0696e2
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/deliverables:
-  en: 434f4f269d9b0858
-  zh: 3eeb8ac42364fb25
+  en:
+    - 12577a6e889c6f39
+    - 9d12cd69c1ec9484
+    - bc9f6eeb78dc82b4
+    - cb7864334292b4e9
+    - df5f4614041f5e85
+    - ee2368306f0ba225
+  zh:
+    - 4cbed62d359d275a
+    - 4fa612015d469b31
+    - 75ed14df9cf6c26b
+    - 8229539fa417d859
+    - bc9f6eeb78dc82b4
+    - c3a52364171113e4
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/assembly-and-browser:
-  en: 5c43e9a729a57a4f
-  zh: aef26f6ef83f1fe1
+  en:
+    - a6d6c389069002d8
+    - a8bc5f9da531a6be
+    - bd1948daea85c04d
+    - bee50b6ee167068d
+    - bf114391c7b865d6
+    - bfff0c8416510ec9
+  zh:
+    - 0e67395489ad0f48
+    - 2303ee1a1aa857ee
+    - 589b7d7b89309416
+    - 5f145f11562d2654
+    - 9639ea1c4b15af78
+    - d7f1c999fac3ac4d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-matrix/static-and-documentation:
-  en: d25ffb1f8f60e04c
-  zh: 3a105c9669a9b978
+  en:
+    - 0b75ae3c58da4f5f
+    - 13a974ea8d0fe324
+    - 4545b3648175f53e
+    - 4a13349588ddc4bc
+    - 8f5f6108c773766e
+    - 91aca9a896a0cede
+    - d0eed9b093b5f3cd
+    - d7ee0fdc6237c009
+    - ecb90a8f9824b3a0
+  zh:
+    - 1a375c101ca7c67c
+    - 37fc7f158c0f721c
+    - 683b9a0d6c086960
+    - 6f2a0134d1f0e9b9
+    - 7d65d7b7aec4533c
+    - 911b82d51415eb84
+    - bf04663791e36b4a
+    - d50bf76084b38864
+    - f59314bcf1f82c48
 /agent-note-client-derived-presentation-from-raw-session-tool-events/verification-commands:
-  en: 55020a3b1165e3ff
-  zh: 46bb3f20dbfa2f9c
+  en:
+    - 2ac8e90088453b11
+    - 52ca387ed168b288
+    - 6911ebefa2b2e053
+    - 96866c59e592ef9d
+    - a5f924ecc1a0c2b7
+    - b8d757f01f4f0543
+    - baab9069c955a35e
+    - cc04a322e64993aa
+    - cc93ac6e2421c101
+    - d1b0813441653cfb
+    - d5be88cb66bc17b4
+    - dbd4bcd72acd3185
+    - df6f9409736cabb8
+    - f1913c6630d8fcdc
+  zh:
+    - 01dbe2eeb527aafa
+    - 025af2cfcd124a62
+    - 1c0e53bb71af19d6
+    - 2348fa79d11a318e
+    - 4937e4a0a9d456f4
+    - 525676cd9494e4df
+    - 666776967713f74f
+    - 705b0827f973c50e
+    - 98cf64db5d37bbec
+    - a45bb2e16abc7a7f
+    - dc8c0693a82ccfc9
+    - dffd00331821048f
+    - f938c8520078d8a6
+    - fe437844bfedca9d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/shipped-invariants:
-  en: 3377510eb7639807
-  zh: 1d7cdf2a67cf9bde
+  en:
+    - 0ddd76e44414f766
+    - 2bb3f2725802f447
+    - 34d6bdb1e75d2f6c
+    - 42ea5afbb80a7585
+    - 54bce39d29f22679
+    - 5dd8004e59a1bec4
+    - 636b0ac0f58616f3
+    - 65b50bdddd5e29c8
+    - 65e91055265cde8c
+    - 755810ebed03307d
+    - 8e05f414772f080d
+    - 8f4f023a0f64860e
+    - 9219342fac228f1f
+    - 9645ff0c99d78809
+    - 9caa45617e29807a
+    - 9f98f009a51bc8e5
+    - ae014bf6ff097c0a
+    - e012e9e7d568bfeb
+    - e10c6aed17f15916
+    - f619f388c48ec6ef
+    - ff9943ac7deff41d
+  zh:
+    - 0a518adbd11dae1f
+    - 0afb58ff8dd94ff8
+    - 14fc24d4a4ad08a4
+    - 163a6d4ff8b4f189
+    - 1f194daf00a21287
+    - 292479119f4eb875
+    - 4cb6d151b2426f09
+    - 4cbaf99df776fc27
+    - 608d53e1d085a28c
+    - 6c0a4a2e2dc7482c
+    - 7fe5cf000a9eaaa6
+    - 948c1d49172b3093
+    - 952c73c8f326da2a
+    - a2adfa1bc69cab7c
+    - a7d20390808360f7
+    - af643ac7f8932355
+    - cd0062b0a4b75472
+    - d13e37b5c68ffc5e
+    - d5b135c508bf7733
+    - db5ca170735d4e34
+    - eb261fb9e96d1646
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 6119e2aff3b6be5a
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 6119e2aff3b6be5a
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/optimize-only-backscanargs-and-retain-views:
-  en: a478eeddf0f47cf7
-  zh: e9943194d90cf793
+  en:
+    - 1805002430536840
+    - e7870343543a7301
+  zh:
+    - 7b7e3b01d7e8e70e
+    - 9bf605b3cb64fd3d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/add-a-presenter-registry-to-the-client:
-  en: 96a616a8296de2ad
-  zh: 988b7f46698aed1c
+  en:
+    - 5f1dfc04fdd42898
+    - a67884677d1108ea
+  zh:
+    - 06a6fab6a0a6fc5e
+    - f54ddfb8dc88eb8f
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/have-the-conversation-tool-definition-produce-one-unified-view:
-  en: 088a7896e8967523
-  zh: da6f8ddaaf2923a7
+  en:
+    - 4855508bd8f8fb26
+    - 594d0b635aad2cd0
+  zh:
+    - 29de3e0c3df62442
+    - ab13c0f2f69df37c
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/delete-presentationmeta:
-  en: 41c11f4e2c14917f
-  zh: f06d53dbd7170557
+  en:
+    - 89fbac7818e32df6
+    - eddaadad0024a94c
+  zh:
+    - 42ee26008b5cbe29
+    - 9e16963c2e3924b1
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/persist-canonical-tool-results:
-  en: a6b1064482cb48c5
-  zh: 3fe58419d0aec36d
+  en:
+    - 26d9ef2e513aec59
+    - 4fc983add7dc689a
+  zh:
+    - 14bd1d088b2afb74
+    - f2f50ee27369c587
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/delete-host-presenter-apis:
-  en: 6bfc4306addf18d4
-  zh: f03c6460d4207e83
+  en:
+    - 64abc72111466c2a
+    - 7a68fd6b02a6f9b3
+  zh:
+    - 8c5cb7592583e70f
+    - df3aa1e761bdbde6
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/import-host-tool-implementations-into-the-client:
-  en: d709f38059905c10
-  zh: f216be6b8cb18938
+  en:
+    - 696f0f01de886784
+    - cdbfd1b6c4cc951b
+  zh:
+    - 27e542fb81802fe3
+    - c7b7c0903c13e4a2
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/query-presentation-from-the-host-per-result:
-  en: bc8905288acaa820
-  zh: ff551936bd5ea93f
+  en:
+    - 3bc45213583aed22
+    - 56c8e1118aad163b
+  zh:
+    - 187e5075bcf1939b
+    - 80127c75efffc6c2
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/allow-presentation-enhancements:
-  en: 5ed1954f7399ed95
-  zh: 82ea5a8fd5a66967
+  en:
+    - 6182cb388fa4d964
+    - 92c580cdf2e7766a
+  zh:
+    - 05a85fa3582e7e2d
+    - 82966013dab8ff56
 /agent-note-client-derived-presentation-from-raw-session-tool-events/alternatives-considered/accept-temporary-generic-degradation:
-  en: 1a8fd108d32bd199
-  zh: 5cd1c7adf3fe824d
+  en:
+    - 53087080fdc39fd9
+    - c8e6debad8425277
+  zh:
+    - 42e5a174a5c6ea1f
+    - be7679f10d1ecb3a
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences:
-  en: fc74ce3d77d3f6f1
-  zh: 5bf52b18d86ea925
+  en:
+    - 89452c3c3f042e75
+    - ae2589cdecfaeaed
+  zh:
+    - 6fd7ab20610b7cbb
+    - 89452c3c3f042e75
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/client-and-host-logic-drift:
-  en: 9314413ed5b41d10
-  zh: 0cca0d80eb421b9c
+  en:
+    - a0624b0d91cfce63
+    - d1c0ed68dd6f4bfa
+  zh:
+    - 29776305d7ef8052
+    - 535e0eb52bb9aedc
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/same-named-providers-lack-stable-identity:
-  en: 81e3e790bb32e2b2
-  zh: 2b0f0194ee22e414
+  en:
+    - 49deafa3335b01b4
+    - 49e1f21a1b7a70d6
+  zh:
+    - 5673f8412ee1f6bb
+    - 5f1aa6f328ceb787
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/metadata-is-unknown-json:
-  en: 631d7726c1bfb908
-  zh: 52e58e2e0aae1610
+  en:
+    - 00d47b473ecbcaeb
+    - 2d280e427d193e86
+  zh:
+    - 54407f9613042354
+    - e09b7675eb67918d
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/preset-owned-projection-availability:
-  en: c12c5a464eefe88a
-  zh: d184c0cefbbabfee
+  en:
+    - 057b46f9f9711461
+    - f1c1c52acdd36b5c
+  zh:
+    - 1fd98bc5b57190a5
+    - 9f28a82b63fd3d69
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/two-targets-must-stay-synchronized:
-  en: 9ee330e015d9b569
-  zh: 11d50bce62b91298
+  en:
+    - addc7a6c99f1c169
+    - e05dc55c6769c9c2
+  zh:
+    - 9e47ff1a47caf17b
+    - bd4c89700c5ab875
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/deliverables-has-a-hidden-dependency:
-  en: c9f4fc5ce7c0e6cc
-  zh: bb1b73b7313112e2
+  en:
+    - 1090379ac4295dee
+    - 953a46ff24204112
+  zh:
+    - a94271338b935de1
+    - fbe042bf4e3c6154
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/fixtures-can-create-false-confidence:
-  en: 5f21119c0a360eaa
-  zh: f656f35d802ec74a
+  en:
+    - 7b0839419ccc4e5e
+    - b750664f315f9962
+  zh:
+    - 39b98f84a658abb2
+    - f458764191679572
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/incorrectly-refreshing-snapshots:
-  en: aeab59c94afe3c5f
-  zh: 77378f5aa76e9056
+  en:
+    - 47d63a4c4bd6c992
+    - abdb99d402280914
+  zh:
+    - 1af79ee146b36da4
+    - a70ab2a0a68801bb
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/documentation-drift:
-  en: 4c724d879b27bd5d
-  zh: 63b58c6ab26d7934
+  en:
+    - 2f21ed189caf0cdf
+    - b5dbcc69f18de681
+  zh:
+    - deaec99713a3f01d
+    - e7199eebe90d5cfa
 /agent-note-client-derived-presentation-from-raw-session-tool-events/consequences/remote-protocol-narrowing:
-  en: d7e581086940fafa
-  zh: d452320fee6ef875
+  en:
+    - 1d522208673e0fd6
+    - 5f37745ed2513170
+  zh:
+    - 2b53a9d0648ac383
+    - 731581b4cc5cd318
 /agent-note-client-derived-presentation-from-raw-session-tool-events/relationship-to-existing-decisions:
-  en: ecd63b5a47a1ec5e
-  zh: c98c8a27a261419a
+  en:
+    - 48db004530ae80c1
+    - 6c89995f6e73738d
+    - 735640d68de4fc29
+    - 7ad3a62ffbe7381b
+    - 94e86a73f765b1d0
+    - b581e10c6e000d44
+    - d6f9b8954d1f0be1
+    - f22ee07013c7b666
+  zh:
+    - 33137abcb1227106
+    - 40157024e9099e2a
+    - 75f6bfe1b76d70de
+    - 7df0b6fd9525fddb
+    - 9900a85d2690160e
+    - dbe5121e08b0dec1
+    - e0470576be95a552
+    - f29bee9c9da89bb5
 /agent-note-client-derived-presentation-from-raw-session-tool-events/deferred:
-  en: a60c9007c9d26dfd
-  zh: 225b1f7544bca324
+  en:
+    - 1a574604772d929c
+    - 2516bdf0bf82fa90
+    - 3feb8553fd00164e
+    - a9f743725a16b9f3
+    - d0aa1936819691ae
+    - f3ee99ebc1e08806
+  zh:
+    - 2516bdf0bf82fa90
+    - 53ef3b68ae7ed313
+    - 5a8ef41f2b7edf8f
+    - 6ddcde7aaa18e36b
+    - afbb11f15b8ef0a5
+    - ba6af3b0e60000aa

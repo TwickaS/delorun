@@ -1,22 +1,105 @@
 # Bilingual-pair consistency record for 2026-09-30-session-list-host-fairness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-30-session-list-host-fairness.md
 /agent-note-time-sliced-session-list-work:
-  en: 0e8f0cce65f887bc
-  zh: 1f3b669c1eef811f
+  en:
+    - 87f5feb348747346
+    - 8dd2fcaab5c5a464
+    - c5e98e3240f16d7c
+  zh:
+    - 910638e74cb4d2c1
+    - c5e98e3240f16d7c
+    - de71a263eff63a38
 /agent-note-time-sliced-session-list-work/problem:
-  en: 5ee132d1d44f463b
-  zh: 45589b49771d49e1
+  en:
+    - 70a969dce3283824
+    - f3a9084050fe1c0e
+  zh:
+    - 18c61bf840a6518a
+    - df1b3d59917c37de
 /agent-note-time-sliced-session-list-work/decision:
-  en: 95b04ae405a5299f
-  zh: 53f1d8bf5e29e3ca
+  en:
+    - 400abbf7932e54ab
+    - a15c7c13f167e5ac
+    - eab687b7d4bba698
+  zh:
+    - 042a8c6d59808621
+    - 56d630585145f013
+    - 63bcc2ef60c2f344
 /agent-note-time-sliced-session-list-work/measurement-and-calibration:
-  en: e12fe17a32ede555
-  zh: 6b16a72863073e47
+  en:
+    - 02d245aa64b36e7d
+    - 0c139ccc6f9aed9e
+    - 0c24d4bce71e263b
+    - 0fbaba0a7aa3dfb5
+    - 1351e597abc6824d
+    - 1f01f703707577e6
+    - 26af80f72b380756
+    - 2aa9394bf2604c46
+    - 311d66825a8eb9a5
+    - 3fdc4d604bcdd763
+    - 4c0d8df39c0997ad
+    - 502ac3c3587c8628
+    - 59b9d67b5da8c6b0
+    - 67c0198504051f81
+    - 8911e43d29ef9ab2
+    - 892f349537a24833
+    - 9c93b9a2423cacfc
+    - 9e8a3be3ce35bf71
+    - a03471dc8727dd11
+    - c456272953c78b2e
+    - cd40bcce1fd4cd36
+    - d42d82eceae1fd2f
+    - d496d37f65186fd1
+    - d74ee5f70adf9304
+    - f1a8456309be8df4
+    - f885ba2970879cb2
+  zh:
+    - 003fe7fb5303244b
+    - 07271c6073e6082a
+    - 0ca878e4289f6e84
+    - 1cfc00ca7330037e
+    - 34214062a0ad5985
+    - 3e719329c0c160b0
+    - 54855f1907b76ec7
+    - 612c38e67a04c991
+    - 702f1343e54c26c1
+    - 766b8336d4a830fb
+    - 78514ea98c504fff
+    - 7dce903e7f89c0da
+    - 7f316838d8b2dddb
+    - 887db44d25a4d8ed
+    - 8ff54d370a31798c
+    - 95da6f4253ff9c79
+    - 9672d28958bb9fd7
+    - aadd05fb602858f0
+    - ad8ad16b9ea9bb62
+    - b764f0f7b9615c44
+    - c0d96722d53986a8
+    - d10515cb1470bd5e
+    - dfde6f002c39449b
+    - e8ff39f8534ed48d
+    - e9595426f4f79c11
+    - f78bcb4969e6b765
 /agent-note-time-sliced-session-list-work/alternatives-considered:
-  en: a2f441a550c0ed7e
-  zh: 05e8bfd584217103
+  en:
+    - 6119e2aff3b6be5a
+    - 68a05a21a30196f0
+    - bb50ca10535f0165
+    - e0e52821a0c17e3f
+  zh:
+    - 4237c596c10e1ee9
+    - 4d22071265b89fc3
+    - 6892907bc0e28181
+    - 84b69f5334c5beaa
 /agent-note-time-sliced-session-list-work/consequences:
-  en: 5fd10d559a120ae6
-  zh: a56f45b77ce1f4e6
+  en:
+    - 17387406facbecdc
+    - 89452c3c3f042e75
+    - e11d5205a04ff80f
+  zh:
+    - 42f9e8e4b2aa7db0
+    - 9bcad00a60c65303
+    - fff4d905c7db93a3

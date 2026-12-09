@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/README.md
 /deepseek-harness-python-sdk:
-  en: aa08432a8887185d
-  zh: 85b40b48790c04db
+  en:
+    - 56720b0c019ea3d3
+    - c257c4f7970558e2
+    - cd2d87cab8e5016f
+  zh:
+    - b68350af1f6a7e72
+    - c257c4f7970558e2
+    - c54dfd25ab4e512f
 /deepseek-harness-python-sdk/packages:
-  en: 485e9978ed4f6dee
-  zh: fccda14b1b84cecf
+  en:
+    - 8b78543399bbb82c
+    - 981fd685bad5d918
+    - b7a6e3a55fd5f55e
+    - e866b892bbf97136
+  zh:
+    - 1a1c064371f4be7f
+    - 9681bb7fbe83a2e3
+    - c9721723df6e7282
+    - fb0ff48564c0f6da
 /deepseek-harness-python-sdk/behavior:
-  en: ccb264c8850ae568
-  zh: 2580e6d587193bb0
+  en:
+    - 1b09314b4b44afb5
+    - ad6603b23935f990
+  zh:
+    - cc225070ff19bf5b
+    - e4546d54a213dbb7
 /deepseek-harness-python-sdk/contributor-workflows:
-  en: 292b8aab762f515a
-  zh: 93da3d5c6af97d70
+  en:
+    - 3262c627d61b7e56
+    - 8980f343d1e3fe3b
+  zh:
+    - 46fc577f940edecf
+    - 713f3ede13956562

@@ -1,43 +1,144 @@
 # Bilingual-pair consistency record for 2026-10-09-cordis-cleanup-dependency-lifetimes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-10-09-cordis-cleanup-dependency-lifetimes.md
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish:
-  en: 5697ed719fc785dc
-  zh: 6752482fc87287bd
+  en:
+    - 7a7c3e20f31985c4
+    - 83b9952245906593
+    - f3fc11d72f858476
+  zh:
+    - 55eb93b95a226bb7
+    - c0ee64f1740e0042
+    - f3fc11d72f858476
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/problem:
-  en: a2ed350af5d837d1
-  zh: 2508572f1037d597
+  en:
+    - 4507dafced53c485
+    - 70a969dce3283824
+    - b11468469cafb56f
+  zh:
+    - 18c61bf840a6518a
+    - 44043e7b3477ec80
+    - b01644e1c2913995
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/proposal:
-  en: cd7c3cd7a85e3653
-  zh: fe76a2eddddec695
+  en:
+    - 986dd8097aac4d3d
+    - de8cce6183580c0d
+    - f36dc3e7a42a0a26
+  zh:
+    - 2c89af85628555c5
+    - 86cc152c23bebfca
+    - 9021c9752bdbfe5b
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings:
-  en: 630ab3bad5d44193
-  zh: 71d3ba982c6f9a42
+  en:
+    - 630ab3bad5d44193
+  zh:
+    - 71d3ba982c6f9a42
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/session-persistence-drops-events-emitted-during-cleanup:
-  en: 347916370af3b6b2
-  zh: 39b1da819efc1ef9
+  en:
+    - 03ed9be15b9fc01e
+    - 06a557ed79c46285
+    - 3854a29afd8244ac
+    - a05e29fd23d478b6
+  zh:
+    - 0a3fbcdacac1cf4d
+    - 7d7b591a5a95fcf1
+    - 8f395004ecd95add
+    - f6cb6a057d62b883
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/storage-closes-before-schedule-commits-accepted-delivery:
-  en: 8a9578bbc700c0bf
-  zh: 8ee46e5ef1cf3972
+  en:
+    - 12dbaa28e40d8ace
+    - 24bfebcf4ab03ef3
+    - 9c76d18ad234c487
+    - d4f02c2ad2f1b04b
+  zh:
+    - 00542ac58d089883
+    - 86d8e0046c339ab7
+    - 9215cb6387328385
+    - c1d29e7240eb4c06
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/authorization-loses-required-observation-or-an-accepted-credential-write:
-  en: c6b0d746185d0d3b
-  zh: a228633ecdf42800
+  en:
+    - 4e0254a731e0012e
+    - 6bb450eaaac4adf1
+    - cc0feb91d0af99fc
+    - d21b457aff6953ff
+  zh:
+    - 42b0b723cd5c080e
+    - 60bee1d1b752548e
+    - 75bd6d76f4424f50
+    - e8e4fc5f1a77894f
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/ssh-disables-cleanup-requests-before-dependent-process-cleanup-finishes:
-  en: 85fb2b564bc40230
-  zh: 97c3e794124f8044
+  en:
+    - 7ac3f1e3480b6f5f
+    - 99d66991f886935a
+    - ee8b919ee46d4943
+  zh:
+    - 2b279a76e6711668
+    - 811693c49cf6a0e4
+    - aa9bf1725f3fd433
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/windows-sandbox-releases-temporary-process-resources-during-consumer-cleanup:
-  en: faa50d48dca589c5
-  zh: a9e651ccff96ae31
+  en:
+    - 4ce56fee5ad307de
+    - 52278c6e9d55df03
+    - 5f4e9ba3d4267b5b
+    - 6ff31969df86a0f8
+  zh:
+    - 332160d232b73fb2
+    - 43a57de42ff33fcf
+    - 87dd3259dbe17897
+    - e7e6924f08a405fd
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/scope-and-existing-decisions:
-  en: 8cf4a670022dcb47
-  zh: 0611538847281f9a
+  en:
+    - 4e770eb912b7a17b
+    - 4ffd06916aae10e3
+    - 7efaf460edee2780
+    - aeaa30850fc8449a
+    - d2b9b921cd239d55
+  zh:
+    - 2ac9df1d00bf94d3
+    - 3cfe17c1928954d1
+    - 66b640a0c73e1469
+    - d1ee9ad34313789f
+    - d45cdae1599bdc85
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/alternatives-considered:
-  en: 383a83fd09d3fe0d
-  zh: cf55505415b6f197
+  en:
+    - 4769fd6b212029e4
+    - 6119e2aff3b6be5a
+    - 890c5a5d06eabe20
+    - decdadd87b2d933c
+    - e889cd456c2a73d6
+  zh:
+    - 3fa4bcf021fa76eb
+    - 4237c596c10e1ee9
+    - 4dd721c9e9ba60e2
+    - ae6d3212b1c92ee0
+    - cfe6367c11449ecf
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/acceptance-criteria:
-  en: 57057426039f75f4
-  zh: 16dbf1d3ca83783a
+  en:
+    - 168d794a0da2d541
+    - 26911898ffeba8be
+    - 48b9e29520b420c4
+    - 4b7f17d36d86f168
+    - 4e8da550c0ab5deb
+    - 784ea370be75917b
+    - 9fde4b4954ed198a
+    - f1617c0dadf2d243
+  zh:
+    - 2bb8f284a8fa4897
+    - 423f0a227a3812d6
+    - 5cd8735f3e2ea527
+    - 704e807ad1ca451d
+    - b3737514d2e4cf53
+    - ceb9d803b02fe541
+    - f8c63d590f5fb286
+    - fc30acdbd368fb4b
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/risks:
-  en: 4520eb132dfe9032
-  zh: 55b01317ecea3d31
+  en:
+    - 0e1d97b0b116f1f5
+    - 1fae90643e8d2fe5
+    - be5d19de152798be
+  zh:
+    - 074291de3bb64c2d
+    - 7139f2de9a32b252
+    - d3c0a4f43382cbec

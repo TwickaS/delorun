@@ -1,37 +1,134 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/ssh/subprocess-ssh/README.md
 /:
-  en: 3e3b8e1b999fccbb
-  zh: 996257b8c3c219a8
+  en:
+    - 3e3b8e1b999fccbb
+  zh:
+    - 996257b8c3c219a8
 /deepseek-ai-dsh-subprocess-ssh:
-  en: f08776b78c004de7
-  zh: b5271644920635d5
+  en:
+    - a04646c493286908
+    - cd237df6b1f888f2
+  zh:
+    - a04646c493286908
+    - f70d966f6632adb8
 /deepseek-ai-dsh-subprocess-ssh/summary:
-  en: cb6269e406665507
-  zh: 008781a25aa450e8
+  en:
+    - 30ac03ff33731529
+    - 7e70917e3d93889b
+  zh:
+    - 3b2722f21438ac05
+    - a166cd4942b3a912
 /deepseek-ai-dsh-subprocess-ssh/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 725b47765ee8f30b
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - b3cb1ebce20c49df
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-subprocess-ssh/use-this-package:
-  en: f8e932a09e252f0b
-  zh: acf54b75034707de
+  en:
+    - 0f66f221d56598c1
+    - 73be087e93080f9e
+    - 7b02777953101b10
+    - 8528f6c1d5385346
+    - 8ba7cbaed052d636
+    - b1f6665e8affc74f
+    - b709773a847e3844
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8f32c6ecca3c4a9b
+    - a78d7cb38eac0156
+    - b233282a9c7482f1
+    - b3309d9dd1b8a509
+    - d26801d53f35c48d
 /deepseek-ai-dsh-subprocess-ssh/understand-the-implementation:
-  en: 2403aaafde22b671
-  zh: c04f142f7742c392
+  en:
+    - 0e27d62c5dc27fdb
+    - 1018338bb211b59d
+    - 55f77fa3a85ee2de
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 0700891d499ad50f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 91bd74039e8f7990
+    - 953ead28087a05ed
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-subprocess-ssh/further-exploration:
-  en: 02c37175cea228e5
-  zh: ef309107adc87bd3
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 6cf2bca9f3ffef72
+    - 73be087e93080f9e
+    - f73d5d50e12d8211
+  zh:
+    - 070901d14d98df95
+    - 3011dff4f2ae1675
+    - 73be087e93080f9e
+    - bc9c0f642e203dc5
+    - d3486131dfc52401
 /deepseek-ai-dsh-subprocess-ssh/model-experience:
-  en: 02267d26e71b847c
-  zh: 749305233e7f63e4
+  en:
+    - 215e7ba838619b7b
+    - 3ed13fc6b6bf936d
+  zh:
+    - 4222b68a93edab4d
+    - a311da3843709f90
 /deepseek-ai-dsh-subprocess-ssh/model-experience/kv-cache-effect:
-  en: 21f304c66e5ba98b
-  zh: 18185d5b164f8216
+  en:
+    - d3d420496198e5e6
+    - e01fa3eabf47c152
+  zh:
+    - 4c4f9b9338471834
+    - 8162e6ad37158a58
 /deepseek-ai-dsh-subprocess-ssh/known-limitations-and-deferred-work:
-  en: 0aa40f28ee1eb6e1
-  zh: da785a9b66cdbed9
+  en:
+    - 255a42f7124eba76
+    - 2f5fd1ef6469ac6d
+    - 621735770cc969db
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b1b73acfd3d8716e
+  zh:
+    - 2450ec6d83247ce6
+    - 4aa9e44ffb40a101
+    - 63a769e2618c18f8
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - dfb69783d9891b72
 /deepseek-ai-dsh-subprocess-ssh/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

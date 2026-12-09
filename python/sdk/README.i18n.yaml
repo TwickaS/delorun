@@ -1,28 +1,117 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/README.md
 /deepseek-harness-python-sdk:
-  en: 43f7de064985e731
-  zh: 9ad59629660b1f13
+  en:
+    - 817ff1777aad4544
+    - ba8d25beaf4402d1
+    - c257c4f7970558e2
+  zh:
+    - a00e1e58aff1253c
+    - a4948b54d71358ca
+    - c257c4f7970558e2
 /deepseek-harness-python-sdk/optional-office-operations:
-  en: ddf4dabea526cef1
-  zh: 6e31cab10d2f3ed8
+  en:
+    - 0535becc0d84850c
+    - 2a19830eb930f6eb
+    - 2db5467382264a8c
+    - d391ce5e52756dcd
+  zh:
+    - 8e14528f4991c081
+    - a679a68e55c5aff4
+    - d4e9d81882c66864
+    - eb3794a0cf63ccb4
 /deepseek-harness-python-sdk/start-a-runtime:
-  en: ac793c588b13ce87
-  zh: 502015cda46de3ac
+  en:
+    - 568a5d830d71a391
+    - 5c7539786c8e6a48
+    - 60ccf96ffd27c080
+    - 66c450edb5ffd762
+    - 6957dd6180a3291d
+    - 77a4435bbde4076f
+  zh:
+    - 19da5de21890e2f2
+    - 3d6a2493c9134ac5
+    - 66bffe85b327ecf1
+    - 6957dd6180a3291d
+    - 6aaf404b786dbe8f
+    - 754d3952a8fd2b9a
 /deepseek-harness-python-sdk/run-text-and-commands:
-  en: b2c847c1452e137d
-  zh: c595c5e82151d0cb
+  en:
+    - 028a48728167c179
+    - 2d3d5e2e4854772d
+    - 3995e4ebcc7ff397
+    - 48394f14c793189b
+    - 5e67e2a59d1feedf
+    - 6f40f47a000c00df
+    - 95e7f8d5a1057411
+    - 9b479c1314989e19
+    - b0c25ec5440441eb
+    - e93cb7505c0e36eb
+    - ed5147ce33de9404
+  zh:
+    - 038e41f1420d8f0f
+    - 08fb1be47cf445e2
+    - 1ece72bf7b4852a3
+    - 2894f2e6a73073fe
+    - 38313ca992f997e3
+    - 4b1820b0a660a89b
+    - 5b1d6dcbfd22a377
+    - 6cee540b70524289
+    - 917260d04814ce1e
+    - 95e7f8d5a1057411
+    - aa9db7033516dcc2
 /deepseek-harness-python-sdk/client-approvals:
-  en: 1d18c09832dd4a42
-  zh: 6e7260b650a1f987
+  en:
+    - 04a9aa2d4b030626
+    - 0abbf7b717b7f87e
+    - 6a8a5c52714bb346
+  zh:
+    - 01487cb7aa9c8ea4
+    - 17bb12cc6a63aa30
+    - 8d7059fe66dfa5b3
 /deepseek-harness-python-sdk/customize-plugins:
-  en: 0cfa22d329a704db
-  zh: ff04b5e01e2c5936
+  en:
+    - 0b80fd1a7918cbaf
+    - 11f05c20b677913a
+    - 1a63647d502912bd
+    - 7b26f8a56b974909
+    - a14af1bb9b6e838e
+    - bf4ff3c3337c3f97
+    - c6b7bd3175d1d00e
+  zh:
+    - 0a046060c0025100
+    - 215e8a824dfb21a0
+    - 2e9a62f73b61b9a7
+    - 3d4ab7853392f5b1
+    - 4d66d66509414563
+    - 87d59d2a8d641881
+    - d83343e5b93d0521
 /deepseek-harness-python-sdk/native-user-questions:
-  en: 979ad00fe498b2be
-  zh: 4b656bd268292a13
+  en:
+    - 3def2ab7587deed2
+    - 9e55d6a8f7193a4b
+    - cb6e41bad0549cef
+  zh:
+    - 51631e9778a88c0c
+    - 64e15f6e3d18b648
+    - dea867b679cff2cd
 /deepseek-harness-python-sdk/results-and-notifications:
-  en: 6b81899ea865ffd2
-  zh: d9e326a3fb04e696
+  en:
+    - 1428bda07d7ef4b4
+    - 150f90787c7c4301
+    - 52fa9aee27f1b379
+    - 5de6b6dfa37c9924
+    - 622b342023ece6f0
+    - 808217e8edfe4249
+    - ff55bd554a419545
+  zh:
+    - 068a177ac0816f26
+    - 07fba0c2c709469a
+    - 746d336ea229bc94
+    - 7fc2250f92e9da6d
+    - 98890f4eeeb7cdfc
+    - bd5b90a401b5a4b0
+    - cea5b2b4b01c9952

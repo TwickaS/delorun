@@ -1,28 +1,151 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/installed-update/README.md
 /:
-  en: e509b9908db08b9b
-  zh: d01d0d95db36098c
+  en:
+    - e509b9908db08b9b
+  zh:
+    - d01d0d95db36098c
 /windows-installed-update-walkthrough:
-  en: c6901185a4200bc7
-  zh: 202158cb8abc9d94
+  en:
+    - 3afc55705b857944
+    - 810ad458b01373dd
+  zh:
+    - 2f3514ede2269d50
+    - 3e71b60c2d1db256
 /windows-installed-update-walkthrough/summary:
-  en: a462606fa87984c1
-  zh: c40305ba98d9cd6a
+  en:
+    - 30ac03ff33731529
+    - 93eccb0382b292e3
+  zh:
+    - ec6f5b680e163200
+    - f240e14408fd11cc
 /windows-installed-update-walkthrough/table-of-contents:
-  en: bd61ff806d57cbb1
-  zh: 8b09719bc3b247c8
+  en:
+    - 01d3dfeb8c90bae4
+    - 5d61ff79ff46289b
+    - 8767a2085e530428
+    - 8f69bcfd17f83a13
+    - c9bf9b9ad5158f5f
+    - d51762c14749c417
+  zh:
+    - 28e5738ef8275a3e
+    - 30c5c9fd0195c7fe
+    - bff7b4e12939c9e1
+    - d51762c14749c417
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /windows-installed-update-walkthrough/prepare-materials:
-  en: ab2cf13a10671564
-  zh: f2c944df56f1e8d7
+  en:
+    - 07f4bb8c045f9ed2
+    - 112fc27c6fb0848f
+    - 1bbeed5f0fd92953
+    - 488447a815374101
+    - 5b9ab7c61655cdbc
+    - 5fb5690df1824de6
+    - 62621012cc684348
+    - 6b82150d71cd3fff
+    - 705473a1a70b81fe
+    - 7c7fba344ec56231
+    - abaad1d6e6a3fd7c
+    - b891812293874e91
+    - bc01c19530a70bd2
+    - c5c2a804e996c01e
+    - ca022e21c0878a7a
+    - fb38d1a752ce8295
+  zh:
+    - 12908b635ce2dda2
+    - 30e9d3ac0b35c6eb
+    - 31eb9e553ed2b498
+    - 5fb5690df1824de6
+    - 6b3f58089bd0f5b8
+    - 7383f01ee5e595e3
+    - 7427dec058ca060c
+    - 9706452cf0a2a600
+    - 9c2149fe8b2f21f7
+    - b62951a0030fb114
+    - e20ddb5bfb5c38ac
+    - e69107149d5ac4bf
+    - e790cf202733614a
+    - f2137553451d85df
+    - f7539d3b3432ad66
+    - f961e0019959a7a5
 /windows-installed-update-walkthrough/operator-sequence:
-  en: 8a7f275812dbe11f
-  zh: 24dbf32328f9c0dd
+  en:
+    - 02a0286b2ed7ce6c
+    - 2c3bb82aeea10f35
+    - 5a0ed39d1048b742
+    - 6926c33038e8445a
+    - 93c1ac68dd97cc10
+    - a9cea98384daf43b
+    - b1b13c611c61d8e7
+    - be07b1e55102b3f7
+    - cced5a02e56a17ce
+    - db7f6e248e38c378
+    - f3fe70ef2d63c6e2
+  zh:
+    - 1517212fe0b8dea9
+    - 27eedf285393d568
+    - 361cdc5e13536ec9
+    - 5d3ac76a3d266817
+    - 8da3ce9cfe52df12
+    - 904d1a015a9e8a12
+    - a22a3814e4fb83d5
+    - bc6bc0889918cd80
+    - c5d14bab75ebcefc
+    - ca7221eb379b85d8
+    - cced5a02e56a17ce
 /windows-installed-update-walkthrough/evidence-and-recovery:
-  en: 97da316608766d0e
-  zh: 22a32a16b4677477
+  en:
+    - 03fd17b33034f46f
+    - 048f55a08cf1af49
+    - 095648f96ac15be9
+    - 0d06b5c59452134d
+    - 1b3ed3fc8e35fd9a
+    - 324ab4686fb4af7e
+    - 329ccabb0f3c60a1
+    - 42d9a370bf5db86b
+    - 4c775634fac8b313
+    - 4c973549730f10ac
+    - 58e3fcc1ff0ab2e6
+    - 67ce200d49f5caaa
+    - 69f1e5545a37b05c
+    - 6b45e47e4f04a39f
+    - 7934f77b1fb3c8ee
+    - 889bdd3c337d44b0
+    - 9671fcbbbc1e4b00
+    - b2718dd00fbd23ab
+    - b32d6e63919d6fc0
+    - c0289950aefe45dc
+    - e5d816df95774957
+  zh:
+    - 00bcb75dc8401ea3
+    - 149dc95b93673c41
+    - 23054081b1d8cfe7
+    - 4ebcf858a52feb67
+    - 54146a9c2c2e613a
+    - 546dbc29177fad53
+    - 5c1ff896aca7a67d
+    - 5ea22d52a826e28a
+    - 67ce200d49f5caaa
+    - 717c8470cf665dbc
+    - 76ce9552c38cdee6
+    - 82d34986ec00c0d4
+    - 847c8e509b6d1e4b
+    - a195e849af2bb1f4
+    - a1c1758754a5bec7
+    - a236a84309bf3e6c
+    - b324b98e4e4b45f3
+    - bbb7f35273e05e00
+    - c3359eccf97e9256
+    - ed7f141a723d11de
+    - f333eafb914bf427
 /windows-installed-update-walkthrough/dev-note:
-  en: 550335915d9ca83b
-  zh: f6fa7989e835b029
+  en:
+    - 7410b003a5057dc2
+    - dfb04762fd07227f
+  zh:
+    - 3d9e14e92774b5fe
+    - e844a7152fd66b97

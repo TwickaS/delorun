@@ -1,37 +1,122 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/telemetry/otel/README.md
 /:
-  en: 49f35d8bc0fe3689
-  zh: ef2fd903cca7d129
+  en:
+    - 49f35d8bc0fe3689
+  zh:
+    - ef2fd903cca7d129
 /deepseek-ai-dsh-otel:
-  en: 925bc4650e9895d6
-  zh: 02f8917c4048f6e2
+  en:
+    - 1ac0bc15294fb906
+    - f3d238d71c41b9e2
+  zh:
+    - d4515a9d692561a2
+    - f3d238d71c41b9e2
 /deepseek-ai-dsh-otel/summary:
-  en: e32c122f34c04593
-  zh: bea48183ab438454
+  en:
+    - 30ac03ff33731529
+    - f8cc62de49e0b03d
+  zh:
+    - a166cd4942b3a912
+    - fa4d7a04919f0f2a
 /deepseek-ai-dsh-otel/table-of-contents:
-  en: 23386452a66b2fbd
-  zh: 55b2121ae6059425
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-otel/use-this-package:
-  en: f141a9d909c555d8
-  zh: e4f5b690ccb1337c
+  en:
+    - 3d3973856e00e015
+    - 5f624e2267739b63
+    - 71d7e9db7cee6ed3
+    - 8ba7cbaed052d636
+    - a5dc757daf30a428
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 51b07d1b995a7699
+    - 667c1f56bfd11326
+    - 75b44d285da8b865
+    - 8ba7cbaed052d636
+    - f6f2f22508c0ce02
 /deepseek-ai-dsh-otel/understand-the-implementation:
-  en: 56298bd5a3be2cdb
-  zh: 4dff467a0cb30a38
+  en:
+    - 42dc224f32ae5c1e
+    - 5025159c2e566e91
+    - 602c3b42b3db32cc
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 3e0e487cf9b9fa0a
+    - 4ab77f19a37bea95
+    - bc7a9beb95fcb68c
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-otel/further-exploration:
-  en: ee17b991de098cc0
-  zh: f90257e411921f2b
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 7e5fa437f22a146b
+    - 9b31c0f74ec2f81c
+    - bf6781c405a44638
+  zh:
+    - 070901d14d98df95
+    - 61506e4869574289
+    - d3486131dfc52401
+    - dbc02a1619779452
+    - fb2cce82cd2ffe06
 /deepseek-ai-dsh-otel/model-experience:
-  en: 5b364b9451ced69f
-  zh: 025feb91ef96bdb8
+  en:
+    - 1a867e1c989777ca
+    - 215e7ba838619b7b
+  zh:
+    - 6877493fc12e4dad
+    - a311da3843709f90
 /deepseek-ai-dsh-otel/model-experience/kv-cache-effect:
-  en: 8be9251f0d5256ed
-  zh: d46143a02855c8bc
+  en:
+    - d3d420496198e5e6
+    - e8c9a409859d186c
+  zh:
+    - 4c4f9b9338471834
+    - eb44667461b9e529
 /deepseek-ai-dsh-otel/known-limitations-and-deferred-work:
-  en: 5c3e29312d45ee52
-  zh: b148e3a6decc0f7d
+  en:
+    - 255a42f7124eba76
+    - 399fecff2fdeefc3
+    - 463705e9d525011a
+    - 67ce200d49f5caaa
+    - 6a0acb8923619cea
+    - 8364a1003b7a0510
+    - 89e36eb2d64c4333
+  zh:
+    - 658d86f421c8b16e
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 98c31ff9bc6be793
+    - a7ca8f1a358ed163
+    - c47d688a83276ef8
+    - d974f2124c1647fd
 /deepseek-ai-dsh-otel/known-limitations-and-deferred-work/dev-note:
-  en: 0a1253c6f7b5e8b9
-  zh: 9f56528562c7c914
+  en:
+    - 3d53a97e4184a0f7
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 969e7bb7bf0a7e1d

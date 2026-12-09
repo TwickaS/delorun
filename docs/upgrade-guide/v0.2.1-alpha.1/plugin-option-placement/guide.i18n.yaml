@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/plugin-option-placement/guide.md
 /:
-  en: 3f9b48b2230ec6e4
-  zh: c1aad0e9121d46a4
+  en:
+    - 3f9b48b2230ec6e4
+  zh:
+    - c1aad0e9121d46a4
 /dsh-plugin-option-placement:
-  en: 3d717a2b7e9087d3
-  zh: e6004d015e6a4829
+  en:
+    - 71df89c4d433d668
+    - 849ed59b980dfdc5
+  zh:
+    - 267ae0ee69e1411b
+    - 67c530f615b7163f
 /dsh-plugin-option-placement/change:
-  en: 15fe8cf74db0ba53
-  zh: c6ea1056aa7a6f77
+  en:
+    - 2da283da8bfd9eaf
+    - ba792468b0303c62
+    - f201a19c7abe7844
+  zh:
+    - 4468ce59b58ab46c
+    - 6cb22872e4b34ecd
+    - 6cea45880ab755c5
 /dsh-plugin-option-placement/migration:
-  en: b7239597ebc4d970
-  zh: fa45f851cf1f3af1
+  en:
+    - 17225ac037c35171
+    - 5c56a1d0a604af84
+    - 95f28ae457e2e8af
+    - a7b3aa35ccacc6d9
+  zh:
+    - 6c046f067467e781
+    - 6ebe4d28b3275208
+    - 914b461e3e1e6045
+    - c68a022f53ec32b2

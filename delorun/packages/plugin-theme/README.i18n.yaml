@@ -1,46 +1,213 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-theme/README.md
 /:
-  en: 9e4c97890501aade
-  zh: 21e91fc998176636
+  en:
+    - 9e4c97890501aade
+  zh:
+    - 21e91fc998176636
 /delorun-plugin-theme:
-  en: 83b4ce236594c572
-  zh: acfc5d25a190210d
+  en:
+    - 58b143eb3687dcdb
+    - bdbac44eb20c7cee
+  zh:
+    - 00d99d7eb1659e1a
+    - 58b143eb3687dcdb
+    - f9c88c45e16908ee
 /delorun-plugin-theme/summary:
-  en: 505580d5cfa03755
-  zh: 100dfd34b2e7ddc7
+  en:
+    - 1c9f0364fdc70e27
+    - 30ac03ff33731529
+  zh:
+    - 3b80f67c3fb95d4c
+    - f240e14408fd11cc
 /delorun-plugin-theme/contents:
-  en: fd65286291760e25
-  zh: 11272cc8c06b1c87
+  en:
+    - 08c0d7c6f81844b1
+    - 3cad8b1795b1b953
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - a7fbd5e8405172e5
+    - cbfaad3b4f44cbd7
+    - dbe0dd918fb1ff8e
+    - e212628cb6bd01f9
+    - e2696b35c0fc9a1c
+    - e403338715e24991
+  zh:
+    - 377f17884a361641
+    - 3cad8b1795b1b953
+    - 3dbf0c4a8a6667fa
+    - 49811ef47f845a63
+    - 5894151131c41514
+    - 6110b9f4ab27230a
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - a759a0ccd5d375ee
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-plugin-theme/contract:
-  en: c614e4f6c8e568c2
-  zh: df79ec8619855b01
+  en:
+    - 28870d34224a6bd9
+    - 3b10fff8fd06d8d8
+    - 5b936d2456bc918c
+    - a016f22eeb7b42cd
+    - a6a679b6345a7aff
+    - d409d810b7569159
+    - dd4b7c22e3ab1752
+  zh:
+    - 1c917d2645d56ffe
+    - 2950370bd0704d78
+    - 32f6a105ebad00af
+    - 7d08b55b3a0d14f1
+    - 840cbb2b98e9c022
+    - 9cd17127ad0156f1
+    - a00215599828027d
+    - e2ab682d3805834e
 /delorun-plugin-theme/configuration:
-  en: bac040aabb7f8cd5
-  zh: 843535100ce8e43e
+  en:
+    - 011c9ab780c2feac
+    - 1eae0d8ebbc369a6
+    - 36333419286993f1
+    - 37a5c7493b64b13e
+    - 37f210b46aa90130
+    - 50fc7cb668269713
+    - 613e1254853d9efc
+    - 829a917388f1944e
+    - b3e1adc79ce19a1e
+    - cf68e930399764aa
+    - fc6a1a40ab0bcf81
+  zh:
+    - 08fc4c59125bd59c
+    - 1aac783a1238a3b7
+    - 1f8f8eb82b50d729
+    - 2d7d5609a9ed3cc3
+    - 4ee6dda8316cd2f6
+    - 79cb674591aceaf1
+    - 7d4a2db1d1ffd291
+    - 8a2a882c0be38f34
+    - 968b40f168552b5b
+    - 9c34682a55be396e
+    - b80b99b0436306fa
+    - eec101193ee352c5
 /delorun-plugin-theme/the-look:
-  en: 43753e3b23143e37
-  zh: af6a3dd19845f292
+  en:
+    - 15f1b88f3d8831b1
+    - 1f673974b92f0e5a
+    - 2ff2b763bcf8dee1
+    - 468b51984a432dc7
+    - 4dbb2d0f9e292133
+    - 876737ae14d6429c
+    - bc0f52536b27b76d
+    - c1ee56d693bec869
+    - f42f3d84ee8bdb01
+    - f52da0e569174ad3
+  zh:
+    - 3ad5f988933542a1
+    - 51c252b3566662df
+    - 601906081a06fb68
+    - 700811ced484c8b3
+    - 71ce363ef8d4ed4b
+    - aa2137246b79f21e
+    - abf8aec8b86c6288
+    - ace6cead3bcef2c8
+    - bbbce99cec42fd50
+    - c81a58d6f01f9254
+    - dedc87e684b582a7
+    - eaf5cc87834c1806
 /delorun-plugin-theme/the-plugins-screen:
-  en: 72170eb6acedc8dc
-  zh: 9cf0f0a21486b0fe
+  en:
+    - 253c07e284d8c2ce
+    - 3cded8a83371ba0c
+    - 83af6eaa9290e92a
+    - b634d3e675edc61a
+    - c531a768291c3f0c
+  zh:
+    - 3a329a1e71a1ea32
+    - 991be26270a1eee1
+    - ac800d9abeee621d
+    - b6e2ada1bf1f616d
+    - bdef26235390acb7
+    - ecdaaf41421192b0
 /delorun-plugin-theme/alerts-and-pop-ups:
-  en: ca91cbecb2ec3618
-  zh: ca91cbecb2ec3618
+  en:
+    - 0bc9bc52b2e14207
+    - 440567c684c7e661
+    - 523421e452924c59
+    - 6517a0ae756a3822
+    - 668c134652df8fcb
+    - 8bbdeb8839b39f0a
+    - ab7e5dd6c9867e0c
+  zh:
+    - 0bc9bc52b2e14207
+    - 440567c684c7e661
+    - 523421e452924c59
+    - 6517a0ae756a3822
+    - 668c134652df8fcb
+    - 8bbdeb8839b39f0a
+    - ab7e5dd6c9867e0c
 /delorun-plugin-theme/the-stock-look:
-  en: 85d55103bb7b6d3d
-  zh: df13f0b24c4db359
+  en:
+    - 49b27ace2c440e26
+    - 79b669b237d45336
+  zh:
+    - a47a3ecb69095ba0
+    - acdb7e277bb2ac57
+    - fc21354353170bcb
 /delorun-plugin-theme/palettes-and-attribution:
-  en: ba77cf574f111890
-  zh: 8b28441b3554800e
+  en:
+    - 191ed3c2b83ec771
+    - 6f4c48614fc009de
+  zh:
+    - 16741feba0e7a538
+    - 58c3db9f5fc5b2e5
+    - 6db68ea721fb4d7b
 /delorun-plugin-theme/tests:
-  en: 52f53e91c2f0bfa5
-  zh: caf09331911e0733
+  en:
+    - 033741830632999e
+    - 25c071b671bbdb2d
+    - 2a4ca1ab2a4034a7
+    - 317a415bb44f2d02
+    - 37421426606c4542
+    - 37804b5935eda438
+    - 3aacd97d61392eae
+    - 5f4cb3fd393ec408
+    - 8b1a2bca483ccee0
+    - a333f776760b893b
+    - b7f6e13da0ed1ed6
+    - d103260689cd12ce
+  zh:
+    - 2017847066163afe
+    - 25921589f6e44e94
+    - 5ce137d0152e3f22
+    - 636c710ccb6b783e
+    - 68c7987892f4c574
+    - 7b9fc215b23c8d37
+    - 93805132ced831e2
+    - 9571ed7d316206ce
+    - b7f6e13da0ed1ed6
+    - bc6f7be906dc36b9
+    - f86e237fc2cb0aa8
+    - fda7d66ccb232eb4
+    - fdabe0acf445e5b2
 /delorun-plugin-theme/limits:
-  en: 87a57702d9aab5b9
-  zh: 581aa9ba70bd9a36
+  en:
+    - 11ab086c9f5c4f14
+    - 46e6f34c53907e64
+    - 68c8d3995fdaf422
+    - 82a38413bc8dd7cf
+    - f2f30235eee64c97
+  zh:
+    - 1787c27c1a82a8a2
+    - cf4b422b30ede8d4
+    - dd3e2dba6fd1c208
+    - e222464d0eac9cdc
+    - fb4f7870679c54c8
 /delorun-plugin-theme/shared-controls-and-safari-edges:
-  en: 9c1a7aaf19c2346a
-  zh: 7165971ee8777b17
+  en:
+    - 3098030afbecd521
+    - 322096665fa7bc37
+  zh:
+    - 7f5610357ab9ca99
+    - b3bc869368d799d5

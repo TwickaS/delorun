@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/schedule-remote-host-tasks/guide.md
 /:
-  en: 69c0cf0c8201d784
-  zh: a7831ef117a6f20c
+  en:
+    - 69c0cf0c8201d784
+  zh:
+    - a7831ef117a6f20c
 /schedule-uses-one-host-wide-management-api:
-  en: 380dae2dc6802943
-  zh: dfdca40926880a67
+  en:
+    - 18cd8b001c1e7c88
+    - cef46ffa77940709
+  zh:
+    - 106237e98944da61
+    - eeec436ffa233e48
 /schedule-uses-one-host-wide-management-api/change:
-  en: 8fab9b2c62b64745
-  zh: b7cff45264a852f8
+  en:
+    - 0f19464f8dec3467
+    - 2da283da8bfd9eaf
+    - 94442f5f6275f4bf
+  zh:
+    - 4468ce59b58ab46c
+    - 569d990a07bde0ee
+    - 878f8e2b9940824b
 /schedule-uses-one-host-wide-management-api/migration:
-  en: 2f20ccf5e82d299e
-  zh: b01fa9cd6d297f5e
+  en:
+    - 3d61c3540765dd3b
+    - 6cd31f0cf338e29a
+    - 8f8935de4bea39cb
+    - 94c4a7b71beadf1b
+    - a7b3aa35ccacc6d9
+    - d9620e1308883848
+  zh:
+    - 0fe8236f73a138f7
+    - 39a3dde22d6646c6
+    - 3e53fa0dfea1b2d9
+    - 6c046f067467e781
+    - a6d13b00f79e3707
+    - bfbf622cded5d3a4

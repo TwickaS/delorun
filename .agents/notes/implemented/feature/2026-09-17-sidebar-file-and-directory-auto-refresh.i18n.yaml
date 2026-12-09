@@ -1,73 +1,458 @@
 # Bilingual-pair consistency record for 2026-09-17-sidebar-file-and-directory-auto-refresh.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-17-sidebar-file-and-directory-auto-refresh.md
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees:
-  en: 8dfe4436b064776d
-  zh: acb3f1e2fae231f4
+  en:
+    - 398326d7fc59b023
+    - bb85e4a27684907c
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - d2c255a6519587a6
+    - d99c3d98925cce46
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/problem:
-  en: f7e7751fe98be91e
-  zh: e1d6c4f042c7d75d
+  en:
+    - 07b52825c0f1bd28
+    - 1ed586b54d6fe8af
+    - 2ac942baa9f8f129
+    - 400ec891f135afbe
+    - 47a702d4680c7521
+    - 5ef0e7df3d23524f
+    - 675ad7e60a1a7631
+    - 70a969dce3283824
+    - f4964c2d20b635d5
+  zh:
+    - 15c7caf2196c6fda
+    - 18c61bf840a6518a
+    - 2474ab6c24e8ddf9
+    - 5bcc179abec8d3a3
+    - 604784e07643aa1e
+    - 9a547ee4e734d37a
+    - ba73b72848bb6ff2
+    - cf6f921c28b8bafb
+    - e636b69a2cd1d51c
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/decision:
-  en: b51a6972761816ef
-  zh: 6f50b2a09b8d6abc
+  en:
+    - 0d725520655e0ccd
+    - 322563396f71483d
+    - 3b6f29706aca0876
+    - 99be4f07cecbda00
+    - 9e837f36abd49b98
+    - a15c7c13f167e5ac
+    - b04a1f41df6dbcb5
+    - da4f0e6b3b15dffb
+    - fe4f263bd869e8e1
+  zh:
+    - 012739647315ea24
+    - 2d872d8e18f5a502
+    - 44a1cbd458193260
+    - 63bcc2ef60c2f344
+    - b4bda369b0f44814
+    - cf865c54311b1890
+    - e3c6c973fcb8a97b
+    - e4a91ff36089930a
+    - e6d84ae987d66717
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/implementation-and-responsibilities:
-  en: 79480338424c1829
-  zh: c32ff30ccf3d9b87
+  en:
+    - 79480338424c1829
+  zh:
+    - c32ff30ccf3d9b87
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/implementation-and-responsibilities/fs-and-host:
-  en: ca63fb903b447c2d
-  zh: 3014adbdb0a890ee
+  en:
+    - 11055e20b4499c6a
+    - 241c79388afa0f2b
+    - 3b336ec9e0f06e25
+    - 462826e377c8a491
+    - 486bd2715d5b5aff
+    - 655cf26a9f0a2483
+    - 764f37029101f751
+    - 95f55b8746c92dc6
+    - a531fc57a80f613c
+    - a9d61e2409955c7c
+    - daada3981e6240ca
+  zh:
+    - 0da8902300689023
+    - 1f5f3c3848ec5e5c
+    - 2ec8d4aa1f4e5ff6
+    - 3243cf280abda562
+    - 337983888cab8f94
+    - 3700557c55fd9188
+    - 45d115e096b6ad57
+    - 60448c24cbdd3ed4
+    - 746b066a9140ec75
+    - b8b94593559998ea
+    - d790080723880157
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/implementation-and-responsibilities/client-and-sidebar:
-  en: 5be003d933357fee
-  zh: 0aec7cea1b06a7ce
+  en:
+    - 08d3d034071bd6cd
+    - 476e346c6b8e8453
+    - 5ebf2257fb351aad
+    - 6cb2cb10f8032d0b
+    - 7ae5c88417460f3d
+    - 7f4bff8c6a1c06eb
+    - 973626ac83664fbd
+    - c26a2221c66ed7d3
+    - c6680dd886ef1394
+    - d1c1ea3ee597f14d
+    - d5bbae1bd2e96e92
+    - e8099eed8e11c35a
+    - e941f3c86230fcbc
+    - f10cf4237e4525f7
+    - fd8f7926e0e9a5e6
+    - fff9e7b440242a1d
+  zh:
+    - 031da2dfee839c3b
+    - 1f6fa10e1f5ea669
+    - 3df6d8d6e60b9654
+    - 48bc4eb275af7c7d
+    - 5b09ca22db408eb8
+    - 7889e4d0954ddab2
+    - 7e98e6e20c235ebb
+    - 90e31b8e729aadc6
+    - 9c8af29849322519
+    - b5c01a63a0c7dc25
+    - c3328a2ffb52886a
+    - c337d3a16ee5c48d
+    - c55a2990f4e942d3
+    - da447f0648c233df
+    - f2925b27e43f0cc5
+    - f7f8d0a9bc14f485
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/watch-requests-and-notifications:
-  en: 025ba83ae78824df
-  zh: 264d74d2bdfe3d27
+  en:
+    - 025ba83ae78824df
+  zh:
+    - 264d74d2bdfe3d27
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/watch-requests-and-notifications/one-stream-per-explicit-target:
-  en: 75d1c4e35d0f4d74
-  zh: a6b11f70a64d6922
+  en:
+    - 1d0364ae8cb9b8b6
+    - 2f874c33eb53efbd
+    - 312cefa37f6f2d3c
+    - 40c0755b1f31c2ea
+    - 7495cbaf0bb46fda
+    - 7fc3cfb7743d04bd
+    - 865b4617c94863f2
+    - 982f68f9e0144859
+    - b139f282b4c45850
+    - c56ce0ee061bdf3a
+    - d5a7cf122cc2cfde
+    - f5b1fdc87cc47132
+  zh:
+    - 11b9d1efefdea3bc
+    - 2400721150cdbf8e
+    - 2b13a2c8e477cb8d
+    - 78a82d90dfac2c78
+    - 817f790f87daf1d7
+    - 879397554ac7032f
+    - 9a7539d7a82fb6a5
+    - 9d4ad40866ce6367
+    - 9e962502eb73648f
+    - b620a6657d93c34e
+    - e35c25cb1f397d18
+    - ed4a105fe54027bc
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/watch-requests-and-notifications/os-watching-and-access-scope:
-  en: 48af866f541caf04
-  zh: c3df4edf7f7ddb4a
+  en:
+    - 2e5f7432e49a10d8
+    - 5bf33555b2da213a
+    - 61929bd41d2d4e21
+    - 7e6977bc4adcde4e
+    - 9268f99df01edd9b
+    - ccfed9c94a69d40c
+    - d3d8eed199653a52
+    - f341efa9781719ad
+  zh:
+    - 1041415c7b0c7dcd
+    - 11cbe6d45ad37624
+    - 2f1e2061156ceb7e
+    - 306da7ca0769b0c7
+    - 49225d0a91fe8826
+    - 5bca20d238d6dd35
+    - 8be122759d3fa1e1
+    - 9a88855f982108b3
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/complete-file-preview-data-flow:
-  en: f8468653186b2a60
-  zh: 0c624d957c9ce332
+  en:
+    - 51d72af7eabcca10
+    - 8acad8b92b3c8124
+    - b460275590a62e3e
+    - be380cd2e33ebb9c
+    - bf0c0e0a8334c6bd
+    - e6ce75b55a9488dd
+    - f26d0f051e6975e7
+  zh:
+    - 2145187b71f87d41
+    - 593692ee7156e305
+    - 5e8631cbe74259a6
+    - ba1d44d3ffd293fc
+    - c91c498d92ac1104
+    - d7ab814493781111
+    - dba29ef87ce85114
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/html-resourcegroup:
-  en: 0f2419d75906ca0a
-  zh: 3ff0dbb7382ba02c
+  en:
+    - 1424ded12319fa79
+    - 2444e58da957ab58
+    - 25c735f3cf32d7d6
+    - 4a68708963852642
+    - 509d599d65b15f6a
+    - 5782f79f2d8a89a7
+    - 612e59081edd45f3
+    - 8cb98a79d25f0c4c
+    - 9c4a40f8bd7b66cd
+    - c7048d4ce6b7778c
+    - eef49c4008f81f4b
+  zh:
+    - 06a83fd82023f435
+    - 27ff461c3b58e344
+    - 330ed0dcaccb7c83
+    - 3d1da2467a49aa07
+    - 763efa5ea1e2eba7
+    - 81bd4b79f05664fc
+    - b1bf0598a83b1791
+    - c9380bf2f51a205a
+    - d1274ef5bf336f28
+    - d9280db3f6041446
+    - ef05dbd90980a582
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/automatic-refresh-controls:
-  en: a00c8265a48e910d
-  zh: e1aa7c639a4e2c10
+  en:
+    - 05212b77e2eb6348
+    - 11a47f55d32e50fb
+    - 3da5f150e0b0ba6f
+    - 4477556bd873ec11
+    - 586273dfc72c2f05
+    - 62aee93a5657ad4e
+    - 6628f11616dd935e
+    - 6f194d91b37572df
+    - 768d2f5b49ee17f2
+  zh:
+    - 0c29d93dffd11a70
+    - 146284e0a2427b4f
+    - 3e1af6a1288eee65
+    - 45828a0d88e9dd6a
+    - 5688ed7a00796c6b
+    - 75d54e1bf62a2daa
+    - 911f662f5487f2bb
+    - 92c555fe0e258b33
+    - 9c2f26bfa751e6d8
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/complete-files-panel-data-flow:
-  en: d688642e5f272d48
-  zh: 96088fbc0471aeae
+  en:
+    - 0a9a9123d9f34068
+    - 2483c20e31cee58a
+    - 3fd294fef1a7b155
+  zh:
+    - 18f37f8a8a7156de
+    - 280b80cf634790ea
+    - 825b00ad93f716e6
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/directory-node-tree-and-lifecycle:
-  en: eb011d181eeb83e3
-  zh: 7d2cb793fd1737b5
+  en:
+    - 084719fcbb38cb2e
+    - 1c11ab40d2328462
+    - 22f133e7d304c71b
+    - 24d24057eefb5e77
+    - 27f91b1e8fc3b018
+    - 4218c3c0c78fb0ab
+    - 50a3f0199b3e4af7
+    - 514f9a04b144826c
+    - 5a3bda3c906388e7
+    - 5d7e31772f0f96e7
+    - 68dd6b8f0b69d091
+    - 6c8c2c2674e186b5
+    - 7edc4c6060d6e08f
+    - 83089750999a3ba1
+    - 84bf1dcda8f32862
+    - 8c55a28eeab590f6
+    - a3556600ee033ce5
+    - c19835ce4ffb63d6
+    - dfa74a5cb0a80b94
+    - e52e785306839e92
+    - f1997b72ddd4d4a6
+    - fcb8daac76c578a5
+    - fde94f1150d83378
+  zh:
+    - 1b3bdf3cab8df298
+    - 32820a3748c07ff6
+    - 3d7d6e18fe02104b
+    - 44f8f655709b33ef
+    - 46aa60bfe4a2f611
+    - 4b1715ff16bfff83
+    - 594104ea5c09bfa9
+    - 5d918e544fdb8eca
+    - 66f40713f8e10e0d
+    - 771abcd92bd0d1f3
+    - 7b6fd988968a31d6
+    - 7b9e1ee560191343
+    - 81ac08f4f27e9607
+    - 86483db4f5788e18
+    - 8663e2fdfb615c5b
+    - 99d65c1ec73d5cf1
+    - af4beb0f37823ddf
+    - c2da05f45b4fbf2d
+    - ca41d4e54e49fca6
+    - e3f6abc8d71ec692
+    - e7bf6cf987613fa3
+    - e8832ac931a514a7
+    - f05579fcca005972
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/user-flows:
-  en: eb4005a334103895
-  zh: e2c207faffa64e57
+  en:
+    - eb4005a334103895
+  zh:
+    - e2c207faffa64e57
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/user-flows/edit-a-previewed-file:
-  en: 2b7d90550ad49eff
-  zh: a8136d5d00390635
+  en:
+    - 075c9c06c2119393
+    - 2992a882c4d8abe1
+    - 67287da587d85a68
+    - 73ec75a1de9ed02d
+    - 99abe0fed0b5905a
+    - e18951967e7105e7
+  zh:
+    - 08915a6f3761c22f
+    - 3b75c2f3b3fcf540
+    - 4f00c8d345a2ae32
+    - 76d466f072bd75a6
+    - 9479c286d922bdfe
+    - 9b00a1c5797ee9a9
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/user-flows/browse-changing-directories:
-  en: d375f21c1ae106ef
-  zh: 5a39f248cc98f20a
+  en:
+    - 58b95fbcfb1f677f
+    - 8c3ed71ef16d7584
+    - ca3b6a65df8df842
+    - d5bdbd7d281192ed
+    - efdefa05d4a00d7f
+    - f4c47c4e5483063c
+  zh:
+    - 265abb9ac3bf8610
+    - 36f7c6eb4f74f35b
+    - 66d6f51d880a8e54
+    - a86d073b34472f9a
+    - b58dea24d804075c
+    - d8b74b6b0357af0c
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/user-flows/deletion-renaming-and-failure:
-  en: 4f343f7a6c4d3ba4
-  zh: a4390843a20f8dde
+  en:
+    - 2177b88415331ada
+    - 37eee4f1a91374a7
+    - 72ce4b1e0ed9f837
+    - 7c9cd06b0f5d3a14
+    - aa114769e5c2fab3
+  zh:
+    - 04996dd190198fbd
+    - 458a63f5dbdfeaaa
+    - 532bc9ed366f123c
+    - 909ca492d466948c
+    - bb438b648556bb2e
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/readiness-races-and-refresh-coalescing:
-  en: baff3282e8925728
-  zh: 2052ca0afadd7a1b
+  en:
+    - 348111ef4360156f
+    - 39b123b9b32d1e5d
+    - 3c3b160410ac0503
+    - 65979f309550e78a
+    - 76c923bb00487e94
+    - a92bbb1930036ab4
+    - bb57d705b379cb86
+    - cd2c4af932e45cd1
+    - d051a7e18259b7a7
+    - f3bc9725e5db29da
+  zh:
+    - 27e035839c40011e
+    - 45de2e82d3071f48
+    - 4afd6ce66d8349a2
+    - 4b762ff97408d274
+    - 6ca3449e1e5c94f2
+    - 708acfc79e4c3d64
+    - 7a16867f43d0e32e
+    - 8f737282d6169ed6
+    - ca6fa848730e72a7
+    - f2c51f918f031dcb
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/alternatives-considered:
-  en: 8a8c19229647c760
-  zh: 2de283fc2c815e65
+  en:
+    - 102389994bb20289
+    - 3577dbdaa1f53c69
+    - 6119e2aff3b6be5a
+    - 9125b8b6a5fda521
+    - a91613bdd6c5e27e
+    - b434e1a2229ee1d2
+    - b56ae0b43b6e3e88
+  zh:
+    - 07f3a8e6e89e7cf1
+    - 33ca39aee59b9d91
+    - 54938e6ae3c446a5
+    - 7fa424dfb2892d26
+    - 86aa77f68cc3658a
+    - b01e6bdda83e3123
+    - e33fa6c53a0b8f12
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/verification:
-  en: e8143b93c93b4dc2
-  zh: a90105eb5823a2ff
+  en:
+    - 0ba0285b527d903a
+    - 1d4372648c2ce90f
+    - 27374eba01563b4d
+    - 2b07fa794822cd0c
+    - 305033ddb17ecd46
+    - 38f5837728815de5
+    - 46fe1283c41fae82
+    - 80937328f4f7b240
+    - 949b45cdf6d54a91
+    - 9fb7c556bdf0d694
+    - a3f6d3bf6bc007a1
+    - b1ab10fd3171a67b
+    - b3e8746be40d49d6
+    - c405f711a0530f10
+    - c8bd2762caded113
+    - cd9fb39e7d87fbee
+    - d796dad59fbbbf14
+    - daf7b1af0cfef529
+    - e8a724b14fea964d
+    - f3f3608681c687b5
+  zh:
+    - 048f9adcf1c447d0
+    - 22f4c7f0f3df627d
+    - 40ac370191f8bca4
+    - 44e125e3b12c8389
+    - 4928bc82d48dc2bb
+    - 4add19179a27a027
+    - 4f5e4d635674d995
+    - 568596a37f8b3774
+    - 586f91b4278d4bc7
+    - 5ca4730196d89118
+    - 716f4647e7224f65
+    - 8775beab4381ed74
+    - b0d4298ee62bec4f
+    - d5f3740921baaaec
+    - d9b2e45a5a2930fe
+    - dca78f84dc390e34
+    - e19334974d3bad79
+    - eb39996767b34d7f
+    - f301a8aa6e9d8c69
+    - f88454c968d631e0
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/consequences:
-  en: 8faa05de777dea21
-  zh: 2f0b1ff65bdba75b
+  en:
+    - 03a2c23673e563cc
+    - 1bd330016fbcdb4c
+    - 57abb1a148a6d63a
+    - 61480b9e944618fb
+    - 6d5dbf4b0a44cb6f
+    - 89452c3c3f042e75
+    - 9a5399b0424cfc70
+  zh:
+    - 016c91a6be4072b1
+    - 0b92c410c83a4a47
+    - 5ae387cd46f6599f
+    - 6aecbe70bf1f8101
+    - 702e55578f728654
+    - b8c938981bfdbf13
+    - da21958923fcd760
 /agent-note-on-demand-watching-and-automatic-refresh-for-sidebar-previews-and-file-trees/relationship-to-existing-agent-notes:
-  en: b397ea36155793e9
-  zh: bfe74e82b0256cfa
+  en:
+    - 25d6545034998092
+    - 39c7a7e30070e9ef
+    - 5f45c4d380acd49f
+    - 8365b6392ff87409
+    - b847b5f3fc8c8a12
+    - bb8f365c25db8474
+    - c5db8d0117e3c2c2
+  zh:
+    - 0b0dcaad6a900767
+    - 48e47c72e3891224
+    - 669650d123507b4a
+    - a70aa9a471045cf5
+    - a8de76dfe32234a6
+    - f043ca87d4dd4598
+    - f77ca3ee776dfae1

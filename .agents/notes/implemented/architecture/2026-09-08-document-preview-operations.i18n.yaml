@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-09-08-document-preview-operations.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-08-document-preview-operations.md
 /agent-note-document-preview-and-file-addresses:
-  en: fffa621b7586f221
-  zh: d9c7e9bea55fc11f
+  en:
+    - 74117942e4b928cc
+    - c5e98e3240f16d7c
+    - e2f13a4d4c968521
+  zh:
+    - c5e98e3240f16d7c
+    - e0661b37b7db5aa9
+    - faca4c8c8c3f32dc
 /agent-note-document-preview-and-file-addresses/problem:
-  en: a35075e6babe3f7a
-  zh: 3a64ac57761e1009
+  en:
+    - 70a969dce3283824
+    - 74cd9a2b44d075c3
+  zh:
+    - 18c61bf840a6518a
+    - 703d437144b0159b
 /agent-note-document-preview-and-file-addresses/decision:
-  en: 75b40970e401f2e3
-  zh: 970b2cc044ea17f4
+  en:
+    - 0b7f08ed803630cf
+    - 1e79707e48ecb2bc
+    - 1f25e2be8e8eedab
+    - 3a48638d857b50fb
+    - 4aa5e6e92f2f5107
+    - 62e1fc9ed52949a3
+    - a15c7c13f167e5ac
+  zh:
+    - 148f30e09ce4dadf
+    - 186ef14cd9dde9b6
+    - 58a7dc83bd4e065e
+    - 63bcc2ef60c2f344
+    - 7ca82ce3c7e854c1
+    - da9ba2836d72e27f
+    - db67549cde528dd8
 /agent-note-document-preview-and-file-addresses/alternatives-considered:
-  en: 8e9616e954df488c
-  zh: 10801341ec53bbe8
+  en:
+    - 07fc8b13376b8295
+    - 3d4901c60a89a673
+    - 5417a5ae6ee58e28
+    - 6119e2aff3b6be5a
+    - 6698b89622532d15
+    - 835520500b8ad6bd
+    - a50ec6e5c403f2b4
+    - dcea455dc2861f12
+    - f17c417ca0119ccd
+  zh:
+    - 3605761fce6ae9c7
+    - 4237c596c10e1ee9
+    - 4ba2c75e4dff3623
+    - 6ed25d2215a72587
+    - 75a42fcbc0f66388
+    - 95e49905e116b251
+    - 9ec651794ee454a6
+    - a53804442d48905a
+    - d7d1a4f7429be3a9
 /agent-note-document-preview-and-file-addresses/consequences:
-  en: cc810ba19e203ead
-  zh: 9421857a5eb2abe2
+  en:
+    - 151a80c0df97e100
+    - 89452c3c3f042e75
+  zh:
+    - 49bebc3ac46e9228
+    - 5ae387cd46f6599f

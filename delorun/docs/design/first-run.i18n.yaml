@@ -1,31 +1,120 @@
 # Bilingual-pair consistency record for first-run.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/first-run.md
 /:
-  en: 254ed33d9dd40a4e
-  zh: 6b5560819847283f
+  en:
+    - 254ed33d9dd40a4e
+  zh:
+    - 6b5560819847283f
 /the-first-run:
-  en: 3aaf5d0856fb6706
-  zh: de79a71c043f03d9
+  en:
+    - 4f0e9237e21cfa5d
+    - 918367ba6c07e371
+  zh:
+    - 00d99d7eb1659e1a
+    - 706f2b7a6c11201b
+    - f7d828cef22ad697
 /the-first-run/summary:
-  en: 883855050b33a22b
-  zh: c220f7af2e84b8bf
+  en:
+    - 30ac03ff33731529
+    - 87273923eb58f9ee
+  zh:
+    - ba405ea94d324896
+    - f240e14408fd11cc
 /the-first-run/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-first-run/what-exists-today:
-  en: 674d6c5c8f82a2aa
-  zh: 8ae27c1d57681ffe
+  en:
+    - 07774313f8f05562
+    - 16f40c39e48bd6ff
+    - 243552089dc98122
+    - 58d495c6f41538ed
+    - 6039d4d334f7d2a8
+    - 7b57217709a24223
+    - 842364e3a422cfd8
+    - a00eaa327838afa8
+    - a75da70a2e07aa52
+    - b1d68c2beeccf054
+  zh:
+    - 0f8187b6d2bf1dca
+    - 14de67903e757a05
+    - 15be2618bc3f333d
+    - 304e8b0778661c48
+    - 8de5780d1875e7e4
+    - 8f56284265a245b5
+    - 9442fdbe4637142c
+    - beaaf441368c8823
+    - c2c4aa4cbf5dc64d
+    - f0fa4ccf130e097b
+    - f8844ea962e9e9b9
 /the-first-run/the-rules:
-  en: 8319c4cf77b38752
-  zh: 2f557cc962bb1c22
+  en:
+    - 69ac054b668fcc66
+    - 6bc2acb709394c42
+    - 82e85e76db8af8fa
+    - a81361527a3c6c2f
+    - a8c39a97a5e758d8
+    - b2e7ac9af177c5d7
+    - dc2612c285fcfd85
+    - e1122de31ffc5c1f
+    - ea7697184031e6e1
+  zh:
+    - 29639973aa092753
+    - 471f8b02fa3eaf60
+    - 52b11d88c7cc7312
+    - 7203ff2cba2a917b
+    - 86bc19a2b281b143
+    - 910527171bb4e76f
+    - a26b17c8b888e470
+    - a629dc1565efab1f
+    - aec286d2df8ab679
+    - be9454bd35582018
 /the-first-run/what-this-does-not-protect-against:
-  en: 225e17823c50fdf5
-  zh: 36e017fc58bf6a29
+  en:
+    - 1c82c35f21ed791a
+    - 73516e223fdfba51
+    - f3c679bc4cb89067
+    - fa41dc17362ba3f9
+  zh:
+    - 82d2b49684162b7c
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - e4e725279cabef19
+    - f3c948bd6a5a58ad
 /the-first-run/denial-tests:
-  en: 2481dbe2bba19a9b
-  zh: 1de1e9d1596da47b
+  en:
+    - 5794a1246300a30b
+    - 679112299ae91aa8
+    - 92912f704bd2fc2f
+    - e7d0cd174091b3f7
+    - f708323a67db788c
+  zh:
+    - 4e1c1c2680cc6dda
+    - 5794a1246300a30b
+    - 679112299ae91aa8
+    - 92912f704bd2fc2f
+    - df958909200f82ec
+    - f2449771c9a7d335
 /the-first-run/implementation-status:
-  en: 79e149b3e03bdd4d
-  zh: 82f61c94a12d97dd
+  en:
+    - 2472fd6b979684d5
+    - 54e498472573b980
+  zh:
+    - 0ee26dce21aa9a52
+    - 7813643db7b64b19

@@ -1,40 +1,181 @@
 # Bilingual-pair consistency record for update-timings.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/performance/update-timings.md
 /:
-  en: f5e288d46b4c86dc
-  zh: 25067ad8f769d670
+  en:
+    - f5e288d46b4c86dc
+  zh:
+    - 25067ad8f769d670
 /update-timings:
-  en: 643608cda93f31b6
-  zh: 157c15ba2aefd143
+  en:
+    - 1728361c52084e34
+    - a77b51119ac5101e
+  zh:
+    - 00d99d7eb1659e1a
+    - 1325ca987295c8a4
+    - 89ce5434f37f3c1a
 /update-timings/summary:
-  en: ee43402fd722d8da
-  zh: c6b33e25ec7d1e44
+  en:
+    - 30ac03ff33731529
+    - 689e95475bbbe708
+  zh:
+    - 9780ae0a945f676c
+    - f240e14408fd11cc
 /update-timings/contents:
-  en: cb9c511a000d6ec6
-  zh: fa022895b6680054
+  en:
+    - 1929940a0076ba35
+    - 57370ff3485ea2a6
+    - 624e5c6774ba967b
+    - 7ff0949b5c4479ce
+    - 839b4d04a2b2a3ab
+    - 8e577d16985229ac
+    - dcfdc9fe54fdcb3a
+    - fc5a713bdad6cee3
+  zh:
+    - 1bfcf2bdd763fe41
+    - aba43d7926c75ec0
+    - bfd2d8ea8b50b079
+    - bfe8f6f57decc781
+    - c081cd8f2d42c984
+    - e41ca0754cb9866f
+    - e6ca96c094678866
+    - e7ed18deb4d03ba4
+    - f7bc760b0962b1f2
 /update-timings/scenarios:
-  en: a362e5ab3b1ca134
-  zh: b0947d0f2e734222
+  en:
+    - 0984db49f1651a40
+    - 5747aef53589988e
+    - 67bd4bf3b298c504
+    - 688e1e634abf46bb
+    - 79b3403114697bb4
+    - 7fc6d2a351ec99bf
+    - f7274fb9af7c6ccb
+    - ff578755545d360f
+  zh:
+    - 3bcd3ab2458189c5
+    - 441fb0e7a6728d29
+    - 5faffb9fbc21cc5a
+    - 6078ad5121cca98b
+    - 945c97740ecd6dc2
+    - a8d23a276fb47644
+    - ae7697ae194b12c3
+    - b2b45e1d6c570979
+    - ba4f008fcb80f609
 /update-timings/how-the-steps-are-timed:
-  en: 06901f3a73899728
-  zh: 3b1efabbbd058d92
+  en:
+    - a990da1a7945a5cb
+    - b03accea53da8849
+    - b22957d76c64cd29
+  zh:
+    - 504f8b05e0f31d54
+    - a48b1220a023cef5
+    - e58427999932af1d
+    - ef34f9160f038642
 /update-timings/running-the-suite:
-  en: e47ecee0c34bcab1
-  zh: 59ce7965512e9625
+  en:
+    - 2a39ed02acd727fa
+    - ad64a5fc06c91555
+  zh:
+    - a35d47164badf4ce
+    - d0093394d27c6f53
+    - e8579bc2fb6f6e94
 /update-timings/start-checks-and-parallel-unpacking:
-  en: 6bc21866e4af0c11
-  zh: 3bf2d1a251cc94fc
+  en:
+    - 21f4771973e2a2c5
+    - 38d729d1588393ac
+    - 46232110b8c4bf4f
+    - 67366bd58fe3cdae
+    - a6f7862246566750
+    - b5fc811763a7c4dc
+    - d7576ce0617e4f1b
+    - d8977c56ea27903e
+    - e1e037af08d657ee
+    - fe9776f2801361d1
+  zh:
+    - 0a55108c6c3db6d3
+    - 21f4771973e2a2c5
+    - 38d729d1588393ac
+    - 46232110b8c4bf4f
+    - 51cf18c53763d0b7
+    - 5fdd78fa0b99eac2
+    - 6f0dd1af89af5513
+    - 7cee693750bf0a43
+    - 9562d9beb3ef3302
+    - a9e2d3703af906a4
+    - bd8f2e90e4c22eab
 /update-timings/record-of-2026-11-11:
-  en: f4c3d6ac79c1f913
-  zh: c307f611aa44f0f8
+  en:
+    - 13702645d5c2df88
+    - 1763e8ff2abb83eb
+    - 2ac4e9efbc4cef06
+    - 3ea564912bdfadd3
+    - 4758dacadfab9d97
+    - 5384b2bd3a4aadce
+    - 5cf45847943f5cda
+    - 618e962ba8589bb7
+    - 63f8fb80df62d62b
+    - 67a89c5266922007
+    - 740a39f71565d981
+    - 76366c822fa8a881
+    - 77d916e79eb2b250
+    - 8938600dc7af9d75
+    - 9abfc7fe8165e6d6
+    - 9de109c734009f79
+    - b45de6eca8a1664e
+    - c88fe80b98f8a606
+    - ed811ab286e92c97
+    - fa2a6e8bbae7b2e9
+  zh:
+    - 0ed3012a827b500d
+    - 13702645d5c2df88
+    - 227fc68b0ccc07e4
+    - 2ac4e9efbc4cef06
+    - 42bc5852b43c3786
+    - 48f0a742fdbfec5f
+    - 5cf45847943f5cda
+    - 618e962ba8589bb7
+    - 73965e33b5cef623
+    - 740a39f71565d981
+    - 76366c822fa8a881
+    - 77d916e79eb2b250
+    - 98e63a133a16c35c
+    - 9f698bd39d704218
+    - a9c88b00a54fd433
+    - c23415ef9dfd31d3
+    - c4e5a489a1399557
+    - d974e424e483d2ff
+    - e174e36e4c9f07d8
+    - ecaf4fcadfa26307
 /update-timings/record-of-2026-11-11/what-failed-or-surprised:
-  en: 5fc15ba82e670d18
-  zh: 32806dc27e7e1505
+  en:
+    - 195d6b53f505928a
+    - 943bcfe3a504b550
+    - e5b67ab9676cfe30
+    - fc297dc4b24174eb
+  zh:
+    - 00187cce1f673a88
+    - 2318025523bd6645
+    - a421d62a908b2dab
+    - d126d679da90d2b1
+    - d1c0e7dcee4c3fd4
 /update-timings/record-of-2026-11-10:
-  en: e89533e33dc335bd
-  zh: 4f5a3ef321f687a7
+  en:
+    - 026ec03521029b64
+    - 48e550abc82fb1d7
+  zh:
+    - 1f73aeb9b5a7d993
+    - 6dfd6694167d4991
+    - 7141744fc5789ce1
 /update-timings/the-slowest-steps:
-  en: cc722fffe4b00e4e
-  zh: 1d7f0ffd6ea5238b
+  en:
+    - 5ba17337c9e2602e
+    - 913022cdb228b2eb
+    - ea93569d11957a12
+    - fbb32f28e8786e3c
+  zh:
+    - 0345ca7c9d787e21
+    - 398417627b9f9190
+    - 4c8e0890b478a981
+    - e2c76bf022d28305

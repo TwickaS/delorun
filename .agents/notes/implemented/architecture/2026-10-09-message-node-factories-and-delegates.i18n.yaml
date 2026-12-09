@@ -1,22 +1,87 @@
 # Bilingual-pair consistency record for 2026-10-09-message-node-factories-and-delegates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-message-node-factories-and-delegates.md
 /agent-note-domain-image-slots-and-a-shared-gallery-factory:
-  en: bce6358fb4211261
-  zh: bfebd3bbdb1affb1
+  en:
+    - bc53293b95b17560
+    - c5e98e3240f16d7c
+    - df28841f9d79ef2d
+  zh:
+    - 2dd290b5b887298b
+    - a58b18419753c5ec
+    - c5e98e3240f16d7c
 /agent-note-domain-image-slots-and-a-shared-gallery-factory/problem:
-  en: ec6ffd7f737a1f56
-  zh: 5e368f87ce52e28c
+  en:
+    - 70a969dce3283824
+    - a21f4b5cb8e4d7f4
+  zh:
+    - 18c61bf840a6518a
+    - ae2319d7c66cb5b6
 /agent-note-domain-image-slots-and-a-shared-gallery-factory/decision:
-  en: b807777fd48560eb
-  zh: e7b1625bd4448ce1
+  en:
+    - 02a85db0002ba02d
+    - 06bbef08c01a8357
+    - 2761f9a1aa4e0166
+    - 5c127853b6024317
+    - 9c961e70a1d34c9f
+    - a15c7c13f167e5ac
+    - a24d49d0e9c247b2
+    - bcd0db7cd912e881
+    - c639608c8fda02e1
+    - c69af623e0048aa2
+    - d05fd90e51097a00
+    - d4835e8b839b6fdf
+    - d7341979cfdf84a1
+    - f234821d42a98b96
+  zh:
+    - 5047e6ab49c40a61
+    - 54a56f4f0c367d45
+    - 63bcc2ef60c2f344
+    - 7a4e8c738a8ab7f9
+    - 7e06dd695f1fcb31
+    - 7f0862115691eda8
+    - 8db13a3da6c60a1e
+    - 9a1d1fdd8f6c3bec
+    - 9e4419b379419e4d
+    - a5b73b90d5a7eaeb
+    - a754c510a566da40
+    - bb0f3c540bb77c58
+    - ce133586bff7a266
+    - cec2a1e316a4d9e6
 /agent-note-domain-image-slots-and-a-shared-gallery-factory/alternatives-considered:
-  en: db14fd6d0e2ce78b
-  zh: c29a19cde692a1dd
+  en:
+    - 49d54b3b412f691c
+    - 5abde596b218793b
+    - 6119e2aff3b6be5a
+    - 9362fbcdddf33fac
+  zh:
+    - 1fb7f9c273d59de5
+    - 4237c596c10e1ee9
+    - 6e594fb4be9f351b
+    - c1dc7b4415987f24
 /agent-note-domain-image-slots-and-a-shared-gallery-factory/verification:
-  en: d82e036edb981e7c
-  zh: 5a05e9a2e6489d21
+  en:
+    - 1f6ab074079a4111
+    - 5b0b93eff719fedd
+    - 80937328f4f7b240
+    - 8160085a1893d8ce
+    - a5ed1e9087858a46
+    - aa2e955cb4aedb9a
+    - dd90a7443125180c
+  zh:
+    - 27d91daeb3a519af
+    - 2ab2f4d3c98c2702
+    - 38ddbebf91856e0a
+    - dbda21197e540bc1
+    - f88454c968d631e0
+    - f9f61cc1546f35c4
+    - fa1ef72c0d925963
 /agent-note-domain-image-slots-and-a-shared-gallery-factory/consequences:
-  en: ac387ffb5a316920
-  zh: ab584aaafe554278
+  en:
+    - 41fad5dfd2d0eb83
+    - 89452c3c3f042e75
+  zh:
+    - 17454e0fe9df624d
+    - 5ae387cd46f6599f

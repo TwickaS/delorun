@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-09-17-native-v4-read-validation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-native-v4-read-validation.md
 /agent-note-mandatory-native-v4-relationship-validation:
-  en: 67bc5b987df97d21
-  zh: 173eb273e11a24a9
+  en:
+    - 7e4392a8a02b8ce0
+    - c5e98e3240f16d7c
+    - e0839a8e70494e04
+  zh:
+    - 8122022df270f9de
+    - b40ddd81e247e319
+    - c5e98e3240f16d7c
 /agent-note-mandatory-native-v4-relationship-validation/problem:
-  en: cfb527c1c2ca661a
-  zh: b61a906330cdaf97
+  en:
+    - 055e1b7f501a4876
+    - 655c734ccc299507
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 942e96f17d7d6fe3
+    - a2580e2abbfd8f24
 /agent-note-mandatory-native-v4-relationship-validation/decision:
-  en: 534efaae5eb9beb0
-  zh: ccb3734458248383
+  en:
+    - 36407881f3b20732
+    - 6199a188d660551e
+    - a15c7c13f167e5ac
+    - a657bd9468cfd5e8
+    - b352e3d238230ef8
+    - c821347f4b30d086
+  zh:
+    - 3eba1eaac6743813
+    - 7d84f03359c8ec77
+    - 8aa262a9a5350c57
+    - 90d7049dad67f5df
+    - a15c7c13f167e5ac
+    - c2bed25cd36487ef
 /agent-note-mandatory-native-v4-relationship-validation/alternatives-considered:
-  en: 96a37d9ba0252630
-  zh: fdf2d085805f0010
+  en:
+    - 6119e2aff3b6be5a
+    - 6d4f8d98198e12bb
+  zh:
+    - 6119e2aff3b6be5a
+    - 78523c7f4b078373
 /agent-note-mandatory-native-v4-relationship-validation/consequences:
-  en: b76aaca1c35dcc6c
-  zh: b933c2518c64c60c
+  en:
+    - 26c33a8049ee3782
+    - 89452c3c3f042e75
+  zh:
+    - 75d83195363d8654
+    - 89452c3c3f042e75

@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for session-title.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/session-title.md
 /session-titles:
-  en: 40ede027d4f62b35
-  zh: 0efd7cb0710a0ed9
+  en:
+    - 29d72617786d6219
+    - 642a971d2a303d6c
+    - 84bda6a66b72f195
+    - dea5bbab65c4dd43
+  zh:
+    - 621b54433d8ac431
+    - bcdcf9bc67c287f9
+    - def29d0eb5ffe1fe
+    - f1faaf50851f3cdf
 /session-titles/durable-title-state:
-  en: c6be2d86647daa6f
-  zh: fb259d9fb4738f39
+  en:
+    - 2733c7cfbfa27f74
+    - a4e60af0b39959c4
+  zh:
+    - 0076d8ba3d1be41a
+    - 2a3ef6fcd4c0cbc9
 /session-titles/auxiliary-request-record:
-  en: e5d5045ddfa7e771
-  zh: 8c989ef59853cce4
+  en:
+    - 41b4e3ab265a81eb
+    - ee70a6ba13e96e9e
+  zh:
+    - 05030cdbc5018aee
+    - 3ad852b927ecb6a9
 /session-titles/provider-input-and-output:
-  en: 28ee84e62db773f0
-  zh: 93beca6fbcd02c4e
+  en:
+    - 79ed7e9e2719b92b
+    - cc6e131083acc69e
+  zh:
+    - 01682a63800704f0
+    - f7cd36ccf25a9e2d

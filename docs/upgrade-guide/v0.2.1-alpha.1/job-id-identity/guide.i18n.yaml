@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/job-id-identity/guide.md
 /:
-  en: d6fdce6b58c67691
-  zh: a103e5028f5442d0
+  en:
+    - d6fdce6b58c67691
+  zh:
+    - a103e5028f5442d0
 /background-job-ids-identify-one-execution:
-  en: 9b06780be69e93f6
-  zh: c33945fd584c6a23
+  en:
+    - 7d1fcc7fc48f0400
+    - a7ed25b9ef556021
+  zh:
+    - 9a7f99e011323d46
+    - e76ae338357a5c58
 /background-job-ids-identify-one-execution/change:
-  en: 047ec9d0337bfc0b
-  zh: 1218472855e81189
+  en:
+    - 2da283da8bfd9eaf
+    - be809d868ba5e68a
+  zh:
+    - 2092fc31bdc14f7c
+    - 4468ce59b58ab46c
 /background-job-ids-identify-one-execution/migration:
-  en: 08921c9c25218c83
-  zh: 7ff1d3ac63ae40ef
+  en:
+    - 7615242908fc107c
+    - 8e2c1fc7721a60ab
+    - 9e69fe4240b069d4
+    - a7b3aa35ccacc6d9
+  zh:
+    - 48fb24c6d659cec9
+    - 6c046f067467e781
+    - 9c13ea73d08300e4
+    - c6fbf42bff543a35

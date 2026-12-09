@@ -1,52 +1,203 @@
 # Bilingual-pair consistency record for 2026-09-09-profile-resolution-generations.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-profile-resolution-generations.md
 /agent-note-add-immutable-profile-resolution-generations:
-  en: 6a4338564c01ad91
-  zh: 241248cff9bd4cfc
+  en:
+    - a66de7a3a07d6101
+    - c5e98e3240f16d7c
+    - e6a381186052d332
+  zh:
+    - b7e641a8eb9269ac
+    - c5e98e3240f16d7c
+    - d6d9028c726770e0
 /agent-note-add-immutable-profile-resolution-generations/problem:
-  en: 907a40c722a6faff
-  zh: a471d7034d8c231f
+  en:
+    - 70a969dce3283824
+    - 9a617222824daa31
+    - c343432903061e58
+  zh:
+    - 70a969dce3283824
+    - e4afa7f181584f81
+    - f723dd8aee8a49a3
 /agent-note-add-immutable-profile-resolution-generations/decision:
-  en: a3022a87337058c5
-  zh: 1d53a08a25ed6eb3
+  en:
+    - a15c7c13f167e5ac
+    - d230388a35ac6d01
+  zh:
+    - a15c7c13f167e5ac
+    - c36f3b04c91a1d10
 /agent-note-add-immutable-profile-resolution-generations/decision/one-selection-algorithm:
-  en: eae0faee66f97e5e
-  zh: 6d400543869aa7b3
+  en:
+    - 3b2e4e1c76fa2f9a
+    - 3fdbdf9301cd2a2c
+    - 97a38776059252d1
+    - b462d446be8fec9c
+    - ca4a7db3e141a149
+    - cefc80643071123d
+  zh:
+    - 1c5dccd4dbd6c10c
+    - 3da668ef86a1b136
+    - 6e2b4b36a236f7ec
+    - 9a89e3576c0276e3
+    - b68c24d587642a49
+    - db9b0beef7d6d0b9
 /agent-note-add-immutable-profile-resolution-generations/decision/ordinary-and-linked-package-examples:
-  en: f77ef79e2499a0dc
-  zh: 4bc28292763a1075
+  en:
+    - 18abf7f0ab52950f
+    - 370a52526eb031bd
+    - 5fb9673fdc77f27d
+    - 8bed7429290090e4
+    - 9311bf910d681254
+    - cb47beddc5611dc5
+    - d82ccfa1a9ad6c9f
+    - e7d0dd47594ba18f
+  zh:
+    - 16eab6f044ca3eed
+    - 425655ff58b99e1c
+    - 6064421b8029318b
+    - 769535087f32a9e5
+    - 805e104e22470fda
+    - 9bb14a4f10130ebe
+    - acaa4213096021b8
+    - e910078be354d34f
 /agent-note-add-immutable-profile-resolution-generations/decision/source-and-built-module-identity:
-  en: 53a9e92698ce9a5d
-  zh: 6124d446e8d4a532
+  en:
+    - 0c79854868935821
+    - 0ef8ea75444953e7
+    - 73357e0e90d1d4d5
+    - 900b3f528fbfceae
+    - dc65aba575441866
+  zh:
+    - 0c79854868935821
+    - 169955041072b68e
+    - 2ad580c72901adb4
+    - 65314e645a97c963
+    - f8132ad0d5658f40
 /agent-note-add-immutable-profile-resolution-generations/decision/immutable-generations:
-  en: e10b224e0e68b701
-  zh: d43fbdf37e6bfc54
+  en:
+    - 10095486c5e44e94
+    - 2c0bc7fb3f30618c
+    - 354fb4b6b60d6c82
+    - ca87f77b375e39e8
+    - d6e6246bd695a7de
+    - eb6a4ed40708bf53
+  zh:
+    - 0157f57371e0c590
+    - 1fe8248eac3616ec
+    - 41c825c822d6ef6f
+    - 69f42e688a0c78f7
+    - 87b810ee19944b31
+    - a082d0f52592bf65
 /agent-note-add-immutable-profile-resolution-generations/decision/shared-esm-and-commonjs-rule:
-  en: 0e0575a04a081b52
-  zh: 94c74334939e6d13
+  en:
+    - 82a30bc8092266c4
+    - 9d4bc0a6e257cb04
+    - d4a23163259e0614
+    - daa37571472a7e65
+    - dbe459b4b251e7cb
+  zh:
+    - 553c9c17e0841cc8
+    - 55c6bbc0b7303cee
+    - 6cbd45761a3d3256
+    - a0339cef507889ed
+    - e5c74f9ccf886681
 /agent-note-add-immutable-profile-resolution-generations/decision/active-plugin-list-and-package-metadata:
-  en: 031404dd5b36d408
-  zh: de21e819edffbcf7
+  en:
+    - 12f055c7b4c45516
+    - 16b1284f5da593e3
+    - 8b91964eb3d491d5
+    - 9417384150e27a2a
+    - f80774f4e6871f0b
+  zh:
+    - 2ad9e8b2457884b9
+    - 9081856fef4dc73d
+    - ad1a5ad047437a53
+    - b566c24240d3fb2e
+    - d4fca8779a6c865f
 /agent-note-add-immutable-profile-resolution-generations/decision/workers-and-generation-updates:
-  en: 99308bd758859e02
-  zh: 35f1e7719fe80d2e
+  en:
+    - 0902b4d418a524ba
+    - ec4442d10913d5d5
+    - f2e4f142b9374fad
+  zh:
+    - 5cc0b2cc24bd4d6a
+    - 63ed51126f537199
+    - c54aeb92d32d197c
 /agent-note-add-immutable-profile-resolution-generations/decision/additive-package-changes:
-  en: 39d27cff0d419259
-  zh: 6cbdc88a450614d0
+  en:
+    - 8787f0c70a627e4a
+    - 8edf75ee9f75221e
+    - a0a5023649e444aa
+  zh:
+    - 3dc1a7c7efafa168
+    - 76b1122178bea82f
+    - 8d9658196a06d625
 /agent-note-add-immutable-profile-resolution-generations/decision/filesystem-and-runtime-carriers:
-  en: b0607713102a093d
-  zh: 2de9c33bfaa0e3e2
+  en:
+    - 0b6d6999a3da6668
+    - 6ccaf82c3f931743
+    - d5eacd98de970ebc
+  zh:
+    - 727ed7ef3d37743d
+    - 776ad3544a8c40f4
+    - e670e1898e88d4bd
 /agent-note-add-immutable-profile-resolution-generations/decision/performance-and-verification:
-  en: bf7bd2f8371f54f3
-  zh: 426c3b33af8874b8
+  en:
+    - 2814c22de927d372
+    - 9fa891972b92ece9
+    - a4bff64a90e12df6
+    - eb3aa2fcd351480a
+  zh:
+    - 02de275d792e795e
+    - 40398550de5069cf
+    - a04ddc3a13549468
+    - cf7603ba13afbcf2
 /agent-note-add-immutable-profile-resolution-generations/alternatives-considered:
-  en: 2426173c58a17a48
-  zh: 0423b3700273accd
+  en:
+    - 1ed694048c160bce
+    - 37333f25417679a9
+    - 5749f349e5e3cc3a
+    - 6119e2aff3b6be5a
+    - 8fd08bb2dc581e90
+    - 9e9d36839ff5e603
+    - dd162adfd5977b00
+    - fafe799ab759c26b
+  zh:
+    - 167189411c40c6e6
+    - 5978cd3fb7cf621d
+    - 5b301b772adc2f34
+    - 6119e2aff3b6be5a
+    - 664cfe42fb7037c4
+    - b2e31c53202da3c0
+    - b8000a160be7d2ed
+    - bc52f679fa552e39
 /agent-note-add-immutable-profile-resolution-generations/verification:
-  en: 74cb43ea2ccdb334
-  zh: b966bbed43a83c82
+  en:
+    - 0c27097230fd397a
+    - 14515097756d0019
+    - 4dfe8cfbcff19c2a
+    - 80937328f4f7b240
+    - 9f71ae0f038f891e
+    - ac82a3bb6c5ea468
+    - adde3354dbe66b48
+    - d781e448e8c1b97d
+    - dcea40f26c8e66bb
+  zh:
+    - 0f026f9b146b5aa7
+    - 170c9a4dae7781c3
+    - 1a3f8f4a4d41db77
+    - 3a3ce8086e8eb109
+    - 50723666b2d8400d
+    - 80937328f4f7b240
+    - a8338a1d6ded2cd0
+    - cc2a4245795e30e2
+    - d00643883553e297
 /agent-note-add-immutable-profile-resolution-generations/consequences:
-  en: 457a7d1e82b45fe0
-  zh: 800036e083a7674c
+  en:
+    - 77440f275e0ea05b
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - e6f0932ea5a77d9e

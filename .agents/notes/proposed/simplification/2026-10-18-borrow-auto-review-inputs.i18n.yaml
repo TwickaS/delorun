@@ -1,22 +1,49 @@
 # Bilingual-pair consistency record for 2026-10-18-borrow-auto-review-inputs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-10-18-borrow-auto-review-inputs.md
 /agent-note-borrow-auto-review-inputs-until-serialization:
-  en: 7935a9077525c95c
-  zh: f54640700003b6a3
+  en:
+    - 7bce9a68b1277b04
+    - d001f808546d787c
+    - f3fc11d72f858476
+  zh:
+    - 37b76422ad4fdab6
+    - f20e5a72e813a6d9
+    - f3fc11d72f858476
 /agent-note-borrow-auto-review-inputs-until-serialization/problem:
-  en: ae55e01074cf34e0
-  zh: c9778fdb8fb157e3
+  en:
+    - 2a00b33ceb61c913
+    - 70a969dce3283824
+  zh:
+    - 26e3188fd01bf283
+    - 70a969dce3283824
 /agent-note-borrow-auto-review-inputs-until-serialization/proposal:
-  en: 67b001f13952f165
-  zh: 09f849fad8817aad
+  en:
+    - 1226cb0fac2e3542
+    - 986dd8097aac4d3d
+  zh:
+    - 597958d0082e3a9c
+    - 986dd8097aac4d3d
 /agent-note-borrow-auto-review-inputs-until-serialization/alternatives-considered:
-  en: 86495afdbc23ebe1
-  zh: d5c237aea3f14eed
+  en:
+    - 01f59e8bea326148
+    - 6119e2aff3b6be5a
+  zh:
+    - 1c9fccea733b5930
+    - 6119e2aff3b6be5a
 /agent-note-borrow-auto-review-inputs-until-serialization/acceptance-criteria:
-  en: b193bda5eb966372
-  zh: e493c784adec4f05
+  en:
+    - 26911898ffeba8be
+    - ffd2f8a847e64535
+  zh:
+    - 26911898ffeba8be
+    - 30de844b386441cd
 /agent-note-borrow-auto-review-inputs-until-serialization/risks:
-  en: df5aebcbd42a13df
-  zh: 5945aa631bd4e07f
+  en:
+    - 1fae90643e8d2fe5
+    - e2005c43a14f3062
+  zh:
+    - 169c4ecc05a34657
+    - 1fae90643e8d2fe5

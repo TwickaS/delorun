@@ -1,25 +1,70 @@
 # Bilingual-pair consistency record for 2026-09-15-client-session-blank-reconciliation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-15-client-session-blank-reconciliation.md
 /agent-note-keep-accepted-session-presentation-across-list-refreshes:
-  en: cb6cc54ba8dbdb04
-  zh: 49155298ed676aa9
+  en:
+    - b4de1c3cf6cd5296
+    - c5e98e3240f16d7c
+    - cc7e7c1576fba006
+  zh:
+    - 0c95b54e4db07feb
+    - c5e98e3240f16d7c
+    - cc072f972bc2cef5
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/problem:
-  en: 43f5cb3e859ff15c
-  zh: 6aaf24dbd90601ba
+  en:
+    - 40e11baafe9fe4d1
+    - 70a969dce3283824
+  zh:
+    - 0aa06613e1fa713f
+    - 18c61bf840a6518a
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/decision:
-  en: a96b274615d2b533
-  zh: 1610d9bc4bddd29f
+  en:
+    - 7d9a58e1b8e2a30d
+    - 989b0a600f1b38e3
+    - a15c7c13f167e5ac
+    - ab07abb836ec534f
+    - f00c1adedb9b1ef2
+  zh:
+    - 4019ddb42f356f6e
+    - 5737bc49ba203e9b
+    - 57b371748128eda2
+    - 63bcc2ef60c2f344
+    - dbc70d47045fb6d3
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/alternatives-considered:
-  en: c1d81465f7ae6906
-  zh: 668641e19a3e5088
+  en:
+    - 1348c7d2372db731
+    - 6119e2aff3b6be5a
+    - 70ed12bf24e645a9
+    - 800f076888a3f170
+  zh:
+    - 30d157e7e071c4d9
+    - 4237c596c10e1ee9
+    - 5bee5b61f68d42c4
+    - af9ac305b8f5d5ea
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/consequences:
-  en: 488d87360f50c682
-  zh: 68408e517189ac93
+  en:
+    - 07eddb2ae2b87e80
+    - 89452c3c3f042e75
+    - b3e7c5b0a6bbcae5
+    - b45c1b03ddf24a59
+  zh:
+    - 492b13ae804c107e
+    - 6827958abd33bbda
+    - 9bcad00a60c65303
+    - b9d2ebc73766f3ae
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/verification:
-  en: 4c16904319ae2745
-  zh: 06bf9126b7f504ec
+  en:
+    - 0fd888e325f0dac5
+    - 80937328f4f7b240
+  zh:
+    - d1cb35bea5011c5e
+    - f88454c968d631e0
 /agent-note-keep-accepted-session-presentation-across-list-refreshes/related-decisions:
-  en: ac8ca7380845aa3f
-  zh: 12980beee33ad336
+  en:
+    - 0afc01eeff8e0140
+    - bcdf3e48ae058b07
+  zh:
+    - 21df4ece678fa73c
+    - 4a35d547cea7027e

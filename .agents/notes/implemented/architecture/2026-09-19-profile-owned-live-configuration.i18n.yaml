@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-19-profile-owned-live-configuration.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md
 /agent-note-keep-live-configuration-in-the-owning-profile:
-  en: 4331f70f04ab7bac
-  zh: 68dece695f6f43a8
+  en:
+    - c5e98e3240f16d7c
+    - d23a64e3330ca7ff
+    - f44fb0a0ed90b663
+  zh:
+    - 0008d5043e3d0606
+    - 5e82b7118ffb7d61
+    - c5e98e3240f16d7c
 /agent-note-keep-live-configuration-in-the-owning-profile/problem:
-  en: 2abacff687661d28
-  zh: 2d7ba3ae27dba888
+  en:
+    - 30cfaf60b29e3e86
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 404eb110f07e41ad
 /agent-note-keep-live-configuration-in-the-owning-profile/decision:
-  en: f9b1dd3d158457a9
-  zh: 06ca76fcbbc76cda
+  en:
+    - 23bc3c05b4ffca84
+    - 26447b2be51f559e
+    - 2f58eb151cc8cd7f
+    - a15c7c13f167e5ac
+    - be0c02063889d5c7
+  zh:
+    - 169383ad5d3227fb
+    - 5f772f649051cfcd
+    - 6f1eb467f23939ca
+    - de172e09e4fee590
+    - ff261e3705c47ff0
 /agent-note-keep-live-configuration-in-the-owning-profile/alternatives-considered:
-  en: 4089464ad1fb60bd
-  zh: 3168e9e4a205145d
+  en:
+    - 38b7a75330d25f58
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - bad20570e9bcddca
 /agent-note-keep-live-configuration-in-the-owning-profile/consequences:
-  en: 41bb170694c785d6
-  zh: 17419fdd6d937dce
+  en:
+    - 89452c3c3f042e75
+    - 9dd58711eeafc84a
+    - ef84cbc303226714
+  zh:
+    - 098a38bd8318ad32
+    - 9bcad00a60c65303
+    - b02c6b9c51c5c2a3

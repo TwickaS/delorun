@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-07-title-reasoning-effort.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-07-title-reasoning-effort.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-07-title-reasoning-effort:
-  en: 62238f237d762372
-  zh: 67c868935122faba
+  en:
+    - 169e93d522625c1b
+    - 20ccb9ebb4be5708
+  zh:
+    - 20ccb9ebb4be5708
+    - f3207f8df4c35405
 /2026-10-07-title-reasoning-effort/summary:
-  en: a23a870e04888548
-  zh: a794ea9022adf492
+  en:
+    - 30ac03ff33731529
+    - e0fc3c9faa4e22e5
+  zh:
+    - 33a18d117a81522c
+    - a166cd4942b3a912
 /2026-10-07-title-reasoning-effort/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-07-title-reasoning-effort/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-07-title-reasoning-effort/compatibility:
-  en: 2aef689aa3af8d1c
-  zh: dc468f9d2c98d70c
+  en:
+    - 399d5c0e8c45bf63
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+  zh:
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
+    - 832867aefcae1922
 /2026-10-07-title-reasoning-effort/verification:
-  en: 48ef9b977eaf074b
-  zh: b1183bda3a6a38be
+  en:
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+    - d743fde58a56778d
+  zh:
+    - 67ce200d49f5caaa
+    - d984a2ecd1196649
+    - f88454c968d631e0
 /2026-10-07-title-reasoning-effort/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

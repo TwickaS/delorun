@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/context-menu-services/guide.md
 /:
-  en: b0a44570cee3ac45
-  zh: f68438befed14c6e
+  en:
+    - b0a44570cee3ac45
+  zh:
+    - f68438befed14c6e
 /context-menu-services-in-custom-client-compositions:
-  en: b2018bf0250be579
-  zh: 1d8a243d09f4128f
+  en:
+    - 4f31a433c4b6e6be
+    - c9d63cd304a9fee9
+  zh:
+    - 7b43b1e847dbc959
+    - ddf237f81af7559c
 /context-menu-services-in-custom-client-compositions/change:
-  en: 3eaef415166d076f
-  zh: 4040390d2572fc47
+  en:
+    - 2da283da8bfd9eaf
+    - 7d0f5822a0fc42cb
+  zh:
+    - 335895a1655a6874
+    - 4468ce59b58ab46c
 /context-menu-services-in-custom-client-compositions/migration:
-  en: ebffe957534ac31b
-  zh: a33d2782f5ad0f5d
+  en:
+    - 2ce75f620ab2fa5f
+    - 3893e692df6b88d5
+    - 63d8eaea0362ab88
+    - a798f269cdad4283
+    - a7b3aa35ccacc6d9
+    - ab6829672217f0c6
+    - b6487691021472bf
+    - eae715ef09634685
+  zh:
+    - 46777738d92796c9
+    - 57cbc94d4e007514
+    - 6c046f067467e781
+    - 6e1953cdcca8e3ec
+    - a572d2e4f2c44687
+    - a6dbcd75043cff35
+    - a824a44d2742764c
+    - b9d1f36da52c4435

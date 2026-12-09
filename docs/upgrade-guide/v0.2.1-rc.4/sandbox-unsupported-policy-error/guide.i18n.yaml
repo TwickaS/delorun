@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.4/sandbox-unsupported-policy-error/guide.md
 /:
-  en: d7c1fc703991b92a
-  zh: f5cddebaa6b311a0
+  en:
+    - d7c1fc703991b92a
+  zh:
+    - f5cddebaa6b311a0
 /remove-sandboxunsupportedpolicyerror-imports:
-  en: fc8fa3704fa036ce
-  zh: e96b09c9882f760b
+  en:
+    - 4ca3fbfe4b31d1ab
+    - f9e954b4d8bcfc2d
+  zh:
+    - 054ca6a7b72ab927
+    - a473366e75bc3b5e
 /remove-sandboxunsupportedpolicyerror-imports/change:
-  en: 3ca1bb8d19b7781e
-  zh: 9f3800c847791344
+  en:
+    - 2da283da8bfd9eaf
+    - 80a133c0edd9aa67
+  zh:
+    - 4468ce59b58ab46c
+    - 57c938266262d63d
 /remove-sandboxunsupportedpolicyerror-imports/migration:
-  en: 29b8d3231a83e606
-  zh: 24416c92a4dc9b71
+  en:
+    - 0ab43d12102b3643
+    - 449ec2a112b5052b
+    - 93fb57d16a748b28
+    - a7b3aa35ccacc6d9
+  zh:
+    - 38be370cf9ca319c
+    - 6c046f067467e781
+    - 7780c6a1491fc178
+    - 830157815ed5c7e7

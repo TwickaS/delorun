@@ -1,16 +1,83 @@
 # Bilingual-pair consistency record for remote-and-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/remote-and-api.md
 /remote-and-api-rules:
-  en: 26fb6e92d16925b0
-  zh: 72d13c0481fc61e9
+  en:
+    - 3215f7b8e731cd42
+    - 9964f00163e11228
+    - ab19b86e1e258c46
+  zh:
+    - 66ed27f71abfd527
+    - 9b5d5b61f976ae4c
+    - f520bba61d16fa15
 /remote-and-api-rules/a-new-remote-capability-gets-its-own-service:
-  en: 5759a7b0f96ea4bc
-  zh: 62465fbe91a4d2af
+  en:
+    - 18828ed2a9723efc
+    - 1b597ae96223222d
+    - 2005921ebd34dea7
+    - 224e7e7765581f92
+    - 3e48e082cef341e5
+    - 466a1a495475d3b7
+    - 68cd145f64b1d6f3
+    - a0103863dc27dce5
+    - e63bb82bd8050cda
+  zh:
+    - 09a34eecf784cd44
+    - 58963b91796af1dd
+    - 5aeef829ea73e1d2
+    - 5fb2f5cb9aa4ec5f
+    - 60471263ec20a44d
+    - 66c4defca546e51f
+    - 6a9782aed4c03568
+    - 988874145b2d9237
+    - f234e78e5c796ffa
 /remote-and-api-rules/remote-marks-capability-methods:
-  en: 86422ee69c63f339
-  zh: 4a5e8d6f5d9a6ae3
+  en:
+    - 6003dd009530affc
+    - 6beb3f6d9b90a90d
+    - 7dc6f842c16e45f0
+    - a1f06cb3d9115029
+    - afc82e36d2538ca7
+    - c4ed025c539826e5
+    - d08df16a2257552f
+    - d17f47d1265c7982
+    - e57303fa6e0102a4
+    - ea94b14ffec4d699
+    - ec5ac1c0445293cf
+    - f43ea1158279a3b3
+  zh:
+    - 04ade86b5ce65bea
+    - 095caf8d44c673d8
+    - 474cde80f75acd6d
+    - 583823ddd7a019a9
+    - 5991b2bc10813e17
+    - 7405ccb09fd3ea8e
+    - 8a3f7e2400c82a33
+    - a12afaa603842b88
+    - c273e79e2d293bb4
+    - ce476b84096048c0
+    - eddf50a995abd7ea
+    - f46e569e5de30bb1
 /remote-and-api-rules/packages-api-carries-generic-orchestration-only:
-  en: b9991b7ffcbf9029
-  zh: bb7ef15064e922be
+  en:
+    - 055880138b89e1e4
+    - 267522081258f698
+    - 3c7641105ab2c47a
+    - 400b2dbb608bce1e
+    - 6fb1b7379edf22e4
+    - 8c2725fda6d9a941
+    - 8f1d51114a849b21
+    - 9a8c4b5527a4ab3b
+    - d6f05f960c147d0c
+  zh:
+    - 01b1faf992ee6157
+    - 062971b24f6515ec
+    - 2c4c204489610ca7
+    - 305c0a19ba1a3a6e
+    - 3b5a719e6708c379
+    - 4fc54be85bd28664
+    - b89d81f0d2e5f708
+    - c5bdd0d80526621c
+    - e1d7460bb54c4b1a

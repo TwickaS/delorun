@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for 2026-10-23-independent-session-forks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-23-independent-session-forks.md
 /agent-note-ordinary-forks-have-no-durable-creator-relationship:
-  en: 543a84d51e8aea24
-  zh: 24aeec7c3cdf5900
+  en:
+    - 79483dd8b4a4c027
+    - c5e98e3240f16d7c
+    - de9b234195e0d8b6
+  zh:
+    - 2072c4e85d05e8d7
+    - c485ddf3baf3d295
+    - c5e98e3240f16d7c
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/problem:
-  en: d2edaafdd83e5974
-  zh: 57ce9ad368c404c2
+  en:
+    - 5b63c8c350ad33fb
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 40b6706ddb4c9cef
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/decision:
-  en: aae0053e9dc3be9f
-  zh: bd37095fd5c43c3d
+  en:
+    - a15c7c13f167e5ac
+    - bf202075842d995d
+    - ee2a6076af76e856
+  zh:
+    - 09086cc8a5174b10
+    - 49923b363ce7f5d4
+    - 63bcc2ef60c2f344
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/compatibility:
-  en: 8393e8526f927134
-  zh: c957cbde9dc6712d
+  en:
+    - 4e8179e57482e4df
+    - a62116a988f15818
+    - de29874e1c74e1e6
+  zh:
+    - 5a0d9e852daf1f09
+    - 636cfadc338da035
+    - f08e0a45963e227b
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/alternatives-considered:
-  en: 748aa21283186e02
-  zh: 51d3b0207b250784
+  en:
+    - 3c5c9f07c1731910
+    - 6119e2aff3b6be5a
+    - cbabf7f6eb40439a
+    - df359c2d09759a2e
+  zh:
+    - 0565602fd5d190f8
+    - 4237c596c10e1ee9
+    - 79fe6d4a43968f11
+    - c6ba29a3ef593bd4
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/consequences:
-  en: adcb06ccf7503e55
-  zh: 30e02c6104eefe01
+  en:
+    - 1e4fcb7db8615f2b
+    - 66ee4f5208317b68
+    - 89452c3c3f042e75
+  zh:
+    - 131d79fd4800e5a1
+    - 40004eee2d7e718c
+    - 5ae387cd46f6599f

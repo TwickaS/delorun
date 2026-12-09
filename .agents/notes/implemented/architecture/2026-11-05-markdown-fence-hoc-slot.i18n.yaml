@@ -1,31 +1,154 @@
 # Bilingual-pair consistency record for 2026-11-05-markdown-fence-hoc-slot.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-markdown-fence-hoc-slot.md
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot:
-  en: 08e828c3c043e2c1
-  zh: badc07274d22c3d3
+  en:
+    - 4b84f92e4ec9a1b3
+    - c5e98e3240f16d7c
+    - ecaa2b33a8894198
+  zh:
+    - 5df2aea26fb25629
+    - c56aa18025c1b465
+    - c5e98e3240f16d7c
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/problem:
-  en: 47f1840013d9a25a
-  zh: daa30c8a43adb61d
+  en:
+    - 70a969dce3283824
+    - b45c9e6ee403db2e
+    - f97acb305ff76ab6
+  zh:
+    - 18c61bf840a6518a
+    - 39d4ef4173dd06ea
+    - 83fe633668e480df
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision:
-  en: a15c7c13f167e5ac
-  zh: ff261e3705c47ff0
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - ff261e3705c47ff0
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/developer-facing-api:
-  en: 03db9adf39724644
-  zh: 59350008e49737c3
+  en:
+    - 05fe00b7c9462732
+    - 38dd389cd8bf66e1
+    - 431ff800fc502f04
+    - 43e0cf4823adf71e
+    - 487d8b282ce586c9
+    - 4a623c3992dd0463
+    - 557012f284ef6dcf
+    - 7e5ee5a3bf5b49e4
+    - 9a33f85a38337b4f
+    - 9fca9aeec4b53cca
+    - a0a16679ca56901c
+    - cf8b5bc51b5a620c
+    - d8ff4b4d56fdfbfc
+    - db18cdf65497fd34
+    - e6b3e851e22f0060
+  zh:
+    - 03c3ae6715dedaca
+    - 089d26baecaa0f89
+    - 2fc565aa1eeb89d9
+    - 35a36a63754b4cfe
+    - 6967b3abc33d8e03
+    - 6e4452c99379a861
+    - 845d513c1746df17
+    - 8602726d8554da42
+    - 89d44ee6c319be63
+    - 9344d46a3275655b
+    - b0157395a8e14952
+    - e2b104725bea4977
+    - e6986c70565fad68
+    - eacd03160fac97f7
+    - eb32b1de32986d89
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/hoc-slots-with-dispatch-keys:
-  en: efd632de6cd9612b
-  zh: 996ebdce579fa62a
+  en:
+    - 054a4a9ae491e1d5
+    - 0551c741fe56329b
+    - 07cf02dc239d54e5
+    - 1271d723f61850a3
+    - 42e71c1c6e4eb171
+    - 51d2a9bbfdcdb208
+    - 6c5e95d88b9f88d9
+    - 9942ab35df3a2b30
+    - 9b0d9e7334da2dc8
+    - c195b43281bea508
+    - e293a67d54fcb8bc
+  zh:
+    - 0c799f45777362e1
+    - 1dd22bbf7f39c857
+    - 2d461c03a33024c0
+    - 3d852b0c3ee50f09
+    - 5cab472389892f92
+    - 6d5dcc05e6891322
+    - 789e9dc640d7de9a
+    - ba2801b575eaeab3
+    - c9504138f985c962
+    - dca1cfba325e863e
+    - ee8e740392087706
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/code-blocks:
-  en: 8ca893405e949ced
-  zh: d08790568180ec36
+  en:
+    - 1271d723f61850a3
+    - 3e25039fa81f3087
+    - 5a2d696f1b000aa0
+    - cffa06425ec4e012
+    - d268d593a75526af
+    - d77005827dad15ea
+  zh:
+    - 32ab3579f0e1d482
+    - 910d8026737598cb
+    - dc5f34a45c4407cc
+    - e36ad0c306c01f94
+    - e85b11bf6d5ca4fd
+    - ee8e740392087706
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/spacing:
-  en: 5a1f4e68a5eb8492
-  zh: cc50dc7d70fe6e3b
+  en:
+    - 09d5ff11477629d2
+    - 1243448931c17b68
+    - 806d44fc539078d3
+    - bd1cc3e1e92f9079
+    - c30e54dc322d024b
+    - c800b5bc033572ff
+    - e2986f2b927384a0
+    - f5de92b28c44cae9
+  zh:
+    - 156666cded36ddab
+    - 1f139c9f3b97163a
+    - 254dc4f6e27e0fcd
+    - 3b31e4d293a3d2de
+    - 3c812fc3b6d1a890
+    - 603f784d2d0aadc6
+    - d28c81d8643e737f
+    - d54986a7964b4a0f
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/alternatives-considered:
-  en: 7cc525b5fc20a009
-  zh: 00698b2f024a29e8
+  en:
+    - 11be72ec148a5abf
+    - 1a56172802f32e8a
+    - 5bb933e75b9a6153
+    - 6119e2aff3b6be5a
+    - 6625a1c336ec27d1
+    - af738e77b240d56b
+    - b0fbd775e53e13fa
+  zh:
+    - 19f98ee92c5f0161
+    - 4237c596c10e1ee9
+    - 99d77db6594d8423
+    - adcea53960315365
+    - d4866eceadee37f3
+    - eb730c3bbe500ab8
+    - f5f4f5a823bbc113
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/consequences:
-  en: fd3f897b3fd9fc1b
-  zh: 75ab3c49866662e0
+  en:
+    - 82f7322f7af91bf0
+    - 89452c3c3f042e75
+    - a8c4f86dce1e6a18
+    - cf8566b5a1bf9a42
+    - d149d3abf3e32e2a
+    - dcd00008586ce5b6
+    - fc20ef9e02e09751
+  zh:
+    - 08b8487ac627e434
+    - 38f1977a256be752
+    - 3c7b0d63a6bdc553
+    - 6739dc0e30da93de
+    - 9bcad00a60c65303
+    - aa50fbb8a0064dfa
+    - e8d6fe95ddc640a8

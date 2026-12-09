@@ -1,28 +1,96 @@
 # Bilingual-pair consistency record for harness-feedback.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/harness-feedback.md
 /harness-feedback-pain-points:
-  en: 99931705fab9fcdb
-  zh: 552b950223081f54
+  en:
+    - 14d2182682d7b3a9
+    - 8eb060dee167b6ca
+    - cbcf775456da6073
+    - d7d8264baaa04e36
+    - ff09fd3785dbf707
+  zh:
+    - 00d99d7eb1659e1a
+    - 29b343ee25d38ec5
+    - 6cf22dd0cd45edc7
+    - 95862b2addf6a378
+    - ba4f4dcf3a96c2c9
+    - c331ab03f79a38fe
 /harness-feedback-pain-points/entries:
-  en: 2a38f622e9c1d12f
-  zh: bd21b6d5cbbbb3e0
+  en:
+    - 2a38f622e9c1d12f
+  zh:
+    - bd21b6d5cbbbb3e0
 /harness-feedback-pain-points/entries/2026-11-06-1-webkit-s-system-libraries-are-missing-on-this-host:
-  en: 46427e6f357a995f
-  zh: 14c474c100fa0d67
+  en:
+    - 140db1342e9d6438
+    - 8913fb5e70d9afda
+    - 8f0b2177fa874ddc
+    - 95e9ad8533fd53c5
+    - f9b10614ca814350
+  zh:
+    - 25c30963be287c6e
+    - 8744b70ba61c5c48
+    - b8c62e4f811c01bb
+    - dea34f2b214b720c
+    - f0c63739a46fbf1f
 /harness-feedback-pain-points/entries/2026-11-07-2-the-plugin-manager-e2e-s-team-dialog-times-out-on-this-host:
-  en: 0010d63daf4dad5a
-  zh: 0baa0ae122d1e1ec
+  en:
+    - 4b168276358d1efe
+    - 5cfbdd09dd16bfc9
+    - 999d5e393fb6a835
+    - b76399ed27ced739
+    - bb56f75b2c497f74
+  zh:
+    - 51289dda5542c946
+    - bcb52bf0c0493cbc
+    - cccb328ba875da67
+    - ebdbe3a7364fbb7a
+    - f2831d39a0b0d6d8
 /harness-feedback-pain-points/entries/2026-11-09-3-a-fresh-worktree-s-suites-fail-on-the-missing-native-system-addon:
-  en: b216b5997d9c5250
-  zh: 9bec5f8f2a94cb40
+  en:
+    - 0e31fbfd91eb58a0
+    - 48fa85a213d221d2
+    - 733570ffbb01dcd2
+    - 933bc7515268fa78
+    - cce66c2637b520fa
+  zh:
+    - 5aa2858c950c92d1
+    - 77cff6f48e58e81d
+    - 9cd39261302ca8f2
+    - b187257793120d53
+    - ff3a2b7ba25b304e
 /harness-feedback-pain-points/entries/2026-11-10-4-parity-switches-flags-a-non-model-visible-edit-inside-an-upstream-plugin-s-apply:
-  en: 3151c7dbe4a0e98e
-  zh: 39e3aede557757a2
+  en:
+    - 14a3ed33101cb721
+    - 1eb8f3115d6ab087
+    - 92226dca58d07b77
+    - a5bd5dce04090ea3
+    - a6ab4893c3b5b13c
+  zh:
+    - 2a688a8b1acdd451
+    - 67a3f316d8819609
+    - 77526b0340ed3d44
+    - bd84bb51cf0013ff
+    - f8bf12130f497ace
 /harness-feedback-pain-points/entries/2026-11-26-5-subagent-model-selection-has-no-parity-switch-so-both-parity-checks-fail-on-main:
-  en: 77affb393b122e9c
-  zh: ec970ee164bb721b
+  en:
+    - 06987b40bf29500f
+    - 345e713d8a89e268
+    - 5e1de4056aac8e3b
+    - b178e70125f08a51
+    - dadc25140a3d18b5
+  zh:
+    - 0d957035be5f3df2
+    - 5a81cb0f543fa610
+    - 8e88bea415ce13b3
+    - c91a609a072fe952
+    - e206c08e9c9bd2f4
 /harness-feedback-pain-points/where-to-go-next:
-  en: 652d1a0f65f8e54e
-  zh: 2bfa0708c6b2cb3d
+  en:
+    - 2f169370e2707b02
+    - 92ef5eb0e27bf2aa
+  zh:
+    - 6c7ba4453cfbd374
+    - 87f05435d69c0368

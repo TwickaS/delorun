@@ -1,16 +1,45 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/subagent-user-controls/guide.md
 /:
-  en: 9d77440fbd1ac5ee
-  zh: e51db37880a28684
+  en:
+    - 9d77440fbd1ac5ee
+  zh:
+    - e51db37880a28684
 /subagent-user-controls-address-the-target-session:
-  en: 8f5fcee305e3a5d7
-  zh: c6bb2c762cd2b86d
+  en:
+    - 7243ca5d38ab7261
+    - 8ce5d3df00816faf
+  zh:
+    - 52cd492d46788ec6
+    - ed6701ced08784f7
 /subagent-user-controls-address-the-target-session/change:
-  en: 0a309d3a2a123b46
-  zh: 416f075bfdb8664a
+  en:
+    - 0688b45a713e9ca7
+    - 2da283da8bfd9eaf
+    - 457c6f9da4fb440e
+    - b127c04f192659e3
+    - b68c9bc5799dd400
+  zh:
+    - 1e86a055c2ee33c5
+    - 4468ce59b58ab46c
+    - 792e9562789edac9
+    - 875045c228459000
+    - d00aa430856e696f
 /subagent-user-controls-address-the-target-session/migration:
-  en: f3a61ba7c3a5110e
-  zh: 95c88d6f9d685fd4
+  en:
+    - 18c79b8cee548de6
+    - 3adaddb125b2c2ff
+    - 82bd4637fdc3b810
+    - a7b3aa35ccacc6d9
+    - bede666c806b3bf8
+    - c046080c47246a1b
+  zh:
+    - 6c046f067467e781
+    - 6f0d378e9415cb1b
+    - 869262a9bf6d1c8e
+    - 970c5cd0460aece0
+    - b205c6e58a45a9ce
+    - b8f3ebb904ea1833

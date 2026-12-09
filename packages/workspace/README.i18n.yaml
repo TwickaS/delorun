@@ -1,25 +1,80 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/workspace/README.md
 /:
-  en: 79b8272a8456d63f
-  zh: f3882bd5e142ef5c
+  en:
+    - 79b8272a8456d63f
+  zh:
+    - f3882bd5e142ef5c
 /packages-workspace:
-  en: 18277b1abbfdb875
-  zh: 81bc5f86ae94de79
+  en:
+    - 3086889ee2880253
+    - 967b48d3b563dc99
+  zh:
+    - 967b48d3b563dc99
+    - c71423a161990256
 /packages-workspace/summary:
-  en: 0a47673229612c3d
-  zh: a57b8789d68c85f6
+  en:
+    - 30ac03ff33731529
+    - b214648d5a264f12
+  zh:
+    - 4586eda5b4550cb1
+    - a166cd4942b3a912
 /packages-workspace/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-workspace/packages:
-  en: 35dfc3e7873380fa
-  zh: fa48b9976a592a27
+  en:
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 8c84798fd8a5390e
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 73be087e93080f9e
+    - 935d907d6d5f34d0
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /packages-workspace/related-documentation:
-  en: ee767482298fec85
-  zh: 3cb8324a9eccc5a6
+  en:
+    - 23c09ffbe350cfd8
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - 9b6acf32d394ac6f
+    - cd9674ae03552608
+    - ee422575be8fa723
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 2387754de0f91469
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 808b393b26a4e1c5
+    - f152d74e70ba3c84
+    - f8ea8fc6130c946c
 /packages-workspace/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

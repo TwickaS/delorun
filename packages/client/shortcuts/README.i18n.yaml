@@ -1,37 +1,138 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/shortcuts/README.md
 /:
-  en: 7cd394124c35afae
-  zh: 087929192244cb41
+  en:
+    - 7cd394124c35afae
+  zh:
+    - 087929192244cb41
 /deepseek-ai-dsh-client-shortcuts:
-  en: 1376e970ef97cf99
-  zh: 2960026628cae868
+  en:
+    - 1567d1dce7e87f57
+    - b5f3a83766ea4f9a
+  zh:
+    - b5f3a83766ea4f9a
+    - fb439356cdbfb25a
 /deepseek-ai-dsh-client-shortcuts/summary:
-  en: 24e6f7d87be069fd
-  zh: ab228fd8c4f8c43e
+  en:
+    - 30ac03ff33731529
+    - a35087e3a1783d51
+    - dc2dbe9cc5f5ef7e
+  zh:
+    - 295826f0029f44d4
+    - a166cd4942b3a912
+    - bd33d372d90e373f
 /deepseek-ai-dsh-client-shortcuts/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 0cd57b7b8d8c9b59
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 3c3bc72912902bdd
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-client-shortcuts/use-this-package:
-  en: 8df3db7ca8cc6110
-  zh: e872f6333ead59c4
+  en:
+    - 40029b1829d90507
+    - 46ac9a537d937afa
+    - 6c45af7d9dd04de2
+    - 73be087e93080f9e
+    - 7bd52ae97252e103
+    - 8ba7cbaed052d636
+    - b357310d21536e4a
+    - bbff250eba0f1b89
+  zh:
+    - 09b799638d86ad20
+    - 1a3522b87283f4c6
+    - 389c9ddc077bd8bc
+    - 4973ad9ce8d461b9
+    - 4a2fd553daa05d21
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - b20a47f82d8ab6e0
 /deepseek-ai-dsh-client-shortcuts/understand-the-implementation:
-  en: adfd258f490cacb1
-  zh: 44c080babc54c6a9
+  en:
+    - 0c3aaac01b21f7c0
+    - 0e27d62c5dc27fdb
+    - 4286457f699f0cd5
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a427fe5414b337a1
+    - bb54feff2d32b6a8
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 5b0231c5bacea473
+    - 61a078aee070dc37
+    - 66d3a2ac52c2c7f9
+    - 73be087e93080f9e
+    - 86fcc6b7c5459a76
+    - 88ac44c1aa8fc3c2
+    - 921197576bf6b1f9
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-client-shortcuts/further-exploration:
-  en: 8fe02ef5221e434d
-  zh: 3aabfcfeb6d49a0e
+  en:
+    - 070901d14d98df95
+    - 1a197edf9c6c7f41
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - b34dc64fcd059fa3
+    - f5bd90219b2ab5d6
+  zh:
+    - 070901d14d98df95
+    - 1a197edf9c6c7f41
+    - 454c62522f8d86b1
+    - 73be087e93080f9e
+    - b34dc64fcd059fa3
+    - f5bd90219b2ab5d6
 /deepseek-ai-dsh-client-shortcuts/model-experience:
-  en: 3120df665299c634
-  zh: e2dc75ed76d271bc
+  en:
+    - 215e7ba838619b7b
+    - b1069253fd44c693
+  zh:
+    - 11293ab50ca1b843
+    - a311da3843709f90
 /deepseek-ai-dsh-client-shortcuts/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: a0e9f8d52b4b62ee
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 285d726eac7da728
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-client-shortcuts/known-limitations-and-deferred-work:
-  en: 323e99bf933b4c6c
-  zh: 0a7ecdb2dcdb1288
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 73b724278832be86
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b7c809b751e6ab4e
 /deepseek-ai-dsh-client-shortcuts/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

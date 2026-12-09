@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-10-13-cua-continuous-hover.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-13-cua-continuous-hover.md
 /agent-note-continuous-cua-hover-without-cross-call-ownership:
-  en: b86d869be9abc278
-  zh: f79f3f1b3c548791
+  en:
+    - 67536ce2e5e48ef9
+    - c5e98e3240f16d7c
+    - d2c4e074c54335ad
+  zh:
+    - a81dfeb36dafad76
+    - aa0b28bd2c9f56f0
+    - c5e98e3240f16d7c
 /agent-note-continuous-cua-hover-without-cross-call-ownership/problem:
-  en: cdc04139c8d69415
-  zh: a3fe3e78ada08d95
+  en:
+    - 70a969dce3283824
+    - d94c6fcd9c6881fd
+  zh:
+    - 18c61bf840a6518a
+    - 5c026710f0e49edc
 /agent-note-continuous-cua-hover-without-cross-call-ownership/decision:
-  en: 193acf8c23672457
-  zh: e614884d52585b16
+  en:
+    - 6c2e43da1ad25251
+    - a15c7c13f167e5ac
+    - aa2aeb9dcf4619f1
+  zh:
+    - 63bcc2ef60c2f344
+    - aff8a83cbbf35f08
+    - e97c00b07cfe8268
 /agent-note-continuous-cua-hover-without-cross-call-ownership/alternatives-considered:
-  en: df67e547bce2f289
-  zh: 5b5ad0530f138cda
+  en:
+    - 50aead5f1c785f11
+    - 6119e2aff3b6be5a
+    - 77528a2d0749de92
+    - b6afd7d0a0be9324
+  zh:
+    - 159d9e694f45a17d
+    - 296da5636618cff3
+    - 4237c596c10e1ee9
+    - 76608afb31dac6f3
 /agent-note-continuous-cua-hover-without-cross-call-ownership/consequences:
-  en: 714789d0a472a308
-  zh: e324c2eb537a5bf9
+  en:
+    - 89452c3c3f042e75
+    - c47b18087e9b69ea
+  zh:
+    - 2bbef4467fc1e6cd
+    - 5ae387cd46f6599f

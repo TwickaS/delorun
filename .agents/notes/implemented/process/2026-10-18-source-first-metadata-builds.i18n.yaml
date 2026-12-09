@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-18-source-first-metadata-builds.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-18-source-first-metadata-builds.md
 /agent-note-generate-metadata-before-package-compilation:
-  en: 734f339ae4f8dc93
-  zh: 5adf12518d4be31d
+  en:
+    - 5583ed203a4a3dde
+    - c5e98e3240f16d7c
+    - c6b8d58f3dd9f5dd
+  zh:
+    - c5e98e3240f16d7c
+    - cb9bc46390a7e581
+    - d7baba976b88db59
 /agent-note-generate-metadata-before-package-compilation/problem:
-  en: 3c40c9bd375290a6
-  zh: dc8d892bdd08c6b4
+  en:
+    - 0d27836a5e8901f6
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - f1209e4a17cb4a4a
 /agent-note-generate-metadata-before-package-compilation/decision:
-  en: c9f896731a173a13
-  zh: 9978e46528caa456
+  en:
+    - 178e43af750d7ff5
+    - 32aae91ac423a0c1
+    - 4cb37624b0ba52be
+    - a15c7c13f167e5ac
+  zh:
+    - 5ac025f79014fd96
+    - a15c7c13f167e5ac
+    - b5a7305450998686
+    - b5d29076a8c9895e
 /agent-note-generate-metadata-before-package-compilation/measurements:
-  en: 42f488af4497f671
-  zh: 00eeb4cc51799da3
+  en:
+    - 0cafc50b714b8ec2
+    - 42df9f987b44a241
+    - 464aaee2c3d3ab4a
+    - 56300a3b53f9e9c2
+    - a98a28e722c5a7c6
+    - ad503957e4741d1f
+  zh:
+    - 0cafc50b714b8ec2
+    - 1ae7d31f4c228836
+    - 778053b04b1fa212
+    - bc9b246fbad68927
+    - c4843741ca6fbae6
+    - f1790d886baad6db
 /agent-note-generate-metadata-before-package-compilation/alternatives-considered:
-  en: 81fde4514a8b6fc0
-  zh: 4739f5c7978e7db2
+  en:
+    - 18407898a18675fb
+    - 6119e2aff3b6be5a
+    - b57a055c71a9ae16
+    - ccf6d61f75fb147a
+    - e6ab142fb1f4b9c1
+  zh:
+    - 6119e2aff3b6be5a
+    - 8f498b5585daa683
+    - e544061610f9be92
+    - ea1b458418621997
+    - eeb3213541b7c9ab
 /agent-note-generate-metadata-before-package-compilation/consequences:
-  en: b12bcb7cc9467706
-  zh: 8896ac7cd011e3c0
+  en:
+    - 599e03428a04535c
+    - 89452c3c3f042e75
+    - b1b90556818fb660
+    - f68ae5baf925d5fc
+  zh:
+    - 4a0571021ff67b6d
+    - 89452c3c3f042e75
+    - ebff91267fb0861b
+    - fbfe2c816b3cdc5f

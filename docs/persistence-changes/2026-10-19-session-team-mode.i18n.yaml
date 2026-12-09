@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-19-session-team-mode.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-19-session-team-mode.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-19-session-team-mode:
-  en: a882cc1bc383bf80
-  zh: 33f40913b70ad97b
+  en:
+    - 61bd8b8dc273b6d6
+    - fa87df35fd127185
+  zh:
+    - 61bd8b8dc273b6d6
+    - cfd4870f1ec6d338
 /2026-10-19-session-team-mode/summary:
-  en: 665465829d68c487
-  zh: 2d5bd37335c79aad
+  en:
+    - 30ac03ff33731529
+    - 83296d5b028d0353
+  zh:
+    - 307dfb75fbd5b011
+    - a166cd4942b3a912
 /2026-10-19-session-team-mode/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-19-session-team-mode/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-19-session-team-mode/compatibility:
-  en: c0ca565e19ad32a7
-  zh: 548c334b7e15b464
+  en:
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+    - ae44041f221222f1
+  zh:
+    - 45c4cee100cbfd9c
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
 /2026-10-19-session-team-mode/verification:
-  en: 7f3a3e4b1ffb9f85
-  zh: dd9258af01f40937
+  en:
+    - 553fe37e3dcc41f4
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+  zh:
+    - 466318dc059dfb93
+    - 67ce200d49f5caaa
+    - f88454c968d631e0
 /2026-10-19-session-team-mode/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

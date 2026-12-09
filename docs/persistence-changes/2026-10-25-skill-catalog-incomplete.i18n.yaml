@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-25-skill-catalog-incomplete.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-25-skill-catalog-incomplete.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-25-skill-catalog-incomplete:
-  en: 77f5988a4e0ad23e
-  zh: 7def799f40328fd9
+  en:
+    - 16407dd4b9c76a61
+    - 45f993229e15a764
+  zh:
+    - 45f993229e15a764
+    - 5a663ca0e9a21afd
 /2026-10-25-skill-catalog-incomplete/summary:
-  en: 2e5d228ea592110b
-  zh: 4d6a7c1fcde5e7c8
+  en:
+    - 2da8f662fb81650e
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - b9576f26492ef3bc
 /2026-10-25-skill-catalog-incomplete/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-25-skill-catalog-incomplete/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-25-skill-catalog-incomplete/compatibility:
-  en: 5c837cd1fe40b2ab
-  zh: 7e0f980f2d2fb250
+  en:
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+    - b9a80149dfb95245
+  zh:
+    - 036b6afcbd320f8b
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
 /2026-10-25-skill-catalog-incomplete/verification:
-  en: f8bd4f442ccb271b
-  zh: 0f659a17ca577c0c
+  en:
+    - 080cad5575878720
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+  zh:
+    - 5e70bddf97741c41
+    - 67ce200d49f5caaa
+    - f88454c968d631e0
 /2026-10-25-skill-catalog-incomplete/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,67 +1,210 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/guard/timeout-policy/README.md
 /:
-  en: 7020f47046dc8148
-  zh: 191dea4c788f374b
+  en:
+    - 7020f47046dc8148
+  zh:
+    - 191dea4c788f374b
 /deepseek-ai-dsh-tool-call-timeout-policy:
-  en: 0bab94e0d9903464
-  zh: 417ef898055734ba
+  en:
+    - 02f6507766425264
+    - 8d04fa283a0d3d41
+  zh:
+    - 02f6507766425264
+    - d5ce837775e4ba4b
 /deepseek-ai-dsh-tool-call-timeout-policy/summary:
-  en: 745e3c8642ed9ea9
-  zh: c8cfd6a3b0c3c9bf
+  en:
+    - 30ac03ff33731529
+    - 66956a412c5464f2
+  zh:
+    - a166cd4942b3a912
+    - bb065a6aed08f93f
 /deepseek-ai-dsh-tool-call-timeout-policy/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-tool-call-timeout-policy/use-this-package:
-  en: 1235dce86c24bdd6
-  zh: d96b544b0b745766
+  en:
+    - 3a354d8e724a3c1d
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - c7791ab7cbe0b221
 /deepseek-ai-dsh-tool-call-timeout-policy/use-this-package/when-to-choose-it:
-  en: 2c6495054dfaf09c
-  zh: 7f2d65c3202d75f3
+  en:
+    - 52fcad9fe1cf2493
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - d03236f40990d815
 /deepseek-ai-dsh-tool-call-timeout-policy/use-this-package/setting-it-up:
-  en: 42c3fee6ddf0e952
-  zh: 6b7728300cf5bfdc
+  en:
+    - 1d96be82b81b6a52
+    - 538c209fb9c4a6ca
+    - d25f02073686679b
+  zh:
+    - 214522ab0f05eb05
+    - 3851dbd8b52631fb
+    - d9fa745fc862d571
 /deepseek-ai-dsh-tool-call-timeout-policy/use-this-package/what-you-get:
-  en: 339ff1d6001f3def
-  zh: c3e378abc7c58fa4
+  en:
+    - 0ffb89f3bad4a969
+    - 544ea11ec013fd25
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 82905fb9e17198d7
+    - 8ba7cbaed052d636
+    - d43df19e5d184c7f
 /deepseek-ai-dsh-tool-call-timeout-policy/understand-the-implementation:
-  en: 9bdd0f9388915825
-  zh: c101ec504869d187
+  en:
+    - 0e27d62c5dc27fdb
+    - a9373fea9bd023bc
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - e6f048e7b3094126
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-tool-call-timeout-policy/understand-the-implementation/design-philosophy:
-  en: 39f08d20a467b458
-  zh: 61f9e8ba3a5479d2
+  en:
+    - 5dbfd58dad1fa2a9
+    - 6728ed1629403b54
+    - a1bad7d655a5f001
+    - a3157b6e072ce990
+    - a469ba82c6cba218
+    - ed45586b6de9ee7c
+  zh:
+    - 1948cc3540fc1a49
+    - 26360afde03f293b
+    - 378ca721733b1750
+    - 6f38d7a6cb7d6665
+    - 8e6457a719b6189f
+    - e4af366118994f4f
 /deepseek-ai-dsh-tool-call-timeout-policy/understand-the-implementation/how-a-deadline-is-armed-and-mapped:
-  en: 4c2f31d760d5ad4b
-  zh: 42e5c42675c32dcc
+  en:
+    - 7da55e60bfba0c95
+    - a82bf9580d6a9c6c
+  zh:
+    - 2a84094d1669582c
+    - b34fd6c2b6ef78f0
 /deepseek-ai-dsh-tool-call-timeout-policy/understand-the-implementation/composing-with-other-wrappers:
-  en: 09fba7333cf511f6
-  zh: 965c60634d370287
+  en:
+    - a1942d230a851652
+    - dcb80135bb73a2e6
+  zh:
+    - 1af57f45c391d689
+    - 4cf6900ba4ee4c5f
 /deepseek-ai-dsh-tool-call-timeout-policy/understand-the-implementation/source-map:
-  en: 1fa5646d5e9d18eb
-  zh: d09dfc46cbc654f4
+  en:
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - f2e95c7811265569
+  zh:
+    - 0a88fd642337bfe6
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-tool-call-timeout-policy/further-exploration:
-  en: fb2426b1c4c3da4a
-  zh: ff9a7cd6a6b9f631
+  en:
+    - 070901d14d98df95
+    - 0d8e8f20bd11fdcd
+    - 462d3be9ab55a9c9
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 93875ec34338b3db
+    - b4f461f88a970e32
+    - d0b0e3ec153d3c2c
+  zh:
+    - 070901d14d98df95
+    - 55b2823e06394bbb
+    - 636f4a1adb54ab3a
+    - 73be087e93080f9e
+    - 828c97d69b756e06
+    - a7846ed21e9a23c6
+    - d3486131dfc52401
+    - f6ed4046b437f5a7
 /deepseek-ai-dsh-tool-call-timeout-policy/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tool-call-timeout-policy/model-experience/conditional-tool-result:
-  en: 7877631ca859b191
-  zh: fb6f2aa33f70b82c
+  en:
+    - 7877631ca859b191
+  zh:
+    - fb6f2aa33f70b82c
 /deepseek-ai-dsh-tool-call-timeout-policy/model-experience/conditional-tool-result/what-the-model-sees:
-  en: 1fd9832261036f56
-  zh: 245b04969f3bc26d
+  en:
+    - 1312b98744781f91
+    - 6767f5e6efdf4c8e
+  zh:
+    - 98934502d940e21c
+    - dce981b4ef456b44
 /deepseek-ai-dsh-tool-call-timeout-policy/model-experience/conditional-tool-result/token-effect:
-  en: 063d0485b8631d04
-  zh: 13c1a680cfa9f02b
+  en:
+    - 4e71aa7b033b7e13
+    - b4008211b89e1be3
+  zh:
+    - b7554faa768651cb
+    - f219b0942d7659a2
 /deepseek-ai-dsh-tool-call-timeout-policy/model-experience/conditional-tool-result/kv-cache-effect:
-  en: 2fbf2175168e8244
-  zh: f681f89596f500f5
+  en:
+    - 99fb7a5a629770ae
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 69c1493d06c8299a
 /deepseek-ai-dsh-tool-call-timeout-policy/known-limitations-and-deferred-work:
-  en: 8b51b07b2fc6d1bc
-  zh: f65e3760a6ea5f2f
+  en:
+    - 0dc65b3f1054cc21
+    - 255a42f7124eba76
+    - 3f78bf3967e92cb9
+    - 44a6c4263ea29904
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 2f2670bd8b2a4c2e
+    - 4c005015f3ccb358
+    - 67ce200d49f5caaa
+    - 7c3ba53782d02540
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-tool-call-timeout-policy/known-limitations-and-deferred-work/dev-note:
-  en: 93e2b2a5ae84f266
-  zh: 63283f6b1b2da63f
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 606650c61886cc53
+    - 88ac44c1aa8fc3c2
+    - c2e0f7b129d061ea
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 3597c83ee5488014
+    - 88ac44c1aa8fc3c2
+    - e22c429e87eb7edc

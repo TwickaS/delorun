@@ -1,43 +1,206 @@
 # Bilingual-pair consistency record for 2026-06-21-bounded-llm-request-recovery.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-21-bounded-llm-request-recovery.md
 /agent-note-bounded-recovery-for-transient-llm-request-failures:
-  en: fb8e336ecd4bf571
-  zh: 23e40e4cb224163f
+  en:
+    - 538dec9cb5bcfb2a
+    - 7e96465e27870469
+    - aec2f026cbba3782
+    - c5e98e3240f16d7c
+  zh:
+    - 3836412ca9a07c94
+    - c5e98e3240f16d7c
+    - c90eb6b85b6f4ac3
+    - fcde85b2ae752c3d
 /agent-note-bounded-recovery-for-transient-llm-request-failures/problem:
-  en: ac1641f64d0e0a25
-  zh: 2ddb6a3fd290ea31
+  en:
+    - 11c565f2a6126247
+    - 3789a4c75c4b35d6
+    - 3e8dca5bcdf1cebd
+    - 42a7f7ccf0d87709
+    - 43fdb5e22d5b4230
+    - 70a969dce3283824
+    - c542da0e41693775
+    - df28158f7b53c281
+  zh:
+    - 18c61bf840a6518a
+    - 5779fc72ea5ffede
+    - 6fed6eab9375e752
+    - a1077235c9623ebe
+    - aaf8cbb3c9ecd739
+    - c797ad592701f383
+    - cd88fdb367995392
+    - f0dcfd59850a2eeb
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision/preserve-failure-facts-without-embedding-policy:
-  en: 943322e6cdbfa440
-  zh: 82288531f6194ed2
+  en:
+    - 28fb6fada265dc0d
+    - 312597eadb96e948
+    - a9244c01e2bab06d
+    - b4c4d7795e13c738
+    - c4b9ca07e7a7820a
+    - ca602d657e103dbf
+    - f9b1e75421f90910
+  zh:
+    - 07dd5fad48e7d1fe
+    - 117824395d4f76b8
+    - 7480aa9168e8af85
+    - 9cddb522cc379286
+    - 9f66208aea176878
+    - e10697c38b9c7417
+    - f4f8d95877660753
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision/put-retry-policy-on-the-existing-failed-step-extension-point:
-  en: ed4d295378d94a26
-  zh: 1fee5ef4947bac8f
+  en:
+    - 010e885c7ee0a03d
+    - 0da09bd23d061ed8
+    - 12b5398f0889fe64
+    - 14a515a35838fce2
+    - 2a5df727df1840d6
+    - 6352066d49a710c8
+    - 8f6b046b2df83b84
+    - a18e1a42845f6f6a
+    - faa4db51b9175641
+  zh:
+    - 306a62e202935016
+    - 415cc75117fdccd7
+    - 5139d5211103428e
+    - 52a84bc94ba6cd68
+    - 60461c2bdbbe8c78
+    - 6191d6ff25707f5e
+    - 863a160e3728f7a8
+    - ce79f08ccf5acf99
+    - dd3366705be54e3b
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision/make-one-layer-own-visible-attempts:
-  en: 57dbdd385f48bb3e
-  zh: 5e15463fae4be582
+  en:
+    - 5dee5e75db3f2563
+    - 8b4684cdd3602fe9
+    - b796e87226874375
+  zh:
+    - 0898d922433ff3fb
+    - 3f8b66dddfc7931c
+    - ab41347e1a3dc046
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision/bound-stalled-streams-where-they-can-be-stopped:
-  en: 6a55107caa329eea
-  zh: 13a76e482739141e
+  en:
+    - 18f90b7c7c11807b
+    - 25a1d89b19244690
+    - 7727cb4346087805
+    - c1702b9806e87072
+  zh:
+    - 02a597d09a6c8e33
+    - 4c7cc00373312c80
+    - 90f3fdf7ffc64e6e
+    - beef205f9ecf2288
 /agent-note-bounded-recovery-for-transient-llm-request-failures/decision/keep-attempts-separate-in-the-existing-log:
-  en: 8f57db4bfd6e1c22
-  zh: 67ac62217bb68570
+  en:
+    - 85354ae99bfdee7c
+    - f311c9800765b571
+    - f6d6c32fdaae49f7
+  zh:
+    - 303ebc35c3784837
+    - d187e58e4174c02b
+    - f0d28bc719bbcb80
 /agent-note-bounded-recovery-for-transient-llm-request-failures/out-of-scope:
-  en: 985720529b56cda2
-  zh: 8a649bfa9cd8d93f
+  en:
+    - 024c4d09048eb267
+    - 40f7e9c783e20471
+    - 890bf11ca3bbf5e2
+    - 965e5dec4c6266ad
+    - bebd7495df222d10
+    - e97692151a7dee58
+  zh:
+    - 2a37e441bf78592d
+    - 391cdf51cd5c4f64
+    - 6c1f9fefc7cfaec1
+    - 6cf39af4eefd6534
+    - 7ddc30aac185335d
+    - 8434af3b654d7d94
 /agent-note-bounded-recovery-for-transient-llm-request-failures/alternatives-considered:
-  en: a6d0306740d470ee
-  zh: 700bd4b0aa58f3e8
+  en:
+    - 012f05376ad2d363
+    - 2193e578483bc2c6
+    - 4e9aecdb69688fc3
+    - 6119e2aff3b6be5a
+    - 650d7885b82c81f3
+    - 85a456b542adb8dd
+    - bad01df40b3ce257
+    - e1891a5f8248a8dc
+  zh:
+    - 0a211b9ebb20ad13
+    - 209cedc5087777a7
+    - 4237c596c10e1ee9
+    - 550d6028e70a85e9
+    - 879d50f74a1e6868
+    - 8f1bef2671e1857f
+    - ac30f980af21d6a7
+    - ee8e0a705d4f7614
 /agent-note-bounded-recovery-for-transient-llm-request-failures/verification:
-  en: 7412edfd162c4a28
-  zh: 64108a11e6194e35
+  en:
+    - 0e2476495890271c
+    - 236605815ebb2126
+    - 34e8fee9f1500bf2
+    - 3a8fc6ada83f66c0
+    - 3b5f15c62a6de0fe
+    - 4c13d68647d0aac5
+    - 59afc7e721bcc7ca
+    - 5ca95bb4ff057968
+    - 65157bd23b51b4d0
+    - 80937328f4f7b240
+    - ade5f61d6b8e9918
+    - f81ac5016035ea60
+    - f83f2fbaee25a834
+    - fa31a4a0a0c8b489
+  zh:
+    - 10a415b22354e5d9
+    - 1e5dcc7cbb999cc4
+    - 2504b1da3c1dcac3
+    - 266de80156506738
+    - 55e9ecfadb41ee3e
+    - 6b14c813c9512d8d
+    - 6fc289f516d114d0
+    - 81b38188fe8f379a
+    - 8dc3a089a30cfe4f
+    - c647aba161686f31
+    - cb38b2029116acdd
+    - e02d7fe1419bc8ed
+    - efd4dff2561bb9f9
+    - f88454c968d631e0
 /agent-note-bounded-recovery-for-transient-llm-request-failures/consequences:
-  en: 08659e8606455ada
-  zh: 862080f8df5f28ec
+  en:
+    - 31923012fae0c16a
+    - 65e40ce1d72c14b2
+    - 89452c3c3f042e75
+    - a0dccd14a38484c9
+    - d0c4ca327ee58b94
+    - e47a63d971b1be40
+    - fadd1418096237f7
+  zh:
+    - 018dfeb8c23a2044
+    - 119811de5a24d4f0
+    - 4eddb8ee227f96e9
+    - 758ba9a2e385d30e
+    - 9bcad00a60c65303
+    - cc6df508d6eced96
+    - e8badf07583f952b
 /agent-note-bounded-recovery-for-transient-llm-request-failures/related:
-  en: f2c8539b6836eba1
-  zh: 7c292611d09665a7
+  en:
+    - 2454b969cb75aacc
+    - 3540cb3fb923689d
+    - 630a5d69a7093105
+    - 8a6009b99f9c3e5f
+    - 8c9007ecb7dc2a48
+    - b8ae12c79d59db12
+    - e2166e7837cf661b
+  zh:
+    - 10997b784910fe12
+    - 327dee9a98cf6fd7
+    - 3387aa0dc5191313
+    - 4204c47a6bb4b532
+    - 690399fcfa54a1e3
+    - 907ec4cfe01318b5
+    - 9ec3b93c128e0ef8

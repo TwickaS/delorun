@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-07-27-worktree-local-lefthook.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-27-worktree-local-lefthook.md
 /agent-note-make-lefthook-installation-worktree-local:
-  en: 2a11ec534041e270
-  zh: 9cbd4adbaecd1b32
+  en:
+    - 110e1969d9104078
+    - c5e98e3240f16d7c
+    - e262df2d5dc02579
+  zh:
+    - 2bcf8d78b7247c4f
+    - c5e98e3240f16d7c
+    - dc7c4d132087dc47
 /agent-note-make-lefthook-installation-worktree-local/problem:
-  en: b3ec2245644b46e6
-  zh: 83de1cb620f9ddcf
+  en:
+    - 0441d94428b31bc9
+    - 70a969dce3283824
+    - c76f7d53a4ede52d
+  zh:
+    - 07df07efc6e3e462
+    - 18c61bf840a6518a
+    - 69e4be6df9902a74
 /agent-note-make-lefthook-installation-worktree-local/decision:
-  en: b53a2425f88a6031
-  zh: 41f459b00803b3f9
+  en:
+    - 8f849f367d32d71d
+    - a15c7c13f167e5ac
+    - c514870c694cff47
+    - e93bedb1cfb05c61
+    - f580be3e183c5357
+  zh:
+    - 03a04b5d749c22dd
+    - 08195a1bc6fdf0b3
+    - 366160975b12dc1a
+    - 4b6fe6323f011cd0
+    - 63bcc2ef60c2f344
 /agent-note-make-lefthook-installation-worktree-local/alternatives-considered:
-  en: d7100b0d2c95a3f9
-  zh: 070c38c4d0d1331a
+  en:
+    - 6119e2aff3b6be5a
+    - 6284e62b22008b17
+    - 710f787d9a684821
+    - 74c53781471daaf7
+    - a221746dcce53c03
+    - ce70646343c84a32
+  zh:
+    - 1ccfb14ecbd8fa10
+    - 2af2ff6b9e699d96
+    - 4237c596c10e1ee9
+    - 48f5ba603ed71d1c
+    - a8cc4bf79e523ddd
+    - a8d3dfc52a048d6b
 /agent-note-make-lefthook-installation-worktree-local/consequences:
-  en: ea991f7a0d5c0bf2
-  zh: e7f7b3c9215213ba
+  en:
+    - 6914ca92bccf34c7
+    - 89452c3c3f042e75
+    - c410918886908620
+    - deb751107398ca40
+  zh:
+    - 5ca9fec186957922
+    - 9bcad00a60c65303
+    - ac9eae6c4dbf1f29
+    - bb9302386d304c04

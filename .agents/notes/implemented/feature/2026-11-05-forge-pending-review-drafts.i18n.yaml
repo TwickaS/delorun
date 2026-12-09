@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-11-05-forge-pending-review-drafts.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-05-forge-pending-review-drafts.md
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review:
-  en: 25b4da2d12f15b82
-  zh: 6d9fec68e8bb0baa
+  en:
+    - 035dc8be455f6d3c
+    - 8d57252c2be24a0f
+    - c5e98e3240f16d7c
+  zh:
+    - 805eae813abb87a9
+    - b0308016a82478c1
+    - c5e98e3240f16d7c
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/problem:
-  en: 2674866671bd0d4b
-  zh: e60d41a24d20d7bf
+  en:
+    - 70a969dce3283824
+    - aec0f28d0e642b1a
+  zh:
+    - 70a969dce3283824
+    - fbad4573bc52d113
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/decision:
-  en: 3df55965423b6d33
-  zh: 2e8f0fbb4f7a311f
+  en:
+    - 98bda97d49fd60c6
+    - a15c7c13f167e5ac
+    - c9b6c154988577f3
+    - f4efafae65c9efbb
+  zh:
+    - 5216ee778be18f30
+    - 8ddb0ab5193ad8ae
+    - a15c7c13f167e5ac
+    - fa94b0b62704e846
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/alternatives-considered:
-  en: ef67e05cb9442f05
-  zh: d4433ddd090a9cec
+  en:
+    - 51034daafdf514cd
+    - 6119e2aff3b6be5a
+    - b1747cf0ed277097
+    - b8ac153fc7884741
+    - c260ffe2573d6cd3
+  zh:
+    - 4eab875fffff5520
+    - 5beacaa0f62b20de
+    - 6119e2aff3b6be5a
+    - 672f8e8c25848a7e
+    - 98b872602cb98806
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/consequences:
-  en: 198f6cf5a2bc2230
-  zh: 92eb0a349356f100
+  en:
+    - 3bf27aef3e39c30e
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - c316ddfaad84b3af

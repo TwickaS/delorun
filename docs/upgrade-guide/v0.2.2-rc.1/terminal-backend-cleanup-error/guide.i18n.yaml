@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/terminal-backend-cleanup-error/guide.md
 /:
-  en: 91597636f5a71894
-  zh: 02d2517952d86cfd
+  en:
+    - 91597636f5a71894
+  zh:
+    - 02d2517952d86cfd
 /terminalbackendcleanuperror-extends-terminalerror:
-  en: cb11df977825904b
-  zh: 080f157e78942a9d
+  en:
+    - a12ff0dcefdf8878
+    - bab6cd4328d2950f
+  zh:
+    - 1c866c0c7c98c1d3
+    - 3a0c0d7675852d6d
 /terminalbackendcleanuperror-extends-terminalerror/change:
-  en: bf3bd46faf910ff0
-  zh: fd47d6e58f467a1e
+  en:
+    - 2da283da8bfd9eaf
+    - bdb140839906dca6
+    - d1e211f4a6d9a288
+  zh:
+    - 299008a3ea077ca5
+    - 4468ce59b58ab46c
+    - c26a223eb6e479f5
 /terminalbackendcleanuperror-extends-terminalerror/migration:
-  en: 85fe7dd354cf8657
-  zh: e39dc4ce137aeb13
+  en:
+    - 66cdab53d7f5dd82
+    - 685fd800df9161e8
+    - 7e833c53b9343958
+    - a7b3aa35ccacc6d9
+  zh:
+    - 5985d864d9687b0e
+    - 671e33b130317083
+    - 6c046f067467e781
+    - 6e8a7285d450069f

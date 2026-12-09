@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for 2026-10-12-exclusive-conversation-matches.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-12-exclusive-conversation-matches.md
 /agent-note-exclusive-conversation-matches:
-  en: 6f78605cc85cf7f2
-  zh: f73e26bb3f9d1896
+  en:
+    - 6cb0c311111c4943
+    - b4844474ad752fd5
+    - c5e98e3240f16d7c
+  zh:
+    - 0c8e57899bf18ded
+    - b99409d8dc5d99c6
+    - c5e98e3240f16d7c
 /agent-note-exclusive-conversation-matches/problem:
-  en: 38ed7541d4cb7019
-  zh: 98ed08f8c0c7c5ba
+  en:
+    - 02ec909d1b6793ff
+    - 70a969dce3283824
+    - a863fd14b2ac1432
+  zh:
+    - 06f013004b435edb
+    - 1da19c6f405b76ef
+    - 70a969dce3283824
 /agent-note-exclusive-conversation-matches/decision:
-  en: f2bfa3d0cc6b429a
-  zh: c1dd501c79086d71
+  en:
+    - 583bc346b648b126
+    - 7b952449a0d1c1a8
+    - 82b9dacebe6c1aec
+    - a15c7c13f167e5ac
+    - ccfd2585fd431ae1
+    - d0340ae3b6ed1d9d
+  zh:
+    - 1c9c8b156db681ca
+    - 236a7b1ae99a92fe
+    - 43a88b8886550bc6
+    - 5fc8edf8390d05bb
+    - a15c7c13f167e5ac
+    - e9163b015ff1ffcb
 /agent-note-exclusive-conversation-matches/alternatives-considered:
-  en: efd209a2c0e97381
-  zh: 8b6f10ff4de49449
+  en:
+    - 2df11d54579fc3ee
+    - 6119e2aff3b6be5a
+    - 6df1639bd0ea6103
+    - 83309d5eb356d616
+    - bfac0855b0302d6b
+    - e99f1dcf42fd41e9
+  zh:
+    - 01342073a940b10e
+    - 26794c05c92a7293
+    - 3ac0a6ee2d31d585
+    - 6119e2aff3b6be5a
+    - 85ee78fefda5ec8c
+    - cb0338bd8c6a1dc8
 /agent-note-exclusive-conversation-matches/consequences:
-  en: 414ae7349bd4cc03
-  zh: 9861b3e72bdfc548
+  en:
+    - 0031f06065b3d4d1
+    - 09158ec308c2f7fa
+    - 41cea98c49a6623a
+    - 89452c3c3f042e75
+    - dc9c048752efd619
+  zh:
+    - 1fcc5ed29813f8ae
+    - 5c106080b30c0093
+    - 75a48267951e7f97
+    - 89452c3c3f042e75
+    - af9cec9457b272e7
 /agent-note-exclusive-conversation-matches/testing:
-  en: a88ed18065da4d28
-  zh: 5bf4448a8b1f4763
+  en:
+    - 2d21dfbe47232dd8
+    - 58c0e45301d54500
+    - 8e39c6cebcac6e98
+  zh:
+    - 17e04a8f59df3d62
+    - 58c0e45301d54500
+    - 99e567edd1e361a4

@@ -1,46 +1,179 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/windows-signing/README.md
 /:
-  en: 5b2af461afadb867
-  zh: c7558c795a752944
+  en:
+    - 5b2af461afadb867
+  zh:
+    - c7558c795a752944
 /windows-signing-and-runner-operations:
-  en: 65f1ac70a69830fd
-  zh: cd5825b41e9e30f4
+  en:
+    - 86c0c3135992e5a2
+    - e5893216d57e561f
+  zh:
+    - 465e237ba05dad00
+    - 6688574710e03218
 /windows-signing-and-runner-operations/summary:
-  en: 3eec637b807a2d4c
-  zh: e042992b9ea83345
+  en:
+    - 30ac03ff33731529
+    - acf4c8bc1be94a29
+  zh:
+    - 5fc84272bcb0a564
+    - a166cd4942b3a912
 /windows-signing-and-runner-operations/table-of-contents:
-  en: 3a812cc5ad554fd3
-  zh: 0401b5764c155c0b
+  en:
+    - 072a916636959595
+    - 11e8fda624b4db37
+    - 2be80c2d08089ba6
+    - 3364d3baf469d917
+    - 3ffacd2c7262fac1
+    - 8f69bcfd17f83a13
+    - be923a3ef76a943d
+    - e57b453a614d32c7
+    - e60fbc31770322c7
+  zh:
+    - 0ab127b981f4a6d9
+    - 3ebcceaf2f2ef151
+    - 618ef171f3edc613
+    - 8f5edd5fcfca56f5
+    - e57b453a614d32c7
+    - e7836945ec36c389
+    - e7ed18deb4d03ba4
+    - eb9acf9915e0d54f
+    - f6fcc70e71bf1d87
 /windows-signing-and-runner-operations/trust-and-isolation-limits:
-  en: 0c261f3948178d55
-  zh: 1086cd882468ad8f
+  en:
+    - 3b4dd4a34be91d5b
+    - 475b22741cd98039
+    - c0618bbfce2f2a6b
+  zh:
+    - 62275fcfcb3e2a56
+    - 957ecf6086fa12f0
+    - c0618bbfce2f2a6b
 /windows-signing-and-runner-operations/machine-setup-and-runner-startup:
-  en: bb889e9514678d1c
-  zh: 48cbec1e907d6a2b
+  en:
+    - 1559a811a60162c7
+    - 60ae2afcbccafe92
+    - 632c30c49ae84da4
+  zh:
+    - 7175c3879ea7cd00
+    - c504d405eed98050
+    - fe66933acbca4f74
 /windows-signing-and-runner-operations/machine-setup-and-runner-startup/supervised-startup:
-  en: cada81c15a20ecc2
-  zh: 80b7a4af7b1e0e5d
+  en:
+    - 2ed153217e3196a9
+    - 51a74f74f8923d21
+    - 71d5ca1bd77d7c85
+    - 9bca75a903e2a4f8
+    - abe8febacca20d08
+    - e35aec9438079f43
+  zh:
+    - 2f1a553b4da68d64
+    - 57976a935bf547d5
+    - 8eea4c2d6605e9ac
+    - d6f0089d816eaec8
+    - de032463383d65c0
+    - e927593480ad23a4
 /windows-signing-and-runner-operations/machine-setup-and-runner-startup/optional-network-dependency:
-  en: 60f34f8637b3c252
-  zh: 805435964ab20263
+  en:
+    - 1e58c91e18a167f4
+    - 1ed7d3940a7a3a99
+    - 98bddc55b013f126
+    - b549754a032c2c67
+    - c4cbae1f9550ebc3
+    - f65bc4df69ae7274
+  zh:
+    - 15ac3aa07e9f9310
+    - 336782cea94104e5
+    - 762dbfeedf32c0d4
+    - 9fcdfa837641b185
+    - b549754a032c2c67
+    - e17a1787f79251fd
 /windows-signing-and-runner-operations/signing-configuration:
-  en: 4b5548818375eb9a
-  zh: 8c975adbb1dca9c8
+  en:
+    - 3f30c720485bb30c
+    - 6bb1b3de96bd905d
+    - 7fe936b1b5909215
+    - beea9d507d1c3a0b
+    - cb381af74273b74a
+    - e7e13bab48750825
+  zh:
+    - 4cd99e91417f5b17
+    - 4d159f4b5945ccb0
+    - 68716e33f500fdaf
+    - c379372665677947
+    - cb381af74273b74a
+    - d6ad3320fff3d319
 /windows-signing-and-runner-operations/signing-and-timestamp-completion:
-  en: a8d23c931cafc236
-  zh: 28fd4860549cdc7b
+  en:
+    - 31fc97dcd919a7c8
+    - 476e9794bac77375
+    - 5b55b6e959345797
+    - 63c1e71fb4d41788
+    - a9ddd8f4cff0b38e
+    - b4e4558a1f312ab4
+    - c4cb1046a8da6b43
+  zh:
+    - 0d2a3ddc6c413d03
+    - 4656bc77d7017a7b
+    - 63c1e71fb4d41788
+    - 67777dc93577a10f
+    - 699fe80f53968fe3
+    - 9b3846f203e15838
+    - eeaa32810c791e87
 /windows-signing-and-runner-operations/failure-records-and-operator-recovery:
-  en: 5401b605a2f3a44e
-  zh: fc1f6ee667bcd20d
+  en:
+    - 0d6978f8b49ff1a6
+    - 35d7214a236d7caf
+    - 4ab08633d3197128
+    - 6973cea75b7a285f
+    - 9562e6f81fc5a97d
+  zh:
+    - 04c78c0efbae9976
+    - 0d6978f8b49ff1a6
+    - 41f6ba0285d85acf
+    - 4f897eb566982413
+    - 863cee67d1d8ddfd
 /windows-signing-and-runner-operations/signature-cache-and-concurrent-stages:
-  en: 6e8208d19ad510e5
-  zh: eee42e8938c0f603
+  en:
+    - 06ba0d61bdc07e70
+    - 08c92ab65bb4fbdf
+    - 25223f0778cf8693
+    - 296336a7cc1cd93e
+    - 443c159a931282c7
+    - 4d7cf933546d4248
+    - 58aabd33ebd444ec
+    - 8d2d9b37059d8e1f
+    - 934c7384991ad4b3
+  zh:
+    - 1a318e0a56e50496
+    - 2fb412dc67585202
+    - 552fc14c430035f1
+    - 58aabd33ebd444ec
+    - 7685cb3bab0c5672
+    - 92b54b44732bd741
+    - a858c20869f886d3
+    - adeae7df20bc0743
+    - db3329becefd6642
 /windows-signing-and-runner-operations/verification-limits:
-  en: 53f1fe23f54af84e
-  zh: d219606367ff2d72
+  en:
+    - 32d51be8d6dbef7e
+    - 5b24341fdc1c36bb
+    - 6238febdf705c117
+    - 9dcab2eb01faf9a6
+    - d6692b1781d196a6
+  zh:
+    - 1dbc55a0cc1158bf
+    - 9bfc82e5eba95f61
+    - ad268f82ca6fb615
+    - c14d08e9ef3d6cfd
+    - cbaf7ae8a9b0a8d4
 /windows-signing-and-runner-operations/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,16 +1,65 @@
 # Bilingual-pair consistency record for 2026-06-30-event-domain-semantics.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-30-event-domain-semantics.md
 /agent-note-event-domain-semantics-session-is-the-fact-log-agent-is-the-live-event-channel:
-  en: e7cdaa7a6029c259
-  zh: ed13f8158ee0eaeb
+  en:
+    - 95d6b4ed076158df
+    - c5e98e3240f16d7c
+    - ddfd1a22e3cc6d07
+  zh:
+    - 700f678cfbe6da5a
+    - a30e251713619652
+    - c5e98e3240f16d7c
 /agent-note-event-domain-semantics-session-is-the-fact-log-agent-is-the-live-event-channel/problem:
-  en: 2994389e60dd7a27
-  zh: 65a40580c8a7f0d2
+  en:
+    - 66f3fbb02edbcb27
+    - 70a969dce3283824
+    - 7d7ff414ad8f6628
+    - 8503b8c4fb5e7af3
+    - 85e2ace5e692426b
+    - d36f77c556039e4c
+    - e4e15b4456adfb29
+  zh:
+    - 112edb4c5f78b742
+    - 18c61bf840a6518a
+    - 5205b219956f5b19
+    - 95606c0d73103cf4
+    - a9c8595058db4ea1
+    - e9b01d639215f5f6
+    - f4130c21afd226b1
 /agent-note-event-domain-semantics-session-is-the-fact-log-agent-is-the-live-event-channel/decision:
-  en: ccc0fed9b7388112
-  zh: 3cc527b11affd941
+  en:
+    - 1b635aed63b0f868
+    - 3fb9a3fb63861d2c
+    - 5a9aadbdb76d745c
+    - 87aae6874b6f4c97
+    - a15c7c13f167e5ac
+    - c36768eb2af8eed2
+    - ec82b794461b386b
+  zh:
+    - 1a8c3e9837eab5be
+    - 63bcc2ef60c2f344
+    - 9ac39a17163dac73
+    - a33ae7a5e4f05117
+    - cb36ba7d5b4855fa
+    - e3ea5f87e2d78f21
+    - e5476fc97f560dc5
 /agent-note-event-domain-semantics-session-is-the-fact-log-agent-is-the-live-event-channel/consequences:
-  en: e0c5aa60322e67a1
-  zh: 7495550f0c863eda
+  en:
+    - 00e95fa98609df5e
+    - 1953cb1eeaab737b
+    - 259eca070271ff62
+    - 56b6283e5c69e3a4
+    - 6d15156fbae49b97
+    - 89452c3c3f042e75
+    - ee395f62fa6066a6
+  zh:
+    - 00e95fa98609df5e
+    - 36e16cc086abebcb
+    - 4cbdc1716e9b2797
+    - 9bcad00a60c65303
+    - b0fc9c3fdeb4d891
+    - c34e7ecca6505463
+    - c8403874e7e28e9f

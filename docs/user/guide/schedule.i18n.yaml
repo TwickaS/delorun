@@ -1,31 +1,146 @@
 # Bilingual-pair consistency record for schedule.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/schedule.md
 /schedule-reminders:
-  en: c3cb91d1d53b7603
-  zh: 715ced3f1a2e9dd5
+  en:
+    - 2187ccbdeebf3849
+    - 66eba4a0f466c94a
+  zh:
+    - 8783135b1f5d742f
+    - 9707e445e58f8f03
 /schedule-reminders/summary:
-  en: a2a838b22f6e0b9a
-  zh: b3f3664ba85cb86c
+  en:
+    - 30ac03ff33731529
+    - 93e5c45342b38b4c
+  zh:
+    - 3e3ca2e90c267b13
+    - a166cd4942b3a912
 /schedule-reminders/table-of-contents:
-  en: c1d163bf7d366e24
-  zh: 34dccfbb0bf3701d
+  en:
+    - 1c870c3662a7a5cc
+    - 24f268676e4f1abe
+    - 255a779ee0d6ad67
+    - 8f69bcfd17f83a13
+    - bc5ddf50926ee638
+    - c8ffa4b531826c6b
+    - d5cbf0fbc44029ca
+  zh:
+    - 24f268676e4f1abe
+    - 5fd26b6c93fa4fa6
+    - 76b5d4b02f7a3f98
+    - daadc8905ec35ef9
+    - df639b47627dc91f
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /schedule-reminders/create-reminders:
-  en: 762ecb7a7743cd2d
-  zh: 1b163ae679601767
+  en:
+    - 13add7bc2342761b
+    - 1db3b3aa89cb3bd4
+    - 5cbb2f9e28c9a89e
+    - 7371a31d6eea1f13
+    - 8183948058ad8ba9
+    - 8448ca07c8882f68
+    - 94198f21b79eff6d
+    - c9861ca026be9142
+    - e4ac8a184a6e636f
+  zh:
+    - 2a653ddf21b40b14
+    - 494d523a583c4ed0
+    - 4bfed89bc3fdea23
+    - 7f64f73680f5b7a7
+    - 89130a798d7a29d0
+    - aba3b3b22b486009
+    - c9545b15a8d64967
+    - c9861ca026be9142
+    - f8e9ee0fbf54ba9a
 /schedule-reminders/inspect-run-and-delete-tasks:
-  en: 9f1e9d732597aa28
-  zh: 66feec44adf24332
+  en:
+    - 0ba9c8a6cd72ac78
+    - 1b8fa20d705b405f
+    - 309cae48bf7dc7d1
+    - 32c4c29eb32270e1
+    - 6181a004953aa4d3
+    - 6a9ee92161c876f6
+    - 8000cd781829854d
+    - a21ec76bb4ecfeaa
+    - a279a6e67b3bd9bc
+    - a9e99f062297bd6a
+    - d7f40670d97b1936
+    - e142bb9db89d47a1
+  zh:
+    - 2a355ede50b0589d
+    - 372dd0bb26eb81ab
+    - 3a5f88c18aee68f8
+    - 3aac9b7d4aeed22d
+    - 7495a6e5062cd115
+    - 7650706055375716
+    - 93e37a3ce63e863f
+    - b972245d33ca5a3c
+    - d7f40670d97b1936
+    - dfd020428f6d9ce2
+    - e14c802b4e9dc031
+    - e1fd8c0b062eacbe
 /schedule-reminders/edit-a-task:
-  en: fe8c59251f0b4620
-  zh: a422e44f758adae1
+  en:
+    - 05afa5f72bd88008
+    - 0dee8a7bc4d7d0ad
+    - 1739a7cce504880f
+    - 30ec2d7000c80d3d
+    - 4b6bb216b65e0239
+    - 5e867f9300124de3
+    - 65e58c128f02c002
+    - 971bdb339d948e25
+    - acdaaf8fab6f7f2a
+    - b11127f0a25f1824
+    - b5e028c6b9d881c8
+    - dc498ea217225ac8
+    - efa6dd3b06d66139
+  zh:
+    - 028a5972083bef01
+    - 1651db6fe780bcaa
+    - 2e5c97e3f567a028
+    - 2f54014d49d85c02
+    - 3e8e46a6c44cac7e
+    - 431f428051b1ffef
+    - 44399ebcac48b013
+    - 60cb8430c68c6ef6
+    - 8fe94504d1e233fb
+    - a872bb5045b53594
+    - acdaaf8fab6f7f2a
+    - c06a22f7281f43af
+    - f3313328e3f1f0f9
 /schedule-reminders/timing-and-delivery-reference:
-  en: acb84b04d567d15c
-  zh: c658a81d8c6875f4
+  en:
+    - 3ffc8c831de91335
+    - 41268cf9eb2bb645
+    - 60b91872212d4424
+    - 61e144be75b541dd
+    - 8d2bc15b1660b521
+    - a6450e35ffa11f1c
+    - d0ff63b3280e2767
+  zh:
+    - 247654b211c7f193
+    - 5375e7fc91ffde09
+    - 72aeeb9cfd24c6ec
+    - 9685ea73f893a84f
+    - ac0a061113fbbae0
+    - d0ff63b3280e2767
+    - fc5f2372f4a4641a
 /schedule-reminders/further-exploration:
-  en: 39e252476ff2a2c8
-  zh: fa803f0eb67abb2d
+  en:
+    - 2461710573cf2fdf
+    - 33a34bb15a27e087
+    - 52148d6ba261271b
+  zh:
+    - 6cf4669b298001a8
+    - 7e8abfdb78944ffd
+    - 92356bbf7ffa75f4
 /schedule-reminders/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

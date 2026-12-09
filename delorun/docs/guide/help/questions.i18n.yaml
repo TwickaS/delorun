@@ -1,37 +1,118 @@
 # Bilingual-pair consistency record for questions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/help/questions.md
 /:
-  en: 4c8427dea8d50d65
-  zh: d874c94d52e8eb0b
+  en:
+    - 4c8427dea8d50d65
+  zh:
+    - d874c94d52e8eb0b
 /questions-and-answers:
-  en: 24874c0fbdd479fa
-  zh: c877ac7e6cf78eb9
+  en:
+    - 710a447f5155286e
+    - 9f81a5f131207ab7
+  zh:
+    - 300ad92dd88d92f9
+    - c2e11d6344b22928
+    - e9f2648dde29c291
 /questions-and-answers/summary:
-  en: a9bea22c513645c4
-  zh: 6259d980f4f30f77
+  en:
+    - 30ac03ff33731529
+    - f117d00578eabc82
+  zh:
+    - 496eb7ab8cbdbfbf
+    - f240e14408fd11cc
 /questions-and-answers/contents:
-  en: 039d5fc98c7a4f40
-  zh: fabc0d36b0e426ff
+  en:
+    - 01ea4fc3b5f5b577
+    - 0a0e0dcc7b1be432
+    - 10cef096f8264345
+    - 24e74a59c9292ed6
+    - 624e5c6774ba967b
+    - 65ca536a7e0dac85
+    - 8aa934da8944130d
+    - 91827d9c7b93eb53
+  zh:
+    - 1dd1d201a6872d96
+    - 3e80f82edcff7895
+    - 646691ae25adc9af
+    - 6ee3831c587f2483
+    - c7c14f6d8b35cc3b
+    - e7143d595d801733
+    - e7ed18deb4d03ba4
+    - e8afc0b12a413401
+    - f6bc52454275e1d0
 /questions-and-answers/why-is-delorun-built-on-deepseek-harness:
-  en: 35839b4e951921f7
-  zh: 9a592bb7c100ebef
+  en:
+    - 1afc8e5f8527fdfa
+    - 555d3718e1c86b51
+    - 7585a35498e76e75
+    - f2d03b5ce9f86ef6
+  zh:
+    - 4a935b97c43b2302
+    - 9bec6ad80383f9ae
+    - a45d2b509d80025a
+    - b27437af6569d8b9
+    - e00873702d4d6a84
 /questions-and-answers/why-not-just-plugins-on-stock:
-  en: 348c9fc61bf4e10e
-  zh: 43303156a14029b7
+  en:
+    - 14ab4c60e8b8d6a2
+    - 384570e3694e6e04
+    - ce98f3c75e32c3a7
+  zh:
+    - 390cbc6b510a8a0a
+    - 5b64919d0d51f31e
+    - d16d10eaabe5dfb1
+    - e071e2d890d97873
 /questions-and-answers/agents-wrote-most-of-it-why-should-i-trust-that:
-  en: 8c4577d46631c514
-  zh: 58d7b111738aab95
+  en:
+    - 096e5d9be56c0f08
+    - 2815481f38eaf7ff
+    - 54bcc2ccac536c3f
+  zh:
+    - 025fc81f24761ae0
+    - 646e7db20a145496
+    - a01dbc95e4bd7b18
+    - b96e9c948f994788
 /questions-and-answers/how-safe-is-it:
-  en: 4e7fd977a71f5e30
-  zh: 2c8c04087bb90a8e
+  en:
+    - 1518d81b0e5ac446
+    - 41d5367d3b7113a6
+    - 80ee5168c6d90cdf
+  zh:
+    - 074b2101f1071bf5
+    - 380bd50039e12a04
+    - 69b7e9c89481450f
+    - c2b6337b455e2845
 /questions-and-answers/what-does-undo-everything-cover:
-  en: a1427c6a1f18e54f
-  zh: 9c075eb1aa2930e1
+  en:
+    - 95b4c59527bfb01c
+    - ba9caf276d1ebd55
+  zh:
+    - 9130df357819f6e7
+    - a235e287bca50b9a
+    - b2c3b800a5a6ddc4
 /questions-and-answers/what-is-the-catch:
-  en: 4121411f0012ff94
-  zh: 7e9f6e6e6dbec8c7
+  en:
+    - 1282f0d6005edca1
+    - 2918bf839f6e2369
+    - 463bb666fc35b0e3
+    - 8437e924db4c6698
+    - d4fdb3314e4f92bb
+    - db3e9e4bcb8acc67
+  zh:
+    - 08a9243def4002ce
+    - 1388c103d00d31f4
+    - 177b4c31cad9e312
+    - 4a8aff7a4917e8d6
+    - 4e1f16f578129e15
+    - 93b57788aad1de5a
+    - b43ddc528751ecd0
 /questions-and-answers/where-do-i-go-next:
-  en: 529bf87a38c59085
-  zh: 2a19dcb5b8a88119
+  en:
+    - 27354de8e2c16771
+    - 6e32ea9126dc1032
+  zh:
+    - 5960a730fd97eb2f
+    - 7920640d362e8da4

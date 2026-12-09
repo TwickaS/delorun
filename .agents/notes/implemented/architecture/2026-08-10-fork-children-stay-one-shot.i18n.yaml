@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-10-fork-children-stay-one-shot.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-10-fork-children-stay-one-shot.md
 /agent-note-forked-children-preserve-the-parent-request-prefix:
-  en: 5254ea4573dedd96
-  zh: ba4ab4517dad0d9f
+  en:
+    - 00f8847e9e9c078b
+    - 7d5e1fea94f46c0f
+    - c5e98e3240f16d7c
+  zh:
+    - 0358cc11174cc844
+    - c5e98e3240f16d7c
+    - e6a49b8d64d77d9a
 /agent-note-forked-children-preserve-the-parent-request-prefix/problem:
-  en: 1fe344c95a0de36d
-  zh: 656c3e0f1117f64e
+  en:
+    - 5a8e7853b590c6e5
+    - 70a969dce3283824
+    - efcd962a86533624
+  zh:
+    - 18c61bf840a6518a
+    - 72fcab2e2bdd77fe
+    - ea6947cc13ca626b
 /agent-note-forked-children-preserve-the-parent-request-prefix/decision:
-  en: 3f5b3a4646c9466b
-  zh: 690172d6a4025b2a
+  en:
+    - 36b1fb8f74210cbd
+    - a15c7c13f167e5ac
+    - cc5aa178b4f6e7d8
+    - ebad69dde2288d55
+    - ee48cc422ef66d2d
+  zh:
+    - 1af514a58b439441
+    - 20ed9162cae5887a
+    - 462a52ef4dc6a6bf
+    - 63bcc2ef60c2f344
+    - d44967457bc74bdd
 /agent-note-forked-children-preserve-the-parent-request-prefix/alternatives-considered:
-  en: bc437309b64997ab
-  zh: 947010eed8d6fac4
+  en:
+    - 165e48a1f78cf41b
+    - 6119e2aff3b6be5a
+    - 8bba438d6ba77bf8
+    - af470ea72738f34b
+    - bf7eed217a9289cf
+  zh:
+    - 0080bdcbd42f3a62
+    - 4237c596c10e1ee9
+    - 51a17541c03b0ad3
+    - d5feda934d4619b2
+    - decf9e79586a6eeb
 /agent-note-forked-children-preserve-the-parent-request-prefix/consequences:
-  en: 0f4d735328b3211d
-  zh: db4adb0f46b33bba
+  en:
+    - 669c7baae5dd08f1
+    - 89452c3c3f042e75
+    - 8c43e4b6dfd3574c
+    - 909f472cc0561d43
+    - 90afc665c158aa70
+    - f46cd1678a69c43e
+  zh:
+    - 486702dddf9fd97d
+    - 9bcad00a60c65303
+    - a15682bbc5e99fa8
+    - c35174a3d05a7f96
+    - ded03e90bc1ec9e8
+    - f818356abea3421e
 /agent-note-forked-children-preserve-the-parent-request-prefix/consequences/accepted-risks:
-  en: 72f4913b603e8596
-  zh: 50924c62200070d1
+  en:
+    - 0843f07ae9f029a1
+    - 8a2dd41346bb27f5
+  zh:
+    - 42c1460afbc5c5b6
+    - 7e570800f047ad2a

@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/computer-use-helper-permissions/guide.md
 /:
-  en: 23336f139ca68e47
-  zh: 20ef9419a53642d5
+  en:
+    - 23336f139ca68e47
+  zh:
+    - 20ef9419a53642d5
 /authorize-the-computer-use-helper:
-  en: f8335f2dca7a15cf
-  zh: 469a0a753fea2a93
+  en:
+    - 7b3b4809bd35c562
+    - bb1be87b6344446d
+  zh:
+    - 9e4f1ed46a9832d4
+    - c53d7d26ef699517
 /authorize-the-computer-use-helper/change:
-  en: 1552866718133b10
-  zh: 1c760c5c2d5cfc0b
+  en:
+    - 2da283da8bfd9eaf
+    - f3a7bf32ff97fd36
+  zh:
+    - 32cbe4736388c516
+    - 4468ce59b58ab46c
 /authorize-the-computer-use-helper/migration:
-  en: 2a28385e24468734
-  zh: 725c1856a604bc0c
+  en:
+    - 116f99702ecd8566
+    - 8b2f7b707564d9e0
+    - a7b3aa35ccacc6d9
+    - d41b4457415998b8
+    - f495a4bcf3cbd9c4
+    - f75acbeb95349937
+  zh:
+    - 2c5b4e2235c3df50
+    - 45f1c3facedc096d
+    - 59b31434f74fb5e2
+    - 6c046f067467e781
+    - cb9c96749ccc75c9
+    - fea1777d0dd27b40

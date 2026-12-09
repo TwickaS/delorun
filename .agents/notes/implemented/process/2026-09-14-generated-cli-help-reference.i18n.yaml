@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for 2026-09-14-generated-cli-help-reference.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-14-generated-cli-help-reference.md
 /agent-note-generate-the-cli-reference-from-command-help:
-  en: 618bafe3fd2afdb9
-  zh: 433df2a8d0530c41
+  en:
+    - 43f9ecc5f2009fd3
+    - 61c0f06d9e24b55b
+    - c5e98e3240f16d7c
+  zh:
+    - 7bfa07d02057b31d
+    - 7fc82bd5e99d9851
+    - c5e98e3240f16d7c
 /agent-note-generate-the-cli-reference-from-command-help/problem:
-  en: 2ad571458d5d8191
-  zh: 4db6bddbad65bf5c
+  en:
+    - 0e3805bddb95505b
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - e187b0d96b55dfa2
 /agent-note-generate-the-cli-reference-from-command-help/decision:
-  en: d99a93133c460385
-  zh: 0f710ecf6e7137f2
+  en:
+    - 2dc3bbaac9ee0416
+    - 722164a07b51262c
+    - 7819b9311c208517
+    - a15c7c13f167e5ac
+  zh:
+    - 64e15c062063b987
+    - 9ef75398b2f39437
+    - a15c7c13f167e5ac
+    - d8b069ad86acce08
 /agent-note-generate-the-cli-reference-from-command-help/alternatives-considered:
-  en: df2f7f07b3e84418
-  zh: 2dd87333d9d460c3
+  en:
+    - 15fd380fc80af996
+    - 6119e2aff3b6be5a
+  zh:
+    - 6119e2aff3b6be5a
+    - cfbe679adf24fe31
 /agent-note-generate-the-cli-reference-from-command-help/consequences:
-  en: aada6686406c892e
-  zh: 9a30b6b1c5ab6d55
+  en:
+    - 89452c3c3f042e75
+    - d281827e2187644a
+  zh:
+    - 5eb14f107a2219eb
+    - 89452c3c3f042e75

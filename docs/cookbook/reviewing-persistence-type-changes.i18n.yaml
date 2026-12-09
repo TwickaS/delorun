@@ -1,31 +1,122 @@
 # Bilingual-pair consistency record for reviewing-persistence-type-changes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/reviewing-persistence-type-changes.md
 /:
-  en: 81db5d0ea2dbd0e2
-  zh: 2eb04cd5b470fd53
+  en:
+    - 81db5d0ea2dbd0e2
+  zh:
+    - 2eb04cd5b470fd53
 /cookbook-reviewing-persistence-type-changes:
-  en: 50fa0e1367687c7d
-  zh: cd76f6e9649351c9
+  en:
+    - 03829374b2718a41
+    - cf13bafa018e97ec
+  zh:
+    - 4750bf1ea52fa25b
+    - 8acdcd73068c1b2c
 /cookbook-reviewing-persistence-type-changes/summary:
-  en: 58040d6422d9ef9d
-  zh: 7deda8fc45752e8c
+  en:
+    - 30ac03ff33731529
+    - b90d2ec971e1a3e6
+  zh:
+    - a166cd4942b3a912
+    - a8aa53b726e7302a
 /cookbook-reviewing-persistence-type-changes/table-of-contents:
-  en: 5fca19ac2bb1ddac
-  zh: 00d78fe7e80ba4f7
+  en:
+    - 01d3dfeb8c90bae4
+    - 031fc1bb0bf1f71e
+    - 28655d2a4fbc30e7
+    - 595e5d12a66ab4e1
+    - 67451d1b9db3e44a
+    - 6f7c4ac89556181b
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+  zh:
+    - 595e5d12a66ab4e1
+    - 5c4840ce46538699
+    - 73be087e93080f9e
+    - b97cedaf300b22b1
+    - c575526eab8de0d9
+    - d5e26fe358d1ebb0
+    - e72d86577c33c855
+    - e7ed18deb4d03ba4
 /cookbook-reviewing-persistence-type-changes/optional-inspect-the-change:
-  en: 841a75ed33db17bd
-  zh: ed4e80aae708bfb9
+  en:
+    - 1d73b29c55cf7e7e
+    - 33cee75f6a245604
+    - 34a2bcc1f6bcc4e1
+    - 467833ed8adbcd2d
+    - 624a23a651196b1a
+    - 764383e731177a53
+    - 828ce355d3b3e721
+    - 8f10ff3a2a2df78d
+    - d20e9e4b177155a7
+  zh:
+    - 1845c100754ce77a
+    - 238e7e3afe7fc9c5
+    - 34a2bcc1f6bcc4e1
+    - 453ac73e3c50b5b0
+    - 4badff3f490286bd
+    - 63bc4096793b1e37
+    - bf7c5034b0a9e32d
+    - f06d26fb18ffcca6
+    - fc988b19d26ef573
 /cookbook-reviewing-persistence-type-changes/1-record-the-change:
-  en: de16b6e1ac883317
-  zh: 21d367bb78e799d1
+  en:
+    - 3eeddfdf22277735
+    - 4523895148b13752
+    - 73750b2924a00eb2
+    - 964696e32df39137
+    - a93f299a44d9f75b
+    - c4749a00c7e208a9
+    - d3c8ce591fd0d684
+    - e0ce03707b958b5d
+  zh:
+    - 0736daf67d41a7fc
+    - 0f9de0b6f2335942
+    - 18b18daac7c03547
+    - 2799ed846a5eb058
+    - 2e992ca3da67ff4d
+    - 4523895148b13752
+    - 51d5ba6e4ecb7b75
+    - d4ca5d700a92eeb8
 /cookbook-reviewing-persistence-type-changes/2-check-commit-and-push:
-  en: 91d39719ec40b0f7
-  zh: 405116ae4c91b100
+  en:
+    - 669a9c5a8dcf5bc9
+    - 7191067786688eeb
+    - ae6dc643e31e303e
+    - c7a770e0a2015c08
+    - cc637d7fbc6174e4
+  zh:
+    - 35d53c74f3bcfe97
+    - 41e01821a39a33d6
+    - 4d3ab371cc95ea4f
+    - c7a770e0a2015c08
+    - f59e8e6a632084eb
 /cookbook-reviewing-persistence-type-changes/update-an-unaccepted-record:
-  en: e3872db4ec9aad7d
-  zh: 18de4f6ebcb4b31c
+  en:
+    - 67ce200d49f5caaa
+    - 6cf96a4bc75b13f9
+    - 954c18fdb1286769
+    - d3f978b261d224bc
+    - d845318cfa94dfd9
+    - edaf03e2cbba858e
+  zh:
+    - 0c94fc4bdb5e9f5b
+    - 3f06a1e898179b9c
+    - 677991678d9f07cf
+    - 67ce200d49f5caaa
+    - 770a96d221f7fc79
+    - c135886a2338d8c8
 /cookbook-reviewing-persistence-type-changes/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

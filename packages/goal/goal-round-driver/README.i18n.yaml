@@ -1,67 +1,210 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/goal/goal-round-driver/README.md
 /:
-  en: ac0eab4e811114ab
-  zh: 5ded4a1b84f8afe1
+  en:
+    - ac0eab4e811114ab
+  zh:
+    - 5ded4a1b84f8afe1
 /deepseek-ai-dsh-goal-round-driver:
-  en: e8011e091ba10543
-  zh: 77d822a4089d5d24
+  en:
+    - 10ecbd792a3c91b9
+    - d75407a1bca3f299
+  zh:
+    - 10ecbd792a3c91b9
+    - 88de362b6f9c2265
 /deepseek-ai-dsh-goal-round-driver/summary:
-  en: 3eb8adb73b51242d
-  zh: 2cebd67cf56289ea
+  en:
+    - 30ac03ff33731529
+    - 592767a41e05c585
+  zh:
+    - 089fdb7ef29f405d
+    - a166cd4942b3a912
 /deepseek-ai-dsh-goal-round-driver/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-goal-round-driver/use-this-package:
-  en: 9fdb8ee19fed7701
-  zh: bf7f72538c7bbd18
+  en:
+    - b06fd7c197c01690
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 6293573ae7c92997
 /deepseek-ai-dsh-goal-round-driver/use-this-package/compose-it:
-  en: dbf043249119778f
-  zh: 75a61167426d0d85
+  en:
+    - 512b6885cadded42
+    - 87de255d337b00ec
+    - f59ecc2c33694f06
+  zh:
+    - 4e3ecc623aac3e48
+    - b5ec760fed8fbd8b
+    - c7805dbd5b2e3cf4
 /deepseek-ai-dsh-goal-round-driver/use-this-package/what-each-round-does:
-  en: a1312339977f1127
-  zh: 57450327ff7e7d83
+  en:
+    - 4084f7bf4757a1d8
+    - c731f61abb359211
+  zh:
+    - 5c165bb9cefb817f
+    - 8c3ab9f50a4b3ddf
 /deepseek-ai-dsh-goal-round-driver/use-this-package/when-continuation-stops:
-  en: f3cb23a11176dc4f
-  zh: de7aa54d5c93445d
+  en:
+    - 12dbbc0ed1df3b84
+    - c3b95472126eb6ee
+  zh:
+    - bba231eee1faff75
+    - f4e601923618d203
 /deepseek-ai-dsh-goal-round-driver/use-this-package/after-resume-fork-or-unload:
-  en: 85d5470b1b330330
-  zh: e761f9046ba7af8a
+  en:
+    - 5f9a8133bf361dc4
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a2687eb766127a3b
+  zh:
+    - 2fe51559ad8b72a9
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a9b0b04c8f932006
 /deepseek-ai-dsh-goal-round-driver/understand-the-implementation:
-  en: 907f73e7cee7269d
-  zh: 1230e8e9b15655df
+  en:
+    - 0e27d62c5dc27fdb
+    - 3b869e03c318b1dd
+    - ee4615a04fa6503d
+  zh:
+    - 60b90b10dd952fe0
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-goal-round-driver/understand-the-implementation/design:
-  en: 58a2316725fe1f38
-  zh: d42d60cf02ad518e
+  en:
+    - 1f122c8c31328d58
+    - 546964fbf978f63c
+    - a0f020896d5c080a
+    - b54fe2aea89eb525
+    - dee28f30a3c5d941
+  zh:
+    - 1de4fffbb222ee22
+    - 1f59aae3c1b6f702
+    - 2e537fc3cc3fd800
+    - 633a1d9e7297c625
+    - 824381e19829dd60
 /deepseek-ai-dsh-goal-round-driver/understand-the-implementation/source-map:
-  en: 80fe3f7859194ce5
-  zh: 6d2090722d94718c
+  en:
+    - 357cc3541959429e
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - ae6fe1403538f4cd
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 723499c23bf98d0a
+    - bb19a98b1f0a6f85
 /deepseek-ai-dsh-goal-round-driver/understand-the-implementation/the-round-prompt:
-  en: dc95a473296236c6
-  zh: ec69b7081cd9fa73
+  en:
+    - 73be087e93080f9e
+    - 7b2bd794a460fbbd
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d3b99e056e899c1e
+  zh:
+    - 28e9311640988362
+    - 4a1f1c66c0270b7c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-goal-round-driver/further-exploration:
-  en: 4bf1ec9b975f92b7
-  zh: 00b4b2eba534c127
+  en:
+    - 070901d14d98df95
+    - 0e9f9c227664e221
+    - 52148d6ba261271b
+    - 67265af0b2236a0d
+    - 73be087e93080f9e
+    - 73e147012e4a484e
+  zh:
+    - 01b65b6b48e8ac6e
+    - 070901d14d98df95
+    - 11f217d7dbabda33
+    - 73be087e93080f9e
+    - 7684563bcbfd19e6
+    - d3486131dfc52401
 /deepseek-ai-dsh-goal-round-driver/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-goal-round-driver/model-experience/goal-round-prompt:
-  en: 4d07e0f4df39dd39
-  zh: b4b4b1a1ac49133d
+  en:
+    - 4d07e0f4df39dd39
+  zh:
+    - b4b4b1a1ac49133d
 /deepseek-ai-dsh-goal-round-driver/model-experience/goal-round-prompt/what-the-model-sees:
-  en: 627dbb55e83ea545
-  zh: f7961cb0d8cee632
+  en:
+    - 1312b98744781f91
+    - b5c752c216832aa8
+  zh:
+    - 7e7ef393333928a1
+    - ddd1617f340fb279
 /deepseek-ai-dsh-goal-round-driver/model-experience/goal-round-prompt/token-effect:
-  en: d754ed8cc26fc2a5
-  zh: 75aad6a5759b1fec
+  en:
+    - 4e71aa7b033b7e13
+    - 65049ae98a7bd3e3
+  zh:
+    - 36a5f041b8a8950f
+    - b7554faa768651cb
 /deepseek-ai-dsh-goal-round-driver/model-experience/goal-round-prompt/kv-cache-effect:
-  en: 261db0e11125cb5c
-  zh: fcceb0bb63f4e07a
+  en:
+    - 828b3e6ca2344272
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 7c9ec7a10c8e3e1f
 /deepseek-ai-dsh-goal-round-driver/known-limitations-and-deferred-work:
-  en: 9a392b465bd1b96d
-  zh: f24e557f8b67020c
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 85283a3f0523be33
+    - 90de67bb690ff9e0
+    - a8734c7704124a05
+    - d2d06052ef4a6556
+    - f2d7cf1b3659c08a
+    - fab31667b09363e2
+  zh:
+    - 0475f96850f4060a
+    - 0648ce26ac325cc0
+    - 39e46d2e6c8fcb57
+    - 5732bb9310d31aab
+    - 67ce200d49f5caaa
+    - 69d0894393532fd2
+    - 7f5159ef27a192b3
+    - 8364a1003b7a0510
+    - fd6bba8cd37d80e3
 /deepseek-ai-dsh-goal-round-driver/known-limitations-and-deferred-work/dev-note:
-  en: 19c6db37afd5cff4
-  zh: 86e849e83cdc1d94
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 581ef339d21c6aec
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 47f461bf92bfe6db
+    - 88ac44c1aa8fc3c2

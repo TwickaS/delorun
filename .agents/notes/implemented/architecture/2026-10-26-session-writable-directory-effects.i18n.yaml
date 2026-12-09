@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-26-session-writable-directory-effects.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-26-session-writable-directory-effects.md
 /agent-note-session-writable-directory-effects:
-  en: b5a98da65d44e212
-  zh: ba6842a9b4a890f7
+  en:
+    - 83e61732b18d0d38
+    - c5e98e3240f16d7c
+    - fdb089966d449c0a
+  zh:
+    - 76cd47a7d7dae90b
+    - 90598ebcd04052f4
+    - c5e98e3240f16d7c
 /agent-note-session-writable-directory-effects/problem:
-  en: 2a32db1f27371403
-  zh: 89cf04705ef66769
+  en:
+    - 70a969dce3283824
+    - 8984b3d6ac37a6f0
+  zh:
+    - 18c61bf840a6518a
+    - e8e3904a2f772811
 /agent-note-session-writable-directory-effects/decision:
-  en: af67969841bedb67
-  zh: edabdfaa30bcadd1
+  en:
+    - 3fa84aaef2a57e72
+    - 8f3e5c9b69ba0319
+    - a15c7c13f167e5ac
+    - f76c4b939941cbaa
+  zh:
+    - 26d0a0110c879f18
+    - 63bcc2ef60c2f344
+    - 7feb5fd3ecd5038b
+    - ec5815c8ec51c08a
 /agent-note-session-writable-directory-effects/alternatives-considered:
-  en: dad77744dea17bde
-  zh: bb3838f9f9099944
+  en:
+    - 3c51aee1c3590049
+    - 3cb764388478e677
+    - 6119e2aff3b6be5a
+    - 9ead7d716d7c4f2e
+  zh:
+    - 3ad411525360ae12
+    - 4237c596c10e1ee9
+    - 4c34f058664da225
+    - 5c29a19df8e3181c
 /agent-note-session-writable-directory-effects/consequences:
-  en: 1c2468df41bfbb46
-  zh: 2118230c0091b20e
+  en:
+    - 89452c3c3f042e75
+    - f29b3006cea50d09
+  zh:
+    - 0d3b88efcfa45386
+    - 5ae387cd46f6599f

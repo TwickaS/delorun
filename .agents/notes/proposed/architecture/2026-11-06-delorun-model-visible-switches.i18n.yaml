@@ -1,25 +1,70 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-model-visible-switches.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-06-delorun-model-visible-switches.md
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition:
-  en: f7e0039670b10f2a
-  zh: e59f5e2428429ee5
+  en:
+    - 2db467cb5be62c1f
+    - c20a4114d6a6f64e
+    - f3fc11d72f858476
+  zh:
+    - 40e0f568159c80b5
+    - 4979508e2dbef2d5
+    - f3fc11d72f858476
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/problem:
-  en: a0fa7b55bbd87eb5
-  zh: f91fd4cb27324fb1
+  en:
+    - 2fea26a979ca9079
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - ce8fb2e50a7dec65
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/proposal:
-  en: 1fc841106e393d0c
-  zh: 5ea94cd9edc40b5d
+  en:
+    - 340b090ece806204
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - 73268299b499f624
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/related:
-  en: 210e0efaef3b6615
-  zh: 513b8b4334fe700e
+  en:
+    - 3a01de30dc6bfed0
+    - 3aa0357ad770deda
+    - 630a5d69a7093105
+    - c31446f138145db1
+  zh:
+    - 21df4ece678fa73c
+    - 5a46aabb2aa995bf
+    - a5cc5da44637feea
+    - f1221c0633a1ded5
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/alternatives-considered:
-  en: 2f38cb0f9e0e7031
-  zh: d18db77d1ee3e741
+  en:
+    - 1ee8dfce5e676d77
+    - 6119e2aff3b6be5a
+    - ee006ce9d0d1a619
+  zh:
+    - 4237c596c10e1ee9
+    - 6fbdc4ce06c0c965
+    - 76747f4e66d2574e
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/acceptance-criteria:
-  en: 6956f7e43aa97f21
-  zh: 0a48c42772e4db4d
+  en:
+    - 26911898ffeba8be
+    - 3d3da0b3bbcbcebc
+    - 9709159dd06b5696
+    - d4a245558d246bbe
+  zh:
+    - 81585331036dac3a
+    - a4c3fd6f91ba99f0
+    - f8c63d590f5fb286
+    - fa4c3525557d90c5
 /agent-note-each-model-visible-delorun-addition-has-its-own-switch-off-in-the-parity-composition/risks:
-  en: d5bbad4b44149e9f
-  zh: 3cf45395e288d4fc
+  en:
+    - 0a0ffeb6a936e495
+    - 1fae90643e8d2fe5
+    - a09b4cf85c8458c2
+    - bfa197b609210b79
+  zh:
+    - 074291de3bb64c2d
+    - 7a966ec327e874b0
+    - c48441aea278d4f3
+    - ccca740df4199ab5

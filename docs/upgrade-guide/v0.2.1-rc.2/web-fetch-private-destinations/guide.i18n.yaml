@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/web-fetch-private-destinations/guide.md
 /:
-  en: 8d967f90aee1902e
-  zh: 30735df66cafe05d
+  en:
+    - 8d967f90aee1902e
+  zh:
+    - 30735df66cafe05d
 /web-fetch-reaches-private-destinations:
-  en: 8c157d5137d0a507
-  zh: 27cef187efdb1323
+  en:
+    - 0d7987c74292b847
+    - 132a81a9e413c620
+  zh:
+    - 3ce7bb85f0fededc
+    - f51ebb39cb0653e5
 /web-fetch-reaches-private-destinations/change:
-  en: bcbce3e213b81afc
-  zh: dda264a679117c36
+  en:
+    - 2da283da8bfd9eaf
+    - 3bc6e3923326a967
+    - 3e08395046f55bbd
+    - b5be98373d11af57
+  zh:
+    - 4468ce59b58ab46c
+    - e50a7d6cc944564b
+    - eb70498862054af6
+    - f9f1d6a06076312e
 /web-fetch-reaches-private-destinations/migration:
-  en: e076bdd8bd132ee8
-  zh: 26d5da33ccc8e37c
+  en:
+    - 6af28a170b382df8
+    - a7b3aa35ccacc6d9
+    - f6fed3241aa4d881
+    - fc849199367d1483
+  zh:
+    - 039e7ff49f7e7ad0
+    - 40a136ea2c964cb4
+    - 6c046f067467e781
+    - 8c50ce998873a0b0

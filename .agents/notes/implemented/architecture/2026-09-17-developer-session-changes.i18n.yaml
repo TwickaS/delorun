@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-17-developer-session-changes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-developer-session-changes.md
 /agent-note-developer-messages-for-incremental-session-changes:
-  en: 1460291daf64190e
-  zh: 0456570fdcfbff56
+  en:
+    - 3e3fa10944c0dcda
+    - 95f457b18dee8a45
+    - c5e98e3240f16d7c
+  zh:
+    - 26d2c068e8594543
+    - 8b97abd0f2ffc631
+    - c5e98e3240f16d7c
 /agent-note-developer-messages-for-incremental-session-changes/problem:
-  en: 4b02ed98a500205c
-  zh: e1a075f6a8251059
+  en:
+    - 70a969dce3283824
+    - ce43b234d7dfe793
+  zh:
+    - 70a969dce3283824
+    - c34bf3d5bc677499
 /agent-note-developer-messages-for-incremental-session-changes/decision:
-  en: 986e4806b1d7da88
-  zh: dedecc5248fdd5f3
+  en:
+    - 37be614df1d3156c
+    - 6e4135380ef534fd
+    - 736a9d11251ef664
+    - 8f92bc7b317e92aa
+    - a15c7c13f167e5ac
+    - bea1a002750c10af
+    - c1979fc197b37981
+  zh:
+    - 1ee7780136898bb4
+    - 6e556b0b4053c6fa
+    - 9001dc8c68ca5aa9
+    - a15c7c13f167e5ac
+    - a368c6ebdef5306f
+    - b175bb2704025925
+    - e23105952301cee5
 /agent-note-developer-messages-for-incremental-session-changes/alternatives-considered:
-  en: a9ec42fb650d6cd8
-  zh: c748181c603e675f
+  en:
+    - 1f088f4f22f53013
+    - 4f25f327b19da210
+    - 6119e2aff3b6be5a
+    - 7bb5f65ae01cb44e
+  zh:
+    - 4ad9ce823edb4b20
+    - 6119e2aff3b6be5a
+    - ac2fede0d4654664
+    - e5ee00f571ffe4d2
 /agent-note-developer-messages-for-incremental-session-changes/consequences:
-  en: e98265bb86e38a2d
-  zh: a9749feb7d90c22a
+  en:
+    - 8456121dfaeedabb
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - a9ac55073fb5ac66

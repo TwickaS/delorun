@@ -1,37 +1,124 @@
 # Bilingual-pair consistency record for 2026-10-29-web-provider-selection.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md
 /agent-note-web-provider-selection-independent-menus-over-registered-providers:
-  en: 2a2fa1def8a81625
-  zh: 317d8b115f34e677
+  en:
+    - 1d77039ee5eb00a2
+    - ac2295c96b857789
+    - c5e98e3240f16d7c
+  zh:
+    - 6a77f45f1e745d3b
+    - c27f4e2d2248667b
+    - c5e98e3240f16d7c
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/problem:
-  en: 3f5dacf86015cebb
-  zh: cf0d5bceb9941554
+  en:
+    - 70a969dce3283824
+    - d686421e80cabea2
+  zh:
+    - 18c61bf840a6518a
+    - fb939203003f0881
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision:
-  en: 0682ebef17f6a5e7
-  zh: 6ea399459262eb0c
+  en:
+    - 4d067506d5525863
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - c8896fd0b4e2fbd9
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/registered-providers-are-observable-availability-is-not:
-  en: 38ce796dea91fa35
-  zh: d312a9cd29fd5cc9
+  en:
+    - 164656d51d3632ec
+    - aadcc87c9cb08111
+    - e99f377b6947d686
+  zh:
+    - 03d6535be6c9d5dd
+    - a4ac56ad90132e82
+    - eca09e0cb9433ed9
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/independent-selection:
-  en: 9d68ffca5c8be681
-  zh: 36bb661f98de0ebb
+  en:
+    - 46b2058dffab88f5
+    - 6e3b3f628e5f8c78
+    - aaadf0305f22b521
+    - b846c4fd6068cae7
+  zh:
+    - 14f1bea47725e56b
+    - 6301c4aa75b0fa3e
+    - b7057449a6fbc5b7
+    - e2240a20f7f1dbbd
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/credential-resolution:
-  en: 15f6fb26c8605260
-  zh: 93467641a8ff0aad
+  en:
+    - 02a6e383ed90e90f
+    - 1d8db1e86bc11393
+    - 35ba7a2f27d042ea
+    - 415fc5ca78ac8259
+    - 734ec31d86090145
+  zh:
+    - 0655b4ed831d2700
+    - 538c35e81d870ba1
+    - 5d259bca2ab408a1
+    - 5fc9aef857d0fac1
+    - f63fb0bf1850228c
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/defaults-and-stored-selections:
-  en: 5fcd3319fbceed1d
-  zh: 20771646b9c36fa6
+  en:
+    - 129db47a4aa64551
+    - 32b00c515632c866
+    - 5709cd3e595f6c5c
+  zh:
+    - 044914fa8b684fde
+    - 602aa635b44c8b18
+    - d9691e8e0763942c
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/legacy-messages-search:
-  en: 2c7c84f8fa1e8745
-  zh: 5d0244e4f17ba12a
+  en:
+    - 171b0e21e7d7d90f
+    - 26ef3ada7ec87e7e
+    - 5975cc61e2a6036a
+  zh:
+    - a33b3eb84cd5cf03
+    - c030d60020526746
+    - c0c8930683d753db
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/alternatives-considered:
-  en: 2ec7f019ec3ce309
-  zh: a6a5a8db1f1dd682
+  en:
+    - 1c9d77f6d3b13d9d
+    - 23604b792746349d
+    - 29253c0790f0df7c
+    - 4262f56e3f519601
+    - 501fded66687ac89
+    - 6119e2aff3b6be5a
+    - 8ebbad14c9dd6dd1
+    - 8f9452339048cb11
+    - 973268fbaf7fd17d
+    - a4f2abc504c3290b
+    - a9409d4f697a8a5a
+    - c83b47d70d70ee00
+    - de5e411c64c5b274
+  zh:
+    - 246803655ad4f94b
+    - 4237c596c10e1ee9
+    - 51277a325f8420b8
+    - 55fefb33dedca3b2
+    - 5c5c19eb422127a2
+    - 5e8fefdf2648a4d6
+    - 6f4c22dc937d3af0
+    - 8b5c7ae166c10177
+    - ab0fecebbff07a81
+    - c6b421a60f1b5d47
+    - e95f7c97fe20f315
+    - f140bc9928f21527
+    - fbbe43de18781ded
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/consequences:
-  en: ea4d3f05e8be197a
-  zh: 81faeb3edf122869
+  en:
+    - 77ed45e17900da10
+    - 89452c3c3f042e75
+    - f23b18903c10fcb2
+  zh:
+    - 5a549789d847fd68
+    - 5ae387cd46f6599f
+    - e9ae95e12eaea668
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/verification:
-  en: 0db673b16e4aeda3
-  zh: 3b086edecebdc5b5
+  en:
+    - 05950e1711c95062
+    - 80937328f4f7b240
+  zh:
+    - cc714f92483aa759
+    - f88454c968d631e0

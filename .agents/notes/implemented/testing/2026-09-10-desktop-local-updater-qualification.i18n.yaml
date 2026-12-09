@@ -1,19 +1,72 @@
 # Bilingual-pair consistency record for 2026-09-10-desktop-local-updater-qualification.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-10-desktop-local-updater-qualification.md
 /agent-note-qualify-desktop-update-downloads-with-an-isolated-local-server:
-  en: 71382ca7e306c188
-  zh: ee13377b994ff06a
+  en:
+    - a1ebe4060725dc24
+    - b1ad041648a6b6fa
+    - c5e98e3240f16d7c
+  zh:
+    - 0c6790f764cb75af
+    - c5e98e3240f16d7c
+    - f19ef0b7ffe2d88c
 /agent-note-qualify-desktop-update-downloads-with-an-isolated-local-server/problem:
-  en: a621d24f1336bf19
-  zh: 56dc14cda197b301
+  en:
+    - 253a30ff3608e06e
+    - 70a969dce3283824
+  zh:
+    - 070afb65fee56d62
+    - 18c61bf840a6518a
 /agent-note-qualify-desktop-update-downloads-with-an-isolated-local-server/decision:
-  en: b8e5f482693b9213
-  zh: 4ac670ae629d3fd1
+  en:
+    - 501d7de9db5c4132
+    - 62ff729699b33a65
+    - a15c7c13f167e5ac
+    - b107fac40c925f3a
+  zh:
+    - 145e3b7ec8502375
+    - 63bcc2ef60c2f344
+    - a655040dbf4273e5
+    - bfad7ba70d58f1c4
 /agent-note-qualify-desktop-update-downloads-with-an-isolated-local-server/alternatives-considered:
-  en: f93809633864e337
-  zh: 4bd2141c2a36e1ac
+  en:
+    - 1a23a55194e247d5
+    - 40b5dbb24efa00ac
+    - 6119e2aff3b6be5a
+    - b3b047c4aeb7623b
+  zh:
+    - 012b1488081378a7
+    - 4237c596c10e1ee9
+    - 9b79f339acae0da2
+    - a43417d9777ac4c5
 /agent-note-qualify-desktop-update-downloads-with-an-isolated-local-server/consequences:
-  en: eeb58f3bd35349b8
-  zh: d9276458e6a57ae6
+  en:
+    - 0cc676ef1784b546
+    - 1193f23252adc2eb
+    - 14c78b1d3eb2103b
+    - 2c00932794b08c08
+    - 3119798b82f0991d
+    - 3a188eb4b46f0722
+    - 69b4cf57662aead5
+    - 89452c3c3f042e75
+    - 92712282f95c1bc1
+    - 9bc066895ae02c1b
+    - bcdad6ed77682c24
+    - d11ba81bb95698ea
+    - e77019cf816994fd
+  zh:
+    - 0a14f351258b575f
+    - 1676deaa68d5d0ba
+    - 2aeaaa53720acecc
+    - 664773c700ebebb7
+    - 7479999c8a01f8a4
+    - 9bcad00a60c65303
+    - ae5c017a93eccff4
+    - b01fd75df89ae8b4
+    - e6438ce53faff3f0
+    - f3b315dcae1d83fb
+    - f45dfe7b8d83cacc
+    - fb59b2defe2c8932
+    - fdcbf5a060fe430e

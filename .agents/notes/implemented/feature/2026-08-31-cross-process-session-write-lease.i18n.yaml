@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-08-31-cross-process-session-write-lease.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-31-cross-process-session-write-lease.md
 /agent-note-cross-process-session-write-lease:
-  en: 700d2cb4cbf2ba75
-  zh: 04a6283f685f4b8a
+  en:
+    - 1b328f0d6fa8ef57
+    - 8064134d9fabb4ba
+    - c5e98e3240f16d7c
+  zh:
+    - 03bd12106ef8bd51
+    - c5e98e3240f16d7c
+    - d26c517d16b5536e
 /agent-note-cross-process-session-write-lease/problem:
-  en: fa5063a7f8ec786f
-  zh: f3f7f955d146f00c
+  en:
+    - 70a969dce3283824
+    - 7b68225ea8ce404e
+  zh:
+    - 2fb7d5e7918fdd93
+    - 70a969dce3283824
 /agent-note-cross-process-session-write-lease/decision:
-  en: fd3a65b3d53ad2d7
-  zh: a795f9665045966a
+  en:
+    - a15c7c13f167e5ac
+    - b39de8aabec4c6a9
+  zh:
+    - 1b3a6bfdf9612444
+    - a15c7c13f167e5ac
 /agent-note-cross-process-session-write-lease/alternatives-considered:
-  en: c67ce2d14445140a
-  zh: dd0f531b6e540f9e
+  en:
+    - 0511e8b079e42989
+    - 5187316061978f8c
+    - 6119e2aff3b6be5a
+    - cc22caee635c9d28
+    - ef980e3832f401b8
+    - f179b3727166947f
+  zh:
+    - 116c236991ed8652
+    - 33dbff264dc43921
+    - 4e2d90be714c0345
+    - 6119e2aff3b6be5a
+    - a57ec40089be8bd4
+    - abab490958ef6669
 /agent-note-cross-process-session-write-lease/consequences:
-  en: d2a681fa574ebd04
-  zh: 4af2e372011bbd59
+  en:
+    - 89452c3c3f042e75
+    - b36fac2abc005aee
+  zh:
+    - 89452c3c3f042e75
+    - b2beea44d6bf2c33

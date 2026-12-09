@@ -1,16 +1,62 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-thinking-rsvp/README.md
 /delorun-plugin-thinking-rsvp:
-  en: 17a4c05af8e35a68
-  zh: 9aac59029b1fdb72
+  en:
+    - 64195ef9a52c5061
+    - 7b6ded2a3d731550
+    - d2434de8708ee830
+  zh:
+    - 00d99d7eb1659e1a
+    - 199ac44d5fb84c84
+    - 1a200cf6b44406ae
+    - d2434de8708ee830
 /delorun-plugin-thinking-rsvp/using-the-tab:
-  en: 7fa6aab5c0614cba
-  zh: 81220fdd0a7bcc9f
+  en:
+    - 115959d5a775dd6c
+    - 1f1b608cac9a9951
+    - 2e49c2825463467f
+    - 5b07ec7ae4ef3176
+    - 842a2149871c1fd2
+    - 9eebc55b444040d9
+    - bfa93973f2dca354
+    - c1abe06a3770dc5f
+    - e021eb646d136b37
+  zh:
+    - 7206c337a9463673
+    - 7e036735c33e9684
+    - 8a5a0bdcaed3d3e8
+    - 8dc25686491c2a4b
+    - 99854b464d2691ed
+    - 9e64ceb645b04670
+    - b7db501ab5b314be
+    - d6c4025b2bf196d9
+    - f46cd8c6bb2ca37e
 /delorun-plugin-thinking-rsvp/contract:
-  en: cae970ed4d6d49d4
-  zh: fbed840b3af8ff29
+  en:
+    - 021b5d09f2caab73
+    - 6720c6b85fba597f
+    - a0c43e00418e82f1
+    - a6a679b6345a7aff
+    - b385f303768cff1a
+    - be930ced055fcd33
+    - c35e0b0860570224
+  zh:
+    - 2ddc2e1d5e622c4d
+    - 3490eeea345f29a6
+    - 500bec64983b2bc3
+    - 9cd17127ad0156f1
+    - a7175229798657a6
+    - ee61eb061d423742
+    - f73e2385cf94ddeb
 /delorun-plugin-thinking-rsvp/development:
-  en: 4b22d31c8a297fd4
-  zh: 788c404cc63cc73f
+  en:
+    - 08b48c3d0b1898f2
+    - 304cbabdfb6461f0
+    - 4ed3de5ec6298c02
+  zh:
+    - 6aa206f09591de9b
+    - a7f7c151f9c77b04
+    - f0f006493c3df4d0

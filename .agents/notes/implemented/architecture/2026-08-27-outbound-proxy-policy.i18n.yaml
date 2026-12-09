@@ -1,22 +1,119 @@
 # Bilingual-pair consistency record for 2026-08-27-outbound-proxy-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-27-outbound-proxy-policy.md
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request:
-  en: b19652a0e1cc1826
-  zh: 4d3511e4f0db5b9d
+  en:
+    - 5f35fc998c158998
+    - 635b4a80f9d566a8
+    - c5e98e3240f16d7c
+  zh:
+    - 0589b40620f53833
+    - c5e98e3240f16d7c
+    - fffd676ed043a02e
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request/problem:
-  en: 6379f0a2522f4c46
-  zh: c45ffeb5089be274
+  en:
+    - 06dcbef09fcd9777
+    - 08eed0d34d938eb3
+    - 70a969dce3283824
+    - ec347821e32ec6ef
+  zh:
+    - 56565e217740f357
+    - 70a969dce3283824
+    - a05fe966e907c073
+    - b976c1a3b2e73e49
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request/decision:
-  en: 5168301af05473ed
-  zh: 30b840cb41998bee
+  en:
+    - 092eee287e1717f9
+    - 0ef94e8b9f82f610
+    - 10b40d8d61f34cc3
+    - 201f2d771971b16f
+    - 3ad979657779b65f
+    - 3c0096894560a65e
+    - 4a69458f88ce050c
+    - 4c52473707147812
+    - 4d12ecad7a849d7c
+    - 5a582ad0446366b6
+    - 7c79fc441ab88561
+    - 7cfae159070010fe
+    - 82deb3cb669c5a28
+    - a15c7c13f167e5ac
+    - a89d1c2b07418f2d
+    - ba231ec41fc4a2e1
+    - c5e2eb721afa3d05
+    - d754a6db3daa2d4a
+    - d786cf07ca532012
+    - e81f849fce3e353f
+    - e90a9fe9e70b766a
+    - f450c640468297a8
+  zh:
+    - 0f9365f9e8e3b77d
+    - 171aa98eed48c85a
+    - 2bbf6dc480af5661
+    - 2c277fae00aac2ae
+    - 2ca0d2c857f22d63
+    - 485c4acf2416e0dd
+    - 4b178874b5c7b857
+    - 590e23949e06fa08
+    - 5e7d9401327d9e22
+    - 62ddd3e160f671ff
+    - 6d1e6cde5da8d8c1
+    - 7f01dff60dba76cc
+    - 972206dbd0b01bd7
+    - a15c7c13f167e5ac
+    - b3ae48f9aed832db
+    - b83b25c5a11a598e
+    - d6ab9d51d27af67a
+    - da756731956c3c55
+    - dfa3661f020c58dc
+    - e2c1290f5a29d9c0
+    - e3343e6c3e22dc25
+    - f0d845b4c0488e68
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request/alternatives-considered:
-  en: df6c078f239a11f5
-  zh: 914da26836aa373b
+  en:
+    - 3d708c259c6aaa00
+    - 6119e2aff3b6be5a
+    - 998d12e66a13270b
+    - a0df1986c5284c29
+    - be28879128bce58e
+    - c16a1536997a2cdc
+    - fb483fb770f3ae5c
+    - fd301e0caba4ebf5
+  zh:
+    - 0623bcbfdf43f532
+    - 2477f0abac2b8006
+    - 6119e2aff3b6be5a
+    - 6be5441c28d57e3e
+    - 6f1e5dd02ee7965f
+    - 78162dbc27b8128f
+    - 79ccb5b633cb4a20
+    - a582709a6bd98049
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request/consequences:
-  en: ff1898a64e5db79c
-  zh: 0a77d02385fb3506
+  en:
+    - 2c38804801d0de41
+    - 407757f6a679f89f
+    - 5579d63c39804e1c
+    - 55bd7d988505ec5f
+    - 89452c3c3f042e75
+  zh:
+    - 1ecc7d77cc6a367e
+    - 4ea434d88026ea49
+    - 89452c3c3f042e75
+    - abdc955425c576bf
+    - ce02f69c2a77c161
 /agent-note-one-outbound-proxy-policy-installed-before-anything-can-request/testing:
-  en: fddb0be6abbd809e
-  zh: 88843f0f3ea60555
+  en:
+    - 0f6cff2cebcfa124
+    - 1c63874b1472a7ae
+    - 2f927a72bfc1678d
+    - 58c0e45301d54500
+    - 94487572f23e26b7
+    - be7a1b5972e144e3
+  zh:
+    - 3f3871e0e670cdc6
+    - 58c0e45301d54500
+    - 7fb69632eb7b4b42
+    - a7dc61692097dc7c
+    - adf97d86445686cb
+    - c106680892afaf72

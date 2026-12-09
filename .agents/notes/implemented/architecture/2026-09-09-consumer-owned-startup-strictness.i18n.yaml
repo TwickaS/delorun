@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-09-09-consumer-owned-startup-strictness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-consumer-owned-startup-strictness.md
 /agent-note-consumer-owned-startup-strictness:
-  en: 52b6747530b4c023
-  zh: dc2f8c1f0c300d0a
+  en:
+    - 0dcd6cf85e5ce446
+    - bb16b626bc3b0a76
+    - c5e98e3240f16d7c
+  zh:
+    - 35213b643c6105aa
+    - c5b97629517c3ed1
+    - c5e98e3240f16d7c
 /agent-note-consumer-owned-startup-strictness/problem:
-  en: 4548e7fbdbee5b5a
-  zh: 0078762ea92fa180
+  en:
+    - 70a969dce3283824
+    - 903d132fb943b29b
+  zh:
+    - 18c61bf840a6518a
+    - c25f99a295534100
 /agent-note-consumer-owned-startup-strictness/decision:
-  en: 62e93742af5bed66
-  zh: 3944d685b6503a2c
+  en:
+    - 3991e14176d5fbb1
+    - 5ab58f339379658f
+    - 72a7e73f4637a414
+    - 9df4211bbc02a89c
+    - a15c7c13f167e5ac
+    - a5dab9568479eebc
+    - d3d7e80dbaf4b04e
+  zh:
+    - 562e85ca169ae92b
+    - 63bcc2ef60c2f344
+    - 97209ab1c92a2a89
+    - 9ff71a080dae5fdc
+    - ae66ea2824b6d7c6
+    - b81aff2d92ad25d7
+    - fc74515f1df277ae
 /agent-note-consumer-owned-startup-strictness/alternatives-considered:
-  en: 1b67e062213184cd
-  zh: 91cc8a015de2bfe4
+  en:
+    - 11a2e40189f5e0d6
+    - 1752bdfcdb571b8d
+    - 6119e2aff3b6be5a
+    - d2285bbf34829f54
+  zh:
+    - 3d3de7b6d3c7fe13
+    - 4237c596c10e1ee9
+    - b275006f1f36c571
+    - ee6729ae8d577ab8
 /agent-note-consumer-owned-startup-strictness/consequences:
-  en: 283dec1b336c540d
-  zh: 2ed358079072cfff
+  en:
+    - 89452c3c3f042e75
+    - af5d46f77302b789
+    - e79ef9872a3b9f69
+  zh:
+    - 9bcad00a60c65303
+    - ab5d27d395c3ab17
+    - f895edd3a54f1a3c
 /agent-note-consumer-owned-startup-strictness/testing:
-  en: cee14c22297e5471
-  zh: a68748cc36f4a574
+  en:
+    - 253684d73c4adf21
+    - 2f71f71c389368a9
+    - 36945ff57c536f0a
+    - 58c0e45301d54500
+    - 6b175f36a5d42989
+  zh:
+    - 63c275348056a74e
+    - 6f617436af20cbcd
+    - 7633eb9e371b7037
+    - 7b9fc215b23c8d37
+    - af43e39595cf82a2

@@ -1,19 +1,45 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-archive-and-trash/README.md
 /:
-  en: a6b7369b815863f0
-  zh: d141e1b9ecdc1cf6
+  en:
+    - a6b7369b815863f0
+  zh:
+    - d141e1b9ecdc1cf6
 /delorun-contract-archive-and-trash:
-  en: 4232945f657c1400
-  zh: a4c2583d6c75506c
+  en:
+    - aa8ba8abe4a148b2
+    - c70eed2c0aad0b41
+  zh:
+    - 00d99d7eb1659e1a
+    - 68c0a2d40e78f410
+    - c70eed2c0aad0b41
 /delorun-contract-archive-and-trash/summary:
-  en: af1751bdef8d09a1
-  zh: b36bfc4cc9e54183
+  en:
+    - 30ac03ff33731529
+    - ae0636fbf6dce9e2
+  zh:
+    - 38938dc4c2444e6d
+    - f240e14408fd11cc
 /delorun-contract-archive-and-trash/exports:
-  en: 858ba808e5854282
-  zh: d5165f330da11aa5
+  en:
+    - 1b3f6746937e5ea7
+    - 72459fbafb0a98fa
+    - 7b49b6d3d3aaf4ed
+    - 8de1acb283fc0eb5
+    - d2be7ad48342f6f3
+  zh:
+    - 075d9fca013bce16
+    - 65dba4e1e1897e59
+    - 7c065d1aa99c923f
+    - 8de27270b5412aaa
+    - f879c1a546b86c7f
 /delorun-contract-archive-and-trash/limits:
-  en: 8e256ffb83d12e35
-  zh: 1e19cdac3a80eb6f
+  en:
+    - 68c8d3995fdaf422
+    - e2e677465c35a564
+  zh:
+    - d27c7cf958d1bc0a
+    - fb4f7870679c54c8

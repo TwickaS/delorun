@@ -1,16 +1,45 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/forge-change-request-overview/guide.md
 /:
-  en: 5788ee9fab8253cf
-  zh: c8f8da46139d3aec
+  en:
+    - 5788ee9fab8253cf
+  zh:
+    - c8f8da46139d3aec
 /forge-snapshots-carry-the-change-request-overview-and-actions-report-unknown-outcomes:
-  en: a3a5753044d1188b
-  zh: 16562b29b23a3fea
+  en:
+    - 8b105dd34981335c
+    - cd17170f4ae3b41c
+  zh:
+    - 06a8abd6b1e8da4f
+    - 60a57bdee258d2f3
 /forge-snapshots-carry-the-change-request-overview-and-actions-report-unknown-outcomes/change:
-  en: a571055593a2aa44
-  zh: 405b322b9863f841
+  en:
+    - 2da283da8bfd9eaf
+    - 4502e36ecb1bef63
+    - 4af81944f629ec59
+    - 8a37ea0aba0892cd
+    - fec9f424b3584572
+  zh:
+    - 0648442776d2f955
+    - 4468ce59b58ab46c
+    - b99585211699497f
+    - bc3e07bac7201b62
+    - f124c3367b6f715c
 /forge-snapshots-carry-the-change-request-overview-and-actions-report-unknown-outcomes/migration:
-  en: 92213118a4373782
-  zh: d41450b2776c59ea
+  en:
+    - 4b1cef48ae38e348
+    - 9fe38918a3a0269f
+    - a7b3aa35ccacc6d9
+    - bdc4a31fec3e8a62
+    - ecd6536e96c20539
+    - ecdf229498fc358a
+  zh:
+    - 6c046f067467e781
+    - 8d00da377b56a502
+    - 9f795111cdeb4d29
+    - a1dd6fe34b1dc25f
+    - b5c9714bd02fc5b3
+    - dd7d148f84f196af

@@ -1,25 +1,174 @@
 # Bilingual-pair consistency record for 2026-09-04-session-open-performance-gate.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-04-session-open-performance-gate.md
 /agent-note-required-ci-performance-gate-for-opening-large-sessions:
-  en: 3e87960dd29e5814
-  zh: 7abaea0b9397e16d
+  en:
+    - 2dbe4fbc46ae1ff6
+    - b913923b133fddaf
+    - c5e98e3240f16d7c
+  zh:
+    - 26572a15aecb21f9
+    - 6d1bab0390a28bee
+    - c5e98e3240f16d7c
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/problem:
-  en: 00ba1f66195351e2
-  zh: a738b81adceda351
+  en:
+    - 34e26edb548f934b
+    - 70a969dce3283824
+    - dad0d4464ae28bed
+  zh:
+    - 18c61bf840a6518a
+    - 3dfb230b044a9af1
+    - bae65b515733c374
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/decision:
-  en: 4f94b61c48cceaf4
-  zh: dbb51bfe1fb0f681
+  en:
+    - 09a9832c61251fef
+    - 39b5ef6768ea80d4
+    - 6626213b75134533
+    - 676b12c2327d4d29
+    - 87ccfc8a9dd9ed0f
+    - 9abf43de5c69dcdf
+    - a15c7c13f167e5ac
+    - a1ccc6132d20838f
+    - a5c277ffd3b56629
+    - b56dd48b91e51ff4
+    - b902153c7dae7914
+    - bb76bde11f6dfbba
+    - e202bc054529322b
+    - e6e93824f006478e
+    - f463571562c7db01
+    - f82cc8295783255d
+  zh:
+    - 078078ad2443812e
+    - 2cce321f22dabfc3
+    - 50696b9d2f815a83
+    - 537919c33b02178b
+    - 817f14e2e75e470a
+    - 88b6c96c473879e1
+    - bbd57e1c11c89a8a
+    - cba4980096365dc8
+    - d4fe06a00eabcdd6
+    - dee999ba90d2f5d7
+    - e6e838ea9c0cd61c
+    - f11fa58edef7be61
+    - f12503e3f3e8d6e3
+    - f66442e249176926
+    - fe645617e095168e
+    - ff261e3705c47ff0
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/calibration-evidence:
-  en: f1001a139470f6b7
-  zh: b7b46f96b84b1271
+  en:
+    - 00980634fffe88a0
+    - 04976daf2c241c5d
+    - 0c728b709e3ee439
+    - 104224bdbe8fb550
+    - 13210dcbfdc05447
+    - 1791ed79cf5cd336
+    - 1c4a763c32277310
+    - 2231e992fdcc6a6a
+    - 3ed0a622e679768d
+    - 3efcdf464c1efef5
+    - 4ef92aef27d82f42
+    - 55b9dc34ac7d9234
+    - 5bde72820a235cd1
+    - 5c09ed542de9538e
+    - 5ccaf3fa9bdf04ea
+    - 63b5a6eacac0949d
+    - 6551ccd89f0e569a
+    - 6a6a123162cf6342
+    - 77b69bb7ee4481fe
+    - 7be8fa74d2392815
+    - 8da366efed97ff8f
+    - 9a38953005a114da
+    - aa7b4a756515bf99
+    - ac704f97dfb4a59c
+    - be61f94091133ebe
+    - d00389a873528192
+    - ddada949f994e002
+  zh:
+    - 0140712f80ea6196
+    - 104224bdbe8fb550
+    - 1b708652190ee5f4
+    - 203445ff4613fbc2
+    - 229dd47ab1ced821
+    - 3677cbbba911a6d6
+    - 3ed0a622e679768d
+    - 49233799257839a1
+    - 4c46832ffcb6e978
+    - 669bfe27cc0d477a
+    - 6e261f36462d6b43
+    - 700e1d2ee2b6acef
+    - 748846e7af46485b
+    - 80a88bd67d1aaf6e
+    - 8da366efed97ff8f
+    - 8e61847b27c64746
+    - 8fac1469cacc0252
+    - 943f795090c77030
+    - 94f9ca7081589a7e
+    - 9cf1aad518d1e1a0
+    - a756c888f2e50bb8
+    - ab793297136806fa
+    - c0a70e889cf52467
+    - d4dd0ef0c6477acd
+    - d9c1c42f737ded01
+    - f29a7e85280c8089
+    - fa5b2e12aacb3792
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/calibration-evidence/indexed-traversal-of-stored-json-arrays:
-  en: 4ff4df8437e978a8
-  zh: 642ac8ab685c7a11
+  en:
+    - 0ea11cb4784ef433
+    - 3a597ed219bf58be
+    - 48ec0b74f52fb618
+    - 49b4681e9a6d7637
+    - 53b7a02a44e7e3c1
+    - 7ba27a19ea0f5036
+    - a890903cd5302f7d
+    - e241feaaa1f18a0d
+    - ec5f1d99261b0b10
+    - f1ac050b40cbc317
+  zh:
+    - 089dadfa11956c52
+    - 265806bde1f8b814
+    - 2ec8a2282b70bbe0
+    - 335517186fcd43a6
+    - 45462acae38be050
+    - 7811e978a232fc5b
+    - 80a33c58b7d0d11e
+    - 86e45f520912612d
+    - a9b3f0c15b9fcd02
+    - faecdb869c78e3b6
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/alternatives-considered:
-  en: 5debbc2a0382ed13
-  zh: 415d11776f73f871
+  en:
+    - 01067bf09af57244
+    - 0f887e8f72fd995d
+    - 11c4ac3d7082ba87
+    - 22fb1126280ae08f
+    - 343aabd9f4b4f9c3
+    - 4571dc6c3d5d16af
+    - 4807a4c7a3587a63
+    - 6119e2aff3b6be5a
+    - 8a654b1c75e00b4f
+    - 95bd952ed9953ec3
+    - 9e0634c406f03595
+    - db682047bcaae24d
+  zh:
+    - 240d0c58417ad3ab
+    - 4237c596c10e1ee9
+    - 46f9df9a3576fa82
+    - 54765f5a67b64db6
+    - 5ce5c0ae07e9fb10
+    - 8af87f69dd8a7ea8
+    - 98f38f9aaa1b8bcb
+    - a4e0b4d1407516e3
+    - e4c8cbd949fa00d6
+    - e59ae76d413094ff
+    - e64603d6ac3b891d
+    - eb96e51eb801e60e
 /agent-note-required-ci-performance-gate-for-opening-large-sessions/consequences:
-  en: 845730942e93aa38
-  zh: f8d6cd2a8e5e6859
+  en:
+    - 1faaf82549187372
+    - 89452c3c3f042e75
+    - b39b2b3b6618254e
+  zh:
+    - 8c7c9db44249ddaf
+    - 9bcad00a60c65303
+    - f05d5a83b00cf9cf

@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/team-direct-inbox/guide.md
 /:
-  en: d154c0e25274bb2f
-  zh: 7e59bdf067d2b141
+  en:
+    - d154c0e25274bb2f
+  zh:
+    - 7e59bdf067d2b141
 /agent-teams-messages-use-target-inboxes:
-  en: 04d7dcbdc1679eae
-  zh: 8b083641a9262d80
+  en:
+    - 878ac7daa9a91ab9
+    - 9e1e711bd1b71dae
+  zh:
+    - 0aa95f9ed469ea56
+    - efbf9696d1a802e7
 /agent-teams-messages-use-target-inboxes/change:
-  en: 9968decf3dd340af
-  zh: 736a32caac4b5103
+  en:
+    - 2da283da8bfd9eaf
+    - 6c17b48470271060
+    - dbfef8c71eabdff7
+  zh:
+    - 4468ce59b58ab46c
+    - 87b84413b783d04c
+    - a001a3f4dcf04cf1
 /agent-teams-messages-use-target-inboxes/migration:
-  en: a4b8999943c76cc4
-  zh: 042927b5c857c8d5
+  en:
+    - 37ae681802eb71ba
+    - 5b99483c2bbbdfd5
+    - 64614dcbcfa6db41
+    - a7b3aa35ccacc6d9
+    - bb17bb0bbea5aafa
+  zh:
+    - 554f6b5230185295
+    - 6c046f067467e781
+    - 84e73d54ea5be25b
+    - 8e85b669b63eccee
+    - c11a77eaa85a8acd

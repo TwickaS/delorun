@@ -1,55 +1,186 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/atomic-write/README.md
 /:
-  en: 1065a4fcafd0430d
-  zh: 40bc911b6d01288b
+  en:
+    - 1065a4fcafd0430d
+  zh:
+    - 40bc911b6d01288b
 /deepseek-ai-dsh-atomic-write:
-  en: ed491d62812ad8cc
-  zh: 653e184dd035ec71
+  en:
+    - 8de8d25da3811fb3
+    - c6c2657c58a36a39
+  zh:
+    - 8de8d25da3811fb3
+    - d2c6ff00e27e9dbd
 /deepseek-ai-dsh-atomic-write/summary:
-  en: d2d40e759179f047
-  zh: c53f56de74b26e5a
+  en:
+    - 30ac03ff33731529
+    - 5f0e553c4faa1df4
+  zh:
+    - a166cd4942b3a912
+    - bf2c184e0f99838f
 /deepseek-ai-dsh-atomic-write/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-atomic-write/use-this-package:
-  en: 30fbc2c61904195d
-  zh: 09c2ac3f44aa3f08
+  en:
+    - bbff250eba0f1b89
+    - be97742972bd45c3
+  zh:
+    - 0a618f05cc88ee2b
+    - fb995b41097a0c69
 /deepseek-ai-dsh-atomic-write/use-this-package/writing-a-file-atomically:
-  en: 7b757dc3c3b27335
-  zh: a097d90a2561475d
+  en:
+    - 65a4c8719bcea33d
+    - e0e4c41f7819292e
+  zh:
+    - 876a6bf354b78efc
+    - d2f59d751b0ec22e
 /deepseek-ai-dsh-atomic-write/use-this-package/coordinating-writers:
-  en: 77c865c1f78d2a0c
-  zh: 5a91874c352c6f18
+  en:
+    - 00bee81b9181c215
+    - 235fe43600629768
+    - 4725c44eda0c3161
+  zh:
+    - 83fea9d37e45766d
+    - a33bf75db4e775e8
+    - e3a6e56fe4896398
 /deepseek-ai-dsh-atomic-write/use-this-package/failures-to-plan-for:
-  en: a8292aa69d7f909c
-  zh: 60d8403fa6e04d17
+  en:
+    - 3f537bbd34f9a752
+    - 5035218e425e9a45
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - d51fb0afc206ba57
+  zh:
+    - 237067ef75b42b80
+    - 4bb8f7fae6cdd710
+    - 4d0a6dc69ff05b65
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-atomic-write/understand-the-implementation:
-  en: 93b537308f7c88c7
-  zh: 282e0d2042aeb1be
+  en:
+    - 0e27d62c5dc27fdb
+    - a0f49fb104165c7d
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - d4aaed5ccfddaab0
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-atomic-write/understand-the-implementation/source-map:
-  en: aee5320dc8746377
-  zh: f35dbbf350f7b5cf
+  en:
+    - 554ac78ddc816913
+    - 625ebc43e320874e
+    - 76cb6c441b6a38ee
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 666cc8e21b40b13f
 /deepseek-ai-dsh-atomic-write/understand-the-implementation/write-path:
-  en: 9b84481fd4a97a49
-  zh: 09e25c77eb5e53fb
+  en:
+    - 1205f3606ec46d18
+    - 72e5479f5a1c422b
+    - e032a9e0c3ee43ad
+  zh:
+    - 16b8ffadf085ed97
+    - 5307409053f1928b
+    - 553f7e12f6263ca9
 /deepseek-ai-dsh-atomic-write/understand-the-implementation/why-the-swap-stays-safe:
-  en: 784e985c1fb3a25e
-  zh: 4afda1b9bf5f29cc
+  en:
+    - 2ddfdd2500da594d
+    - 2e8470d6659fd93f
+    - 545629f078e813c3
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - dbced6003b6ed758
+  zh:
+    - 67059ebabbf71436
+    - 73be087e93080f9e
+    - 7f8e69d28025d162
+    - 88ac44c1aa8fc3c2
+    - 88c4acddfe739f49
+    - 9ef398da08c57de7
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-atomic-write/further-exploration:
-  en: 16ece9b754f7fff6
-  zh: 2456fe14cc5a658b
+  en:
+    - 00a58f298b473944
+    - 070901d14d98df95
+    - 2ca3f0e89bffe036
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - a7909631998df33e
+    - d13a1d905d5c1fe3
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 9b0fdb0ebeee2733
+    - d3486131dfc52401
+    - df1043a20102beeb
+    - e0eb93ee37c29d79
+    - f30fcb27f564458f
 /deepseek-ai-dsh-atomic-write/model-experience:
-  en: 225fc1d94a284905
-  zh: 7319a43c3b8a884d
+  en:
+    - 215e7ba838619b7b
+    - f4cb8a1ca2116bf1
+  zh:
+    - 57d7b977ca057a31
+    - a311da3843709f90
 /deepseek-ai-dsh-atomic-write/model-experience/kv-cache-effect:
-  en: 815e93723a98919c
-  zh: 921da870f67e4033
+  en:
+    - d3d420496198e5e6
+    - e91f4b15e347b40d
+  zh:
+    - 314dab7c9902c81c
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-atomic-write/known-limitations-and-deferred-work:
-  en: fa413fe1ee23e01f
-  zh: 8563b57f91ea194b
+  en:
+    - 255a42f7124eba76
+    - 2aaf9414f0ee1167
+    - 2f7d29f16c8630b4
+    - 66c137f2e58de0cf
+    - 67ce200d49f5caaa
+    - 6e0da05de9193d54
+    - 78e4eab30e909478
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8ebb3c715dc33250
+    - 9127714495d5ff2b
+    - c28b9c6bc9e6105e
+    - e7fc4a1ac6586a05
+    - f5ee89b90477988a
 /deepseek-ai-dsh-atomic-write/known-limitations-and-deferred-work/dev-note:
-  en: d3461ceeaf041974
-  zh: f59df2adbf52fed9
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - a3f235ac98a88811
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - e0f5c35d37345688

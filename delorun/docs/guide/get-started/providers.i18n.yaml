@@ -1,46 +1,212 @@
 # Bilingual-pair consistency record for providers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/get-started/providers.md
 /:
-  en: 8b3de8b4e17fbda7
-  zh: 3e5dbdad3fe12960
+  en:
+    - 8b3de8b4e17fbda7
+  zh:
+    - 3e5dbdad3fe12960
 /model-providers:
-  en: 29018ffb603e4b71
-  zh: 703c5140ed872cf2
+  en:
+    - 081b9c7eb14ce83c
+    - 73fe26bdd6d90407
+  zh:
+    - 00d99d7eb1659e1a
+    - 1eb5bd5d0c219159
+    - 7035a50eab2c5838
 /model-providers/summary:
-  en: 16ce8e332c38a903
-  zh: 6177d4e6a75d1f87
+  en:
+    - 30ac03ff33731529
+    - 88d67959fcb10723
+  zh:
+    - 3132e9fe8a6b5a7a
+    - f240e14408fd11cc
 /model-providers/contents:
-  en: 21f826781d1f136a
-  zh: 9c83c7c5a9e7ddb5
+  en:
+    - 101e21a070b46db3
+    - 4488def9c27878cf
+    - 4af51db11d7db6e0
+    - 624e5c6774ba967b
+    - 8d863db994448417
+    - 8efaa8797cbbbfe4
+    - 8f3fe6b01c8da536
+    - c03fed2de8f2621f
+    - c374aeb05bd2eaba
+    - c8a63faa8639b932
+    - f907b2820538364e
+  zh:
+    - 0d36954fb794dbf6
+    - 17408303673fcee9
+    - 213cefacdbda5034
+    - 2849e09315c5c4ad
+    - 3f0f79a733fd3412
+    - 4738c3c9a7666053
+    - 48055f285c23d0ee
+    - 691cf9f516db790b
+    - a322468d2a921641
+    - d0399ffac5692817
+    - e7ed18deb4d03ba4
+    - ec018cf3b63247d9
 /model-providers/choose-a-provider-in-setup:
-  en: f932fd03f5813319
-  zh: 3d48e3d5aca7c78e
+  en:
+    - 0daa7cdeb32a6c5c
+    - 18cb922acb817e2f
+    - 693b8691f53c54c2
+    - 7d1d29c269d926a3
+    - b6c4494d5e4b7681
+    - c749cfb83af315ed
+    - cc5265c7bcbf149b
+  zh:
+    - 35b692fbbddbb42c
+    - 3b648fc08b9303a3
+    - 6b39fbd6732ba5e4
+    - 768312a0118fa29a
+    - 779a9939d4b4f821
+    - a873d9b26b520eb9
+    - dc22349fa2139205
+    - feb2fa87a62579b8
 /model-providers/the-providers:
-  en: 4ce613ff4ca2c49f
-  zh: ce964e223c903326
+  en:
+    - 26aab4466309f090
+    - 293cd29bd8f7b94c
+    - 2b1e628c51a90b24
+    - 3a4359ce9a9f5bd0
+    - 4550b3030dfda34e
+    - 781935f66da88a0c
+    - 818819b3b10e3957
+    - 978bfd7b2874e0ba
+    - 9cc35ba060e0997a
+    - b869d2ebb8d6464d
+    - bb041eff54214db1
+    - be5dbdbf64b7256d
+    - ce7eb99e8d4bc90e
+    - ece3d9fa3844fb6a
+  zh:
+    - 024438b90b02fc08
+    - 07a439319d707564
+    - 0d7b9c9dee8da6e0
+    - 16df72653f3334ec
+    - 19e6df0cd741eb57
+    - 1d2992f64e1b3ae3
+    - 3d3200ad8b7f2648
+    - 3ec4a81c2560eb9c
+    - 3ee6be84124ed7ca
+    - a4759e5f34a35b72
+    - aa2141d719fad6b8
+    - b7061ec341ff717c
+    - ce1771792fbb2b1a
+    - e535560e03c19e9f
+    - e72ab36d278b54a4
 /model-providers/an-openai-compatible-endpoint:
-  en: 69c7c6189b47e65d
-  zh: 7a4e883d0bcbf0d5
+  en:
+    - 01c9f6c1ed98c099
+    - 1e707897575e7282
+    - 2a7c671af3f6eade
+    - 582f6c7989003c87
+    - 685d8472aa5c3631
+    - ece55da307918643
+  zh:
+    - 0faeb1d235df6e8a
+    - 552cbb698351d36b
+    - 9acff5bcc8340a98
+    - 9bc427fcf9231da1
+    - 9cc21da0bb0a3372
+    - a79a9ee7e2bedccd
+    - b837d01482037a6b
 /model-providers/how-setup-checks-a-key:
-  en: 55a266e5cd2ced31
-  zh: 588eaa14679cafc3
+  en:
+    - 53cee9fb00a36132
+    - 9440aa4ed9f5081a
+    - f29d7d8d3666da59
+  zh:
+    - 1d2e0a972122e8f9
+    - 8f3479638828acf9
+    - d37020489730ba56
+    - f04f77d48bfa0fde
 /model-providers/where-the-key-is-kept:
-  en: fc95db5af1bd5e69
-  zh: 78e7b1a54cbd6f4e
+  en:
+    - dcc6d6aaf50cebbc
+    - e1430a13ae697ebe
+  zh:
+    - 76d30e710e66337a
+    - 7976c75f13952b83
+    - 7a54001e2f68f3ca
 /model-providers/set-up-without-questions:
-  en: ca53136776632332
-  zh: 5236b140d54226b4
+  en:
+    - 7c8fcfddf8ff5c03
+    - 82fe7d0728c1075b
+    - a9b245bcc63b0c40
+  zh:
+    - 2b25bf5b0a086277
+    - 2ba2ee7697d08aca
+    - b9374521f7ce9d11
+    - d449553383bd7bca
 /model-providers/change-the-provider-later:
-  en: d3c9cd7ff6e3315e
-  zh: c25768224b085648
+  en:
+    - 67bb74de40c8597b
+    - a70fc5689c70dda5
+  zh:
+    - 016a4c0212831429
+    - 2080b605c81f7d89
+    - 35f4b414db0cbda0
 /model-providers/providers-set-up-in-the-studio:
-  en: d07ccf2be16b22f8
-  zh: 918e007f00114d89
+  en:
+    - 040a0275f52abf11
+    - 0c0f4e920a7d44fa
+    - 2033f4c3dd359967
+    - 382235058f0cf11b
+    - 3ebdd14bde046d85
+    - 63e25f9caa53827b
+    - 6925ed647797f329
+    - 76f0b949c5b59ca2
+    - 877a658d33c2291e
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8e78bc1fae1ec7d2
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - c56126f84bbe4c00
+    - ca2ed1acddfa4a61
+    - cf03fe9b515c9680
+    - fc7843997e72d71e
+  zh:
+    - 16609337a5ab22b6
+    - 1cde5def91a73156
+    - 1f4dc22bdaea2aaf
+    - 413a21edc7327e3e
+    - 5294d94a6cfe480b
+    - 53613b9750651d75
+    - 6487d4940dcfcff3
+    - 743171ae97e622ee
+    - 7e2ab62f3ade2ad9
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88b2d5a18bf26e8b
+    - 8ead6e35d6946ec2
+    - 97539e54020be8b9
+    - c2d43cc12065e217
+    - c63655206054363a
+    - d1f5ac9d00b7b8fa
+    - d251744e97d6d6b9
+    - e76d6f4603e6d336
 /model-providers/next:
-  en: ce90e33a51116d5e
-  zh: 443d368cf90ef664
+  en:
+    - 88cae4fc43af79e9
+    - 9cc44c383e1eb6cb
+    - dc44f9f1c910b03c
+    - e696f7acdf6fdeb1
+  zh:
+    - 0142f56530c9048f
+    - be504d532c6e7e78
+    - cabf7805d466a200
+    - d6646dadda93a131
+    - dc4ba059e2f55297
 /model-providers/for-the-technically-curious:
-  en: d321454f7e85d31c
-  zh: a440c7a6875a5bb8
+  en:
+    - 8c3b6e84bec1c848
+    - e4ebe3eb6691b0f1
+  zh:
+    - 019b73fe10836a20
+    - 4c28463ea136c1ee

@@ -1,34 +1,137 @@
 # Bilingual-pair consistency record for 2026-10-01-replace-changed-package-modules-on-recomposition.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-01-replace-changed-package-modules-on-recomposition.md
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition:
-  en: 72fe06d4e304418d
-  zh: bc3c96e957889bc1
+  en:
+    - 2b01dbaf290c7c55
+    - 56fedb25a2375af6
+    - c5e98e3240f16d7c
+  zh:
+    - 492cba7ee64e3744
+    - c0bd75f522be72a0
+    - c5e98e3240f16d7c
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/problem:
-  en: c43fb0d2df54b28f
-  zh: 6636548449663fc5
+  en:
+    - 70a969dce3283824
+    - 8bbbd0dc3e0741b7
+  zh:
+    - 471f0edd1d16943e
+    - 70a969dce3283824
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/decision/one-recomposition-path:
-  en: f2874c3fc946cf7a
-  zh: 4c32b9f94e1f9709
+  en:
+    - 2f3ee42fcfeb0977
+    - 4417afd6cd0bc2b6
+    - 5c9392f6cb3276c8
+    - 8a409895cd3b1f7b
+    - b2b803a498f32c2e
+    - b8e8f07a389b798c
+    - c1d44c4fdbc916d0
+    - c2a85fa91bc809ae
+  zh:
+    - 2d9f20a3ece3d424
+    - 3fa2ee970f984050
+    - 6bc92166149ca1f1
+    - 725772fd0cf24f02
+    - 9356c740f6d9ce51
+    - 967abd7be69ab469
+    - b7f47fb6e185d950
+    - e925721c51f3041a
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/decision/detecting-changed-modules:
-  en: 1fedf2dde87f41bf
-  zh: c2249267d1c2bc78
+  en:
+    - 951e03db57724c1d
+    - e1f2c5459c496c18
+  zh:
+    - 631307c213a2c83d
+    - e6cc813cbed3e2e3
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/decision/replacing-them:
-  en: 6fe2cbe5aa3a9786
-  zh: fe30fbf672ea8c21
+  en:
+    - 0f2de2760e854b23
+    - 7b989d5e0166bcfb
+    - 888e472dfd317deb
+    - d5bf17c5ea1766d9
+  zh:
+    - 2581ee30c6a04e59
+    - 2ea97695fc23b6a4
+    - 5dcf8896813c7552
+    - 963a99eae436c128
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/decision/plugin-manager-and-runtime-resolution:
-  en: 794ed33204d91014
-  zh: b08daa2a43cbe3b3
+  en:
+    - 11b8c7ccc9130b8a
+    - a124f63cd43897eb
+  zh:
+    - 2884b77ed627f4a6
+    - bf9988b2d0ee0040
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/alternatives-considered:
-  en: a67d0c6bc4957060
-  zh: 32e02ab45b8e71cc
+  en:
+    - 28b7f3a12cd51220
+    - 5046acfcec03b5f3
+    - 5ef36164749676ba
+    - 602a1c9a94ab8aef
+    - 6119e2aff3b6be5a
+    - 8706c348035fbda4
+    - 8966d4c9357c475d
+    - 97182c4abd6548bb
+    - ad1753ec47b7a5d1
+    - cc665408e9f4aec1
+    - ce25da1598b73f17
+    - d89472cd88958772
+    - ee953c9e97d4f88b
+  zh:
+    - 1bd3bfc647d0abcc
+    - 1c6186610bd247db
+    - 233dc01f83b21653
+    - 4c3241044e5f0b06
+    - 568b01d8b51c689c
+    - 60b45e87af7bb7f2
+    - 6119e2aff3b6be5a
+    - 7f3bbe568873bf1b
+    - 85985af5b9f655ee
+    - b7dc818ac0c8864a
+    - f10ae2c11b0a57dd
+    - fcc2db2b46991293
+    - fedd792331d18aba
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/consequences:
-  en: 2cb3f39c6a910685
-  zh: e14938c868390f39
+  en:
+    - 0928e81af414a601
+    - 113d37338d25840e
+    - 2b83b3011b10932f
+    - 4736a7f7160fe278
+    - 4fcfb1ba332f8fb3
+    - 7d77c7ca77a8fa1c
+    - 89452c3c3f042e75
+    - 9000c6984766a104
+    - c1db9509c1e3bc4e
+    - dc5e427e53197c88
+  zh:
+    - 05c7020cf16e9fb3
+    - 0e54893dc3fee830
+    - 21c705e19645211f
+    - 3d48b3d674e300ac
+    - 78784155d6a3bcab
+    - 89452c3c3f042e75
+    - 89a10c462b8b9a93
+    - 95fcc020ba1ae25d
+    - a91d129fdee4d9f6
+    - ff62a98596ef397a
 /agent-note-replace-plugins-whose-loaded-package-files-changed-during-profile-recomposition/verification:
-  en: d4750abb810faac2
-  zh: 78c9c4d86d719b9b
+  en:
+    - 19f6c6b63a4b610c
+    - 320d38ea6ac19ae7
+    - 59db81a5606bfc92
+    - 80937328f4f7b240
+    - 91c0ac9f064219c7
+    - 95b014784f8ef8ef
+  zh:
+    - 2bff0c0284a69b3f
+    - 80937328f4f7b240
+    - cd0db96a6b4334f2
+    - dd03d8ea9019977d
+    - e273d2965e6c839b
+    - e36ad2fac1c52366

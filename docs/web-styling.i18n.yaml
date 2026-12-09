@@ -1,25 +1,104 @@
 # Bilingual-pair consistency record for web-styling.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/web-styling.md
 /web-ui-style-reference:
-  en: aab8007f4e9287d7
-  zh: 158960e753f32a91
+  en:
+    - 878f6749a434db58
+    - a6c934bf5e496502
+    - e831ecd8f5a50117
+  zh:
+    - 7fdd430d2dd95fe0
+    - 80a8547f7a1186fa
+    - a6a3be1af5897dba
 /web-ui-style-reference/ownership:
-  en: dc8c41fbf9869179
-  zh: e45976a585cb9c86
+  en:
+    - 11ba3a8024599662
+    - 560e640634adcdbf
+    - 60cd6420cffca1a5
+    - 9ac1e747dea3ab44
+  zh:
+    - 073dfaef612b1d41
+    - 60cd6420cffca1a5
+    - 75908496b61198ce
+    - ef48748d20719570
 /web-ui-style-reference/component-rules:
-  en: 2cc062ec3939d19f
-  zh: 87bb9246cfd2a713
+  en:
+    - 05c2de13da50b7a6
+    - 09facf045b5686e3
+    - 2744b25d9e439f31
+    - 294471b67cc40dde
+    - 300d2ef80ed4e64c
+    - 31a946f379286d29
+    - 3f676fc3259114ca
+    - 478e4be5e27b11fb
+    - 6bdb44449ee0e4bc
+    - 6cb1b462b86815fe
+    - 7d265665f42dfda2
+    - 7edc98aa51e918b8
+    - 8341c12c003ec70f
+    - 8ce8896745d9d970
+    - 97e437d635847a75
+    - 98484681b79acb52
+    - abcc3b963faa3940
+    - b8d04d30f7f5f21c
+    - d95aa2981619a240
+  zh:
+    - 09facf045b5686e3
+    - 15e81b8c4ee76510
+    - 17fe263e44308b40
+    - 20e848e24b599d19
+    - 4137429c933e8be6
+    - 58d8fa1551ea8a18
+    - 600673e6ba2beeaf
+    - 7d0fbc07ebe0768d
+    - 8aff9dc32b85b7b7
+    - 8de7787d7fbb04dd
+    - 9b66d8ae82cc4bc5
+    - ad012bcaf8b8981c
+    - afee6893c469e0ec
+    - c498a2c55a20eb18
+    - d9e0cd4c7551c7a8
+    - da56a943043371ad
+    - e5f27fad04e83ef0
+    - eee17d26536a7822
+    - fc6b552cd1039f52
 /web-ui-style-reference/input-capabilities:
-  en: bf2e98bce68743e2
-  zh: fc58dcbb60bb944a
+  en:
+    - 44e1a0038086eaa8
+    - 4af2093e0089a978
+    - 74c9c78b3ca61333
+    - 98007c64fcb2236c
+    - c7d2ddc85e0a90d7
+    - c9c104872f6eb7e5
+    - edf7aa895d00c230
+  zh:
+    - 322547284347dd77
+    - 4af2093e0089a978
+    - 8ceb6f91c06fb350
+    - 8f6185969ec8b839
+    - bb619b05879f25d8
+    - d2a4c8725386db3f
+    - e2414a9ff4e43a23
 /web-ui-style-reference/corner-radii-and-settings-cards:
-  en: 118972f6c2bd6ce4
-  zh: 85f8416b03e4dd8b
+  en:
+    - b03ed71f0ca9374d
+    - e660f0798a3967aa
+  zh:
+    - 297ec6fadbc6293e
+    - 6c9d6427bc2943fe
 /web-ui-style-reference/review-the-assembled-design:
-  en: 21bed565fa27b823
-  zh: 84b5a96127c842c0
+  en:
+    - 43e401e0388806fb
+    - cbf8b9681bb9e400
+  zh:
+    - 0eafcdc8442e8a0d
+    - 22a13cec042f7198
 /web-ui-style-reference/changing-the-system:
-  en: 71501119492a3ad4
-  zh: 87bf6c9406d0d9ed
+  en:
+    - a2d77eee5548fc5a
+    - c85ab5744e2a628d
+  zh:
+    - a097ecaf1e71d749
+    - c4a11c53e41bd572

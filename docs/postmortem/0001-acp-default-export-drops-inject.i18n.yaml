@@ -1,34 +1,129 @@
 # Bilingual-pair consistency record for 0001-acp-default-export-drops-inject.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/postmortem/0001-acp-default-export-drops-inject.md
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject:
-  en: d7e3ed1019ed04b5
-  zh: 23c6df9914b95d3a
+  en:
+    - d7f5679d4320f884
+    - dd83145bad3f148d
+    - f0d5990d23b030ad
+  zh:
+    - 34d9dda88f5d72e6
+    - 88c2ff5abb331dbb
+    - e69b651c0953602e
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/executive-summary:
-  en: 4c04bfd12a9abc10
-  zh: 65cd77656e04c2b5
+  en:
+    - 104469bf23d3304e
+    - 72b164b3d499d4e8
+  zh:
+    - 4a14acd05b10af0f
+    - f240e14408fd11cc
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/summary:
-  en: 15b14cde0d25bf7e
-  zh: c392c2685acbfa0e
+  en:
+    - 30ac03ff33731529
+    - b5cca5f0731aefc2
+  zh:
+    - a166cd4942b3a912
+    - bf88933b38f6ff85
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/impact:
-  en: c0280f3cf50c52de
-  zh: c66f9d63463cbbe0
+  en:
+    - 72bcd24651f14651
+    - c37ed692558d57a7
+  zh:
+    - 5ae387cd46f6599f
+    - eb25dbf0481322b3
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/timeline:
-  en: 0a3527d26904f25b
-  zh: 2c5f309eb2ee720d
+  en:
+    - 0e6bc95ad4caa518
+    - 541dddcc79dcddb8
+    - 57a899037230c693
+    - aa0aadff3e8d5735
+    - f3f8f03f042c17a7
+    - f8724388984ec096
+  zh:
+    - 20951110c7bc0c1c
+    - 4383c9fce4ac6d0e
+    - 58cf0d682be1f330
+    - 7bae632956c3570c
+    - a1249373d44e08dc
+    - a94b5a1e5884fe91
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/root-cause-1-export-default-apply-drops-the-plugin-s-inject-broke-session-new:
-  en: 3245b91e4b91eb30
-  zh: a9ae857171988781
+  en:
+    - 3d5da32d1b52c59e
+    - a1ee2da227e70339
+    - a8e7d6c6d37e491b
+    - ad12f2ae8242deb5
+    - ef3efa3713d6454c
+    - f3d682ea2cdc34d6
+  zh:
+    - 21b1fa6ef28befb4
+    - 5b1eda6b846777fb
+    - 670c47f1a113a9c0
+    - 841b1a328989ed01
+    - 99d4a69745d2c2a4
+    - b43c2c9cb5dd5e39
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/root-cause-2-optional-service-read-trips-the-inject-guard-through-a-traceable-shadow-broke-session-load:
-  en: dcb8a8c88825aa15
-  zh: eabfa6213c6cd6cf
+  en:
+    - 1733b75b3f959d6e
+    - 18c65bec25e984ad
+    - 40b879b0bf8d00b9
+    - 6bf728ddcd0bcd39
+    - 8b8e6bd7c0e877d0
+    - f0805c0c552b9d69
+    - fc90ce1b79876620
+    - ff66bdffee4fe0bc
+  zh:
+    - 28e4d3f8d5bef47a
+    - 55bc8bea16d278f4
+    - 67643c0c5ecee705
+    - 86a20e2da707f9f8
+    - 984827b6412ec93d
+    - bab77b9ddccc0cad
+    - d0cd788cc4620741
+    - fdc066f6ec03d556
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/why-every-test-missed-it-the-real-failure:
-  en: ec8486bb598fea8c
-  zh: 54119c30256686ea
+  en:
+    - 249f062ab415096a
+    - 468fec68a313f05e
+    - 493a4bae351c5d38
+    - d0f25511772c0142
+    - dd7f2a0e212fe217
+    - deae784188e4e9d7
+    - f1be15125a225775
+  zh:
+    - 457201f70968ca76
+    - b020a2572993b405
+    - bd97ae91c47a30ad
+    - cfe0351ab840a962
+    - dcc3f9bd282d0db4
+    - df208c50f903dc81
+    - fc0dfbaf50849ffe
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/guardrails-added:
-  en: 485f2ebdf38b0eac
-  zh: e96a6dd64aa83229
+  en:
+    - 624b71ecba4a0beb
+    - bf89f0215f648a25
+    - c554969f839f3768
+    - d14927ff44848f23
+    - fcc91ed454fcc7b3
+    - fd7197885367bc8a
+  zh:
+    - 03cecfee6b8afcab
+    - 67bc148278afe656
+    - 9569548d56ba0b98
+    - d39bba649b29fb70
+    - ed4c6f109055bd0e
+    - f83c6e273cc4e760
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/lessons:
-  en: 0a548f66ad8f6b7d
-  zh: 4703c08852f4b063
+  en:
+    - 0f9035229998b799
+    - 23c40eb7707d95f7
+    - b8d875aff1ef87f6
+    - c15903e6f71b7e65
+    - ec6c016eb8d68aa9
+  zh:
+    - 08dfd76562971951
+    - 44a34eaa4928e83a
+    - 7a85035d98113bc2
+    - d08131d5173136e4
+    - f76c0d0d388d82df

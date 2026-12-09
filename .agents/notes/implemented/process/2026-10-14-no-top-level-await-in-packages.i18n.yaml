@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-10-14-no-top-level-await-in-packages.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-14-no-top-level-await-in-packages.md
 /agent-note-package-sources-must-not-use-top-level-await:
-  en: d7409565b91b608c
-  zh: 855807c10ac7e44a
+  en:
+    - bd07a9ae5cb99f9c
+    - c5e98e3240f16d7c
+    - e0a05d31415cb887
+  zh:
+    - 02301da4b0361ca9
+    - c5e98e3240f16d7c
+    - ef3f79df7d2fbf60
 /agent-note-package-sources-must-not-use-top-level-await/problem:
-  en: 1735c60cec478b06
-  zh: 85ed83b2b804b39e
+  en:
+    - 70a969dce3283824
+    - bdc239686a75d092
+  zh:
+    - 18c61bf840a6518a
+    - a5280b67ad6217a6
 /agent-note-package-sources-must-not-use-top-level-await/decision:
-  en: 7459c979b58be927
-  zh: 569c68e1476f0129
+  en:
+    - 4b3000b84fd8a951
+    - a15c7c13f167e5ac
+    - ad8f2fe62355ff07
+  zh:
+    - 63bcc2ef60c2f344
+    - d9642be8d6f3318e
+    - ff18f5ccc3b1cdb9
 /agent-note-package-sources-must-not-use-top-level-await/alternatives-considered:
-  en: 5f19be0393f39abc
-  zh: ed0414b54eb17678
+  en:
+    - 124880cde3d737a3
+    - 6119e2aff3b6be5a
+    - cc02cbb0dd68c1fa
+    - d15336c163e55355
+  zh:
+    - 1b095962d37d3ff8
+    - 4237c596c10e1ee9
+    - 82d59a479eb10976
+    - b5ef7e1817d05579
 /agent-note-package-sources-must-not-use-top-level-await/consequences:
-  en: d609ff0b1ce0c99a
-  zh: d60aa801ea72c2dd
+  en:
+    - 02a5fc4daf4b32d6
+    - 0881059e499a1c19
+    - 82af15fccbf78f7b
+    - 89452c3c3f042e75
+    - e2114c5e79dd995e
+  zh:
+    - 0fae155b1e137ff7
+    - 9bcad00a60c65303
+    - df1e4db5e3a422f6
+    - e902b43be4addcda
+    - ee40603ec0e1b445
 /agent-note-package-sources-must-not-use-top-level-await/testing:
-  en: 55adbea10005be4b
-  zh: 8c95636d2a0fdad4
+  en:
+    - 0ba28d2d0cf4a240
+    - 0bc0d96918980208
+    - 58c0e45301d54500
+    - c8cf4aeed5d0998c
+  zh:
+    - 3615dcf9b20b92e0
+    - 48c5e9cc8b7cabb4
+    - 727e0fab3c78b8ec
+    - 7b9fc215b23c8d37

@@ -1,34 +1,94 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/site-design/README.md
 /:
-  en: 035215f5256b737b
-  zh: 607ac97f2542d34c
+  en:
+    - 035215f5256b737b
+  zh:
+    - 607ac97f2542d34c
 /delorun-site-design:
-  en: e7da4ef56fe9bdb9
-  zh: 445de4bad4a5c668
+  en:
+    - 3a597eae7883aeb8
+    - e138195c6ca515ee
+  zh:
+    - 00d99d7eb1659e1a
+    - 3a597eae7883aeb8
+    - 8716094ed00af43d
 /delorun-site-design/summary:
-  en: 8bb6c6e64ee113a8
-  zh: c5d7f83c8c78b2e3
+  en:
+    - 30ac03ff33731529
+    - e2f2dca1d0a3bdad
+  zh:
+    - 071a4c8c874e06e1
+    - f240e14408fd11cc
 /delorun-site-design/contents:
-  en: 1e74efd94db1f847
-  zh: badb7763385e138c
+  en:
+    - 023b3320ffebbc97
+    - 445345a2a2bfc420
+    - 5eea807cdcb48c04
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+    - ba89f6ec9156c40e
+    - ea6e0fc473a06c63
+  zh:
+    - 1255da2476ab2a4d
+    - 168f2beff21dca38
+    - 51440cb6b1700119
+    - 5ac0d6ac5a1b86aa
+    - 771aa3eaa598eb7c
+    - bc1aa25b22988223
+    - e7ed18deb4d03ba4
+    - ecc14a3f23481f11
 /delorun-site-design/use-this-package:
-  en: 105a37f159c4adbc
-  zh: 0628930352a02427
+  en:
+    - 32d8225cb3fbb05f
+    - bbff250eba0f1b89
+  zh:
+    - 34a898daba8e22c7
+    - 8fd9e2addd2b1946
+    - e21edbd9a16225c7
 /delorun-site-design/the-looks:
-  en: dd62d0f0decdf027
-  zh: ec520ea5d92b4e45
+  en:
+    - 9a6958fb763c7e53
+    - f28e8c330b0ba618
+  zh:
+    - 678f726f894c8f9e
+    - bcfaf225458c55b5
+    - eaf5cc87834c1806
 /delorun-site-design/carrying-a-look-between-the-sites:
-  en: 5f6ce5b3972d5e42
-  zh: 28b458efd517a4c5
+  en:
+    - 1caf357decfc3e84
+    - 849a25fddbefdf41
+  zh:
+    - 95f0655b46ac28b0
+    - bb3879629e5eb3b0
+    - e146d7928b85818b
 /delorun-site-design/the-shared-parts:
-  en: c9225e9f306eda46
-  zh: a04b58fe99d53ee5
+  en:
+    - 579d02f131a82eb3
+    - 8f2c3057d077a6bc
+    - f9504d9c4d9083e3
+    - fad3fb8cd72e0bf6
+  zh:
+    - 3b817b064cd59286
+    - 433bbff57aad6a53
+    - 5addac8813f4de56
+    - 71a18579d79ac54f
+    - 8168f4b5408424de
 /delorun-site-design/weight:
-  en: d9f12aa5a2dee7cb
-  zh: 44123ccb52a305cf
+  en:
+    - 67c84d10538428bd
+    - ffde83d96422a082
+  zh:
+    - 3729bf7ac826365a
+    - 4ab534436ca593f7
+    - 753c4f6ccac725b3
 /delorun-site-design/tests-and-tools:
-  en: 754451d93f843e61
-  zh: 639278a4f01d06a9
+  en:
+    - 46af025a254612d6
+    - ce7dce7ed715dbe7
+  zh:
+    - 408cad01b2900227
+    - 437860117cb166a9

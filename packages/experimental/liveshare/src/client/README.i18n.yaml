@@ -1,7 +1,20 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/liveshare/src/client/README.md
 /liveshare-viewer-access:
-  en: bac4236a46a3443a
-  zh: 98e7ce6f5d96abf5
+  en:
+    - 0f37f0822d5ba378
+    - 23cf913c1b0bf44f
+    - 69dfd1929c934962
+    - 6f46c6d6c11465fd
+    - 8db41fac8fd6f504
+    - f0894c29dc27001f
+  zh:
+    - 010adbe662a7e503
+    - 1c0c22ce6fadaf72
+    - 59f5b3162079ee9f
+    - a1339990a62836b0
+    - d89a79095f49ebbe
+    - f7f8f6879d2f0ce7

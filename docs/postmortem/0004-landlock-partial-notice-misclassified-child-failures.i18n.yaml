@@ -1,28 +1,97 @@
 # Bilingual-pair consistency record for 0004-landlock-partial-notice-misclassified-child-failures.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/postmortem/0004-landlock-partial-notice-misclassified-child-failures.md
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures:
-  en: b71a197449d26d2f
-  zh: 2b62b51f43516f16
+  en:
+    - 645b484f35554a01
+    - c7e1765d25352f0a
+    - f7b87e3fb8b7ae81
+  zh:
+    - 3215e97b4db4598f
+    - 33e55435ff845c01
+    - f7b87e3fb8b7ae81
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/executive-summary:
-  en: 2ec1637fb5a99515
-  zh: f3bca251dca064d6
+  en:
+    - 104469bf23d3304e
+    - ddf36a89a7c95b1b
+  zh:
+    - 4c930c2804985b05
+    - f240e14408fd11cc
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/summary:
-  en: 818daf81fe33bfb2
-  zh: 4c45efa374df5850
+  en:
+    - 30ac03ff33731529
+    - 90cb67ba3f659b3a
+    - ab04ab8b07f66b1d
+    - e54f778f28dbf34e
+  zh:
+    - 8831152140cefbdc
+    - a166cd4942b3a912
+    - f19758640d9804c1
+    - f23b198eb4c9cb7e
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/impact:
-  en: a65c52d5874b07e5
-  zh: 6f65a41eb0549528
+  en:
+    - 28e186980e661602
+    - 72bcd24651f14651
+    - 74c7093b2f7fe64a
+  zh:
+    - 077a369b815ff226
+    - 5ae387cd46f6599f
+    - d35a9f0bbbf8b26c
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/timeline:
-  en: 43c9f047bbd0a239
-  zh: 4756c4a814e67f9e
+  en:
+    - 57a899037230c693
+    - 6401631c524547de
+    - 83807245f37c6d7f
+    - af311fc8afdc5c28
+    - c8a3b8e0c8722c0c
+    - d8e86df14a1b1a76
+  zh:
+    - 106e7625f7a18c58
+    - 1fbe624bc6b9569a
+    - 2301790832b80840
+    - a01c7defc3e7c706
+    - a94b5a1e5884fe91
+    - d2db804b72f2a45d
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/root-cause:
-  en: 97c948a04dd4ac89
-  zh: dec9b74160efb68f
+  en:
+    - 12732f628949dfd9
+    - 14ca4c24e7023bb9
+    - 2ae58857bf836477
+    - b19b3ff71abda24b
+  zh:
+    - 010ebe057c097948
+    - 61f7783bafb068dc
+    - aeefcc328cc2d61a
+    - c7cfee2b5832049d
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/guardrails-added:
-  en: bf3bc8101efe4b0f
-  zh: 3d17794adb3f61c7
+  en:
+    - 020662a2ea62eaad
+    - 57332acea09434bb
+    - 76e153eef267626d
+    - a3cfe3ada0354c21
+    - b0168535dc1c5874
+    - f8973ab81ec24612
+    - fcc91ed454fcc7b3
+  zh:
+    - 65aaaacb89ed8c4f
+    - 6a4cccbe3d2582d2
+    - 83263443b487f92b
+    - c654395b8bef15fd
+    - c79639772184616f
+    - d4d85d0b96bfc298
+    - fa29fc06b22a7633
 /post-mortem-0004-landlock-partial-enforcement-notice-misclassified-child-failures/lessons:
-  en: eea3aedb5f5f4f9f
-  zh: 1c718cd06caa9f25
+  en:
+    - 17bf303b9058391e
+    - 66cf3abdcd4bed4a
+    - c1023f1306e73684
+    - c15903e6f71b7e65
+    - c5eaff58757c0af4
+  zh:
+    - 97718b9522adf150
+    - cd1f9e437704b0a6
+    - d63b76089b359dff
+    - ebe239be294b8228
+    - f875d424eec570ed

@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-09-19-python-sdk-directional-client.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-python-sdk-directional-client.md
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction:
-  en: 29c6b53f7f81bfd8
-  zh: 94139164373cda91
+  en:
+    - 3925bd1089f75821
+    - a1a402659bb44ace
+    - f3fc11d72f858476
+  zh:
+    - 98698015682225d9
+    - f3fc11d72f858476
+    - fede7be394db60a2
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction/problem:
-  en: 839a904fc25dc18e
-  zh: 5f7b3cac4fac2755
+  en:
+    - 15695c09473bdce2
+    - 70a969dce3283824
+    - a7a95180476dc0ed
+  zh:
+    - 18c61bf840a6518a
+    - 76e00cfd309eeb1e
+    - ba5fc44992a56644
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction/proposal:
-  en: 508671a9a29a8f2a
-  zh: 750587c118eb7450
+  en:
+    - 2900c3c3c26ba1c5
+    - 986dd8097aac4d3d
+    - f0fec66b64456705
+  zh:
+    - 1cb65d2fe513c1e6
+    - 2c89af85628555c5
+    - 4c32fbe4527f9ed3
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction/alternatives-considered:
-  en: 2fb93911daacf365
-  zh: 4c2e2599283cab94
+  en:
+    - 6119e2aff3b6be5a
+    - 61c85a85cf49d9ea
+    - f081f7700e20c73e
+  zh:
+    - 4237c596c10e1ee9
+    - b42e8e3f80073938
+    - f3aad2e0ef4dfac3
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction/acceptance-criteria:
-  en: bbfd9485fbe4e523
-  zh: 283486f66c96b447
+  en:
+    - 26911898ffeba8be
+    - 2880773b0ac8a0aa
+    - 3339d31729dcee04
+    - 59ed5df5314ed02f
+    - 65ce1e58c9c99849
+  zh:
+    - 24caab3f2caa5164
+    - 5de038e2f0e07edb
+    - 5de29129a2ed73cf
+    - cb68c0481ef79d78
+    - f8c63d590f5fb286
 /agent-note-remove-the-python-sdk-s-unused-reverse-rpc-direction/risks:
-  en: d0a75f4fa88d4bf7
-  zh: 9a7635d8040d8068
+  en:
+    - 1fae90643e8d2fe5
+    - aa8e9365bef11c37
+  zh:
+    - 074291de3bb64c2d
+    - c779d9489e056fb8

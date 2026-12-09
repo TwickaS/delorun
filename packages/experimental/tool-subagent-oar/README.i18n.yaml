@@ -1,52 +1,167 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/tool-subagent-oar/README.md
 /:
-  en: 85780a9fcc4720e5
-  zh: ff5b2d870cf3b73f
+  en:
+    - 85780a9fcc4720e5
+  zh:
+    - ff5b2d870cf3b73f
 /deepseek-ai-dsh-experimental-tool-subagent-oar:
-  en: 520d9dc51e2b0142
-  zh: 8f332776243107a9
+  en:
+    - 8c42af2eaede6024
+    - c3d89165ff176a6f
+  zh:
+    - 12c3ca19c78a83c0
+    - c3d89165ff176a6f
 /deepseek-ai-dsh-experimental-tool-subagent-oar/summary:
-  en: eeb535e580132e01
-  zh: 918fc55ce2be9581
+  en:
+    - 30ac03ff33731529
+    - d084b35d6a8bc45b
+  zh:
+    - a166cd4942b3a912
+    - e568a499dcbe0c2f
 /deepseek-ai-dsh-experimental-tool-subagent-oar/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 8d1e20b826450ffe
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 61173842b8d4c3c7
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package:
-  en: 045000a545e143bb
-  zh: db19a60804c8d561
+  en:
+    - 9575d375935f8c3a
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 3961adfb5e5c3898
 /deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package/when-to-choose-it:
-  en: 368805e5bcffeb0a
-  zh: 9340ff5074ada9e1
+  en:
+    - 8b360857528d4e88
+    - 8b3c648957dc0c34
+  zh:
+    - 24ae80d2cf0c462a
+    - d4fbb6e1d5e03984
 /deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package/minimal-configuration:
-  en: 13646f48b42b016a
-  zh: acc0dcdefe54e89a
+  en:
+    - 73be087e93080f9e
+    - 7be5a2c28a999e71
+    - 7e32fdf2571d190c
+    - 8ba7cbaed052d636
+    - 8e3d97410bb812b8
+    - a79f545dda312658
+    - b3cd77234c0b7c7e
+    - cb143c43ebc1150d
+  zh:
+    - 0e14b8c3b29a8617
+    - 3f8db015ca55f2b1
+    - 4e3139d327ff0f8f
+    - 6cfe5170073da7a5
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a99f34354fdf1102
+    - e1efb1602866385c
 /deepseek-ai-dsh-experimental-tool-subagent-oar/understand-the-implementation:
-  en: 41555a0244acb746
-  zh: 3e7fd7ba1a9c6964
+  en:
+    - 0e27d62c5dc27fdb
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 896bfbde507e2e87
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 3dd6c3cc1870b053
+    - 5cb7cf253fd328e7
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-tool-subagent-oar/further-exploration:
-  en: a796236202b695f5
-  zh: 8e76361f31517714
+  en:
+    - 070901d14d98df95
+    - 223167d18fcfbb48
+    - 2fda84cb983be529
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 9fda8d1db48e81b9
+  zh:
+    - 070901d14d98df95
+    - 4ee18d8636c4b998
+    - 73be087e93080f9e
+    - 92356bbf7ffa75f4
+    - adb25e5fe45c8f93
+    - efd0f224e9e9ea26
 /deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool:
-  en: 8febbb031aa0452d
-  zh: da3f9011631652da
+  en:
+    - 8febbb031aa0452d
+  zh:
+    - da3f9011631652da
 /deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/what-the-model-sees:
-  en: 7ec989dffbc0f65e
-  zh: fc734ea0a8801bab
+  en:
+    - 1312b98744781f91
+    - db0f85747399f79a
+  zh:
+    - bb99906f30e0f32a
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/token-effect:
-  en: 33d073eb994d2969
-  zh: 320f4a82aa665a46
+  en:
+    - 4e71aa7b033b7e13
+    - 9ded1c1beee23253
+  zh:
+    - 07c69926818c03e6
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/kv-cache-effect:
-  en: 7c1ac0b007b2f0ce
-  zh: 2332a07c6f8bcbdc
+  en:
+    - c87c5f42a8b7da89
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 999e86c4cd5ceb6b
 /deepseek-ai-dsh-experimental-tool-subagent-oar/known-limitations-and-deferred-work:
-  en: 5157ca8c4aa1a865
-  zh: 47ad253d87a02838
+  en:
+    - 255a42f7124eba76
+    - 5ac9fb6bc5b49102
+    - 67ce200d49f5caaa
+    - 7c14e1e10be2eb01
+    - 8364a1003b7a0510
+    - 875a89447c870749
+    - de770d0167879665
+  zh:
+    - 09e95171cf3233a7
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 85d2d2bbb302b47b
+    - 9f9783a2dca4f8ad
+    - a28a0227c189c850
+    - bf2177076d8edf9e
 /deepseek-ai-dsh-experimental-tool-subagent-oar/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

@@ -1,46 +1,175 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/browser-use-chrome-devtools-mcp/README.md
 /:
-  en: 49dd7963da817a62
-  zh: a1a62d762aacc55d
+  en:
+    - 49dd7963da817a62
+  zh:
+    - a1a62d762aacc55d
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp:
-  en: 869b71c566f146a1
-  zh: a07644fd5ff83258
+  en:
+    - 2b3b708efa2942f3
+    - 86fb7f99631a9f18
+  zh:
+    - 86fb7f99631a9f18
+    - 9ce9f6d99cd2649a
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/summary:
-  en: 2860fff1092fd887
-  zh: da67195905183d63
+  en:
+    - 30ac03ff33731529
+    - 6161dea46a88c4b7
+  zh:
+    - 37d0845b97ee753f
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: ea2227f28624a0e6
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - a9f7daee2b4238d0
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/use-this-package:
-  en: 2087d129c7f242d6
-  zh: 8ead9c4a1d241b64
+  en:
+    - 5ac6c3762dcbfc4b
+    - 5aeb56693c90fb07
+    - 5d9274fde054003a
+    - 6a9d0513c96823a3
+    - 6e9fc112c33512a4
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 98fbea180287db53
+    - a31f79b9796dc443
+    - b3cd77234c0b7c7e
+    - b4ff6e8df8d3ba8d
+    - bbff250eba0f1b89
+    - e1ae097c46201dfb
+    - fb1d90b8b54572cd
+  zh:
+    - 2ea42fba44f31262
+    - 2f3531a196c6d375
+    - 5036fd9eda55a824
+    - 5a3345c4c2bd6ac8
+    - 5b408cf8f7d7ea64
+    - 720edd4578c65d5c
+    - 73be087e93080f9e
+    - 76f254c34a42c484
+    - 8ba7cbaed052d636
+    - a99f34354fdf1102
+    - b20a47f82d8ab6e0
+    - e3545d1e0039f49e
+    - ee1618c7fdc9e559
+    - ee7359086f580d49
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/understand-the-implementation:
-  en: ff4974b30697f375
-  zh: 5fa16612b4f30198
+  en:
+    - 0e27d62c5dc27fdb
+    - 249f0b6184e4dfe8
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+    - fb00fe3ec3579eae
+  zh:
+    - 3c337de5ea022d7e
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 953ead28087a05ed
+    - d0ff63b3280e2767
+    - de14ad83ebf9a4c5
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/further-exploration:
-  en: f97bf132ae1ff7ac
-  zh: 74c01d1cbca5281a
+  en:
+    - 070901d14d98df95
+    - 4e10ff5057c92d84
+    - 52148d6ba261271b
+    - 69e7d19ee6869f57
+    - 73be087e93080f9e
+    - 798ba7f9e1657214
+  zh:
+    - 070901d14d98df95
+    - 13e521b80e1a8d42
+    - 5174fe0e4c916afb
+    - 73be087e93080f9e
+    - d3486131dfc52401
+    - e0f9efa59c06fd0c
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/model-experience/browser-tools-and-screenshots:
-  en: 1adc972910db543b
-  zh: 7a06e0d265f19499
+  en:
+    - 1adc972910db543b
+  zh:
+    - 7a06e0d265f19499
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/model-experience/browser-tools-and-screenshots/what-the-model-sees:
-  en: 54df6ff19fe6f99b
-  zh: 8749f57c37836a69
+  en:
+    - 1312b98744781f91
+    - 179ae1c68a9622a2
+  zh:
+    - 8d1a9bf0b86bd11a
+    - c7374686436c45a6
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/model-experience/browser-tools-and-screenshots/token-effect:
-  en: bc6d5d5db77d5fc3
-  zh: bbbd79e4ae29675f
+  en:
+    - 4e71aa7b033b7e13
+    - 5510a50e4bcbcc99
+  zh:
+    - 0730c37e539fdbae
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/model-experience/browser-tools-and-screenshots/kv-cache-effect:
-  en: 86e83cc10f829b2b
-  zh: c2e61c09531a5de2
+  en:
+    - ae11142d7bd0efef
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 97167aa6336758bf
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/known-limitations-and-deferred-work:
-  en: dcbef985851db35b
-  zh: af0fa9f178377044
+  en:
+    - 22d97af0e9fb89b4
+    - 255a42f7124eba76
+    - 2a59b7fb241182f7
+    - 32cf30f0469e3060
+    - 5c6edd6c5fdb8928
+    - 65ab6d8b5978e694
+    - 67ce200d49f5caaa
+    - 713619b0b4b75998
+    - 8364a1003b7a0510
+    - b47b82216e6c0e54
+    - cadcd0edb60941c0
+  zh:
+    - 156d7619400f506e
+    - 301e4508767d58b8
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 85e56c8d37de5a03
+    - a48a24e88e2a8f9d
+    - bdc43844c876125d
+    - c76bca0f86fd35ff
+    - d18a172334487212
+    - e95a138eca115a21
+    - f474584bcffe905e
 /deepseek-ai-dsh-experimental-browser-use-chrome-devtools-mcp/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

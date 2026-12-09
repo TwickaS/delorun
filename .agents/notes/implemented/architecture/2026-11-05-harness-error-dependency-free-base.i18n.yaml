@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-11-05-harness-error-dependency-free-base.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.md
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package:
-  en: 6ff178be521c3318
-  zh: 18a9a8cc261fe975
+  en:
+    - 228d9851006a10b3
+    - 7ff8bbd2c31b50b5
+    - c5e98e3240f16d7c
+  zh:
+    - 7bbfc5c27ac171eb
+    - c5e98e3240f16d7c
+    - f0cc8a1a6e73ffe8
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package/problem:
-  en: 29880462facde90c
-  zh: d07805b2000c85b1
+  en:
+    - 2ded3ae530cb48ce
+    - 70a969dce3283824
+    - d2d14dd35b5a4ae2
+  zh:
+    - 18c61bf840a6518a
+    - 38cee6eaf0a81ffe
+    - d1eff00db529dea1
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package/decision:
-  en: caec42054c040d37
-  zh: d726f0da57dc1e68
+  en:
+    - 21704ee9de444fe2
+    - 6bd6e6784de172af
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 6ffbb792ce2ed64f
+    - 9e7b9f9efb521b18
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package/alternatives-considered:
-  en: 8245e473d4e90250
-  zh: fe7883dfe13070a9
+  en:
+    - 6119e2aff3b6be5a
+    - 6bd5bfa2927b1272
+    - 923b8f98adf6fd3f
+    - 95cc9b5c69ab61fc
+    - a44e9ee553972921
+  zh:
+    - 259b6160103edf49
+    - 4237c596c10e1ee9
+    - 99b58c7648cead55
+    - c29259cc4dc3b63f
+    - fef8c36209139e83
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package/consequences:
-  en: 9a577f5c3bb9fa15
-  zh: 4c18ec885768b9d3
+  en:
+    - 89452c3c3f042e75
+    - 95df2d4cf9e0ec07
+  zh:
+    - 9bcad00a60c65303
+    - da936f2acb2ef68a

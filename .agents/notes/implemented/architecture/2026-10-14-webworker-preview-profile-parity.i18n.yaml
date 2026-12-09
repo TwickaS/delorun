@@ -1,37 +1,162 @@
 # Bilingual-pair consistency record for 2026-10-14-webworker-preview-profile-parity.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-14-webworker-preview-profile-parity.md
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand:
-  en: f43aec03d4eeb831
-  zh: fb40c3fd679876f3
+  en:
+    - 108917b5ee12f85d
+    - 959ced727245deaa
+    - c5e98e3240f16d7c
+  zh:
+    - 06554639a5515375
+    - 8ce3865e5dd0c839
+    - c5e98e3240f16d7c
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/problem:
-  en: 0dd8324644e69400
-  zh: 19d12f096078d72c
+  en:
+    - 0604bca760fd41fc
+    - 70a969dce3283824
+    - 7d7003a6ae8fc392
+    - 9b0ae4ee76bb5d40
+    - a19fadd9d587d6b6
+    - b5ff64a4f059ecd6
+    - ebffe232d8614bfb
+  zh:
+    - 18c61bf840a6518a
+    - 26840e5ccb807437
+    - 5b9e3984c5ab7af5
+    - 754fa0476a2d89a4
+    - 85fb651bb2ad24a1
+    - 93244658c738d992
+    - f1b63e99ad93d392
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision/boot-the-same-profile-as-the-served-web-deployment:
-  en: 9b957e37f290abaf
-  zh: 06a4599c8fe449ad
+  en:
+    - 0d095e8849fd31c2
+    - 6373d78b8a210cae
+    - 67c4f5d2395b6e38
+    - 7331b51c5bb28462
+    - cd9fbef545cdd88c
+    - cf187799d184656b
+  zh:
+    - a115ef7f76f6e9e8
+    - a87680124988d8d7
+    - c0b540ac09da4514
+    - d2d5c59ead63cf37
+    - db76576c61de3be3
+    - ecfa7e4824ad5e82
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision/node-internal-module-interfaces-in-the-worker:
-  en: 37d8e809eaa21d25
-  zh: 8c7c31bd6f45c823
+  en:
+    - 3459eaabbb207953
+    - 37e4ee267d5a8f6c
+    - 77bd94efd2499f18
+    - 8a3fab98c75efc21
+    - 8b558ecaeb985595
+    - bc0bf816c7b0f3e8
+    - f8413b525a9eeafb
+  zh:
+    - 0eae35ae754f3fb0
+    - 1e7c907808bb91ff
+    - 21bacbe67fbecfd7
+    - 5b3fb0275c103096
+    - 69aa81179e2b8b73
+    - 977c5f8dee8bb13f
+    - efcd6ed7cb56bbc8
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision/inspector-degradation-on-platforms-without-worker-threads:
-  en: 608b24ca97ab5bca
-  zh: 94bb28377c856b2e
+  en:
+    - 6bf14679cded6ba3
+    - b6d7b2b170b166a5
+  zh:
+    - 45d359938d649fe2
+    - 97497a2ef5efeccd
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision/separate-archives-for-lazily-loaded-chunks:
-  en: 428699f74f19e998
-  zh: 2e8fcdbc9616f70b
+  en:
+    - 07a670f5490a460c
+    - 08cb7d8ef2b567ca
+    - 1c5f28afe4270e01
+    - 4e434e9a87123f8e
+    - a2b39090c549db48
+    - df9cf3cb3f667dff
+    - e9e674ed5e56c93e
+  zh:
+    - 0dc9f389a07cf028
+    - 3c00e451cb9f6055
+    - 5d1ccd62df9fc100
+    - 983dfce22edc9830
+    - 9a27e8e0730d5a9b
+    - b8865f9ab647ee29
+    - d3482a9810c5f365
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/decision/watching-and-client-plugin-delivery:
-  en: f3e6ba098433a70a
-  zh: 345b93f451d2768c
+  en:
+    - 1f673206138a2692
+    - 56feecba110d750a
+    - b4f00c761451ecfc
+  zh:
+    - b500081b61ae46f5
+    - b5bc226cbeab8f81
+    - f89aca3369ccc636
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/alternatives-considered:
-  en: 99ee505e82fa9c7c
-  zh: 448bc0e160424cbf
+  en:
+    - 184e1698ead34c60
+    - 18ec280d3231a161
+    - 1e6de10fee94b41b
+    - 6119e2aff3b6be5a
+    - 980fe24cff667883
+    - cf568fcdde238fba
+    - e1db7c790744ab5a
+    - f1fc7bc4ed58ff29
+  zh:
+    - 1af028a428786eaa
+    - 1b49e59dfec0f8a7
+    - 4237c596c10e1ee9
+    - 506bee2ad6e2d587
+    - 529fc49f86231527
+    - 5a1c58330c4c83d0
+    - 64b93533a9b82175
+    - c1bf4bd3c0cd3c27
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/consequences:
-  en: 53d72faa09e78410
-  zh: a5224e4662a4846b
+  en:
+    - 0243e97b58937aef
+    - 0ebb6089c201e973
+    - 1a39abced68a7b2b
+    - 4164015eaa5adee0
+    - 738b9a16e5e8b63a
+    - 89452c3c3f042e75
+    - a0c2678455338bbe
+    - c19a1b862c1b009d
+    - c72b5422d8744a0f
+    - e2114c5e79dd995e
+    - fdba7a24064492cf
+  zh:
+    - 573dbc10f16aef1f
+    - 578018a9e9bfa823
+    - 5e76cbb76f433f32
+    - 6cc4dda83b3cb5dc
+    - 87d9f4f34d313bb0
+    - 9bcad00a60c65303
+    - 9cf8d4f992617c7f
+    - b12e8d77816a0c25
+    - b525312ea44ddbfa
+    - c4ba996985ac3240
+    - e902b43be4addcda
 /agent-note-boot-the-preview-worker-from-the-shipped-profile-and-fetch-lazy-chunks-on-demand/testing:
-  en: 532918df1acd147d
-  zh: e476c090d183d0a4
+  en:
+    - 3561d89c80b9f8f3
+    - 580755d72a291a8b
+    - 58c0e45301d54500
+    - 6f597de197c1c0c1
+    - b44bae05899046b4
+    - da4e2a385b408010
+    - dda0bf1d586550b1
+  zh:
+    - 22d27e175b4dd197
+    - 58e01a92f1033ba2
+    - 7b9fc215b23c8d37
+    - b240c81261ee9ef7
+    - baed6f0af0f3d2c2
+    - c2e1c86cd909b7eb
+    - dbf669533dbbb59b

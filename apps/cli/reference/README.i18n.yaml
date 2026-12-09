@@ -1,31 +1,154 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/reference/README.md
 /dsh-cli-behavior-reference:
-  en: abffba1bcc44698c
-  zh: d58c479481cfa5fe
+  en:
+    - 652db4fcd5254c83
+    - a5f90925fd929a49
+    - cfe57e4437c16bbf
+    - d9478d4f6cdf5e6a
+    - fc43fab77d522dff
+  zh:
+    - 2631f524a01d2333
+    - 78e436f7335a747c
+    - c477ef2d83ddd433
+    - c4cbb68288583718
+    - d9478d4f6cdf5e6a
 /dsh-cli-behavior-reference/profile-boot:
-  en: b474a6fc3c98837d
-  zh: da9219f91177b6c8
+  en:
+    - 7491a7bcbaf278e0
+    - 9677226b1e1dc249
+    - b60eb8e8b596f047
+    - b8fe05d90ab48740
+    - e6d27b500c525cc8
+    - fb351454754d6170
+  zh:
+    - 0bb8773c3a969319
+    - 0ce10fb7e96d5bbe
+    - 88de897ef82b7ac7
+    - a0f0e26c24f8d80d
+    - c39790b508ccb0f8
+    - e2db753d27f93210
 /dsh-cli-behavior-reference/profile-boot/app-arguments:
-  en: 60b4e6837299427e
-  zh: 88eac566a2e63881
+  en:
+    - 0b80bd3b5ff48069
+    - 1e458d0fc6a53d34
+    - 30c843ece0a68669
+    - 7b2d81d3a08150b5
+    - 7beb8af7f19e56a6
+    - 928e0567d0f12c0a
+    - a1c8dfd999ffd744
+    - a2acee239c50b74c
+    - a4fff66a1c7b1d90
+    - a878542368213db6
+    - afaf560309839c6a
+    - ba8034fd504be562
+    - bc236a10f6ab1ccb
+    - ec5029810e7724f9
+    - fcedd9bbbe2011d8
+  zh:
+    - 2e104b5617794a6d
+    - 3f2bd402da319c22
+    - 687b6307aa08feec
+    - 75def09a82b7deef
+    - 789cf45591bb8e1e
+    - 81b046c8cee79977
+    - 8daf06c082ba2762
+    - 9b9e1537727bd852
+    - a4fff66a1c7b1d90
+    - ac7b6d45f252521d
+    - c225127cad43f6e8
+    - cb801788bfab55d5
+    - e0678dc1f35f4ebc
+    - f8c98e3851aafd7a
+    - fb43dd957adee482
 /dsh-cli-behavior-reference/profile-boot/config-schema-dump:
-  en: a356f8a68f3b3685
-  zh: c718713b5d709295
+  en:
+    - 40f95907d79caaa6
+    - 49eb0704677446d7
+    - 562f081fdb4b7eed
+    - 5811a9a7dc78a604
+    - 961ee3fc70279da5
+    - b1daca514f1ca52c
+    - ec739a0b7c6fa4b0
+    - ec9e186f0e69dabe
+    - ecf9b2c909777140
+  zh:
+    - 01fe69fc449954ee
+    - 29a003d9dfa59770
+    - 3bb3864a2df53661
+    - 46b291e132521bbf
+    - 50cb6e9b37e586e8
+    - 9af45debdce6833b
+    - dd693c41004b43b6
+    - ec9e186f0e69dabe
+    - f28359841cda7aaf
 /dsh-cli-behavior-reference/startup-diagnostics:
-  en: d6368bf97a02bd57
-  zh: 2ab7888a108961ce
+  en:
+    - 0be9eedbb31cd9b5
+    - 169224077c3c2a16
+    - 88d5833b798b0872
+    - d6ef5836439dcd06
+  zh:
+    - 010bba7f06172ad2
+    - 0417063612007179
+    - 86903d4c4e0dc020
+    - 9277bad145ebfd6f
 /dsh-cli-behavior-reference/plugin-management:
-  en: 8d2cfff9bab7327f
-  zh: 21515ab6e6798504
+  en:
+    - 0a1ca7553d07f559
+    - 16479898794a98fe
+    - 1ad9c245cd8710ec
+    - 9e0b3167e193cb21
+    - a0e5e5d31c4836c9
+    - a860553c60195a60
+  zh:
+    - 08be43203a91808c
+    - 1ad1ca25f827050c
+    - 7bd81a359c597806
+    - c037088caa24ecca
+    - e0f8ba4952eb0464
+    - f0213d52006a999a
 /dsh-cli-behavior-reference/web-profile:
-  en: 149c5571acd51baf
-  zh: 300e3c2425273a92
+  en:
+    - 09158b467642c630
+    - 2ca125c2fffc616d
+    - 34ef40c41060d452
+    - 5a0b174a5e67f95a
+    - 925210d1965f0709
+    - a3149615e5d0b7b8
+    - a86907d353eeb543
+    - b4c975af4552868f
+    - e751454b792c6f05
+  zh:
+    - 0e7fe6120c40906c
+    - 1912d7e275650114
+    - 4e09d96d8a1d946a
+    - 50a95634a125500b
+    - 72ed47db2c0e1975
+    - 9c4c75c935f1358b
+    - d7107d4f2283c776
+    - e390bb6389915bff
+    - fe95e30759306a7b
 /dsh-cli-behavior-reference/shared-deployment-behavior:
-  en: f02219118dcec531
-  zh: fe2977628d7340da
+  en:
+    - 14d8bf9bcf7b3093
+    - 1c8c67ab1501d0b6
+    - 310ae0a3ca45b3b4
+    - d1bc43b69a7b2bc7
+    - f89a34ec11f9697e
+  zh:
+    - 2b1b7c7b6f53a613
+    - 3b3a370d2142bf2d
+    - 74d9fe21b243fde9
+    - 83d8e8c7218e2227
+    - d1bc43b69a7b2bc7
 /dsh-cli-behavior-reference/source-execution:
-  en: 0fd6c72ba9a7eb3b
-  zh: 011c0ac4008ee480
+  en:
+    - 4591e174d71b7549
+    - a5d1bb7c6949633e
+  zh:
+    - c32cbf5ae0d350b9
+    - d18302660c1f6921

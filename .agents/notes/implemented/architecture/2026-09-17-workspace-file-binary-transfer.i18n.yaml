@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for 2026-09-17-workspace-file-binary-transfer.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-workspace-file-binary-transfer.md
 /agent-note-binary-workspace-file-transfer:
-  en: ea1888ee2f867b71
-  zh: fd32b8b9f29347cb
+  en:
+    - 141e8e164bf0cf67
+    - a2836b51449a550f
+    - c5e98e3240f16d7c
+  zh:
+    - 894b92f39d6253a1
+    - ab9ec015de6ef4f7
+    - c5e98e3240f16d7c
 /agent-note-binary-workspace-file-transfer/problem:
-  en: 7da36071204124c9
-  zh: c90cdeaef381b252
+  en:
+    - 45f4c74a1a015dce
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 47f983f10f66797b
 /agent-note-binary-workspace-file-transfer/decision:
-  en: e1e0224605793212
-  zh: 4e55f4b57a4b8739
+  en:
+    - 06b08987ca5f76a8
+    - 90610a23190823a9
+    - a15c7c13f167e5ac
+  zh:
+    - 0b48a5788e8728f2
+    - 56b3b11ff194f483
+    - 63bcc2ef60c2f344
 /agent-note-binary-workspace-file-transfer/alternatives-considered:
-  en: c548577bd53db153
-  zh: 2880f3751b7fcad3
+  en:
+    - 3721cc0d17271679
+    - 42f7bfcd30cbefcb
+    - 50c8a7d3ba4276b6
+    - 5507817c407e14c6
+    - 6119e2aff3b6be5a
+    - afec0cf760c6bfb9
+  zh:
+    - 1cdc4c03ab899f95
+    - 4237c596c10e1ee9
+    - 7c0370513041f6e2
+    - 84bcc6e3d9c811fd
+    - a2cefaaa8018ad10
+    - b18c0c436a6cb9b4
 /agent-note-binary-workspace-file-transfer/consequences:
-  en: 44733fbb2102c581
-  zh: a0290e25401a40de
+  en:
+    - 79eba6aa46b481bd
+    - 89452c3c3f042e75
+  zh:
+    - 3ae418555e072e1d
+    - 5ae387cd46f6599f
 /agent-note-binary-workspace-file-transfer/validation:
-  en: 6d62210510b842d8
-  zh: 6c5a2436ed59c354
+  en:
+    - 04fccee9b4859f2a
+    - 3034f10ddcfa9dca
+  zh:
+    - 68e5304aae7d9617
+    - f88454c968d631e0

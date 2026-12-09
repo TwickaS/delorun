@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-19-config-only-hmr.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-config-only-hmr.md
 /agent-note-limit-dsh-hmr-to-live-profile-configuration:
-  en: c46e2d07a9e6143f
-  zh: f75300d70300c324
+  en:
+    - 0b1eafc711736e6e
+    - e5424d87c5c4bfb9
+    - f3fc11d72f858476
+  zh:
+    - 2188ea7127e96b67
+    - 73e848a7d115eb16
+    - f3fc11d72f858476
 /agent-note-limit-dsh-hmr-to-live-profile-configuration/problem:
-  en: e81dd5edb54b05ad
-  zh: 601b28ef74134ac1
+  en:
+    - 2f219ca1ce603caf
+    - 3164242feac5dd22
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2cbe457966c3fecd
+    - 66a8d82a415573a2
 /agent-note-limit-dsh-hmr-to-live-profile-configuration/proposal:
-  en: 15a88d4c7db728e2
-  zh: 6fb1a28c03930a5e
+  en:
+    - 5638f391ce49b4cc
+    - 986dd8097aac4d3d
+    - b0df4e7729dc8cea
+    - e2cb0279d59c2dfe
+  zh:
+    - 2c89af85628555c5
+    - 44e14fc0212c49e3
+    - 920e75306e4256e8
+    - ff6ef140360005ab
 /agent-note-limit-dsh-hmr-to-live-profile-configuration/alternatives-considered:
-  en: 9ca293c37f4df4af
-  zh: c8e1a8815e1c9d3f
+  en:
+    - 0d4f1dd070f2a85d
+    - 37a917ca4dfb1101
+    - 6119e2aff3b6be5a
+  zh:
+    - 04a8cc9618683c2a
+    - 15fedb22664e95d2
+    - 4237c596c10e1ee9
 /agent-note-limit-dsh-hmr-to-live-profile-configuration/acceptance-criteria:
-  en: ea1dbf4681f60fcf
-  zh: fa7b9f7888bfc24f
+  en:
+    - 26911898ffeba8be
+    - 42d29484eb2500e3
+    - 74021f7dc55f2647
+    - 91968d0eb4b2f50c
+    - c0980468da417af6
+  zh:
+    - 49c9fcac43a82d55
+    - cd25a68383b76813
+    - d3bceec09368e735
+    - f0278120b699af71
+    - f8c63d590f5fb286
 /agent-note-limit-dsh-hmr-to-live-profile-configuration/risks:
-  en: de00ca4e66cff7d0
-  zh: fb82e77bd554c1f6
+  en:
+    - 1fae90643e8d2fe5
+    - 5d54ac5a8a606596
+  zh:
+    - 074291de3bb64c2d
+    - df265642f19c5665

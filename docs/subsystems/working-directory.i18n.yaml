@@ -1,13 +1,30 @@
 # Bilingual-pair consistency record for working-directory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/working-directory.md
 /working-directory:
-  en: 0882d8b4c09c2890
-  zh: a75af7ce19f661fa
+  en:
+    - b2216ad9fe254f17
+    - c39b06278e012e9b
+    - e34d6107a162ba17
+  zh:
+    - 0f74267e318b9a8c
+    - ed5b9ada606f8619
+    - f4c62ad4959f03f3
 /working-directory/directory-selection:
-  en: b67e268cc9422d31
-  zh: 4c7243c87aadcd7a
+  en:
+    - 2bdba53b680b6a73
+    - 76b66033bcb4b5ec
+    - bf8c64e1173ec81c
+  zh:
+    - 3ac699ec371a912f
+    - 41d6d3f1cf7331d0
+    - e37381d414253640
 /working-directory/model-context:
-  en: 9789081854cbdd35
-  zh: 1f6712c4e5b9c47e
+  en:
+    - 7d6dda3caf18db7f
+    - f0d52fd2a00d93d7
+  zh:
+    - 38ea041c2ff6f8cb
+    - c0f7ac6c9ac8a7e0

@@ -1,37 +1,128 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-subagent/README.md
 /:
-  en: 91ac9c71d17a231a
-  zh: c0f89c3d36b51581
+  en:
+    - 91ac9c71d17a231a
+  zh:
+    - c0f89c3d36b51581
 /deepseek-ai-dsh-client-ui-settings-subagent:
-  en: d1fc570c45a5f42e
-  zh: 01eabcac395bca62
+  en:
+    - 9feacc6dc8a49032
+    - c30ab790c1b01904
+  zh:
+    - 9dce098273b11e74
+    - 9feacc6dc8a49032
 /deepseek-ai-dsh-client-ui-settings-subagent/summary:
-  en: 4b6bf8db1752b902
-  zh: b8ac25ba6bdb96fb
+  en:
+    - 30ac03ff33731529
+    - 386d09f095e1a7db
+  zh:
+    - a166cd4942b3a912
+    - e5a8ac5145dacdb9
 /deepseek-ai-dsh-client-ui-settings-subagent/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-client-ui-settings-subagent/use-this-package:
-  en: 09ac65efa3352ef4
-  zh: 0a6f9e74e304ef1f
+  en:
+    - 6c824804a8a9dd7f
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a09746d6b2e4e3e7
+    - bbff250eba0f1b89
+    - f22388e794c3d827
+  zh:
+    - 0a618f05cc88ee2b
+    - 278fbb4bfcfa0987
+    - 73be087e93080f9e
+    - 82212af9e771fc7b
+    - 8ba7cbaed052d636
+    - e22cb6713cd6d859
 /deepseek-ai-dsh-client-ui-settings-subagent/understand-the-implementation:
-  en: 5124ebc1880ba9fa
-  zh: 89c2eb2d483962a7
+  en:
+    - 0e27d62c5dc27fdb
+    - 18e20a1e84b4fc46
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - bb1d7cd8b5fc1f39
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-client-ui-settings-subagent/further-exploration:
-  en: 9b43ebcd30efbdea
-  zh: e6ec50d755fb5e24
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - b94ec8bafa2768c4
+    - be35821039bfe2be
+    - c4251c381b06b3ff
+    - ebb77f8809790394
+  zh:
+    - 070901d14d98df95
+    - 096d82f6902f8dce
+    - 739305fec94c1c93
+    - 73be087e93080f9e
+    - d3486131dfc52401
+    - da48b3cbdad1cb97
+    - ddecd964d1d5245d
 /deepseek-ai-dsh-client-ui-settings-subagent/model-experience:
-  en: 6b7c6f82ab6c8435
-  zh: 4517689c899abcbe
+  en:
+    - 0a17d7f73c0d4e48
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
+    - df64f09503cddf26
 /deepseek-ai-dsh-client-ui-settings-subagent/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: 6e1c9a8fdde89577
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - a16ce9c90fb60b6f
+    - dee9648068bab49d
 /deepseek-ai-dsh-client-ui-settings-subagent/known-limitations-and-deferred-work:
-  en: 23012dfa92ce3e01
-  zh: 66fb0e3d8ef9cb7c
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - ada9100cda9304c3
+  zh:
+    - 0648ce26ac325cc0
+    - 61dc49804cd229b3
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-client-ui-settings-subagent/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

@@ -1,28 +1,77 @@
 # Bilingual-pair consistency record for 2026-10-07-memory-limited-benchmarks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-10-07-memory-limited-benchmarks.md
 /agent-note-memory-limited-benchmark-reruns:
-  en: 08979e022b49c675
-  zh: b0c12b1f992ac681
+  en:
+    - c5e98e3240f16d7c
+    - d5c0ca8e9f650330
+    - fbac96f2294fb454
+  zh:
+    - 1618f2b7e786a8e9
+    - c5e98e3240f16d7c
+    - ea3ef9ed9748d083
 /agent-note-memory-limited-benchmark-reruns/problem:
-  en: b82519a7026a1a19
-  zh: a72c4417426ec95f
+  en:
+    - 70a969dce3283824
+    - 89c65692c57be1db
+  zh:
+    - 18c61bf840a6518a
+    - ca38cfbbb8549dd0
 /agent-note-memory-limited-benchmark-reruns/decision:
-  en: 3cf2db98939b3994
-  zh: f80a1d3d6049381a
+  en:
+    - 9ce755fce6c60842
+    - a15c7c13f167e5ac
+  zh:
+    - 054843ae92bda2e8
+    - ff261e3705c47ff0
 /agent-note-memory-limited-benchmark-reruns/decision/cases:
-  en: 9502c61025d27f23
-  zh: f743a56404327f92
+  en:
+    - 7c4932ba9fe07934
+    - f51b1941abf4122f
+  zh:
+    - 7350c46b42d3787b
+    - 8b476f5e7b65ed64
 /agent-note-memory-limited-benchmark-reruns/decision/limit-and-endpoint:
-  en: a314408967c5a450
-  zh: 2b6ed3e1a96fe272
+  en:
+    - 04acb8331243ec5a
+    - 5a4f7f85c691c75f
+  zh:
+    - 839157a291a89f59
+    - 8766bc322be30241
 /agent-note-memory-limited-benchmark-reruns/calibration-evidence:
-  en: ffe31b42aa199614
-  zh: 29e4a3297ab55853
+  en:
+    - 20a59b6fef69954c
+    - 3a31e20caa56438a
+    - 3efcdf464c1efef5
+    - 4b2bf7f83bda7954
+    - 5028dffe3cea1124
+    - 59eb098fcd2568c3
+    - cf62f9f99aaff39c
+  zh:
+    - 261cf64b7e195cc4
+    - 527da978c51639dc
+    - 72b9ee14e05d1190
+    - 913eb319cf745688
+    - a973eb1cd668ebbb
+    - d4173be4746ddcc2
+    - d4dd0ef0c6477acd
 /agent-note-memory-limited-benchmark-reruns/alternatives-considered:
-  en: 436516beabc2394f
-  zh: 7cabbecb5a05f77c
+  en:
+    - 3cafbf5608a5b713
+    - 4d26cdee867e7c07
+    - 6119e2aff3b6be5a
+    - b4bf4f1dd3b17a08
+  zh:
+    - 384097a75706cb7d
+    - 4237c596c10e1ee9
+    - c2e637a148e1caaf
+    - edc3a068292afb9c
 /agent-note-memory-limited-benchmark-reruns/consequences:
-  en: cb213ef0e7506c8f
-  zh: 3da65a3981c2518d
+  en:
+    - 0ceeb75495bbeb03
+    - 89452c3c3f042e75
+  zh:
+    - 1dd129fac584bd46
+    - 5ae387cd46f6599f

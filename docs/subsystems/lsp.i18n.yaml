@@ -1,22 +1,87 @@
 # Bilingual-pair consistency record for lsp.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/lsp.md
 /lsp-navigation:
-  en: fa02506f51df9966
-  zh: eaa24f7154cccb1a
+  en:
+    - 0e30d44205f2eea1
+    - 5db2dd37d14e0dd9
+    - 6d2aebe7a8bd0bf5
+    - dd1873d6df03b82a
+  zh:
+    - 129130bc537eb2ca
+    - 2d7f2f1f42f6a197
+    - 6a5099ebc5848e7d
+    - aa491473f9607f6d
 /lsp-navigation/operations-and-coordinates:
-  en: 42204b23027154f4
-  zh: 20f3db54da245f99
+  en:
+    - 13361be94b08811b
+    - 71c5a908e12f9470
+  zh:
+    - f0c95e85fd0c19c0
+    - f3804928135ab389
 /lsp-navigation/request:
-  en: 90429192a7758437
-  zh: 36145358e1918c38
+  en:
+    - 00da25243638be8f
+    - 39b2dd44591153e2
+  zh:
+    - 11b06a87ef5eccc5
+    - 91f22746ff4791f7
 /lsp-navigation/result:
-  en: d260facb7ad22440
-  zh: f4868aae5be01eb6
+  en:
+    - 76d70e3fd4897c09
+    - c2489675091d1f0b
+  zh:
+    - 1d3ba33ea6fd7b70
+    - 6aeebef0d26443c1
 /lsp-navigation/provider-and-service:
-  en: 9977196522f2d7e5
-  zh: f971ba2c60beda68
+  en:
+    - 2ffa66b4ec634307
+    - 3bd167c0d2119698
+    - 79a0d737af103885
+    - fa7c46e119351111
+  zh:
+    - 20205f4cfc77d0ad
+    - 8f27431e7c11cbe7
+    - d83260a8aebcaa27
+    - fa7c46e119351111
 /lsp-navigation/failures:
-  en: 50959870fd65acce
-  zh: 9f9e0c2b04572235
+  en:
+    - 0e30b757611362e8
+    - 291efb5a3ee4ae64
+    - 30570271f49f4338
+    - 514282a36e404e96
+    - 532a34d6480ea19c
+    - 5eb1d8e1b9a9da1e
+    - 64a8bd0a24652fcc
+    - 6e3f6dff13f9e0a5
+    - 9ac941fb007c5e2d
+    - b1b763f654c0be44
+    - c05aee52d985da6d
+    - c68f4d43f52ef254
+    - d038f40420d13d5f
+    - d3a90c8b6debe49b
+    - dda7f0ce5ca1a586
+    - e2b0c071a2c1fe42
+    - e6f9beeade281e4c
+    - fdce3509c27d25a5
+  zh:
+    - 0efe0115b74f48b0
+    - 1eff6c5bf0709aec
+    - 36a34a50155a2807
+    - 37c9464fdf46ca3d
+    - 3c723efe422b48e4
+    - 58b9cc22ffd8a75b
+    - 81401899a67682d6
+    - 82bf40fe16472f53
+    - 85b55226ad7db0f1
+    - 8c7e6fc1a8ef4649
+    - 911124c23ff52994
+    - 9541cf9d6ae36721
+    - 99c7901b5c25a721
+    - b4f07b4e2d85546f
+    - cc8f30b166ca8064
+    - d01d7b5540376355
+    - d09a81489b385b05
+    - dd2295e475d12ac0

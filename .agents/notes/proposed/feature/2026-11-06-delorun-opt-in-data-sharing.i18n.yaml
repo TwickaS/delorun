@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-opt-in-data-sharing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-delorun-opt-in-data-sharing.md
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own:
-  en: 7732fc5882c4346d
-  zh: adff73330742b4d0
+  en:
+    - 66287ef4f9464cb1
+    - 9f3ce76ebe99f7fc
+    - f3fc11d72f858476
+  zh:
+    - 17e477027c7d31e0
+    - 849c6e91ae9c7443
+    - f3fc11d72f858476
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/problem:
-  en: 81962a839dac450a
-  zh: f1be5557f6454a0c
+  en:
+    - 70a969dce3283824
+    - dbc3e3a5f47c35b9
+  zh:
+    - 18c61bf840a6518a
+    - 3d8be3e8b58d9a75
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/proposal:
-  en: e99d02f09b176bf5
-  zh: da8fdfa3569ece16
+  en:
+    - 1e30dabdb0710d72
+    - 1eee5819f917a8c0
+    - 986dd8097aac4d3d
+    - bdd57b9534899546
+  zh:
+    - 2c89af85628555c5
+    - 5d0a698f7fda9a49
+    - a51f85e4f03dc878
+    - c2ccf6a700aff081
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/related:
-  en: 37b3706e7a0d3e8a
-  zh: 0f3a32f039af8544
+  en:
+    - 630a5d69a7093105
+    - 8aa0445a594e98cd
+    - a7485bfedffa742f
+    - f363ccf638f0cf86
+  zh:
+    - 21df4ece678fa73c
+    - 387630ad62c65a31
+    - bfc493c82d46b3eb
+    - d5de4c6660af28f5
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/alternatives-considered:
-  en: a07c4a39e5b050c2
-  zh: d3bcde4228abb82b
+  en:
+    - 6119e2aff3b6be5a
+    - 8550a822cc6a2496
+    - f8edcbb5f82b4d43
+  zh:
+    - 4237c596c10e1ee9
+    - 5b13a4cd16bf7d16
+    - fd6546e9c4430a49
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/acceptance-criteria:
-  en: ffeffb27eec23c25
-  zh: 5f9b6871fa167b1f
+  en:
+    - 26911898ffeba8be
+    - 840882e6368d2729
+    - a54630c95ca35b54
+    - b3c7cda154fd20d7
+  zh:
+    - 5cdd3d184d00a602
+    - 7ae6eaaf5e86aa2d
+    - 9568ea91512aa650
+    - f8c63d590f5fb286
 /agent-note-anything-leaving-the-machine-is-opt-in-and-delorun-has-no-telemetry-of-its-own/risks:
-  en: 58ddb70df4226164
-  zh: ee56391c05d9bb45
+  en:
+    - 1fae90643e8d2fe5
+    - 86a6e5a3c09a0fcb
+    - 98a28cffb46edad0
+    - ade9f0df76e10e79
+  zh:
+    - 074291de3bb64c2d
+    - 28cfc537a72583ea
+    - 631ce1a92cfa987f
+    - cddae6d04dc56a34

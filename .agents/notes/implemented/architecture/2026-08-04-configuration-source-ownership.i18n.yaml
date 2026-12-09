@@ -1,19 +1,82 @@
 # Bilingual-pair consistency record for 2026-08-04-configuration-source-ownership.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-04-configuration-source-ownership.md
 /agent-note-one-ordering-for-configuration-sources-and-what-a-discovered-file-may-not-decide:
-  en: 35dea8a3a8bdc842
-  zh: 7a1cdf184ffd889f
+  en:
+    - 9b7f5308f2a7da22
+    - c5e98e3240f16d7c
+    - e312e096d178ab18
+    - e369373da7316a03
+  zh:
+    - 64d9f10c0aac6be3
+    - 6f3455018a8bcfa7
+    - 7db486e4337e4139
+    - c5e98e3240f16d7c
 /agent-note-one-ordering-for-configuration-sources-and-what-a-discovered-file-may-not-decide/problem:
-  en: d94bb81479bfa4a1
-  zh: af44ceaecf84ee51
+  en:
+    - 5298bdc6837a3a48
+    - 70a969dce3283824
+    - bbb473b6bee9f078
+    - d0db18dd8796e8c3
+    - fb388ef148c11ec2
+  zh:
+    - 2bc41054b314bb57
+    - 62081b99ec28b999
+    - 70a969dce3283824
+    - 9ba7b561f77495b8
+    - c0038dde9e586b2e
 /agent-note-one-ordering-for-configuration-sources-and-what-a-discovered-file-may-not-decide/decision:
-  en: f2e0559e9cf0eddd
-  zh: 704138e08a93979d
+  en:
+    - 04de762e5cdd8156
+    - 18d7b00c2196becd
+    - 38943b26127db445
+    - 58058d3476a9bb1e
+    - 58192df7a44e1cac
+    - 683b6245d3f3fd34
+    - 82636d6f0085466d
+    - a15c7c13f167e5ac
+    - c1e68291276b6f64
+    - fb012c3f56529bb7
+  zh:
+    - 3d6d5aafd9711bd9
+    - 561d41e1b2bd0b66
+    - 703b8826ba6d23e5
+    - 75f11fed841ea81d
+    - a15c7c13f167e5ac
+    - a280242a83760e08
+    - c72143d099d51b8e
+    - ccc76edd59255785
+    - cd3e69f20fda6e46
+    - ce24a10d8af8e3ee
 /agent-note-one-ordering-for-configuration-sources-and-what-a-discovered-file-may-not-decide/consequences:
-  en: 15d57cfa8c37ddc9
-  zh: e16becb173d87579
+  en:
+    - 58973c888929a060
+    - 688a72b28eb4d712
+    - 71a8ec9f9b6e6284
+    - 89452c3c3f042e75
+    - d522fa8201093c56
+  zh:
+    - 3bc80d994c4325ad
+    - 7d25bace628bfb56
+    - 89452c3c3f042e75
+    - b78c046c966e1b46
+    - e493251f8ee38861
 /agent-note-one-ordering-for-configuration-sources-and-what-a-discovered-file-may-not-decide/alternatives-considered:
-  en: ac43499cfe7b8495
-  zh: e5ab599e7d3ed753
+  en:
+    - 6119e2aff3b6be5a
+    - 9ccec24c22d71b33
+    - c21601c947cb3be6
+    - cabfc6a33a369092
+    - d4ab874938ad2b54
+    - d80adb0431f9b2e6
+    - fe96d04904d1caf4
+  zh:
+    - 0204304e944109bd
+    - 6119e2aff3b6be5a
+    - 9c5ade7ef9826781
+    - a9f90a489146ff40
+    - b859a7f6ca5fb72f
+    - c8877b10d06c7b9a
+    - cef4fbc3e2c34484

@@ -1,31 +1,128 @@
 # Bilingual-pair consistency record for use-your-own-browser.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/use-your-own-browser.md
 /:
-  en: 98fae3d17cbe08cb
-  zh: e4fbcc05e3ac99fb
+  en:
+    - 98fae3d17cbe08cb
+  zh:
+    - e4fbcc05e3ac99fb
 /use-your-own-browser:
-  en: faa5f6a2c0a4adb5
-  zh: 1693dae6a7fca563
+  en:
+    - a40c689a31290e03
+    - fa952b0f328b16f0
+  zh:
+    - 00d99d7eb1659e1a
+    - 68f71a10461e0619
+    - a3e0a32809424827
 /use-your-own-browser/summary:
-  en: 50d34ece75dd81b7
-  zh: 1edce7e3f033ca68
+  en:
+    - 30ac03ff33731529
+    - 6343c23d8b2e9e2f
+    - dc38b60a614406fd
+  zh:
+    - 59ca773f1e5ae30e
+    - 85fccace4e9c586e
+    - f240e14408fd11cc
 /use-your-own-browser/contents:
-  en: 1dca9521d8b2f6af
-  zh: fd58c44bcbe2df56
+  en:
+    - 184532f698878bd4
+    - 579efe6f5a91914f
+    - 624e5c6774ba967b
+    - 8aebb7250d4fed3a
+    - 8efaa8797cbbbfe4
+    - a34b83be826f1091
+  zh:
+    - 07ab5ba271565e0d
+    - 611fee687f9cad51
+    - 62bb58ddde478442
+    - 691cf9f516db790b
+    - e7ed18deb4d03ba4
+    - f991dfdf38ae0ae6
+    - fe2d0c5f77a7cd2a
 /use-your-own-browser/add-it-and-pair-chrome:
-  en: bb253b46496554bb
-  zh: e4c009e4733c2bbc
+  en:
+    - 1f8d4a69412c6e4c
+    - 3f63d026b6ecf0a6
+    - 63b3ca988e38b5e7
+    - 770cdb8376309ead
+    - d0b8f263d8771ab7
+    - fd0134bb85d2be61
+  zh:
+    - 34123469ea65bc4c
+    - 4ffeeaf5c44af7f2
+    - 7c5b11bbebda04fb
+    - 97d9c1036974edee
+    - d5843611f1fb14af
+    - ddf3e045a3cc9d05
+    - f0ce424495676409
 /use-your-own-browser/allow-it-in-a-chat:
-  en: 3cc152206f0d9674
-  zh: bf6b7230cf057f9c
+  en:
+    - 397fbffe02134fed
+    - 3f2f5acd9905751d
+    - b91e938afaff880a
+    - ef28541c6f59d06f
+  zh:
+    - 32ca1680415c062e
+    - 3e75bab5f8b9c299
+    - b58a435a0fae74cc
+    - d3f1337f49514a83
+    - eca52d5c9e9e0b99
 /use-your-own-browser/what-the-agent-can-do-there:
-  en: e683f3563ec2f9a3
-  zh: 2d4859968573778d
+  en:
+    - 235e683bef4613da
+    - 3fe6cc887515ca69
+    - 52abbe1a213c26fd
+    - 5e2045a2c0cf801f
+    - 6d14fa004eb9ee9d
+    - 87eae6903fb3d7df
+    - 8897543641616b10
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88dd5ff0a7dba2c8
+    - 88def7d353eb4ead
+    - 89008106b363652e
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - c4c860bda936b4f0
+    - c537652cbc6fdf15
+    - e03eb10e94dbcc7b
+    - e1580b3c6e380c01
+  zh:
+    - 04d87873edae8b7a
+    - 09f97b1403c4335b
+    - 1264f2135cffc71e
+    - 18689226e3f551ee
+    - 2ef79abb4e1e2962
+    - 34d3bf1919c43b3c
+    - 41876556e2aab1ef
+    - 50f63a84b5fb4577
+    - 5294d94a6cfe480b
+    - 77d2a35775ca0ba5
+    - 7ad09270ff18683d
+    - 8064a68595f45ba0
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - b54a6e1aee8e574a
+    - ba79169f010f74a3
+    - c2d43cc12065e217
+    - d8cc5f3d58417f13
+    - e5370cba92124e60
 /use-your-own-browser/turn-it-off:
-  en: b9795f42be56ed1d
-  zh: 79c14a03355317a8
+  en:
+    - 5eb4f8624600fc17
+    - ca639bdee886ea1e
+  zh:
+    - 28ccd6b50c72f03e
+    - 69313f58875ca41f
+    - c63655206054363a
 /use-your-own-browser/next:
-  en: f8b0b0c32c68442c
-  zh: 166088a74d44143f
+  en:
+    - 2081fa3641cc4a92
+    - 88cae4fc43af79e9
+    - a3b249cb54b9639f
+  zh:
+    - 290e9a2b48512090
+    - 7cb567cd407bf364
+    - d6646dadda93a131

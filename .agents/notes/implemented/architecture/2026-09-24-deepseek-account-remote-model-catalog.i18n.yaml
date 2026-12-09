@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-09-24-deepseek-account-remote-model-catalog.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-deepseek-account-remote-model-catalog.md
 /agent-note-deepseek-account-models-come-from-the-account-listing-and-gate-by-client-version:
-  en: e6d82714ac89a7ae
-  zh: 54c14278e749e7e1
+  en:
+    - ba5a01c8a274fc1a
+    - c5e98e3240f16d7c
+    - c8114386681ced89
+  zh:
+    - 15f7deda313c63f4
+    - 1cd3dd44a62e5e5b
+    - c5e98e3240f16d7c
 /agent-note-deepseek-account-models-come-from-the-account-listing-and-gate-by-client-version/problem:
-  en: 2eeb916eb65c66e7
-  zh: 7bf5c0abb8bb61e4
+  en:
+    - 0041997d9b041ff7
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - f1b705ca28d2a563
 /agent-note-deepseek-account-models-come-from-the-account-listing-and-gate-by-client-version/decision:
-  en: 0125e33ba966c8ac
-  zh: bf6af389336999af
+  en:
+    - 151c9a3fd6507438
+    - 2185c55a97890049
+    - 27fe6c8650bccbb7
+    - 460970f7bea7aa61
+    - a15c7c13f167e5ac
+  zh:
+    - 0583b9603c20e122
+    - 23af8d3fac568b53
+    - 52bfc9d26a694a11
+    - 63bcc2ef60c2f344
+    - ba7f031ce5fde907
 /agent-note-deepseek-account-models-come-from-the-account-listing-and-gate-by-client-version/alternatives-considered:
-  en: 7c7880fdb0cc95f6
-  zh: 2b8a539192626789
+  en:
+    - 06261c4c5b888b26
+    - 2e802c484ad3f811
+    - 34c0941b8bfc2806
+    - 6119e2aff3b6be5a
+    - 739f6328c6e50f5a
+    - b06a0db5b5ad858e
+    - f875aa16bd2eb591
+  zh:
+    - 4237c596c10e1ee9
+    - 7cce3248d9b260c7
+    - 9b36656f6b0dc077
+    - b1ca3691d46fe105
+    - c03d0253e4a287a8
+    - fb91cea1b0a170e7
+    - fbf3fb0002bf1c91
 /agent-note-deepseek-account-models-come-from-the-account-listing-and-gate-by-client-version/consequences:
-  en: 352ece6c2decaaf7
-  zh: 1d0c3620fd26a35c
+  en:
+    - 738c11ca5505a070
+    - 89452c3c3f042e75
+    - dd90b63226690886
+    - eda49b7f74e6aa6e
+  zh:
+    - 427288a5a8408009
+    - 5ae387cd46f6599f
+    - b89e238761a864c3
+    - dde536cfe2fea92c

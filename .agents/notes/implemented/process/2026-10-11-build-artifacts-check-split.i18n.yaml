@@ -1,40 +1,233 @@
 # Bilingual-pair consistency record for 2026-10-11-build-artifacts-check-split.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-11-build-artifacts-check-split.md
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently:
-  en: b1a98fdd8008dce1
-  zh: 15bdc2f2c2584226
+  en:
+    - 1e68aa1b9eb8b053
+    - 5dfb9f28d06e109a
+    - c5e98e3240f16d7c
+  zh:
+    - 4e466042063f11f6
+    - 7d0dd993880f29b1
+    - c5e98e3240f16d7c
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/problem:
-  en: bc382ad1f1e71352
-  zh: 44189bf0f69a0bf7
+  en:
+    - 1d393ebc0a225a91
+    - 60fcc3ffabf9d9b2
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - bc562270c1d157e0
+    - bd06ab792c0374ed
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/commands:
-  en: cc797cf688f8de64
-  zh: 5d997b686a435cc5
+  en:
+    - 0f5ba4579309bf1c
+    - 106533d1fbfc51b8
+    - 3e18512799380ad0
+    - 7cca9f3d29f85cc4
+    - a23cc7689bc18eae
+    - d0c09b8d57769d82
+    - fc8a455222c8a413
+  zh:
+    - 1420dc0be9ed17eb
+    - 3c88bc7456ce230d
+    - 97d1409deba928bd
+    - c50a29395a9161de
+    - d245dd54e9b562cc
+    - f98862f68650e39e
+    - ffd66a4712914e7b
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/steps-and-dependencies:
-  en: c6c77bb1c7acf5e3
-  zh: d53c2358bef42502
+  en:
+    - 1f400d191cb12450
+    - 42fbed01d33aa967
+    - 6fba20f728c2cd79
+    - 9eb9950943516e38
+    - cdaad16a03f2d865
+    - f6c100f41269132e
+  zh:
+    - 04922993be669418
+    - 0649c63f7ad24c28
+    - 64dd9e29d95d1389
+    - 7dde177fb3153821
+    - 8670c8148f6a3481
+    - 9e1f7648b59706c1
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/scheduling-failure-and-output:
-  en: 6a1b4ed0d9910133
-  zh: f32c6882208ded71
+  en:
+    - 0b515d58d7621763
+    - 4a7f7950c1d048a0
+    - 4ab2d17664fd86a6
+    - 5fa36be9b0b73497
+    - a4e61314690fdf81
+    - af097793d2aae41a
+  zh:
+    - 1077f4d5ca5973d2
+    - 702505fba3d4c8d9
+    - 835fa84cd53ae95b
+    - e1f6092ee9cce48b
+    - e22553b527546a1d
+    - e53e7ea7cc351cd5
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/callers:
-  en: 895968956b86a9d2
-  zh: 5218d9ab8c60a53a
+  en:
+    - 06e2802f8c7be8dc
+    - 0c112d714b8ef741
+    - 217d4ba7a9cce397
+    - 2b83f615b5c1f2dd
+    - 37731879e3eea78e
+    - 4024c5e7ff44325d
+    - 538304a1d2d0cfba
+    - 647166fc071283ae
+    - 6e977f6860f17055
+    - 719242df39bf3725
+    - 73a0fc5c8955bcb3
+    - 889d8c553dc30a02
+    - a7a6bd3b6ec12b1c
+    - c6b2bd3dd44c74f8
+    - e827bbecdf7d1d48
+    - ecddc8bc8194f162
+    - edf3da7cf4375c09
+  zh:
+    - 144a0ae8ce7d06b8
+    - 19b6426918998b45
+    - 1c3f253c657c2034
+    - 2cfb479f845c500b
+    - 46d3dd83ba0f4892
+    - 4784f67fc2a69155
+    - 5583cff65f9de104
+    - 61d4370ccf015a28
+    - 6396d16fe3a622da
+    - 74aa98dcde081dd2
+    - 86e4c52e21e306dd
+    - b7ea0ad4886370ee
+    - d1fbe892aa2bc31e
+    - d72a89d1e684e266
+    - d85946c6d105d1ad
+    - dc5a7fced1364443
+    - e25e8888fae2bb36
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/measurements:
-  en: b3a753ac2aab6073
-  zh: 19cbd0e32751896f
+  en:
+    - 10e6bbdc0ac25776
+    - 18ebdeea5842a98f
+    - 2b22f2ce42028d69
+    - 3d9d389f7b5db6c0
+    - 413f0116d0b5bd76
+    - 4609528ecdf65dc6
+    - 4a5f20002e56ae05
+    - 61efd2186799ff7c
+    - abe30bd00fc8ec49
+    - b44a93266105bb47
+    - c62ed87cb82be5c0
+    - d1a19fecdb7e8a52
+    - ec948400bea85f7b
+    - f08f6dc6fa136fb3
+    - fdcd36fc28c01f53
+    - fdd687c261223fb6
+    - fddc741fb3835347
+  zh:
+    - 0b7ca5ad71fb058e
+    - 2c35b3e04347182f
+    - 5d2cd99bafd236d0
+    - 5f7debc43797d3bb
+    - 72cac7efefe9816f
+    - 8101e0ab9a5ee8b2
+    - 830ebd8ad726a318
+    - 98b3c5a1959b9f11
+    - 99be1a0902a8a4a2
+    - c128f081d4a4a8c5
+    - c2302c4b36a2572f
+    - c62e83abfd006bc9
+    - d20566b3b5d6c756
+    - d85a120bc34532dd
+    - ee217334cbefa62e
+    - f7ae6809cd3850f4
+    - fc0a55182be3025e
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/completeness-and-lossless-evidence:
-  en: bed9a43f84716794
-  zh: 300ba712a7812a99
+  en:
+    - 077d55953ae722da
+    - 31f2b33c8cc176b6
+    - 5ec3fb0f0b71ecf7
+    - 6defb72a37a7af34
+    - 836e37559ddc2337
+    - 9d4068433f3fdad6
+    - aa07f0c82565d71e
+    - c6d31e9a9677f9f2
+    - def7a61ae0943592
+    - eded2b342d5b1f64
+  zh:
+    - 0e4e2add6d43b506
+    - 10ceb02d3bc0ba89
+    - 284c6e155f535e57
+    - 354952f08b69d36f
+    - 9a460af6bc65ba30
+    - a4eb0d36d16b048f
+    - ab20ba74ed893905
+    - d0491ac53b5e0fbd
+    - e597ece5f6a2cfb4
+    - f64bb882a6849e52
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/intentional-trade-offs-not-lossless:
-  en: 14370bc5b54e1278
-  zh: 7ac933092d3e9954
+  en:
+    - 01f94aa40bee93ed
+    - 06a11ae94d4a54b1
+    - 27a0f8c00faad4cb
+    - 4b25eeed2916bbdf
+    - 86e329c97261ce13
+    - 872a1a315d7f591a
+    - bf3c8887e7341b28
+    - f45400a35af09893
+  zh:
+    - 09223ae6f5ecf0c6
+    - 148e989d23dbf50b
+    - 2b63661f0f53d57a
+    - 3fc5bad0cc206a3c
+    - 82ff7786bb901058
+    - 90df730c0c72abf1
+    - 9910e58d7b5b0e4f
+    - f82c08bd7a4a84fc
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/alternatives-considered:
-  en: 54905b912d17c74e
-  zh: 86a298004c8024e3
+  en:
+    - 08ce320c38eb1a08
+    - 184f5d874589b059
+    - 237b0d23f2b116f0
+    - 2ef0d93753c1ac3a
+    - 35349b3e0912dece
+    - 4e3210e8a42720d1
+    - 6119e2aff3b6be5a
+    - 8ef3175237bf8010
+    - 9d8db95762bcc203
+    - b7f6cfe333764f3f
+    - b806457a76c98b54
+    - bb78cf856de86b5e
+    - fc890dcb6df01ad9
+  zh:
+    - 080a40043de51fe5
+    - 170e0b88fbd53468
+    - 1d431f997e5c1f37
+    - 4237c596c10e1ee9
+    - 4a97cc91aa392ac4
+    - 6e3c61bbf27ab865
+    - 6fecdb81ee0e50c1
+    - 882d6893c1501184
+    - a953bd5f1ded6338
+    - c2993dd1ca64395d
+    - e3f6bdeaea99c712
+    - f461c242c5ea6857
+    - fffb8f3768423c5d
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/consequences:
-  en: 48a8cbb9e8fee654
-  zh: ece1aeaee843b48a
+  en:
+    - 177e734d62443828
+    - 6cddf0db4aad6043
+    - 89452c3c3f042e75
+    - c6b6d1c36816bc93
+    - ff234c3f59884cbb
+  zh:
+    - 28ef665d2adfb913
+    - 386382ececdfabf9
+    - 9bcad00a60c65303
+    - b84a6c03d5ce6458
+    - d8f69f4f396dc12a

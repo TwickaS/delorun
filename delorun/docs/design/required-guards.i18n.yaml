@@ -1,40 +1,135 @@
 # Bilingual-pair consistency record for required-guards.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/required-guards.md
 /:
-  en: 94819d8f98e8620b
-  zh: 03fe200768692468
+  en:
+    - 94819d8f98e8620b
+  zh:
+    - 03fe200768692468
 /required-guards:
-  en: a4658778ed759163
-  zh: 4e21fbba6e93b9f9
+  en:
+    - 6edfec3a6cfe229c
+    - eb91f0aecebfa0dc
+  zh:
+    - 00d99d7eb1659e1a
+    - 3dc721079f5626ec
+    - a705c2eb78ea87aa
 /required-guards/summary:
-  en: 613ff96078a73cd7
-  zh: a05c265fb0a53a92
+  en:
+    - 30ac03ff33731529
+    - b5c07746b7aa575e
+  zh:
+    - 2aaaecf30d4db43b
+    - f240e14408fd11cc
 /required-guards/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /required-guards/what-exists-today:
-  en: 241ede151ce5c7a9
-  zh: 0a335fe0dae32191
+  en:
+    - 07774313f8f05562
+    - 1cbf5f240bd0072a
+    - 480789529bc0ac91
+    - 83518126a037c294
+  zh:
+    - 14de67903e757a05
+    - 39ed53d966737363
+    - 8f56284265a245b5
+    - e21b1369f77c55b1
+    - ee4361b24b3a5820
 /required-guards/the-rules:
-  en: 69ac054b668fcc66
-  zh: be9454bd35582018
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - be9454bd35582018
 /required-guards/the-rules/the-marker:
-  en: e5834ef6d546f924
-  zh: 9953530574f123cf
+  en:
+    - 1423e55f6e9075e7
+    - 1d971038896ee175
+    - 25f3fa27ab86534b
+    - 85a01f813d3c0c2c
+    - cb816e6abd3a3561
+  zh:
+    - 6d38f2cca9110fa8
+    - 74268a6cf0a315c9
+    - 792687e1f931f0b9
+    - 92b9448f1d6e6a90
+    - ec57e526f909e613
 /required-guards/the-rules/headless:
-  en: 7c1c22e28eea002e
-  zh: fe9afa2ef09053bc
+  en:
+    - 18ad1f54eb9881b8
+    - 7203482760ca5dff
+    - 8094bcc2471adbe8
+    - c6027ed253efeb0c
+  zh:
+    - 25b48510da46fb2f
+    - c3fd681cbfecf8a9
+    - c6027ed253efeb0c
+    - e22599253766c85a
 /required-guards/the-rules/files-the-change-touches:
-  en: f74b3ef4f07d7106
-  zh: 74423671bc07d2a8
+  en:
+    - 17fc665df12a6858
+    - 3e4df0456f116773
+    - 9ad246df57c25279
+  zh:
+    - 29639973aa092753
+    - 38ff31b79bcff55d
+    - 7faace844fed76cb
+    - a85258f94446bc36
 /required-guards/what-this-does-not-protect-against:
-  en: 14479b199693c636
-  zh: e188433f6ea0e81f
+  en:
+    - 472b10d3659548ee
+    - 4cf5dd9dabae8c5c
+    - 8a6aea416ca4f489
+    - fa41dc17362ba3f9
+  zh:
+    - 1ad9013a2cc8bfda
+    - 2f380910cf1da16a
+    - 7bd4c2c26d58e38f
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
 /required-guards/denial-tests:
-  en: 6be1e5735b1ec8da
-  zh: 6ef3d1364d5670db
+  en:
+    - 229b225ae540a2a0
+    - 59c1ec21bbcff0a3
+    - 71ce3ca413b44283
+    - 9b12013980eb59f5
+    - a8019bdd1c8cd3ba
+    - abd1bdfe1dbde454
+    - b40a34359edbd940
+    - cdd3291b6f891a93
+    - e7b621aa60054df0
+    - f708323a67db788c
+  zh:
+    - 229b225ae540a2a0
+    - 59c1ec21bbcff0a3
+    - 71ce3ca413b44283
+    - 9b12013980eb59f5
+    - a8019bdd1c8cd3ba
+    - abd1bdfe1dbde454
+    - b40a34359edbd940
+    - cdd3291b6f891a93
+    - df958909200f82ec
+    - e7b621aa60054df0
+    - f2449771c9a7d335
 /required-guards/implementation-status:
-  en: b0f79b885d82f676
-  zh: c1bedfac940f6ec2
+  en:
+    - 2472fd6b979684d5
+    - ea06c317ac037659
+  zh:
+    - 0ee26dce21aa9a52
+    - 39850606bc75d1cf

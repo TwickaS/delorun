@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/terminal-command-labels/guide.md
 /:
-  en: 0722f826c1c12360
-  zh: 9b48ce197b6091f2
+  en:
+    - 0722f826c1c12360
+  zh:
+    - 9b48ce197b6091f2
 /terminal-command-labels:
-  en: a75e371670f4ebc3
-  zh: cbad7dd538376e70
+  en:
+    - 8418da61324e3395
+    - fee5f3d901bee24f
+  zh:
+    - 108900f1d9fa5786
+    - 79fee837c01c73b6
 /terminal-command-labels/change:
-  en: 0e386cd5b5d349dc
-  zh: c456641a3aa938b3
+  en:
+    - 2da283da8bfd9eaf
+    - 60056d6376fbc8e2
+  zh:
+    - 4468ce59b58ab46c
+    - 68c94921291ffc7c
 /terminal-command-labels/migration:
-  en: 2044b801804a40aa
-  zh: 0f98e7da80e2f066
+  en:
+    - 799e4220eef62762
+    - 9884936f66626816
+    - a7b3aa35ccacc6d9
+    - cf167ff252839a48
+  zh:
+    - 3ef29fa26271de84
+    - 63346fe8a9e0e3c4
+    - 6c046f067467e781
+    - c4b8462fdcae7d3f

@@ -1,16 +1,49 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-skill-resources/guide.md
 /:
-  en: be76cf53968415f9
-  zh: e641c2ede9b53fcd
+  en:
+    - be76cf53968415f9
+  zh:
+    - e641c2ede9b53fcd
 /office-skills-load-from-the-packaged-assets:
-  en: 9dadceb35e48b91c
-  zh: 5c7103427581a6bd
+  en:
+    - 35b07ddbf0a6f943
+    - df05d90d654cd72b
+  zh:
+    - 2c5bd760938117a4
+    - c20094a014964b6f
 /office-skills-load-from-the-packaged-assets/change:
-  en: da134862e17a7bd2
-  zh: dc31dc816c669add
+  en:
+    - 2da283da8bfd9eaf
+    - 33ab777abe311fcb
+    - 76997432bc058b55
+    - 932d3d71310eac2f
+    - 9b074549dcd814b9
+    - a27ccb294e44b6e8
+    - a4b3533da3b678e2
+    - b55da353d1aaf1fd
+  zh:
+    - 3294b3db4361af07
+    - 4468ce59b58ab46c
+    - 4926e0cee1f426ea
+    - 520e45dbda179718
+    - ad78f0a76d24516c
+    - b5b1aec7598d7b05
+    - e49b57d2a0dc62ed
+    - efce874685345f71
 /office-skills-load-from-the-packaged-assets/migration:
-  en: e9c9fc8e2ec5a9b0
-  zh: e736d57c47fb111c
+  en:
+    - 00b11b81f6bde87e
+    - 4b5fdd7bc4133c88
+    - a7b3aa35ccacc6d9
+    - af1d3996999378c0
+    - cf9cf8813396a732
+  zh:
+    - 6c046f067467e781
+    - 7c1894df02ec04a5
+    - 97d076259f92f209
+    - e1f038a5c8c995e9
+    - f2d2e1f22f039fa9

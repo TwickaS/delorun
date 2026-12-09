@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-09-blacksmith-failover-leg.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-09-blacksmith-failover-leg.md
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools:
-  en: 018c4f4b64ca6634
-  zh: 949f97c78d0f0236
+  en:
+    - 1d7471f8864b6408
+    - 7400b1bfcf1247b5
+    - c5e98e3240f16d7c
+  zh:
+    - 2b093baea606c66c
+    - c5e98e3240f16d7c
+    - ce53e4cfba78ef47
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/problem:
-  en: 43ecfec1601f933e
-  zh: 3db5365403ffeac5
+  en:
+    - 70a969dce3283824
+    - af2020c19874de5c
+  zh:
+    - 18c61bf840a6518a
+    - a13fb294553211a4
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/decision:
-  en: 102dd464963b771e
-  zh: 75e523118222d003
+  en:
+    - 6e78dd935fd4fa02
+    - a15c7c13f167e5ac
+    - a209b386d6f310a7
+    - c0f1dc6f47d67fa9
+  zh:
+    - 23949f2ee1b42fd4
+    - 63bcc2ef60c2f344
+    - bdd8f5bae8705612
+    - fc21a621d2d42241
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/alternatives-considered:
-  en: a605440fed0ccc2a
-  zh: 621b35ad2850ca1b
+  en:
+    - 6119e2aff3b6be5a
+    - 61b17a2b5046a9f1
+    - a0f047b071109a57
+  zh:
+    - 2d9a4f3239bba895
+    - 48f1393a68a1e425
+    - e01a6c669a9ec6aa
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/consequences:
-  en: 09db977b1472b797
-  zh: c1b890aaca4e557e
+  en:
+    - 1e6c95590265ec37
+    - 89452c3c3f042e75
+  zh:
+    - 054926c1c972e813
+    - 9bcad00a60c65303

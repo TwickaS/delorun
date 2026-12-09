@@ -1,34 +1,119 @@
 # Bilingual-pair consistency record for 2026-11-06-chat-history-consumption-details.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-chat-history-consumption-details.md
 /agent-note-chat-history-consumption-classes-and-interactions:
-  en: 69ce0866b2608208
-  zh: 55fdeded5d7a4779
+  en:
+    - 4a9a63387c54bb1c
+    - e4f6b9c737fadf30
+    - f3fc11d72f858476
+  zh:
+    - 47382dcba8851e07
+    - 8b7d6aa1259c4ef3
+    - f3fc11d72f858476
 /agent-note-chat-history-consumption-classes-and-interactions/problem:
-  en: edaa7ca0e55a9c33
-  zh: 33d2b5ac07760988
+  en:
+    - 70a969dce3283824
+    - 841fd702573f76e8
+  zh:
+    - 70a969dce3283824
+    - c10acc0f0083b238
 /agent-note-chat-history-consumption-classes-and-interactions/proposal:
-  en: 5e5553981c48d0e2
-  zh: 1195ac8d64180451
+  en:
+    - 986dd8097aac4d3d
+    - d553d6db091637cb
+  zh:
+    - 8e32960c3e6dcdc3
+    - 986dd8097aac4d3d
 /agent-note-chat-history-consumption-classes-and-interactions/proposal/owners-and-interfaces:
-  en: efbe7ccc25cf1f42
-  zh: 3bb8f803677824bd
+  en:
+    - 17e04529af76dffb
+    - 2050c864e8d4c14f
+    - 4a5b82985a5c70ac
+    - 63967c39b184f4db
+    - 7811c2cb3d1cbfac
+    - 7ff48fc741795e53
+    - cadf4a432d04e5ff
+    - cb8536105398b531
+  zh:
+    - 08838cc06c260bbd
+    - 1ba35c113b78a81b
+    - 214c2a5400e02e6a
+    - 5433beb755f89709
+    - b34330759cbd6958
+    - c9171d64e9198aa0
+    - dc39abd97d78a512
+    - ef89fa5339a0349d
 /agent-note-chat-history-consumption-classes-and-interactions/proposal/data-lifetimes:
-  en: ffdbe0e796463624
-  zh: f10bd2ced5748017
+  en:
+    - 5c5986f8fe0f1291
+    - 8259684872a9d36b
+    - a89d15e90d05aa08
+    - acc01fcd0b48facd
+    - f157ad23c44f8b29
+  zh:
+    - 37f3e3e893a476a0
+    - 3e44ce4352efe8c3
+    - 82b07b708539bea1
+    - d95c137ec9238602
+    - fe6b36a7815a882e
 /agent-note-chat-history-consumption-classes-and-interactions/proposal/consumption-intent-and-wakeups:
-  en: db8763250020e58c
-  zh: 4d9a17f1b209d4f2
+  en:
+    - 40cf728bafa0ea30
+    - 6d1dc2f5250e83c5
+    - be8c5dac4f6ede6c
+    - f840d0867c4e441b
+  zh:
+    - b174ef157fb1c1e0
+    - dc64868c0b40d73b
+    - e803093c455d5e13
+    - f63bef458745f661
 /agent-note-chat-history-consumption-classes-and-interactions/proposal/shared-anchors-and-layout-reads:
-  en: 21df3db6bc83e702
-  zh: 43b49ceb7407a422
+  en:
+    - 014482ebfcdaede1
+    - 3a593d6c150f0ad1
+    - cdb5f1c9929afd0e
+    - f0b3d54998276568
+  zh:
+    - 4bc119df41f331ba
+    - 6e11fd91bc630b31
+    - 6f253ac5b00452fd
+    - bbb6754d08468af0
 /agent-note-chat-history-consumption-classes-and-interactions/alternatives-considered:
-  en: 7b3b9b0c7b8f293b
-  zh: e20045fc3080418f
+  en:
+    - 4f60a6adc02d5538
+    - 5f425ea2e7e45ca0
+    - 6119e2aff3b6be5a
+    - 6572f29d41bd6fe4
+    - 679212079ef6a9bb
+  zh:
+    - 241cc82a24cfff36
+    - 6119e2aff3b6be5a
+    - 6e184f2d35a45abd
+    - a68df58b624e723c
+    - ac31ee12020ca0d5
 /agent-note-chat-history-consumption-classes-and-interactions/acceptance-criteria:
-  en: 1b22cf3616302960
-  zh: 418ead8421a91bee
+  en:
+    - 26911898ffeba8be
+    - 2901bf346927a7a9
+    - 2f84e66563558491
+    - 43a2fd7599aa1786
+    - c43e0d51eddc1053
+  zh:
+    - 160814606ef1b23d
+    - 26911898ffeba8be
+    - 2af0edadf34e1747
+    - 49be43f11934e000
+    - 57d329af9595839f
 /agent-note-chat-history-consumption-classes-and-interactions/risks:
-  en: 9a61970e311751ac
-  zh: b24d0eac7b12af62
+  en:
+    - 0c61eb52be45709b
+    - 1fae90643e8d2fe5
+    - 5f41f1721dc5fe62
+    - c67761d185120368
+  zh:
+    - 1fae90643e8d2fe5
+    - 2c6eeedb5e6f4fb4
+    - 523f10814b6755a1
+    - 6ead9054d03ae6fa

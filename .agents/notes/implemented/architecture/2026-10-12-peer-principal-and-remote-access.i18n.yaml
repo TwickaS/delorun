@@ -1,91 +1,668 @@
 # Bilingual-pair consistency record for 2026-10-12-peer-principal-and-remote-access.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-12-peer-principal-and-remote-access.md
 /agent-note-peer-principals-and-method-level-remote-access-control:
-  en: 0c0fd0f567bd5c89
-  zh: 464e34d05737a7bc
+  en:
+    - 6fba0f4014c7bee9
+    - c5e98e3240f16d7c
+    - e577ad546e7996ad
+  zh:
+    - 1d8a90d30a309327
+    - 4438e713307f34ac
+    - c5e98e3240f16d7c
 /agent-note-peer-principals-and-method-level-remote-access-control/problem:
-  en: f5b70ee2c0a3e32a
-  zh: 68776a916cb41f11
+  en:
+    - 1365900bf8178b73
+    - 6b4d553adcdc9c1b
+    - 6cd75d97711e8ad4
+    - 70a969dce3283824
+    - a047c394184c6a14
+    - a805497230ba5722
+    - aa692a506384ba94
+    - c5f4bdb4878dd832
+  zh:
+    - 18c61bf840a6518a
+    - 2a7d3c4cfc611b10
+    - 6864b0ca4888cef9
+    - bb44a6e8cbd6875c
+    - c67f1e3d98720f65
+    - cfac342acaeaf584
+    - d3687330f620c892
+    - e17321d93cdbf390
 /agent-note-peer-principals-and-method-level-remote-access-control/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/scope:
-  en: 86061e5578d06871
-  zh: 08eb605fcd38329d
+  en:
+    - 346391ef15fd4fb7
+    - 8bd3f6d3a0d056cf
+    - b628ae491cb9b8b6
+    - cce43a4cf5d92733
+    - d4cd0cc385dd5dcf
+  zh:
+    - 120d107193706d4f
+    - 14a136d00d520703
+    - 1ccc970679fa1705
+    - 7e6ffbab3b0e2530
+    - e6ee714571af0efb
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/two-layers-principal-and-peer:
-  en: 6663ea33561eee82
-  zh: 722fd3b8fae0ef90
+  en:
+    - 2d4c300248e4f2c4
+    - 408926298d0efa44
+    - 49ee23e780c2b84a
+    - 4c74002464242fb7
+    - c0cad0dd404689e2
+    - c3585c873d9e406f
+    - cad5f79977feae90
+    - d81600ff98e119d2
+    - e83c4260f780052e
+    - f47eb03d28e4a164
+  zh:
+    - 102dae8b85e2aa85
+    - 1979bd7fce5aaa20
+    - 271811fc819f7e21
+    - 43836f082d63766c
+    - 9481130ff302045e
+    - a80cd679d8ecce7b
+    - a825c0960b3d37e4
+    - bbe35352226f3689
+    - cd56edabe07cf255
+    - d211897c396e9179
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/peer-model:
-  en: d9ac7c94e40c2494
-  zh: fa6f5e6690b2fb90
+  en:
+    - 6e49bc17528cd9f5
+    - 7985994a660387e1
+    - 9b1ff0bed6a4a931
+    - 9b93d0ae5214feb9
+    - b377cc1955d50dd9
+    - c8b8b588fc95de61
+    - d4acafdf57c29bbe
+    - d742a937848234ab
+    - e9ed546136aa30e4
+  zh:
+    - 0f2d2c08b3ad3cfb
+    - 6d1309a545c71a3c
+    - 82ad052fc19ac31d
+    - 93401fa41708873a
+    - c020a6f306658054
+    - c2f480e136a1a40d
+    - c89597816e9bb578
+    - e39ca59428ef25c3
+    - e462a2c1d4a73d83
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/identity-types:
-  en: 31430c5b95295ead
-  zh: 8f4ba35b4406558d
+  en:
+    - 204ccddb359b4959
+    - 9f6baa0680bb8e75
+  zh:
+    - 6c0d0df46988d659
+    - b1bd1a5871479d38
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/peer-lifetime-and-revocation:
-  en: a01ac57fc71a84f0
-  zh: 3e488ef3da5e4b8c
+  en:
+    - 118826f77dc4ec29
+    - 2dd56b1a19ef72e9
+    - 3951ae0782fa9c77
+    - 58688df0241a8d9c
+    - 7445eaf83b32b4f3
+    - 7a81993b52cea7da
+  zh:
+    - 055cc782ad8ee02e
+    - 40bd2ecaba5a58e2
+    - 7880ccf7b20c18b4
+    - d7b52fe552b2b725
+    - e925090b06f04bbf
+    - f625b58ecf526ce8
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control:
-  en: 725a2d4145c0a75e
-  zh: b98a64532cadeaba
+  en:
+    - 55e62544935ea160
+    - ef0fa390e4ae484d
+  zh:
+    - a806d49583d22f42
+    - bebdd0c28b42ee87
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/correspondence-with-rbac:
-  en: a78a2410eb52f777
-  zh: a868bf1b0e690c9f
+  en:
+    - 0a16397ea5962472
+    - 1388de8c2c008c1c
+    - 16af6826a11bf32a
+    - 361d8b8f67407aa9
+    - 49c20fd8742797d3
+    - 4c2942ac642175e0
+    - 5eaa2a5a902e37ab
+    - 627e12bf7f0b417e
+    - 73a5428a18a822a7
+    - 754677259a3919df
+    - 76593def936f66d7
+    - 7f04732e30cb076e
+    - 80bd967ef04d8854
+    - 9e10ea39cf9dccad
+    - b710b899116d9c87
+    - d6f48f04bc8f9ce3
+    - dcbd830e96653b80
+    - ffac1102e0ca9be1
+  zh:
+    - 17a3a747dac72cb0
+    - 215887e6973ec734
+    - 35371273e3261501
+    - 3aa2d039d677ab6f
+    - 4a25bde46808d16c
+    - 5054131db924f5de
+    - 5e5db7bbadefa905
+    - 6cc1fc211a0d376b
+    - 75591a9562e45f43
+    - 91cf490ef4399ae7
+    - 9b2d232e4c0666e6
+    - 9d83b96a26e03a68
+    - a4882f3333056d36
+    - af9a6fc375efbffe
+    - c4104fcc15c4c174
+    - c6251eedc239f5e7
+    - d9879326f7a89965
+    - daf8697844a689d5
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/resources-and-resource-readers-deepseek-ai-dsh-typert-protocol-deepseek-ai-dsh-typert-registry:
-  en: d50ae22978165c57
-  zh: 8c1fcfb7dc2d3367
+  en:
+    - 09ff31d22348938a
+    - 1651cdddea400638
+    - 3ec4e78c62681fa8
+    - 4e78b2938c5615cb
+    - 80bd967ef04d8854
+    - 84e328f180906e56
+    - 8d8dc28193dd1f69
+    - 95ffc1e542a23893
+    - a4fbb5e40faa005c
+    - a52f02847cfebaba
+    - bc504180027e7d2d
+    - c79c55e6af530368
+    - cc98536ec52fefed
+    - fc5d8f18f3a82e68
+  zh:
+    - 1c5db824be8da6a0
+    - 3aa2d039d677ab6f
+    - 4339404d175b63b4
+    - 4d24533a26edaefa
+    - 544ec9900544c8ea
+    - 7964b12621a703d0
+    - 8c5efb495c28186f
+    - 9bb72724a25404a4
+    - aecb6737c9be6fdf
+    - b47e71a898078711
+    - bff7a13f4323fe2b
+    - c85c0125ef3674bb
+    - cef640ed10feca02
+    - f287430ba2349882
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/endpoint-resources:
-  en: 582f5f527ecc58c8
-  zh: 4a4b68361de2dcf0
+  en:
+    - 11d2de6369eaba5d
+    - 11d33d237f31d75f
+    - 16d08e194b2577c1
+    - 18ae8d7a2fdc4a61
+    - 1ddcfe314667eb54
+    - 1ff3aac698708a20
+    - 253a43a6b32d3ef5
+    - 3654de21781407d4
+    - 3fa4cd5b491b0a93
+    - 41c66637a5ac3fe7
+    - 49a0905a82a64b81
+    - 598a764688c40a8c
+    - 7502e5145e13ca28
+    - 7d088629b2df8bfb
+    - 90291180d7139248
+    - 9092cc33aec972ca
+    - ad6252ba38708398
+    - adedf672bc489c21
+    - b69f96897d841051
+    - bfd3e231b0cc3c55
+    - bff43d1dd3e6c2d6
+    - cbb88807fd144134
+    - d6bee6d5a1998337
+    - fc923c887a57ef49
+  zh:
+    - 024846758c59314e
+    - 073d78bfaad87042
+    - 268d9097d6a52d2e
+    - 2a7710e7dfea1217
+    - 30af8dec7fc1a88a
+    - 3655b86fb98ab214
+    - 39c5e13c133f2dcb
+    - 44b71625eb996331
+    - 4d192207c6340951
+    - 4f5b702e14060e0b
+    - 601779f80e1a1234
+    - 78eafd07eaddddb3
+    - 7d7d1c177127fa9a
+    - 86cc9fa80bfaee36
+    - 9d5377e80a3446e7
+    - a11a6ff4fa05e5f4
+    - aa1e124e06ae32a7
+    - c9d2340599c920a3
+    - d9395d0b841dc753
+    - e1bd8540a4a6b34f
+    - e8e7ea1ba7498d35
+    - ec5081c0136d6c23
+    - fbfd40894bb79749
+    - ff8b0adf83b88fd8
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/roles-bindings-and-policies-deepseek-ai-dsh-api-remote-access:
-  en: e57f396239ea9f56
-  zh: ddb26278b1521ceb
+  en:
+    - 2e3443af5bb4ed70
+    - 53aa8d37044c951c
+    - 641e02a68fb6b500
+    - 7ff3b85929c77074
+    - 80bd967ef04d8854
+    - a2bdffd9d00b4580
+    - a4e2d9ca188c19fd
+    - c6c9a7aff171d3b3
+    - d16178e3022d9fa2
+    - ea3aea32bb63e1f4
+    - f7ce1ae405635bd7
+    - f9a2bed58101c2fa
+    - ff87822ae9878593
+  zh:
+    - 029aed6d8317d5c9
+    - 19a1c9e0191b5cb9
+    - 25763149dce7e5f5
+    - 3aa2d039d677ab6f
+    - 46b03a3bffb09604
+    - 4f1a43604dd79f3d
+    - 95514354f193e319
+    - 9fa726668accec24
+    - a7168f1880f7e3cc
+    - b8a816177ea85fb9
+    - bdb3c5abc02a7f98
+    - dd146d0586d28031
+    - ee319972798dbd7c
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/example-share-viewer:
-  en: 3c911f57f0f6ca4b
-  zh: 1509781eeda4c922
+  en:
+    - 215875b672007b87
+    - 2f7113eb5a72a197
+    - 45ee1a1a4a684ae1
+    - 4a94143cc1773c68
+    - 991997c1e9130ef3
+    - c5e08fa680bf42cf
+  zh:
+    - 1d1fc67aad1f2d7f
+    - 51ae225376e4a0a6
+    - 5897d43badae63f7
+    - 58c12a6627b45fab
+    - 8e39be61edad51b8
+    - ca4f183dba6c7a97
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/host-access-check-order:
-  en: 2d97a251cc4c9db0
-  zh: df072d5a96a9e82f
+  en:
+    - 2e3088b942e6bc4f
+    - 5856d56360db1c02
+    - 695eb5f8c6833236
+    - 6a2dd7a7061a55ca
+    - 723363dbbfbabd9e
+    - bb60dbfe83062fc7
+    - c95e6e74a649be36
+    - cc8eb0a1b716f256
+    - dab38ba5b578cb6b
+    - f3c6f7dc12530957
+  zh:
+    - 02eb44de758ec6b3
+    - 12a38862797b67a8
+    - 289bfa6f42ad0648
+    - 41e82c362cdfa0af
+    - 6d2284b802d95623
+    - 7ac51024fc9282f4
+    - a68968bc26611117
+    - a87e2e91c0c90767
+    - b6643973f4de021b
+    - d4e1c45443995a16
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/forwarded-events:
-  en: 5fe34ee5ec31942a
-  zh: ef39b020b0539b8f
+  en:
+    - 031b8463938f4292
+    - 2c4e85f1cfa33db4
+    - 4d70c536cea99b27
+    - 509c17f270aca9ca
+    - 58755a9068529292
+    - 757cfc8e7dd182bc
+    - 80bd967ef04d8854
+    - 935ba2d7dfa563e0
+    - 9c9eb31eb7e66cb7
+    - b508603b96bb8b23
+    - c41067a7bc278498
+  zh:
+    - 25f167123492c289
+    - 327606073c0726f1
+    - 380f5373c56c99b0
+    - 3aa2d039d677ab6f
+    - 46754a4f523d95ab
+    - 7609d9a08d6f9ce0
+    - 7ebd4324e33aebe6
+    - 935ba2d7dfa563e0
+    - 9d98faede3880cd8
+    - a5ae6d959e85dc9a
+    - c64086018e35ef1e
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/list-and-aggregate-methods:
-  en: 7865e159528e2d30
-  zh: 1399d54632f4d926
+  en:
+    - 17dd420e7ba23386
+    - 198e6c525d346162
+    - 25ee84995e6dbf64
+    - 8857ba12c7e0a98c
+    - b01b0a2ea58f07ae
+    - ea105f34499baad2
+    - fd24ef53ecfc65db
+  zh:
+    - 04ae03726f7272cd
+    - 40df5fe49a5fa8bc
+    - 4c8c7323d8317714
+    - 94d51af8c757b4a2
+    - 958e27b0543a24a9
+    - 98ca1af2d90170dc
+    - c276a87cd6350390
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/access-snapshot-stream:
-  en: a928a63e8c36177c
-  zh: c943c1fdc8c4bb45
+  en:
+    - 0bfc86fd26aecbb6
+    - 0ec3a6286e791901
+    - 14c0a9621ce3fb33
+    - 7df83566f592ff45
+    - 7ed777dd4a6d02f1
+    - c3a630df80ec8132
+    - c9c7b2794286093b
+    - dd589482de98b7c9
+    - e6a4edd7ff849421
+    - ea8dc546310acc72
+    - f06640a199c5c2e4
+  zh:
+    - 0ab86928dd500555
+    - 12692e0d7f6148d6
+    - 34a3268743b4e175
+    - 6c40f3d503b18994
+    - 9d290d26291e7fcb
+    - b0e82f4024531ce4
+    - bc90c93c6ec9363e
+    - be65f94642b07706
+    - c16e3bd68de21459
+    - de0f3f4389fb8e37
+    - fcbc514b56280c85
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/method-level-access-control/client-face:
-  en: 7be28cd7e19e5377
-  zh: 30b5aee957271d6c
+  en:
+    - 04d9f61a78fb15b8
+    - 0ad8fa4bd929b64b
+    - 38fec4cc48f1c995
+    - 3bd72e8335842b27
+    - 5113c7f92e49a407
+    - 527dd75feac9d19e
+    - 8e0daa52a7c3a895
+    - 9be450d5d2543d02
+    - 9d68ede79f07304c
+    - b2bff29e67fb35c8
+    - cb85247ba87c7c3e
+    - cbc4991cb4b2160c
+    - f8eb97712c0dbedd
+  zh:
+    - 51907ea38543783b
+    - 59598d8145a8d8ae
+    - 6d6a516403790ef6
+    - 721204e9e10d3033
+    - 822cd678640cbe50
+    - a2f733ee9411ba69
+    - d64e8cfaa6faf7eb
+    - e00dc236a8d5fa1c
+    - e0ca501926cd813b
+    - e5aecb2d50baf875
+    - ec25fa715fdc2fe7
+    - f56df00be613726f
+    - f6cbd7a330c57a1d
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/security-invariants:
-  en: 2094587c320b6ccc
-  zh: 3a1d2a6b343500f4
+  en:
+    - 20b076757722feb1
+    - 3f55676550903e2f
+    - 413ed6fd00fe0615
+    - 4349ff1091f777bd
+    - 4ba970ebed1b274f
+    - 5e6cdffa11fd1031
+    - 7299359d7610cd4d
+    - 8cc79debe2277faf
+    - b53afe35d6fda498
+    - c24cf006bf9e3101
+    - c7020e2938b21770
+    - f4862bf48634d88e
+  zh:
+    - 02a166df8524954d
+    - 057a386c7f454a43
+    - 13c03e9b826f190d
+    - 1ca6dc052608f604
+    - 22eae14297ec32a4
+    - 421eb7270bf3e94d
+    - 5f29fcaf9532f149
+    - 8c29f1ed9c1d7b2d
+    - 99253fae1c311078
+    - be6a38bee8780b21
+    - bf5f8a4ad5a626e8
+    - c5770e2e68b95371
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/recording-the-message-source:
-  en: 2ee3abed24d418f4
-  zh: 25653dd24b95c220
+  en:
+    - 1c86d324571aa1a8
+    - 37b7715935643d7f
+    - 41cedf1f7d48c395
+    - 8238f0975410176b
+    - 905983cf066ff6a7
+    - a8d276b21fcd2c44
+    - bb580afe4b0fbf2b
+    - cca02cd66c4babfd
+    - d4db7ba598dc035d
+    - e63fa8d75ead5f49
+    - fb11d344df4837e7
+    - fc1b9e89f0232ff3
+    - fe5623f4f5f4e70a
+  zh:
+    - 001ce40d1e6538dc
+    - 084bc62261f057f5
+    - 095d5d5744adb936
+    - 16b43351601d5c7f
+    - 26e30422654129cf
+    - 326bd7997907c5ff
+    - 7a508db6a7730875
+    - 817e928ed09e326e
+    - 8ea0e8d37df03843
+    - 94e16cd87d1528d2
+    - 96ab8c139883c53d
+    - e02511e8e39edcc8
+    - e87c800f60a69649
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/code-review-rule-and-documentation:
-  en: e9a2e0d1534b8fe7
-  zh: 085813c0b2b3c0d8
+  en:
+    - 403e6c9b458077ab
+    - 4946fde9d7bb0c8e
+    - 90bb28eacb8e675d
+    - c37fda3f234f0b90
+    - c3f469ccfdf2f61c
+  zh:
+    - 06e078f2a6a3e1fc
+    - 0aed722b6c34f6d8
+    - 49428b19460333ec
+    - 50780af3cedcf386
+    - 526b2e2a513825b0
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/out-of-scope-and-future-work:
-  en: a84e07716719e3b5
-  zh: 9649ccb4a035a1df
+  en:
+    - 15bf8640114c5a8d
+    - 1845c559158e6cf2
+    - 28420c9968704445
+    - 67d2396244ddc717
+    - 6952ddcf3705ac8e
+    - 74a5ee2c83ead103
+    - 8dbbf50aa903891c
+    - ab749888f4fdeb5f
+    - ae7e93f778d3b4d1
+    - d0d5d3996b21d33d
+    - e79afacd100e056b
+  zh:
+    - 0a8d20d64d757ed2
+    - 50ab476cb3c10354
+    - 5682295c86402ad4
+    - 97a3e91e49ff114a
+    - 98028e2a1461b128
+    - a552e0a238ef43da
+    - a735a346ecd87f9e
+    - ad589bd1ab675f24
+    - ad6f9f84ae601d09
+    - c985993f396be307
+    - f3435018c2d5bf1d
 /agent-note-peer-principals-and-method-level-remote-access-control/decision/relation-to-existing-notes:
-  en: 305ec45a7cd85ed7
-  zh: d2cd4209a56b1d0c
+  en:
+    - 0af94d72522e0c1a
+    - 53c9b168df6c2215
+    - 5e1268cdaa2b7a4e
+    - ae78605ba7f282bc
+    - ed2b783795ba3370
+  zh:
+    - 06b0863a61c061a5
+    - 5ceed1b0da7beb51
+    - 76560458598a86a3
+    - 96532ffb375d5211
+    - eafa999eca362735
 /agent-note-peer-principals-and-method-level-remote-access-control/alternatives-considered:
-  en: 60da38bca6e9c3d6
-  zh: 61ea578fe8185b61
+  en:
+    - 06ad9ccd8a1719c7
+    - 072c299b9f7f9612
+    - 08e572099c447824
+    - 1e1c07f6b7cea0fe
+    - 286390cd934cef84
+    - 29dd1f8c4ea9492b
+    - 2cd081fe9f63b7e5
+    - 4153e0718cd1389b
+    - 41901b0fdc052518
+    - 4e0fa2731329f15b
+    - 5f54b5e905e10f4d
+    - 6119e2aff3b6be5a
+    - 6f263837ee951df9
+    - 7740ec68e8ee546f
+    - 77f596334fa57bc6
+    - 95a6c51e33a293de
+    - 98b1afa27f8fab19
+    - 9e93fb8009983be5
+    - a46248a026ed2543
+    - b0c0a446f3ad7bd5
+    - b110a3eab7995aa1
+    - b80fa8fb6609ff89
+    - be2d102ecf1ba22f
+    - be4fe34fd86b2144
+    - da1f16906688ef4e
+    - e0bba0e08f7b124c
+    - f760cf52d685d5b5
+  zh:
+    - 02c410402ee28ddb
+    - 0779f5d74e79bb09
+    - 206ad48ad2358a89
+    - 2d5756c6e5d69999
+    - 2f3b1c9cabe1f237
+    - 345f1b77dbff6c87
+    - 3ba6d5d100b51e30
+    - 4237c596c10e1ee9
+    - 44d353376cee10cb
+    - 53b6de42b3b997b6
+    - 598c6ec25fd97426
+    - 6763ac56c68f41f3
+    - 7785c39808dbc214
+    - 8197d402af217c58
+    - 8414857448a7d384
+    - 8690c05018330609
+    - 88a96c7ace049373
+    - 88bdbf2e3a54eab4
+    - b515dfc8523b7c5c
+    - c3b6c40316d68a13
+    - d69b38f519a583f2
+    - dd591cd23908c96f
+    - dd7c574ac0f213b9
+    - e18b5a04173eb764
+    - e241e059cd9d43bc
+    - e2b34176a9e62527
+    - fb2ae2e814641fb5
 /agent-note-peer-principals-and-method-level-remote-access-control/consequences:
-  en: 89452c3c3f042e75
-  zh: 9bcad00a60c65303
+  en:
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
 /agent-note-peer-principals-and-method-level-remote-access-control/consequences/verification:
-  en: d7d0909974609247
-  zh: 6ebf20714f8d545b
+  en:
+    - 005cf3b92a1f49df
+    - 04d20cddf8eff89f
+    - 0c5cfff53200521e
+    - 16dc1607997b11b5
+    - 215304713eb50687
+    - 2c55d2a130fa944a
+    - 40019de9b119ee56
+    - 412afaea25157bf5
+    - 45ab644d393897ef
+    - 4c359319a2f0a56b
+    - 4dc19cb527254242
+    - 82787f20d7506c65
+    - 83fbdf165c8a2306
+    - 908c1ff7d2432abd
+    - 969874eb6d6abffb
+    - 99313fb37972e7cd
+    - bf684422adc49cdd
+    - c01dcd63eecfd3e8
+    - d17dd2fb576719b0
+    - da0c8116bf788ce3
+    - ee9a33bab72f8055
+    - f4d968ee4c6d5aaa
+    - fbfa3e3a2ba947a6
+  zh:
+    - 10be50c4b0fea7d8
+    - 136e431b0d8f452f
+    - 20a8790516e95be3
+    - 2c8aa70efba5fdd5
+    - 3da4ab58e11c3b46
+    - 4353274cc24661f3
+    - 47c54adaf3174714
+    - 4884fa10313b3b11
+    - 4dcea47aeef1e32c
+    - 4dd4ca7992a228d7
+    - 62887e364b6c09df
+    - 64e96ed706069e54
+    - 673b9386331ca65d
+    - 6e3029ed9712dbeb
+    - 77068a204041c935
+    - 7964e3a35948e3f6
+    - 7b946a8f9ca30ee0
+    - 882bd34a5b38e09d
+    - adb75e8d2f201e29
+    - cf7bb87793827a5d
+    - d82eef1c4ee0e164
+    - dd2909c80c8cfc84
+    - fe5827e58bf82928
 /agent-note-peer-principals-and-method-level-remote-access-control/consequences/costs-and-limits:
-  en: 1e254cec680b1a37
-  zh: 06a31e057ba965aa
+  en:
+    - 10e1871123ba1581
+    - 1dcb0c1b7f918cfa
+    - 211a0e9590c015b1
+    - 39018fc2fdbc29ea
+    - 46b4991551d5d588
+    - 6f3c285149444561
+    - 828aed71dbff84bf
+    - 8c00b37845f00b04
+    - d3211d41502acec8
+    - dbaa62c59d1ce3dc
+    - f6a7cc4d451ad194
+  zh:
+    - 01458a6f156f2ac0
+    - 04d3d7bf52eca89b
+    - 0ac007cb69d0c938
+    - 14ba367732d54e97
+    - 5f5729312ac991bb
+    - 5fae32ab52f8334c
+    - b3e547df41e65679
+    - b6a816463a9b5e2e
+    - cacfe420fe2c193e
+    - cd1195e9c1fa6d34
+    - d44ae0fac88bed4a
 /agent-note-peer-principals-and-method-level-remote-access-control/consequences/migration-list-for-pr-5945:
-  en: f904c62b68d46bb5
-  zh: 34eb45b97302badb
+  en:
+    - 181f38144846966c
+    - 2f76f714dcaf58e2
+    - 3ef4dd104d16cfe4
+    - 7588a6999dd19b59
+    - 868bc71a28b5e31a
+    - fe6b8cba5684f30b
+    - feb0d4981946c418
+  zh:
+    - 282f382cdf7ebba0
+    - 8fe7fa6faec83075
+    - 987e289f76b9f86b
+    - 9b6170203580b949
+    - bc04fb1d1ee1b89a
+    - c0ca8a1183a3dc43
+    - c5bc0dc1ff3453e0

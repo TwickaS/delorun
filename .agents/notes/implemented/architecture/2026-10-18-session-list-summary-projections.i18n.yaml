@@ -1,22 +1,85 @@
 # Bilingual-pair consistency record for 2026-10-18-session-list-summary-projections.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-18-session-list-summary-projections.md
 /agent-note-serve-session-list-rows-from-a-summary-key-set:
-  en: 983b028b1d2aeb7c
-  zh: 2a2d3ced786ee686
+  en:
+    - 1b1d3a0914d47dc1
+    - c5e98e3240f16d7c
+    - e9e4ed778660bf64
+  zh:
+    - 6d2c4ddbc89fb0bb
+    - c5e98e3240f16d7c
+    - e9e4ed778660bf64
 /agent-note-serve-session-list-rows-from-a-summary-key-set/problem:
-  en: 9f84c9bd85b6aace
-  zh: 8ebb10962c219624
+  en:
+    - 70a969dce3283824
+    - dc557e7220c56771
+  zh:
+    - 2912f9e1941d9ebf
+    - 70a969dce3283824
 /agent-note-serve-session-list-rows-from-a-summary-key-set/decision:
-  en: aada3ca481120bff
-  zh: 1fa45a276a47e921
+  en:
+    - 2ff52258f812ff0e
+    - 474efffc7d843303
+    - 563ced32127a53cd
+    - 5c8a13ac4005d48b
+    - 657950c94167ff20
+    - 82b8bdc6b9f1064b
+    - a15c7c13f167e5ac
+    - a61505a4460b44a5
+    - b3f543986cd71ce8
+  zh:
+    - 084365ca9a7a8622
+    - 1d17f5efba6065d2
+    - 489a6cd330b76127
+    - 72b118ace1a7625a
+    - 805987a09dd06ffc
+    - a15c7c13f167e5ac
+    - ad3d77a05d356297
+    - c6c7650d9924f669
+    - d123f317e29d59f4
 /agent-note-serve-session-list-rows-from-a-summary-key-set/alternatives-considered:
-  en: ce8320f1032018ed
-  zh: 4c5fad5e605bf524
+  en:
+    - 38bb3b5b7e71d309
+    - 40afc9f835af16d8
+    - 6119e2aff3b6be5a
+    - 7c316b047984859b
+    - a367166eb3083a6b
+    - f073bcc331aaa246
+  zh:
+    - 1e64051a5ad5dee5
+    - 38b156ac2c08c3ac
+    - 3c9f9b51d144c981
+    - 6119e2aff3b6be5a
+    - 7ab400c85b3e3755
+    - ca2b20a6e3b6f70b
 /agent-note-serve-session-list-rows-from-a-summary-key-set/consequences:
-  en: d3465b78160d8c1b
-  zh: dcbad6768b74b2bf
+  en:
+    - 0179da3d3aad6d9f
+    - 306475f94ddd3e4c
+    - 89452c3c3f042e75
+    - d73ec998659c70a5
+    - dacb8014727fed33
+  zh:
+    - 0387a92bbf84bcde
+    - 56edfdb19e64247a
+    - 59aa9dc4f300459c
+    - 89452c3c3f042e75
+    - a49c54f20395265b
 /agent-note-serve-session-list-rows-from-a-summary-key-set/testing:
-  en: 6b34571bdadb0a9d
-  zh: 41ebfc1b5325b8d6
+  en:
+    - 1882af639c73c066
+    - 56b7529de0393344
+    - 58c0e45301d54500
+    - 9ca8533f8ae7acb1
+    - c592eb0e2380cff0
+    - cf0942e6d5a45ce5
+  zh:
+    - 0950863f2cecf2a8
+    - 111a7ba2182867dd
+    - 1e2c89c7d5f3db0d
+    - 58c0e45301d54500
+    - 81f5f7cca44814a5
+    - ebe6c88936d57113

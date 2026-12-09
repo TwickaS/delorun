@@ -1,94 +1,581 @@
 # Bilingual-pair consistency record for 2026-08-09-client-conversation-node-assembly.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-09-client-conversation-node-assembly.md
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots:
-  en: 32abbd757c29e1ee
-  zh: ea0b9de97fd04196
+  en:
+    - c5e98e3240f16d7c
+    - c715832bf178c362
+    - de7158bb5af1c060
+  zh:
+    - 54828e996a200cb9
+    - 54b233cb96206641
+    - c5e98e3240f16d7c
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/problem:
-  en: ebdd3ce57ca5b24d
-  zh: 1aa034b4c3ed515f
+  en:
+    - 461fdc4e0a234b94
+    - 70a969dce3283824
+    - 93937800e8fe38eb
+    - f2578b78e44117e3
+  zh:
+    - 0491ce4fe94bce19
+    - 18c61bf840a6518a
+    - 96c2308dd6a2d031
+    - c582a704d4bab39e
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision:
-  en: af502b4eb9c09d33
-  zh: a20cd538e66d3a4b
+  en:
+    - 1fe5b3682082419c
+    - a15c7c13f167e5ac
+    - bc64e503e1fb0053
+    - c1121c723252f228
+    - cec4d8a6fae22bf7
+  zh:
+    - 4bcb52307eaeb829
+    - 620e4476e5aa0561
+    - 63bcc2ef60c2f344
+    - 9380a20f72516361
+    - abf3cb09615aa68a
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/responsibility-layers:
-  en: 36b54ef989c331af
-  zh: 58cad4e07a800ba9
+  en:
+    - 10e3509bacc3555e
+    - 36704b15a14eacf5
+    - 36fd5960887d7512
+    - 6b9365cb06d46501
+    - 7d0b8d30f613c474
+    - 95c8279df0490268
+    - a89227aa1b033ff5
+    - abb404896c4fcba7
+    - fb25249f79303d1d
+  zh:
+    - 1f34617bed008472
+    - 372628c94f7acb46
+    - 5462877970ffe4b3
+    - 69423cd04253d20b
+    - 6e708dbdaa83475c
+    - 87e49c8b567d6eb4
+    - 8b4064bfc127ba93
+    - a16b0f7d9bdf24a9
+    - edc79218e3e928f5
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract:
-  en: 74f17ca7ae05af83
-  zh: 591fbc6c98f90262
+  en:
+    - 1e282ee0b478d53e
+    - 95838e1f60bc6c63
+    - d9291671fb35b191
+    - ecf628c9f4087d32
+  zh:
+    - 09bc6ed54fb3f5ec
+    - d95ec8f7e106288c
+    - f1daf22ccda84924
+    - f3b4968d2aff9260
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/kind-business-id-and-context-key:
-  en: 3081736d55350c67
-  zh: bfa89f127c16c59f
+  en:
+    - 3a36a340fa3d2b6e
+    - 3b248d1b70c2ec91
+    - 4b1e5fbfd5f9ae67
+    - 66778d0fcb412fbc
+  zh:
+    - 519acfaf852ae8b0
+    - 871eb83d69c46cc3
+    - e5c9b9642b719d80
+    - f121eb72e92f8f02
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/match-event:
-  en: 5c97a2a4e91325a7
-  zh: d29e52647b699810
+  en:
+    - 184b966c65e24a52
+    - 3060d98a60ba7acf
+    - 30dab931bc2fefc7
+    - 5459782a7800e167
+    - 9c32ac2a7d41c3ac
+  zh:
+    - 0373014f73c1db7c
+    - 184b966c65e24a52
+    - 2f44278f201471c6
+    - 4ab257d26d550f6e
+    - 55c3a85804349377
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/conversationmatch:
-  en: 616c50e24ab990d1
-  zh: 2c4a6d129f491046
+  en:
+    - 5f7ec84040e379ba
+    - 8f1cff30278fc72f
+    - ba56c516b68a3d38
+    - d00147d5c7c8d8d1
+  zh:
+    - 152feb40ab7ef31f
+    - 3a89ba71388398b6
+    - 79d808a0aa38624e
+    - 8f1cff30278fc72f
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/conversationnodecontext:
-  en: 7d1ce8db92084e90
-  zh: 7b7e6bf3840f6986
+  en:
+    - 2045267e58a09385
+    - 25434282ed30a446
+    - 300db93d4c937626
+    - 49c399d419f9b4a9
+    - 6f887ea647893eed
+    - a31b0abe62cd51f1
+    - b460f9d12adef6e9
+    - b4a02e236f14bc34
+    - b4cfb28c08a3d219
+    - ea01763253469a26
+    - f665a7cdabc43af9
+  zh:
+    - 0410f8db4ad53dd0
+    - 25d507e861f88df9
+    - 3633697daefbbfb3
+    - 45d7a31e34857ff4
+    - 55341c08fa1ac268
+    - 55e9f59524968237
+    - 7b0fe06d0725de83
+    - d8dd78afce723a14
+    - d9c5f8582b74d5f5
+    - ea01763253469a26
+    - fe25f2cf15006876
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/start-context-match-reader:
-  en: 1167bbc860581e33
-  zh: 549896c06507ce57
+  en:
+    - 18fec7a59859b820
+    - 30c73e5b90097f39
+    - 5c8c15d6a4d891af
+    - 8e69f02c050d6187
+    - bd42bd9fe8bb83df
+    - fd8d33923537d33d
+  zh:
+    - 0409809e30ce3826
+    - 0f687f5b3b0f99ee
+    - 18fec7a59859b820
+    - 8325f4c6f843c5d5
+    - a286d698f66a05ff
+    - e145aa7f530cae70
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/reader-previous-kind:
-  en: 48e127652f2dab8d
-  zh: 35f48d4cefc8ce52
+  en:
+    - 1194c82a78e5946a
+    - 2cf5ad3204a16fd9
+    - 6ac8606b863978cd
+    - 7b2a7c07979651af
+    - bd2e79cac361b45b
+    - cb33798642f0bc0e
+  zh:
+    - 03a96ee8f006ca66
+    - 6ac8606b863978cd
+    - 8acbda42595769bf
+    - c9eb76d60a805655
+    - d79442c8b44b71ac
+    - fea553b996eb8e27
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/update-context-match:
-  en: 66bd752825ad2c41
-  zh: 1cec352eb3d7ab28
+  en:
+    - 1af867663abe2892
+    - 26c0bb9c55d52e42
+    - 340d50a9f9dc32f7
+    - 689b3edd4b9a5be1
+    - 98f97690305660c5
+  zh:
+    - 079708be48aeea31
+    - 26c0bb9c55d52e42
+    - 7cbd3c6371301fb4
+    - 90e0eee33c010f26
+    - d237c59a3cecda8c
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/publication-match:
-  en: 43be4c019d79e37a
-  zh: 54978ef8317e777b
+  en:
+    - 00ac1a0a2af270f6
+    - 3e21ff00ead812d0
+    - 5aa7ffeba145ea27
+    - 8e160feae07662f4
+    - 9f053b86eafd6651
+    - d6049cce24685edb
+    - eacc96fc0b1c8a45
+    - f362a1e5abe16005
+  zh:
+    - 579473ec24e51df2
+    - 5965d3badc752f0d
+    - 79c9f71be930d16c
+    - 9ad0cef3076a19c1
+    - 9e1dc42154977b6b
+    - a13e575514ec9c58
+    - a867465aeece0cb2
+    - f362a1e5abe16005
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/buildlocationdata-context-scope:
-  en: 8c2b8eab071f5f7b
-  zh: d3207b1fcfff0a4b
+  en:
+    - 0972d13831ae5242
+    - 54d06160fc9af70e
+    - 5e6f475b40283cf2
+    - ecfe902164c410ff
+  zh:
+    - 28dc324936258734
+    - 4c5fbeffdd850260
+    - 5e6f475b40283cf2
+    - 731ad322bb323547
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/buildviewnode-context-target:
-  en: c8091375cf986eaa
-  zh: 0c3226e3f42e51e4
+  en:
+    - 1a0baf5c8638e611
+    - 2062a73ae3875947
+    - 3b9ec82ee10b2908
+    - 4ba267a0c35cac31
+    - 7ce0fa40ebaa7a98
+    - eaaee9a911fc8820
+  zh:
+    - 2062a73ae3875947
+    - 49d37187caa87951
+    - 4f0fd902981ef235
+    - c331aed9e6b00b26
+    - cb4cb2f132d9216a
+    - ce71c53c8edd7c6e
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/overall-conversationnodedefinition-contract/no-generic-end:
-  en: d5a57346207b0da3
-  zh: cb4a4f22ce237c34
+  en:
+    - 05b6c13462bb5c91
+    - 2acc07711afe99b4
+    - 54ee54644cce9046
+    - 74ecf850690c1f2d
+  zh:
+    - 0695c642ef5f8648
+    - 63e367d14d533bcf
+    - c12496ebcaaadb9c
+    - e340e7754327ab82
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/decision/location-is-a-first-class-engine-fact:
-  en: c66d870529588ea6
-  zh: c9af12feb1e3fae2
+  en:
+    - 17bf6dd73b7eadcc
+    - 21c4454f895c82ba
+    - 76db6235339b46de
+    - 86c56f4e0f30bb55
+    - 8b262ccccb9ca6e8
+    - 96b7fdcb67881207
+    - eaed5b6efbc2b23d
+  zh:
+    - 1c95e01565bb29ea
+    - 51c86b88ddd100f8
+    - a2d8ebc6fbda83b6
+    - b53bce3d1cef192c
+    - d625f1ffb40d9ecf
+    - d897f50734e2e3e5
+    - fd09c9a5a64d0f17
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/three-input-window-paths:
-  en: cc8d60a4ceba6f41
-  zh: 552220db9f839429
+  en:
+    - 0e2d6924ecc1f7c7
+    - 4561ef582358bf49
+    - 50cf71be9d49f71d
+    - 91e7a93bf382412c
+    - 9dab7048e7149ba7
+    - e37776c04652bacf
+  zh:
+    - 70323393410f100e
+    - 905b5df8079d3ddd
+    - bd508f0c30016a22
+    - c0deb73abe71c517
+    - f8a7511e0f052ae5
+    - f97815cc392cb927
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/three-input-window-paths/initial-history-tail-and-logical-backward-scanning:
-  en: a777deacfd73ed3f
-  zh: 2a9c75dd0aeedcd5
+  en:
+    - 0084afa3f7a7ca0d
+    - 0821ef6e70570d1a
+    - 0d904005ebb9b665
+    - 16c34363ee9497c1
+    - 1c3f05ffbd6acd20
+    - 20135b8de7537507
+    - 29172d308c34b3fe
+    - 4939a6570036c853
+    - 4ff877a3314960ee
+    - 65e2cb3aafa138c1
+    - 82a4404944af894d
+    - 8c149338697c2302
+    - a558d2452c4ea70d
+    - ae9d14f57f0df593
+    - bb9ed9d37c086a41
+    - e78fe46fb8516be7
+  zh:
+    - 03f69021d1e3dc08
+    - 1a6453d2d0d9d7de
+    - 1b1db704a33504c6
+    - 24a90905b0f8fe74
+    - 270623f0e2507788
+    - 2e7ff4be80bbcee5
+    - 49a3925eb6f2416d
+    - 809f560079fe46e9
+    - 8a530af82d7161a1
+    - 8e9b0833a531a9a6
+    - a42380f14eb04b85
+    - a6ff6c2e09c47db3
+    - a818f5b2d6756c2a
+    - b55d67df406fc716
+    - c0be46e407c33aaf
+    - fb581bacdaaf3e70
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/three-input-window-paths/prepending-a-newly-loaded-older-page:
-  en: 3aa4c0a9006b35e8
-  zh: 9627f4aaa18c8066
+  en:
+    - 0e7b5f8eca220975
+    - 1be561c82de2ac39
+    - 1c35133af4251c09
+    - 23195a959646180f
+    - 306596597e3411fe
+    - 33873c6012497067
+    - 4a5f0dcd3343644e
+    - 522c4d249714d70e
+    - 575c0a43f3311b75
+    - 5de30b88e33a849d
+    - 8b2b712de42416f0
+    - 8f9edf9805c3c61e
+    - 9d95a4f6719befba
+    - a0a0f427066a07ff
+    - aa9ae462bf2a3756
+    - ca1b92cabaf2193c
+  zh:
+    - 0c0522b4ec0064a5
+    - 1536e9d317b7fd33
+    - 19d1ab64630ee6d7
+    - 2d14a009ebf5b15f
+    - 4bc8b0f3268d1d33
+    - 64bf6918fe07d365
+    - 76c6a17637a27c30
+    - 8153401d7f946f53
+    - 98cb8fa4d5073937
+    - 9a8cdfb5b1b5120f
+    - a4457407d1ea9e87
+    - aa40654505de2c75
+    - d6c10be72000c47f
+    - d77b96fa0f718373
+    - da37652de646c622
+    - de42b3fdd5906367
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/three-input-window-paths/forward-live-append:
-  en: 484172cce965aad7
-  zh: 15fffdd32c66cc95
+  en:
+    - 036f5c3f150811d1
+    - 1c187ecc6720f29f
+    - 2b0f62ecf43d21ac
+    - 3da2f8fc4b27d813
+    - 43fc636fe78846b5
+    - 5d34159f02291353
+    - 78c1d1e507f6910b
+    - 8bc2fe7c79f86235
+    - 8c05652366cd322a
+    - 9e6a9aac9e134f74
+    - b595ed93aa776bc7
+    - bdcfd0869bcb8546
+    - d76de48622ec01c7
+    - dce7ebb9e452319e
+    - fb32b8a507c56b71
+  zh:
+    - 06a4b1fb08afd1bd
+    - 1cd64e295b04b897
+    - 3e2a9b95f0420e4f
+    - 49edec72c5f8f8e4
+    - 4ffd844db01a1eb7
+    - 853a213313d4917a
+    - 9a0a176028edf617
+    - c0b8660c57ad2a5b
+    - c23f2704176c3907
+    - c46c2a768a009ad9
+    - dbb3e256516ce7ba
+    - ea639aae268d95d6
+    - ef4366be0861713b
+    - f88df1b2db03c160
+    - f9581afecba751f6
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/three-input-window-paths/consistency-across-replace-prepend-and-append:
-  en: a9cf356610f46a53
-  zh: abc1149bf06b230e
+  en:
+    - 3727ed675cf871a8
+    - 6b53ccfd632703f8
+    - d8d68a5bd18efd4b
+    - d98415c9070ae9e4
+  zh:
+    - 07e33d7789099a11
+    - aac6a676dc211c53
+    - b396130d982ae1b9
+    - d44d20dc8e3806f3
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/how-built-in-businesses-use-definitions:
-  en: 2a7cae3607dcbc1a
-  zh: 86f6d8eb7871e253
+  en:
+    - 2a7cae3607dcbc1a
+  zh:
+    - 86f6d8eb7871e253
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/how-built-in-businesses-use-definitions/matching-id-and-state:
-  en: 130f5db917574545
-  zh: 9bf13c96abdc3a4e
+  en:
+    - 08916ced5e45dcfc
+    - 0df562e93d7c68c9
+    - 280f863720e2ccf9
+    - 2998874723661188
+    - 3c6a1ce22e14d1fa
+    - 428acd94551ac868
+    - 6d3f6dfbac007fae
+    - 743d9108f4123767
+    - 74cb308a62e70a1f
+    - 7c55471316909357
+    - 957527dd1c775d4d
+    - 98e3ddfae9f800bd
+    - cb780f0a25cab58f
+    - f1868f3bd44606cf
+  zh:
+    - 18cd697cf68a4efa
+    - 2799e52565b4ea31
+    - 2cf2f7b5c99c7d76
+    - 44878383edaecb2f
+    - 47478e307fe2152d
+    - 54f09c8dcba1bc51
+    - 5fedfc09d3742d46
+    - 60e873e5f0c9f342
+    - 773e09d01eac4148
+    - 9a2e26f788ae8a64
+    - 9c1e4ebe4293525a
+    - e5903953f58a482d
+    - e77e46500e829660
+    - fc3d1415043eb282
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/how-built-in-businesses-use-definitions/chat-node-and-history-live-behavior:
-  en: 0c52c9ae98f84a86
-  zh: d1c7587ad427d8fc
+  en:
+    - 0036f0f29e57055e
+    - 06a06193b81273fc
+    - 0d88045f0cd0df42
+    - 142d9847e89b1e72
+    - 1d54e72db3d867e1
+    - 37b92e4f7838ff7e
+    - 3c52b1427c2cd451
+    - 40673e3c19fe2ee7
+    - 78d1213a92456996
+    - 84fe770d3189adcd
+    - 8a782158919dbc37
+    - 8d1d4700a77c1a59
+    - 92f573382cc188e8
+    - c8bd923cb9cc729f
+    - c8ed9551c0bef3ab
+    - d6465ac92971c33d
+    - de0deb4619fbfd34
+    - e62bad667dbd414a
+    - f0378a41911032e8
+    - f70fc4a04044ed7b
+    - fccde2cf9e77673d
+    - ff87fb2b726cb4aa
+  zh:
+    - 073cbad0aee6040c
+    - 0eafeaac97d7476f
+    - 0efd50b18f0453ac
+    - 31e1af5096dd82c7
+    - 3abda3801bfb71fe
+    - 43092beb648d2fac
+    - 4c5f6cce0e0b4591
+    - 54832fcf8b79e869
+    - 73c0eb7c536ddb2e
+    - 7cab968e5c00029d
+    - 88fc9e4d561ed059
+    - 8a40736df73fec86
+    - 92e90a2bdc864fb3
+    - 9c065195eb7e0087
+    - a2a1f7d3562568c5
+    - ad84785ceff5cd5b
+    - b72e49b679471c21
+    - cd0b369cfb3776de
+    - d54892b883fe6372
+    - de120beebb958bde
+    - e243853485d39ce3
+    - f7ee1feece4adcee
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/view-builder-and-react-identity:
-  en: ced7ab385e5a81a8
-  zh: 5c319ed7ca40e5b8
+  en:
+    - 05baa28df1894ac5
+    - 0ba3a2a82dde1cbd
+    - 2e404bc4275427f8
+    - 3304621ab6ad8a35
+    - 463b14d90acbf1b6
+    - 49acca1553433fa2
+    - 6e6e9cd471217e21
+    - 73eb1b1bb224e884
+    - 999c5c35ec0b9ba3
+    - a14087887df600d3
+    - a4196bc5ac210340
+    - a973f71299c78441
+    - be0013541e78458e
+    - c4475b0ae9d2b598
+    - e57129c069ee40be
+    - e9270f0e810ea6df
+    - fa509202b1acc3d4
+    - fccba0915e38faf0
+  zh:
+    - 1499ac21dacaf424
+    - 2ca31bc626af31a1
+    - 3420476dde613e25
+    - 40936086f6b10d4f
+    - 443258e4fc8d429e
+    - 4644f471bbea6957
+    - 4d9471fb3e33c54f
+    - 667aa52c0ffe1a1b
+    - 76f3fea2ddcb10c2
+    - 78a585689ca4df6f
+    - a060958f2472c094
+    - a6683a74ffb20aa5
+    - aac929c5aff082ed
+    - af183fc097afffbd
+    - d340924b8c1e011f
+    - e0885e981e8e9017
+    - edd0703de0b4128e
+    - f81b28ed820cb55b
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/runtime-and-render-path:
-  en: 114ca8db361d22e5
-  zh: 37b6d474e855c187
+  en:
+    - 114ca8db361d22e5
+  zh:
+    - 37b6d474e855c187
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/verification:
-  en: cf36507c86d1139c
-  zh: 1fcdd4e2c2cc106b
+  en:
+    - 293961924a5e7156
+    - 38279bf3f0de0b43
+    - 6ae5227a0cd1dd14
+    - 80937328f4f7b240
+    - bfa5dc884aa52a5e
+    - d2323134eab3c7c9
+  zh:
+    - 0019bb95d4af88f4
+    - 4e64aee3cddcef97
+    - 6d9dfd0abb1203cc
+    - a54b582a558b0618
+    - f88454c968d631e0
+    - fbf54478f27c1334
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/alternatives-considered:
-  en: e150870d4e2525ed
-  zh: 34eafb435036af9a
+  en:
+    - 0045fd807338d331
+    - 148dff0702bf2639
+    - 2a89722b84ee4e84
+    - 30d1d5026435a467
+    - 554765de3b51e785
+    - 57853114b0a9afb9
+    - 5f5fbddd010d5971
+    - 6119e2aff3b6be5a
+    - 68c7fa44a347bf1d
+    - 7f9353bfe0fe9c2c
+    - a4ba551b9631d869
+    - b34c601c40791379
+    - d21f8066bd5fc830
+    - de97fa757c7b1fe4
+    - eea9859691e0210c
+    - fca34ed671adb3c4
+    - fd975bbb0a362800
+    - fe6783ad79015aae
+  zh:
+    - 15a999738008f8b5
+    - 2b90e142c8eb9932
+    - 3d66ae568816c422
+    - 4237c596c10e1ee9
+    - 4e9780115c730f40
+    - 5374246b4e5ba516
+    - 546610fb1488bb6a
+    - 5c3f230b232e9a8d
+    - 6d1f5229186d2f27
+    - 6f4c00d8d0328886
+    - 74dd4d4b45ed8e31
+    - a802e2ed33376536
+    - cd98d4b0bb2471bb
+    - d024c99a7876a563
+    - e1aee79ef5dbc00f
+    - ec5f72036890b90d
+    - ef4f7b1c9f2ec00a
+    - fd9c7f31addf98f6
 /agent-note-client-conversation-business-node-assembly-and-keyed-chat-snapshots/consequences:
-  en: 0da343d3b6b29da3
-  zh: d7b3774a23be7311
+  en:
+    - 02c9f3036a381141
+    - 0bb1a1637bc85a2b
+    - 1a77fa0aeb2ddb6a
+    - 1a7c96a272a7f94b
+    - 24b8452feb3b48ea
+    - 58154bfde3f22b3b
+    - 7531c33835ef3837
+    - 86c741824b847b8d
+    - 89452c3c3f042e75
+    - c363db6db9ebd570
+    - ff1278782b280e35
+  zh:
+    - 66e8f4f0bebffcdf
+    - 780f368596ba9048
+    - 80c4ec2759d2a87b
+    - 8119653d4cf6df84
+    - 8f10de272fc63943
+    - 9bcad00a60c65303
+    - a6dd93882ee0766e
+    - b958237a7f351c54
+    - cf372aa76dd46ca0
+    - e05e17e0507b10b5
+    - f8347024bd288b08

@@ -1,31 +1,124 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/docs/README.md
 /delorun-documentation-website:
-  en: e51621c731af1c35
-  zh: 151a68639e62caa1
+  en:
+    - 9e550cda11e0446d
+    - e13df5b4489d7a46
+    - f97e01deb2228957
+  zh:
+    - 00d99d7eb1659e1a
+    - 1c3fef7cfc2bce3c
+    - f6035c02369d0d8f
+    - fec7267dba9c53e6
 /delorun-documentation-website/routes:
-  en: 871768cfc764d700
-  zh: 0df333c77850f2da
+  en:
+    - 008b58f6f7298bf0
+    - 2299409ae0a5dad1
+    - 2d4bdf9b79247a15
+    - 5e1fdca7e7d17847
+    - 5eb3a0b92d8d83c2
+    - 750fd6cf9c52a08a
+    - 82672ce08039e877
+    - b08e2c2f42e0d1f3
+    - b5ae3b97adf30474
+    - c631ddd1fdb42b09
+    - cefffbc3cc73de90
+    - e02168054e4bcd48
+    - e89daa95bc49e2a8
+    - f31348629e8904b8
+    - f41bd82880d428bf
+  zh:
+    - 2cf8bb50853a4115
+    - 31765953fafa1f63
+    - 368cee77951e90b4
+    - 41788da1c42d94d9
+    - 4428bb9750fde9bf
+    - 4dc7349786923907
+    - 5113498a4536d3e1
+    - 53f64e2c363df997
+    - 72ffcacf6778c14e
+    - 7669c4d5c6bb12c8
+    - cf87817a688a296a
+    - cfc74b63a40f2a89
+    - dacdf4de093ffec8
 /delorun-documentation-website/links:
-  en: e5f64ee71e0cced5
-  zh: cad01507a38cee19
+  en:
+    - 3ab220d7c1e7970e
+    - 6d9d0674707a79bb
+    - 71afb6ac4a749c80
+    - 7621e916cb6e57b5
+    - 7b5dda21df6bca52
+    - a28aa4ca620d1f73
+    - a73549e7f6441156
+    - b50f37ffa4236738
+  zh:
+    - 961a2f0e1152aeb2
+    - 9f948827a46f6ddf
+    - c5e02d255a5da9d6
+    - c9a7b7e71f293171
+    - cf96dc8188f7c7f2
+    - d4c2b2edb4bd4a2b
+    - e0f4db0cfc7c4149
+    - ff3780a9c59da409
 /delorun-documentation-website/version:
-  en: a26f871522a2d686
-  zh: 9fdf8269f70af1b0
+  en:
+    - 6e78919c9afb71e3
+    - c4a5d95efdb6b07e
+  zh:
+    - 3a97bf8b8b004cba
+    - eacec583d158cb12
 /delorun-documentation-website/changelog:
-  en: fd6e64b10d00eb31
-  zh: 1db7487a2a1b6336
+  en:
+    - 206bcf9a6903c30c
+    - b19341c564ce8caf
+    - baab4e25a08eef42
+    - d55f977c66f888b9
+  zh:
+    - 5ffab26325686dd0
+    - e55bfada5f3f829d
+    - e9273edafe389431
+    - ec4704c22f3c52d4
 /delorun-documentation-website/theme:
-  en: d078fc7402abb576
-  zh: f040f27c798f131c
+  en:
+    - 8c8325f2029d8524
+    - a4d48bb19ff814ec
+  zh:
+    - 5d40d964d51afa51
+    - 78d8fd70fe9e5f76
 /delorun-documentation-website/commands:
-  en: 4390bd6a515bee22
-  zh: 5b4bfb23cfd39596
+  en:
+    - 36cd3f2bb454f575
+    - 6067ab531cb6fdce
+    - 84f918f893d08fec
+  zh:
+    - 48cd4dc8a2b2348c
+    - a503278c7da1652d
+    - a7897921911d1d21
+    - e5a81792919dc35a
 /delorun-documentation-website/deployment:
-  en: dc0325b2f8e8d1a7
-  zh: 4785fb6937002361
+  en:
+    - 20bafbcbb4455e06
+    - 4fb07cc4654c1af1
+    - 687e158a246f9355
+    - a147233b0bc665fa
+    - ad1a422bb6979cef
+    - af16f1c5c1ed1b3c
+    - b4982114859065c3
+  zh:
+    - 153eebadedbba80f
+    - 1be36b6f2449e342
+    - 2e71842c0e58ffbf
+    - 622fb3908419bd11
+    - 7e9ebea96fa0422d
+    - be49e1449a9eac23
+    - d84aabf3fab309c8
 /delorun-documentation-website/pairing:
-  en: 98fe4971bb87b905
-  zh: 920a8c6b900c83eb
+  en:
+    - 2994a5d211c7568a
+    - fe28330ee44e582d
+  zh:
+    - 970b675415238422
+    - a96ada4d19410dd8

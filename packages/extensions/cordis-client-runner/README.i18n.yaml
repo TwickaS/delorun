@@ -1,79 +1,244 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/extensions/cordis-client-runner/README.md
 /:
-  en: 0d1382466301a0cb
-  zh: 64ee27ce126adad2
+  en:
+    - 0d1382466301a0cb
+  zh:
+    - 64ee27ce126adad2
 /deepseek-ai-dsh-cordis-client-runner:
-  en: ea84dfc91fbdbf90
-  zh: 3c70bc4bb1b1a7ab
+  en:
+    - 3727dd62912c67f3
+    - d87b5af617745274
+  zh:
+    - 3727dd62912c67f3
+    - 67a3f11a07eb58e0
 /deepseek-ai-dsh-cordis-client-runner/summary:
-  en: 639cd79ac2d186c1
-  zh: 07d7bf8655111e55
+  en:
+    - 30ac03ff33731529
+    - c803908bfd91dcb8
+  zh:
+    - 7622bf04460deac7
+    - a166cd4942b3a912
 /deepseek-ai-dsh-cordis-client-runner/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-cordis-client-runner/use-this-package:
-  en: 731e4c9c364beeb5
-  zh: 6aa113070967571f
+  en:
+    - b7deefbdd1addd3e
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 34b0743480f68870
 /deepseek-ai-dsh-cordis-client-runner/use-this-package/what-the-page-does:
-  en: b303762b91f6d830
-  zh: c6e60cf498da3c4e
+  en:
+    - 7bcb090a3e9f84e3
+    - cacd20be50febbde
+  zh:
+    - 003cbb71d6ac7acf
+    - 4d70d7afc4f9fb88
 /deepseek-ai-dsh-cordis-client-runner/use-this-package/what-the-run-surface-offers:
-  en: 155c8371306a5cda
-  zh: 8b4cd48a0fc3f545
+  en:
+    - 72d290804a8a6292
+    - 97af0aa88852b653
+  zh:
+    - 23f6b5c31e45bef6
+    - e16afe0a97868a22
 /deepseek-ai-dsh-cordis-client-runner/use-this-package/lifecycle-boundaries:
-  en: 8444eaa96ee05a5e
-  zh: 621bb78731bd0138
+  en:
+    - 090c697ec932f139
+    - 3a54f0a01fce69e3
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 46577c18e9d6484f
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - c6c248b25ae7ef2d
 /deepseek-ai-dsh-cordis-client-runner/understand-the-implementation:
-  en: 64f24636f966aa86
-  zh: a4d3bb2e541b222a
+  en:
+    - 0e27d62c5dc27fdb
+    - cbadaf7690a3d00c
+    - ee4615a04fa6503d
+  zh:
+    - 1e7614c1971a7881
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-cordis-client-runner/understand-the-implementation/design-philosophy:
-  en: df635b29eaef982c
-  zh: ddaa4bd98359bd30
+  en:
+    - 1853a9223792877f
+    - a1bad7d655a5f001
+  zh:
+    - 26360afde03f293b
+    - e31571db20cf0df1
 /deepseek-ai-dsh-cordis-client-runner/understand-the-implementation/source-map:
-  en: 897f65050ac6c4eb
-  zh: c856e88f15150b9c
+  en:
+    - 066722225ac3bce9
+    - 4e2b2f1d181c22e1
+    - 554ac78ddc816913
+    - 559adcad5cb4f657
+    - 5adf3203d180a961
+    - 76cb6c441b6a38ee
+    - 7f539fddc1e0ff96
+    - d4352c8daf405239
+    - db1deae18971e55c
+    - dcb231d2ea0c33ee
+  zh:
+    - 19576d960b11e4cb
+    - 286c7c065d72a094
+    - 2c78a4e4e9f1a26c
+    - 3da7b1a20c99292f
+    - 550de1bcbd4b2f3e
+    - 72f7d643d59492a9
+    - 79e12261dea806f2
+    - 9797db187cff6b68
+    - f7ead1cf8d1a0e68
+    - f9a762d9d3fa8193
 /deepseek-ai-dsh-cordis-client-runner/understand-the-implementation/inspecting-slot-inputs:
-  en: 33f14a7fff7835e6
-  zh: 53838ac8d4a79600
+  en:
+    - 3dc701e66939ae96
+    - 44ec5cb1162c5a82
+  zh:
+    - a1a3f548f86bf15d
+    - b1232cb688f63ae0
 /deepseek-ai-dsh-cordis-client-runner/understand-the-implementation/how-a-run-is-carried-out:
-  en: e64ffad27ecf4bbd
-  zh: 7949755b8a782b08
+  en:
+    - 0686951e77055a23
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - aea2f15cb6259119
+    - d0ff63b3280e2767
+  zh:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 93cbc38bb7a6ceda
+    - b66edcf991b2fe22
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-cordis-client-runner/further-exploration:
-  en: dcfcc126e7345db1
-  zh: 47b564ef00a83297
+  en:
+    - 070901d14d98df95
+    - 3571ffca4ade7299
+    - 52148d6ba261271b
+    - 5f1b4560e327d90d
+    - 73be087e93080f9e
+    - b74d9c186c9241f8
+    - c997264fa0426270
+    - caad1e08078de7cc
+    - e2575b85a52c6d57
+  zh:
+    - 070901d14d98df95
+    - 2c4bc6a9a9a5dc0c
+    - 3a8128a98d5d4cf9
+    - 73be087e93080f9e
+    - 8efe2f8faf5142c6
+    - ad39ba66edf0df8d
+    - d3486131dfc52401
+    - da39ec43adb9b4ae
+    - e9ec3b85f3286e20
 /deepseek-ai-dsh-cordis-client-runner/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-cordis-client-runner/model-experience/run-resolution-relayed-by-the-host:
-  en: 4573c6b269e4fecb
-  zh: 7f76baf2f74bf9cc
+  en:
+    - 4573c6b269e4fecb
+  zh:
+    - 7f76baf2f74bf9cc
 /deepseek-ai-dsh-cordis-client-runner/model-experience/run-resolution-relayed-by-the-host/what-the-model-sees:
-  en: 0f941f02680ba2ed
-  zh: d62dd787dea11f5f
+  en:
+    - 1312b98744781f91
+    - b56578ee9f5fc9ca
+  zh:
+    - 47769f6064c3bb89
+    - ddd1617f340fb279
 /deepseek-ai-dsh-cordis-client-runner/model-experience/run-resolution-relayed-by-the-host/token-effect:
-  en: 37462821d8e35933
-  zh: bb94b21eff2911e8
+  en:
+    - 4e71aa7b033b7e13
+    - 833cb0042e84dfb2
+  zh:
+    - b7554faa768651cb
+    - ca65fd6fe62eaee9
 /deepseek-ai-dsh-cordis-client-runner/model-experience/run-resolution-relayed-by-the-host/kv-cache-effect:
-  en: da210ff9eb982144
-  zh: 633a73ac9bc9e5e6
+  en:
+    - d3d420496198e5e6
+    - f9ed0349d96aa2cb
+  zh:
+    - 4c4f9b9338471834
+    - b8c4b16f696897a5
 /deepseek-ai-dsh-cordis-client-runner/model-experience/render-failure-after-the-run-settled:
-  en: 524d638584142d72
-  zh: 3ffc463419fba2e1
+  en:
+    - 524d638584142d72
+  zh:
+    - 3ffc463419fba2e1
 /deepseek-ai-dsh-cordis-client-runner/model-experience/render-failure-after-the-run-settled/what-the-model-sees:
-  en: f347bd0b5f9e297e
-  zh: 0b7bc88659e38306
+  en:
+    - 1312b98744781f91
+    - 7ac0d19ecb0a8ff6
+  zh:
+    - 0cf3078b660e15be
+    - ddd1617f340fb279
 /deepseek-ai-dsh-cordis-client-runner/model-experience/render-failure-after-the-run-settled/token-effect:
-  en: c8c1657fa4e37ca4
-  zh: d03af1593a9b4d3a
+  en:
+    - 4e71aa7b033b7e13
+    - d80584f993ecc001
+  zh:
+    - 14abb29a899e49f8
+    - b7554faa768651cb
 /deepseek-ai-dsh-cordis-client-runner/model-experience/render-failure-after-the-run-settled/kv-cache-effect:
-  en: d2d35b83beb936b2
-  zh: 604aa6929c7a9c76
+  en:
+    - 56dc0e0c9652e89d
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ee96c02f9fbf1984
 /deepseek-ai-dsh-cordis-client-runner/known-limitations-and-deferred-work:
-  en: a728aeb4aa18db7d
-  zh: b596309cd6707da7
+  en:
+    - 168199f6c71b3d99
+    - 255a42f7124eba76
+    - 3442852e12777d48
+    - 4d53e97d9f64c1b9
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - ecd2e28fccde7f99
+    - f8693a391aff8e56
+  zh:
+    - 02346fc93d2508de
+    - 0648ce26ac325cc0
+    - 367cbf8db0533d3a
+    - 6431a980930cd77b
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e5b45e5c1085bab0
+    - fd0e53242a3e7176
 /deepseek-ai-dsh-cordis-client-runner/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

@@ -1,40 +1,179 @@
 # Bilingual-pair consistency record for adding-a-session-format-version.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-session-format-version.md
 /cookbook-adding-a-session-log-format-version:
-  en: 71132d61e41cb40b
-  zh: 0b56ed8893bf8d0a
+  en:
+    - 7284507048bebc94
+    - c72c124551d5767c
+  zh:
+    - 4305f5fd82695ee1
+    - 80acf471f80c7f27
 /cookbook-adding-a-session-log-format-version/summary:
-  en: 3dc6121d1fcef4f8
-  zh: 178bcf02b63c4fbf
+  en:
+    - 01a11604d202d19f
+    - 30ac03ff33731529
+  zh:
+    - 862aca1a9f730e4f
+    - a166cd4942b3a912
 /cookbook-adding-a-session-log-format-version/table-of-contents:
-  en: 6977fff29f49e4a4
-  zh: 7ffb6f5490831dce
+  en:
+    - 01d3dfeb8c90bae4
+    - 25cb02248368a93c
+    - 4312c22128e954ae
+    - 4487b40964bbbd82
+    - 5ac4135fefb13d1d
+    - 63aa73712350f226
+    - 6e20d7c8e20ec8db
+    - 8f69bcfd17f83a13
+    - 9a8e30e00e3b3a73
+    - b8b2558a1c05d391
+  zh:
+    - 24bf929de16b8c62
+    - 3d83ae768a3a790f
+    - 4312c22128e954ae
+    - b24261cb31dc1425
+    - be57cde977c39a96
+    - c1b8166fbec0b89b
+    - d5e26fe358d1ebb0
+    - d6b546c1c7802bbc
+    - e7ed18deb4d03ba4
+    - f25b92a9ab99400e
 /cookbook-adding-a-session-log-format-version/1-choose-the-version-and-release-base:
-  en: 3e763cfbe8cd11d5
-  zh: 2d4998217cbe8030
+  en:
+    - 1fab0bf0ea8bbb28
+    - 2f05ef3ef54fa3b9
+    - 6a7faa280101b3bb
+    - 99edcbf1d46963e3
+    - b57a4ebe131c29f6
+    - ee672e52af0fd989
+    - f72eb92564d45097
+    - fe678b55d99ba0b6
+  zh:
+    - a0d50ffb51495f15
+    - a69ded8eeffb7b61
+    - aa28a8a6e720e6e9
+    - b499861eaaffe36f
+    - b57a4ebe131c29f6
+    - d82556f911616756
+    - dfe4fa6b10b69a84
+    - f52a992454a7a8d4
 /cookbook-adding-a-session-log-format-version/2-add-an-identity-edge:
-  en: 77c9c26d94fb33ca
-  zh: 313c54c45cfc7dbc
+  en:
+    - 373c841a8ff27e19
+    - 3814e7c0f5290e7e
+    - 8c8918381119737b
+    - 8efb965eb6d382d0
+    - 96ac5cddfedc2da8
+    - ab52af0e60299d47
+  zh:
+    - 373c841a8ff27e19
+    - 53e91bc957efa00e
+    - 7281c22534b2d489
+    - 8c7e3a4362365b57
+    - e0694665d94c3b59
+    - fa2bfc50f41c993c
 /cookbook-adding-a-session-log-format-version/3-implement-per-artifact-stages-and-validation:
-  en: c8d879d5c9fb14ed
-  zh: ea19e54c808fea0b
+  en:
+    - 013a100b19624c2c
+    - 30b953402a83485f
+    - 57f186c70d97bbc2
+    - 5c6c67d1716dc3c7
+    - 799557650dda5abc
+    - 81865ee3ae581e0f
+    - 85c9d292c778d6a9
+    - 9209859dc5dc0ae2
+    - c9fd308b5a191f5f
+    - d41957be10fde9c9
+    - d6f23225c8de6906
+    - de8791fc81b4a920
+  zh:
+    - 32790897608d2729
+    - 4ddef4e9400b1afc
+    - 56681b5d28a71437
+    - 64666e2fef296951
+    - 9209859dc5dc0ae2
+    - a06c7d40ca25a31c
+    - a299ea9bbd32d11c
+    - cfd288b3a6d762f1
+    - d07ea7252ab8d76f
+    - db1da1c9c3adaed3
+    - fa95446ad9d122b0
+    - ff2734b53b99ab52
 /cookbook-adding-a-session-log-format-version/4-update-current-version-consumers:
-  en: a285126945d02c12
-  zh: e039c77cf7866ad2
+  en:
+    - 2ed9285c5e427020
+    - 59aa9e82e5470dc8
+    - 6dc710ea3454e37a
+    - c977629aaa62171c
+    - f60b275a25048284
+  zh:
+    - 186337f01d332885
+    - 18a81c75d9568711
+    - 6dc710ea3454e37a
+    - c05cc21ff785a6ed
+    - df252a6dad423356
 /cookbook-adding-a-session-log-format-version/5-create-snapshot-successors:
-  en: 7f865673d550a949
-  zh: 8bde6a9ef29f382a
+  en:
+    - 133e0a50f778b15f
+    - 2ee2d1990d9c0b6e
+    - 61d140a342e879d3
+    - 9c62af46ae052842
+    - a1bc2306dec63ffd
+    - cbdeec6294bfebfd
+  zh:
+    - 2705d1e16526b333
+    - 5287c21930fd6e5c
+    - 5f2b55055534367f
+    - 61d140a342e879d3
+    - da8d1f07aa113268
+    - e2b496d36d26ec5f
 /cookbook-adding-a-session-log-format-version/6-validate-the-integrated-result:
-  en: fb1c6d23599659c5
-  zh: b51e4ee8c0d1daeb
+  en:
+    - 66a49fda0377664b
+    - a06abf386ab81d38
+    - c26eff0f458aae18
+    - d49b147f8a86c230
+    - da684af6858e7b41
+  zh:
+    - 246f11722a40bb89
+    - 3b270dc0d8978b74
+    - 3f4f51153b605d2c
+    - 66a49fda0377664b
+    - bd66d061fe1c6d02
 /cookbook-adding-a-session-log-format-version/6-validate-the-integrated-result/developer-v4-corpus-trial:
-  en: f22ab2d7b089a6d2
-  zh: 0a47f543899f0161
+  en:
+    - 0c6e471264734aec
+    - 345ad055257eb854
+    - 4fc1529fe5e73cbd
+    - 932326bbbbb1a5fe
+    - 9fca25e89b50c563
+    - c17c26f405f11486
+  zh:
+    - 0c6e471264734aec
+    - 1e9729b26519382f
+    - 73b62f6535355cf1
+    - 91d7e19c29b958a2
+    - 9e6f70ff8d6cbdb5
+    - e73d7f99381dcaca
 /cookbook-adding-a-session-log-format-version/6-validate-the-integrated-result/final-v3-event-vocabulary-before-v4-publication:
-  en: a6ed1788dc64efbe
-  zh: 9ca3382f92df986b
+  en:
+    - 3632594c6b0a44e6
+    - 45eb87ea428c1706
+    - 65426aa77f0eff7a
+    - 67ce200d49f5caaa
+    - c0c43a14754ab659
+  zh:
+    - 0489788e2523c15d
+    - 0d8b9988143c443d
+    - 1c31f2c9d74fa23c
+    - 663eac228d057c7e
+    - 67ce200d49f5caaa
 /cookbook-adding-a-session-log-format-version/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

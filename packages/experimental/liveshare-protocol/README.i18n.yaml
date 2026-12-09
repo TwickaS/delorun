@@ -1,37 +1,142 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/liveshare-protocol/README.md
 /:
-  en: efeee80d1665d7fc
-  zh: 18c481ee3920a247
+  en:
+    - efeee80d1665d7fc
+  zh:
+    - 18c481ee3920a247
 /deepseek-ai-dsh-experimental-liveshare-protocol:
-  en: 023b0ec3130c921a
-  zh: 83a7492f544eed39
+  en:
+    - 17dbb0cc8a177dab
+    - 8e64913572ec0d8a
+  zh:
+    - 17dbb0cc8a177dab
+    - 905f37a3b599ef1f
 /deepseek-ai-dsh-experimental-liveshare-protocol/summary:
-  en: cf4bc338899afa65
-  zh: e8376bead1d99529
+  en:
+    - 30ac03ff33731529
+    - 4d14e154b8cdf232
+  zh:
+    - 9efb8f8201a5100a
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-liveshare-protocol/table-of-contents:
-  en: 80b31a934611cb4a
-  zh: 05f3f7f9cb2fd881
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-liveshare-protocol/use-this-package:
-  en: bbff250eba0f1b89
-  zh: 0a618f05cc88ee2b
+  en:
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
 /deepseek-ai-dsh-experimental-liveshare-protocol/use-this-package/when-to-use-it:
-  en: d3f965cdd4635ef2
-  zh: cca0198bc469ba1d
+  en:
+    - 1c6817d03715c828
+    - ee0b7392688d89be
+  zh:
+    - 655dfe2831f84600
+    - 8e4f8d0bd8900399
 /deepseek-ai-dsh-experimental-liveshare-protocol/use-this-package/entry-point:
-  en: 452b98f914e90804
-  zh: 20c344a12a23f9c1
+  en:
+    - 00b145b3488fee29
+    - 2b683c12d836590a
+    - 73be087e93080f9e
+    - 8256337ca2cd50df
+    - 8ba7cbaed052d636
+    - 8d7fac984c5d8c8e
+  zh:
+    - 3b9b2522f99376be
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9ad689b6f9d34873
+    - b77b95c404862313
+    - df1867466af763c7
 /deepseek-ai-dsh-experimental-liveshare-protocol/understand-the-implementation:
-  en: 2b683ba1b31c8ce5
-  zh: 94ad38d16e83f823
+  en:
+    - 01a64309b73b905a
+    - 050601648debfd96
+    - 0e27d62c5dc27fdb
+    - 44c423fd4d80f5e1
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8a8b080491c73eee
+    - 8db471c80550f5d9
+    - 9f3dcb629b7fb61f
+    - b8eaa71c0507b7ad
+    - ce3732f0d6e318c7
+    - d0ff63b3280e2767
+    - de4720bc964c5f54
+    - ee4615a04fa6503d
+  zh:
+    - 2c78a4e4e9f1a26c
+    - 51baa41b43f569a2
+    - 5cb1521a1f34f865
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 80242ec2dec27f74
+    - 88ac44c1aa8fc3c2
+    - 98f659f5279f00ce
+    - abcc0f4e678be90f
+    - c4763479a519c023
+    - d0ff63b3280e2767
+    - d6b3476b39fc36f9
+    - e674c2d51ba1f38f
+    - e862fb49914c8d05
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-liveshare-protocol/further-exploration:
-  en: e773c21200a61a9d
-  zh: 57108786433cf892
+  en:
+    - 3dd7178531f18eef
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - e2dc06f13965cebb
+  zh:
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - bc8e606e138863bc
+    - d3486131dfc52401
+    - ea469db5357b45fc
 /deepseek-ai-dsh-experimental-liveshare-protocol/known-limitations-and-deferred-work:
-  en: 130c67d0129445b7
-  zh: 21009a95b7f7d917
+  en:
+    - 1552ed3e1308cd33
+    - 255a42f7124eba76
+    - 46a8ef8a358d8e77
+    - 5a6c326a986cb9f5
+    - 67ce200d49f5caaa
+    - b51b7defffd713f6
+  zh:
+    - 0648ce26ac325cc0
+    - 42add1ec56ec8ff0
+    - 67ce200d49f5caaa
+    - 826b6ba7d5654ee2
+    - c93aade6e8645e7c
+    - ce95bdcd84380cac
 /deepseek-ai-dsh-experimental-liveshare-protocol/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

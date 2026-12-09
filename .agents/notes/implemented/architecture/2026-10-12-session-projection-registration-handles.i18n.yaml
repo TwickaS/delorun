@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-10-12-session-projection-registration-handles.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-12-session-projection-registration-handles.md
 /agent-note-asynchronous-projection-registration-and-retained-readers:
-  en: 693349255afbaec8
-  zh: 13bcbf3f40b93b2b
+  en:
+    - 0812e7cdce6a1202
+    - c5e98e3240f16d7c
+    - fc8a148d9f544bf9
+  zh:
+    - 4a7387976714f780
+    - c5e98e3240f16d7c
+    - f35777e346c3cef8
 /agent-note-asynchronous-projection-registration-and-retained-readers/problem:
-  en: 47ba548b869be190
-  zh: c2e5038a56fe741c
+  en:
+    - 70a969dce3283824
+    - c2db29d51a039299
+  zh:
+    - 70a969dce3283824
+    - eacce19a3dfc7eb7
 /agent-note-asynchronous-projection-registration-and-retained-readers/decision:
-  en: a6f9ae8a53af5e4b
-  zh: 0aece791574ef060
+  en:
+    - 5de834208621f316
+    - 71d453cf372f2d8f
+    - 72b6898b87fc0c85
+    - 9d9d10e532e29818
+    - a15c7c13f167e5ac
+  zh:
+    - 63af2d9a2e7900e1
+    - 723eb4fc08b554f3
+    - 728256d18883c7db
+    - 82aed36b83e0241b
+    - a15c7c13f167e5ac
 /agent-note-asynchronous-projection-registration-and-retained-readers/alternatives-considered:
-  en: 12e0f5fc9638acc6
-  zh: 24213550da27b70b
+  en:
+    - 4c71d20417d971c5
+    - 6119e2aff3b6be5a
+    - 7c15ddd26445e7b3
+    - 9054971b98ba58cc
+    - a410be93a5a31a0e
+    - a7eedfbfdb81803b
+    - d11f2feb0c80a8ec
+    - e3146f8ffb0cee22
+    - ec045815853d4824
+    - f510c15c391617e3
+  zh:
+    - 2940d56a7f207c33
+    - 385dd4b77f72e77a
+    - 3eef1d37b1c441f8
+    - 455b3f16f44a590e
+    - 6119e2aff3b6be5a
+    - 650559e649f433e9
+    - 7537b1345cc99b82
+    - 7bead17a182df534
+    - 8683e0c39d594727
+    - f7154fb822ef6660
 /agent-note-asynchronous-projection-registration-and-retained-readers/consequences:
-  en: f5c294608d87844f
-  zh: 24488e439a04d81a
+  en:
+    - 89452c3c3f042e75
+    - f72992d156f1d103
+  zh:
+    - 08f0036ba881f84d
+    - 89452c3c3f042e75

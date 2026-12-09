@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/python-ptc-sandbox/guide.md
 /:
-  en: 37441fc2c29e3ee9
-  zh: de434de0f9da7d40
+  en:
+    - 37441fc2c29e3ee9
+  zh:
+    - de434de0f9da7d40
 /python-ptc-applies-the-shared-file-sandbox:
-  en: 655754b417fa8699
-  zh: 5571cb25b6621c07
+  en:
+    - 02f273335e2d9bb6
+    - bce36f3a319f2386
+  zh:
+    - 93a8839a85d54e33
+    - 998d4cec17d21c84
 /python-ptc-applies-the-shared-file-sandbox/change:
-  en: a4575a117b53ce7c
-  zh: 2ea9f832b2179537
+  en:
+    - 2da283da8bfd9eaf
+    - 469198c6f1f5cfb9
+    - 82105e0419bbd818
+  zh:
+    - 4468ce59b58ab46c
+    - 4619a2ead32be0be
+    - bab5337b1bf5c2d5
 /python-ptc-applies-the-shared-file-sandbox/migration:
-  en: faaefac69870d31f
-  zh: 08398580b7e3ac62
+  en:
+    - 43c29cf5639e315b
+    - 66f57e3c9eb86266
+    - 8e51298bb3c64fed
+    - a526f4f338ea47d7
+    - a7b3aa35ccacc6d9
+  zh:
+    - 360bcc099bd1daa3
+    - 6c046f067467e781
+    - 745311a6c8fa0a5b
+    - 7ef4be9b646861f1
+    - b5a7fd7ce170348e

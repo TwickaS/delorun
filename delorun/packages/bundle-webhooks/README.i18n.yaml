@@ -1,16 +1,36 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/bundle-webhooks/README.md
 /:
-  en: 898309e41f60670d
-  zh: 0eb95c6695dbade5
+  en:
+    - 898309e41f60670d
+  zh:
+    - 0eb95c6695dbade5
 /delorun-bundle-webhooks:
-  en: 7eadcc9d3ab1269a
-  zh: d4a5a2c31ae5411a
+  en:
+    - 4b500b2dd1fd94a8
+    - ffca083c556a44c6
+  zh:
+    - 00d99d7eb1659e1a
+    - 4b500b2dd1fd94a8
+    - 8e7f7bca509871fa
 /delorun-bundle-webhooks/summary:
-  en: 2611f6f64a9ff4c9
-  zh: 34e1562f091c9e1f
+  en:
+    - 30ac03ff33731529
+    - 8a184d78b4467032
+    - e76b4fde219cb605
+  zh:
+    - 7ff9adec2bbdf0f9
+    - bbe9571d243c3ab1
+    - f240e14408fd11cc
 /delorun-bundle-webhooks/needs-setup:
-  en: e13e47856cfd4a63
-  zh: 50a75ae3b0c54f44
+  en:
+    - 7b270b24fbd62682
+    - 9c3cee778ce4a7f0
+    - c41c085c2a55d7c3
+  zh:
+    - 1d9e7b765785a528
+    - 3905bea8e2a9b4ed
+    - de0cdf9ab8c5dae1

@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/child-environment-url-userinfo/guide.md
 /:
-  en: fb611f338f9749c0
-  zh: 5cebe4ffdc44d9db
+  en:
+    - fb611f338f9749c0
+  zh:
+    - 5cebe4ffdc44d9db
 /children-no-longer-inherit-urls-with-user-information:
-  en: 0a1a25d8053e8866
-  zh: 5a8e1eb5889f6233
+  en:
+    - a23c72fe1ebe1c05
+    - f9897cf3c058206f
+  zh:
+    - 0a6d7349e3fb0e5c
+    - bbffd75012d56f1c
 /children-no-longer-inherit-urls-with-user-information/change:
-  en: 3849a67aabe3b1e9
-  zh: 27f08df3ce9cba95
+  en:
+    - 04f0faa5416ae5f4
+    - 2da283da8bfd9eaf
+    - 4dfa1254ade4efb0
+    - a0d4174ea3d27feb
+  zh:
+    - 37485d5cce59501e
+    - 4468ce59b58ab46c
+    - 45d5701859dc7d6d
+    - afa32d535787c472
 /children-no-longer-inherit-urls-with-user-information/migration:
-  en: 779c0c0f6e7dbb70
-  zh: f54de4817629c723
+  en:
+    - 003e49251656b9c3
+    - 81e84710d70f9dc2
+    - a7b3aa35ccacc6d9
+    - ce8d9f7642be005a
+  zh:
+    - 08132a47592ec7db
+    - 6c046f067467e781
+    - 846ef0cb0051969e
+    - b91279e6b4606d55

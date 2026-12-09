@@ -1,25 +1,102 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/README.md
 /deepseek-ai-dsh:
-  en: ebdc75fa0da18801
-  zh: 5c6cd2554b8f8a98
+  en:
+    - 1d9d7312e6bd7486
+    - 8e972061889fecdb
+    - d4bbc638337ab9b7
+  zh:
+    - 3bfafe1ca3f6a497
+    - 8e972061889fecdb
+    - cbc14f5cc45bb3a1
 /deepseek-ai-dsh/entry-modes:
-  en: 931500ea541c831d
-  zh: bb2eb4b2b2cb0c06
+  en:
+    - 28d50245ad305045
+    - 385e99225fdd22de
+    - 416fcd1712558fce
+    - 61b7cd8cbb946a65
+    - 7e57b57dd4b19732
+    - 9869e61248a94087
+    - 98a95db654b84ac1
+    - 9a3bc1216122487e
+    - a6d14df524bde29c
+    - c79831dca462c579
+    - d565276d7f33223f
+    - e6eaf73499929d04
+  zh:
+    - 4864cabb823e42d8
+    - 491fad6e26ed7538
+    - 536c2b0ebc65c272
+    - 5cdd9e72b6d882c5
+    - 6bbb196975880c4c
+    - 7433d6bb909c3a2e
+    - aeef72efdda5bf02
+    - b78a167d199478ef
+    - cd190d63b79e5f31
+    - d2ed3fc216308b5d
+    - e3f0f8acbe7a9214
+    - ff1e13f47dc18067
 /deepseek-ai-dsh/app-arguments:
-  en: cc03e6b75206661b
-  zh: 99e41f4143198352
+  en:
+    - 18b4d40a4519817d
+    - 26230b09a93475b8
+    - 39d9ac62c861c8d3
+  zh:
+    - 26230b09a93475b8
+    - 372a49a84a2fc196
+    - f9b61e11cf5261fd
 /deepseek-ai-dsh/profiles:
-  en: 523477a093beb0c2
-  zh: f88ea21e5fbea969
+  en:
+    - 0aa72da4b381929c
+    - 202c9895da7ebac2
+    - 4fc2f06fabddd1be
+    - 79da8994189152fc
+    - a1e278deb7dd4775
+    - af0da20f2fbf4903
+    - c07bd6b4efe43867
+    - db5280cc90932671
+    - f465cd807415000d
+    - fca3047e960ff2ce
+  zh:
+    - 19838ed3d70fe8c0
+    - 31992be300a2f447
+    - 4299f0929b806d0e
+    - 4a0c45804559ff26
+    - 86595efc5b5db068
+    - a8b95f9032be7a7c
+    - aa3bf9b5b093810b
+    - c97590291d2d51fe
+    - d497632af7c2c78b
+    - ea6720e5b79e59b7
 /deepseek-ai-dsh/optional-overlays:
-  en: 3a40ddc44e55f79c
-  zh: 8d3949132e1ef93c
+  en:
+    - 43fe0e12d9f5321e
+    - b3fffded302d9cfe
+  zh:
+    - 761519581719ffce
+    - fe377a83ef0295cf
 /deepseek-ai-dsh/installed-payload:
-  en: c19f3d56f611f173
-  zh: 5002a7a318414960
+  en:
+    - 19d2549703839b05
+    - 31cf28d0c7e109e4
+    - c858fd42c7705dab
+  zh:
+    - 16136bd96b7064e8
+    - 4caca348ce38290e
+    - d4fc69f103be3784
 /deepseek-ai-dsh/development:
-  en: 0a289c1235869927
-  zh: a1f473f70036ad37
+  en:
+    - 08b48c3d0b1898f2
+    - 1c3c14cd93ba4bf9
+    - 4f03cd1cd71e0c83
+    - 81fc89ae463f2758
+    - d345e292763c044c
+  zh:
+    - 45196feb012e888b
+    - 6aa206f09591de9b
+    - 6c82dd16049e9063
+    - 865c1391e632b5dd
+    - a53860d09b1f052b

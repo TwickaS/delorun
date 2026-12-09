@@ -1,31 +1,96 @@
 # Bilingual-pair consistency record for 2026-06-30-pre-tool-input-rewrite.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.md
 /agent-note-pre-tool-input-rewrite-a-consistent-design:
-  en: 28be5a60d0f8f70d
-  zh: 2ade899f45347755
+  en:
+    - 158d2e1ae2b9460d
+    - b97028a2389d6f09
+    - f3fc11d72f858476
+  zh:
+    - 9fb90de75b1c7690
+    - a36cac9392424d9e
+    - f3fc11d72f858476
 /agent-note-pre-tool-input-rewrite-a-consistent-design/problem:
-  en: edd34e93748ea618
-  zh: 182f02dffa0d654f
+  en:
+    - 70a969dce3283824
+    - ce44e72690eb9342
+  zh:
+    - 18c61bf840a6518a
+    - 5b890ac594100641
 /agent-note-pre-tool-input-rewrite-a-consistent-design/the-problem-three-readers-of-pre-execution-arguments:
-  en: bdc0958b87dbd888
-  zh: 0364cad8a5727306
+  en:
+    - 1752d54a9fa7c359
+    - 3402a652fbd4a31c
+    - 3554ce1deac94b7b
+    - 7c77081cc3a8d9ca
+    - 9adef525e0f481dd
+    - ac5b250174da75a1
+  zh:
+    - 17ea648461e0bd53
+    - 2a52c2a2d035b6be
+    - 2ffd54cd6073bbeb
+    - bed0142cb2e0ba8d
+    - d44af05113f443f1
+    - fd639276978f431b
 /agent-note-pre-tool-input-rewrite-a-consistent-design/proposal:
-  en: b08ad378beb60572
-  zh: cb6797c7a0021e9d
+  en:
+    - 2017ace55d2a65d2
+    - 50c172757b35d8e8
+    - 5de155df2f69c019
+    - 986dd8097aac4d3d
+    - ccd8ace301a6cb0e
+    - e700b48f55115984
+  zh:
+    - 0224046d714ece76
+    - 2c89af85628555c5
+    - 440b9563f6f86204
+    - 5ad7b157ba4a5aff
+    - 939ba9a19de96b9c
+    - ac6fc420e6a22e37
 /agent-note-pre-tool-input-rewrite-a-consistent-design/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 76136ef5249c23eb
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 76136ef5249c23eb
 /agent-note-pre-tool-input-rewrite-a-consistent-design/alternatives-considered/why-not-mutate-the-execution-object:
-  en: 4ef997690f716c9a
-  zh: f73cdc2154aa5596
+  en:
+    - 1a5d3a450aadbe7f
+    - 9af1f4feb1f189a7
+  zh:
+    - 36af243394f49fdd
+    - f94824a12a922ffa
 /agent-note-pre-tool-input-rewrite-a-consistent-design/acceptance-criteria:
-  en: 4e2d12fbc5ad21b3
-  zh: fe3a0dace0073283
+  en:
+    - 26911898ffeba8be
+    - 31c845cb908dcfd6
+    - 36c3996a725d02f1
+    - b8bd3388f26ebeee
+  zh:
+    - 117b2d58ccd97dfd
+    - 452551196df2922b
+    - 7b004ecfc5a8de90
+    - f8c63d590f5fb286
 /agent-note-pre-tool-input-rewrite-a-consistent-design/risks:
-  en: ed597673c0102d5c
-  zh: 2c0fafaa9a093fd0
+  en:
+    - 1fae90643e8d2fe5
+    - a313aa59b656e4d8
+    - e50328f89686ea06
+  zh:
+    - 074291de3bb64c2d
+    - 3f6b51546de1eeb7
+    - e7a8050dfcc90fba
 /agent-note-pre-tool-input-rewrite-a-consistent-design/open-questions:
-  en: abf5adcd6d2effbd
-  zh: 5fdb48fefd55e2c0
+  en:
+    - 14a626128ed66677
+    - 6dc5aa6f43b0f088
+    - 7d15237b384da28a
+    - 8beb212913ebefc7
+    - a59a53ca7a8fa081
+  zh:
+    - 1af3df06775cf31f
+    - 29e35dd3934db752
+    - 77f9a3223b1dcab7
+    - 80c042cd68b47dfd
+    - a34e1b2e4ab8b984

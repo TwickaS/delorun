@@ -1,31 +1,147 @@
 # Bilingual-pair consistency record for publish.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/publish.md
 /package-and-install-a-plugin:
-  en: 0958da34d1ea9b49
-  zh: 66a024ba2f2faba2
+  en:
+    - 1dbe3811a01563d7
+    - 2be2dba370a60fc0
+    - 40a2ed2d05634e10
+    - a1c118a27bfde86b
+  zh:
+    - 3a3121fba2182f5d
+    - 5060eafdebc8a6eb
+    - ad7f26fcba473001
+    - c78f2375852ea261
 /package-and-install-a-plugin/two-concepts-two-manifests:
-  en: 341c334cee646f58
-  zh: 1ac8f40609a71123
+  en:
+    - 2a37dc26f1a8e671
+    - 36fea655e236b585
+    - 53b76ba4b8998177
+    - 71e675f4dfc4c019
+    - a2e064a70ef89a62
+  zh:
+    - 587612713f4986bb
+    - 60693e58071faa35
+    - ade385823355dc88
+    - b3634b8243fccd10
+    - b3f8f271a60952bd
 /package-and-install-a-plugin/two-concepts-two-manifests/the-bundle-manifest:
-  en: 3013d78e5b04e2d9
-  zh: e6f02c61cf681829
+  en:
+    - 334021ccaf43cc7f
+    - 632262b233e348ca
+    - a4ebe8a289f8a9fc
+    - b4383d302625e6f0
+    - bab65ed61aefed03
+    - fab93c0c36e41464
+    - fc3721c58e8ac41f
+  zh:
+    - 37d411f986a016ae
+    - 4f251fbdf1f0b478
+    - 7d663209fef962ab
+    - 988bb6d4b7d41fce
+    - a3dea1d326a0a1aa
+    - cdbfa05fb8075956
+    - ceddb72fe7a3cd32
 /package-and-install-a-plugin/two-concepts-two-manifests/the-profile-manifest:
-  en: 00c4218e1af87e9d
-  zh: bd49e41ae376606c
+  en:
+    - 10baf697d529fe59
+    - 12d36b8f1e712fc2
+    - 540f8125e59e34e2
+    - 5e8f6a299acb8d23
+    - 9fcc050963489b3c
+  zh:
+    - 1e8689cf5312e6fe
+    - 55e776c8dab0b05c
+    - a666e3abe22651fb
+    - cc153b7fcfd28d27
+    - ea24b7fb44d59331
 /package-and-install-a-plugin/install-into-a-profile:
-  en: 78baf6471bd6e82b
-  zh: daa52cad67d80234
+  en:
+    - 231398e09846187c
+    - 3f3ba2ef75ee5ddb
+    - 6f286475c0f962a3
+    - 8175b05dd7c0f120
+    - 90d3b59796b254fe
+    - 91bd3f2622cc05e5
+    - a09fc08d9c5d93b5
+    - b54d9450aeab0db5
+  zh:
+    - 182f3fc22816fe71
+    - 223665ceb245f58f
+    - 2ebe814767b8b7b0
+    - 3a50faafe3246f86
+    - 403c281d05899c3a
+    - 81811533ad247988
+    - 82c287fcf17c0124
+    - d89aa31a178530fa
+    - eabb8e7e36b5a90e
 /package-and-install-a-plugin/the-loading-order:
-  en: 41ea3455ac8c7635
-  zh: 7fabf467485898a5
+  en:
+    - 5583a935e63352ca
+    - 61d59aea1ab83787
+    - 7ddd604ed8d35258
+    - 8e09ff242a335d0f
+    - 913468b929aadb47
+    - a3487aa911f1ca90
+    - b7af79c9500d13fc
+    - bc499f993b7aaec5
+    - c270145ad2b6d30b
+    - d12e28f0a258009f
+    - f5ae0f13fc02a0d3
+  zh:
+    - 1bc6f036f8c59fb2
+    - 2e81f5f57b8b1f5a
+    - 499d8e8be66c2b32
+    - 5263e9777c7ebf61
+    - 6279b480d88c091a
+    - 64e1e8b657400f58
+    - 8ad1264c327dad2f
+    - db12639f8834fb1d
+    - e087f54ef0fd276b
+    - ee6091350df713a2
+    - f5297b50cca251bf
 /package-and-install-a-plugin/give-a-surface-bundle-its-own-command-line:
-  en: cda660c66cef28a6
-  zh: 0dcad683c4521f50
+  en:
+    - 12b4e0cf9a1e9544
+    - 4e3bf10a56edb0ce
+    - 51ad554ca183d22f
+    - f2b09cd2a51fee9b
+    - f9cd5c648a784245
+  zh:
+    - 02c13da44ea32427
+    - 3147237550d18669
+    - 385f0a0d8b937f27
+    - a1220bd309ee2b7d
+    - c878db42026e3218
 /package-and-install-a-plugin/installing-from-github-the-build-script-catch:
-  en: 974a37cd652bdfc0
-  zh: db9dd766c8ad7182
+  en:
+    - 088b3bb8ca251bfe
+    - 09e0a6ef50e24f6c
+    - 1c030eef9779ec61
+    - 1fdc6fae2dab786b
+    - 3550df512ca6ed71
+    - 4a14fe01937a3154
+    - b98138b6c6925eef
+    - cbe46d3b88588ab6
+    - eca9026d919a9748
+  zh:
+    - 018c7d83f06cc531
+    - 223c83450209857b
+    - 24d7dbe08451283a
+    - 265caa5b0b58b02f
+    - 36d2fe77fb1a33ce
+    - 50e5e6d419757d84
+    - 6e1996e63034dc44
+    - a30d06004455292a
+    - a9de97db37c7a6ab
 /package-and-install-a-plugin/next-steps:
-  en: 1914c4c5eeb1d913
-  zh: 6f20168ebc196239
+  en:
+    - 3a5d9cbc49e6e5f0
+    - 4935b5b2dfd94ea3
+    - a5578eee8cb4e4d4
+  zh:
+    - 6e0d0711829b3993
+    - 87f05435d69c0368
+    - b730d7569290cccd

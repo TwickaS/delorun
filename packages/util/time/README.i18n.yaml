@@ -1,43 +1,176 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/time/README.md
 /:
-  en: e9fc634b58a500a1
-  zh: a0b98be02976e0cb
+  en:
+    - e9fc634b58a500a1
+  zh:
+    - a0b98be02976e0cb
 /dsh-util-time:
-  en: bc299a9b8fe7717f
-  zh: 896661ee0c4edf25
+  en:
+    - 534dec5ae19ac64b
+    - 79ad491673e541a6
+  zh:
+    - 79ad491673e541a6
+    - 84aff17d88aed368
 /dsh-util-time/summary:
-  en: ba3133430a3f11b7
-  zh: 8e3c6c74d1a9b064
+  en:
+    - 30ac03ff33731529
+    - dc0d66164f0877de
+  zh:
+    - 7e7cca7f24e290c6
+    - a166cd4942b3a912
 /dsh-util-time/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: f14f34fce35a8d90
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /dsh-util-time/use-this-package:
-  en: bbff250eba0f1b89
-  zh: 0a618f05cc88ee2b
+  en:
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
 /dsh-util-time/use-this-package/when-to-use-it:
-  en: 094e97351a65e8ea
-  zh: 519ff7be1121d9f4
+  en:
+    - 259fc9799783c29e
+    - 5ff4f3b284d217fa
+    - ee0b7392688d89be
+  zh:
+    - 463c7b93263e91f3
+    - 80bc18492b86957c
+    - 8e4f8d0bd8900399
 /dsh-util-time/use-this-package/entry-point:
-  en: 7ca7ddebcb6af6be
-  zh: 4702a29079d6b8a7
+  en:
+    - 3489d31aec5fa139
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8d7fac984c5d8c8e
+  zh:
+    - 3e8e1956b854074b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - df1867466af763c7
 /dsh-util-time/understand-the-implementation:
-  en: 402cdc78fc0f0dda
-  zh: 3ddbee420e1a70a6
+  en:
+    - 0e27d62c5dc27fdb
+    - 14f821378c1c94fb
+    - 20d6787dfbf4b6dc
+    - 2f2cdd61b74d90ef
+    - 609a93b830ae591d
+    - 73be087e93080f9e
+    - 83815e41d0e4035e
+    - 862c110722c9e3bb
+    - 880e693473ff1cb6
+    - 88ac44c1aa8fc3c2
+    - 8f262fb29961e8f7
+    - 990b67438bccaa4d
+    - 9a0f4247f6f16652
+    - 9d87a0d491af2b73
+    - d0ff63b3280e2767
+    - d82e2cd80d73224a
+    - debe1e11bb35d515
+    - ee4615a04fa6503d
+    - f336ca92a4bf2018
+    - f60c5e15dda904f8
+  zh:
+    - 06f7b12f3b08e372
+    - 0abe7eadad7d9661
+    - 0bb4e50b27dddd70
+    - 23270833e5f35beb
+    - 47273679f220c2c9
+    - 604ca5e172796b6f
+    - 60b1f3c367fe90a0
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 946e12d2fc8aa4ec
+    - c41cbc7490264270
+    - c9cd8e2effefbdcd
+    - cc6e8255c8c44c8e
+    - d038824a07faade6
+    - d079f0d52ac18215
+    - d0ff63b3280e2767
+    - e6a27db693aa3b6b
+    - e6d1ba5f3c6bd673
+    - ee2c5fb2204a43cf
+    - fd08519a0b9f40b7
 /dsh-util-time/further-exploration:
-  en: 8aa95ebdfd1f323e
-  zh: c6879eac9fa6e087
+  en:
+    - 070901d14d98df95
+    - 0eb288a6f01bf000
+    - 16bd2fc43e95443b
+    - 236bbf6fb607a40b
+    - 424b3c3f5a2f74b5
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 0932705cc280ba1b
+    - 69ffa41b103f3dd5
+    - 73be087e93080f9e
+    - 92356bbf7ffa75f4
+    - b3939c77dadeb01d
+    - f7c493f392181bde
 /dsh-util-time/model-experience:
-  en: 3ea15a23d9901c72
-  zh: c39eb7d446dd13af
+  en:
+    - 215e7ba838619b7b
+    - 57fdc0ad329d3f2e
+  zh:
+    - a311da3843709f90
+    - eec2fadd22eb447b
 /dsh-util-time/model-experience/kv-cache-effect:
-  en: daf6e45a18c087b0
-  zh: e6714f1e65ed55ce
+  en:
+    - 793665b71531ae68
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 76f7b8e9cf0905c0
 /dsh-util-time/known-limitations-and-deferred-work:
-  en: 42d708c4ec711514
-  zh: cfa6ecca096baf82
+  en:
+    - 14f562b1e73b3bc2
+    - 255a42f7124eba76
+    - 64e82cb4379a5ecd
+    - 67ce200d49f5caaa
+    - 6abb38f516e25ad7
+    - 8364a1003b7a0510
+    - 8bbd0d8bb22b1e02
+    - b225e2c650af14cf
+    - f11cfa30c49e1573
+  zh:
+    - 0648ce26ac325cc0
+    - 141bf9ba1d96796e
+    - 56821db63d12e88b
+    - 67ce200d49f5caaa
+    - 7b79dfb9037b3642
+    - 8364a1003b7a0510
+    - aed3dfac7151ef04
+    - cce584946283fcb3
+    - d21c9af78ea5d1fb
 /dsh-util-time/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

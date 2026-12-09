@@ -1,22 +1,57 @@
 # Bilingual-pair consistency record for 2026-10-26-manual-generation-continuation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-26-manual-generation-continuation.md
 /agent-note-manual-generation-continuation:
-  en: 327aaa1cdc63b1f5
-  zh: 1147b4a23e51772c
+  en:
+    - bf627221c386f38b
+    - c5e98e3240f16d7c
+    - d9627edd4523364d
+  zh:
+    - 67b304f35d16ca49
+    - 966092340b504630
+    - c5e98e3240f16d7c
 /agent-note-manual-generation-continuation/problem:
-  en: f118844946afdbdc
-  zh: f1fe37d042f88b24
+  en:
+    - 70a969dce3283824
+    - e93ecb4cf88cdc8f
+  zh:
+    - 18c61bf840a6518a
+    - 5507e2e45d132962
 /agent-note-manual-generation-continuation/decision:
-  en: 463db7deb7710e07
-  zh: cfacb69cb58349a9
+  en:
+    - 2ef4000a9b660e95
+    - 6444b2acf58fddf5
+    - 9b446d25d775989e
+    - a15c7c13f167e5ac
+  zh:
+    - 23f5e4ca381d07bb
+    - 5d19b75f40c4c515
+    - 63bcc2ef60c2f344
+    - c15cae895c6b8db6
 /agent-note-manual-generation-continuation/alternatives-considered:
-  en: 58bb948d210d42ea
-  zh: 5dc920d222d71218
+  en:
+    - 6119e2aff3b6be5a
+    - 6a9319fd6590b057
+    - a6d766f696650500
+    - afc2467f1287475b
+  zh:
+    - 2f9acf3f9c5e40c1
+    - 4237c596c10e1ee9
+    - df629bc4990f2798
+    - e99c3ab5978057f8
 /agent-note-manual-generation-continuation/consequences:
-  en: e86aee3a7da7649f
-  zh: d58e8cc94e5008bf
+  en:
+    - 213809a694c47961
+    - 89452c3c3f042e75
+  zh:
+    - 50e0074ee1090ce8
+    - 9bcad00a60c65303
 /agent-note-manual-generation-continuation/verification:
-  en: e31a5bd5826c689f
-  zh: 02ac700146246664
+  en:
+    - 2df34a63caf15dc9
+    - 80937328f4f7b240
+  zh:
+    - 8716d1129537f9fa
+    - f88454c968d631e0

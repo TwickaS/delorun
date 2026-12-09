@@ -1,55 +1,180 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/skill-badge/README.md
 /:
-  en: c32f79a869ebd48a
-  zh: 44e64fb59fa75e57
+  en:
+    - c32f79a869ebd48a
+  zh:
+    - 44e64fb59fa75e57
 /deepseek-ai-dsh-skill-badge:
-  en: 2e49dd1b621b834d
-  zh: 1eb37e3b23098c77
+  en:
+    - db7bb293cece4098
+    - e6ea91625870f05a
+  zh:
+    - 288006428862120f
+    - db7bb293cece4098
 /deepseek-ai-dsh-skill-badge/summary:
-  en: 49bdd760ee9e4370
-  zh: 2a4e68a7ef28d3e6
+  en:
+    - 30ac03ff33731529
+    - f339c4bd113cdf8a
+  zh:
+    - 9599953ac99905f5
+    - a166cd4942b3a912
 /deepseek-ai-dsh-skill-badge/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-skill-badge/use-this-package:
-  en: 0da087eb29c565b0
-  zh: ec86044ef1255440
+  en:
+    - 2c12ecd80632f35e
+    - 987481e9308e82a9
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 0eb95859e58f4f59
+    - 3659f18582f96049
 /deepseek-ai-dsh-skill-badge/use-this-package/when-to-choose-it:
-  en: 4e424f3ab2a8b5b1
-  zh: e38162f15f0a8354
+  en:
+    - 8b3c648957dc0c34
+    - c04e1301566836d7
+  zh:
+    - 4a5b1d8ef14d8041
+    - 79d42702ac6339f3
 /deepseek-ai-dsh-skill-badge/use-this-package/enable-the-plugin:
-  en: a52d308db24e47bc
-  zh: 4e79dae8fa75e484
+  en:
+    - 2455db194568c7ea
+    - 7b728e3f1ad2810d
+    - de7b54117a2aa996
+  zh:
+    - 6682addbd46b5082
+    - 7aca2872aae5748a
+    - 9ee45e3067a3e2f7
 /deepseek-ai-dsh-skill-badge/use-this-package/what-the-badge-skill-provides:
-  en: 7144db5613266a9b
-  zh: d1b7edf6c1253e9a
+  en:
+    - 0c01f0083eb011db
+    - cf289ffd742f6f21
+    - f6863c6d4600e1d0
+  zh:
+    - 3cde4837c88a35dd
+    - 8552d0af9096da97
+    - f3aa3eb2edc63264
 /deepseek-ai-dsh-skill-badge/use-this-package/observable-success-and-failures:
-  en: dd749b384f657fa8
-  zh: d2ab3f5adf29bd33
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 94d87ee6d51163c3
+    - ea648ce8b4a808d8
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9f93c49cefb8e96c
+    - de9b2c1ccc9a91e2
 /deepseek-ai-dsh-skill-badge/understand-the-implementation:
-  en: 63465b0133f30e85
-  zh: 84bebb7c1fe0ceba
+  en:
+    - 0e27d62c5dc27fdb
+    - 792bc433f4feb178
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 910bf9d863719e5b
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-skill-badge/understand-the-implementation/design-concept:
-  en: 52ff92fad6d26ee9
-  zh: 071c7859c158513d
+  en:
+    - 019596e1101ec8ce
+    - 8ca8918ba24ef091
+  zh:
+    - 26360afde03f293b
+    - 72e68a7ebd420282
 /deepseek-ai-dsh-skill-badge/understand-the-implementation/source-map:
-  en: 259b9b2073da8ddd
-  zh: e0d621f0a3b0470c
+  en:
+    - 554ac78ddc816913
+    - 723a13d61cca31e6
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 87518fef71626be8
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 3dd8b062ee286654
+    - 60e9df21f90a1059
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-skill-badge/further-exploration:
-  en: 1b5434b8bcbd5b0b
-  zh: d170cddf3837e655
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 6d0ddf70ae05c89d
+    - 6fdbd72179749a74
+    - 73be087e93080f9e
+    - f02f2a41ebbd49a8
+    - fa851b090936b8de
+  zh:
+    - 070901d14d98df95
+    - 0cd89378c7a1eaf8
+    - 73be087e93080f9e
+    - 7e5c94d5c73a908c
+    - 9b8e7ddc4a4caf9c
+    - d3486131dfc52401
+    - fd8b1e44ccc460a0
 /deepseek-ai-dsh-skill-badge/model-experience:
-  en: b9912bc3f1ba0680
-  zh: e288cc67b6d079f6
+  en:
+    - 215e7ba838619b7b
+    - cb2f4b33f8375f70
+  zh:
+    - a311da3843709f90
+    - ae856cdab95b26df
 /deepseek-ai-dsh-skill-badge/model-experience/kv-cache-effect:
-  en: 5b5bcb4fc0513bef
-  zh: 67a1d939c6a18c2e
+  en:
+    - 744dbb8818d4539d
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ae6c8b3d4d222d2e
 /deepseek-ai-dsh-skill-badge/known-limitations-and-deferred-work:
-  en: c7e405ebbc1d4602
-  zh: 05a57fb4359da265
+  en:
+    - 0a86be6c963e778c
+    - 106a6c6b192b10fb
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8438924ddcbe7180
+  zh:
+    - 0648ce26ac325cc0
+    - 2e51ec8e789f7ec6
+    - 584619eca5d45b52
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9fb933f81b83c8e1
 /deepseek-ai-dsh-skill-badge/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

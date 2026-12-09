@@ -1,19 +1,82 @@
 # Bilingual-pair consistency record for 2026-10-02-plugin-market-discover.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-02-plugin-market-discover.md
 /agent-note-plugin-market-discover-page-and-index-reader:
-  en: e226087ae345768b
-  zh: b043fa6c793fd684
+  en:
+    - 2daa99e8e3632b43
+    - c5e98e3240f16d7c
+    - d37056ef902c88a0
+  zh:
+    - c47a3a3b72349f84
+    - c5e98e3240f16d7c
+    - de821e009543f3bc
 /agent-note-plugin-market-discover-page-and-index-reader/problem:
-  en: 329c6ff947559b11
-  zh: 5c4c1053236d319b
+  en:
+    - 70a969dce3283824
+    - 99d6e71065157ab8
+    - aa654938a26591a7
+  zh:
+    - 18c61bf840a6518a
+    - c56e8d82e3e5558a
+    - cc6a799a73df833e
 /agent-note-plugin-market-discover-page-and-index-reader/decision:
-  en: dd32bedaa763a4cb
-  zh: 27b1a81bd744d8c1
+  en:
+    - 117b2295a0ea236a
+    - 12bd386d45d5a8e3
+    - 1df50a01058efe10
+    - 4914b43dbc8328d0
+    - 695dd6e40418040d
+    - a15c7c13f167e5ac
+    - f99f147fb5309da4
+  zh:
+    - 0343d3708b260b7b
+    - 0e1f041f7d489197
+    - 63bcc2ef60c2f344
+    - 77fcc4215d780bd1
+    - a2f8585d6f7de8aa
+    - b0be54548383e029
+    - e89585f835d3adc9
 /agent-note-plugin-market-discover-page-and-index-reader/alternatives-considered:
-  en: 62e7691dc8efd5c0
-  zh: b13769634979b950
+  en:
+    - 046a94d2f942fa7a
+    - 06dbba0edf3f0b7d
+    - 4bc7f67cf6ea4e5f
+    - 5a6f093faacbd4f6
+    - 6119e2aff3b6be5a
+    - 6197916f20fbbf41
+    - 6e225dc8a98e5846
+    - 7650a8b7070d0237
+    - 98b0c1fae3ef16fe
+    - c8fbe3e773ce87ca
+    - e11a423a9141a0f5
+  zh:
+    - 18648e271f713e1c
+    - 35760328f055d338
+    - 4237c596c10e1ee9
+    - 4d487cc5446872c7
+    - 55e698feb33441e9
+    - 73fda8087f38fb34
+    - 74ccc0f2e80a3652
+    - 7dd49f67faa7e4d7
+    - 8c99f1b0a473af0e
+    - d00b8178111edffb
+    - fc04650df7c72bd3
 /agent-note-plugin-market-discover-page-and-index-reader/consequences:
-  en: 672397a936cae42f
-  zh: 1f535708b914a915
+  en:
+    - 0d3d4c65a57b4812
+    - 0eaebcb0780953a6
+    - 2d33f389874a5125
+    - 2d4d7af1e218b149
+    - 89452c3c3f042e75
+    - c2da68321f319f99
+    - eb4d592e968bbaa8
+  zh:
+    - 05872dc5a54a4d2b
+    - 2a11e65494d22a87
+    - 5c84fea9d50dd10b
+    - 9bcad00a60c65303
+    - a0212fd714cacd4f
+    - b39ef5ccd0a3464c
+    - f658da80ff505d4a

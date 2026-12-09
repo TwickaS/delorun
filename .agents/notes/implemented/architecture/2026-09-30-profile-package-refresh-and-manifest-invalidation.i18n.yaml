@@ -1,37 +1,182 @@
 # Bilingual-pair consistency record for 2026-09-30-profile-package-refresh-and-manifest-invalidation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-30-profile-package-refresh-and-manifest-invalidation.md
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration:
-  en: ea66719b3dcdd21c
-  zh: 893364551594ddaf
+  en:
+    - 65d4054e5ba8f912
+    - c5e98e3240f16d7c
+    - d4d0d34efb40e3b6
+  zh:
+    - 4107586526eedda9
+    - c5e98e3240f16d7c
+    - dd94e155407cefc3
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/problem:
-  en: e59e3f5c61158701
-  zh: 2ced78e3c84f604e
+  en:
+    - 70a969dce3283824
+    - 715d6ed716b1a66a
+    - 8d71955fd3a962b0
+    - 903ded21b929aba9
+  zh:
+    - 70a969dce3283824
+    - 99dc0189004174f1
+    - cd4cb2e54cb934be
+    - e922f7dd5152e257
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision/responsibilities:
-  en: d53a850a2deabc08
-  zh: 01c2f735f2a9562a
+  en:
+    - 705a7d48f1657604
+    - 7478987aa3dc2c14
+    - bcda1343f6fc820f
+    - da99e4e258813172
+    - de8957a59c540e7b
+  zh:
+    - 1f0a960810b8d165
+    - 240f2b75159de71f
+    - a6dfce3be229cd14
+    - b54cf28b4ecca6ba
+    - e67aa9fc900ea5c1
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision/runtime-resolution:
-  en: 42a3ed903fbb5483
-  zh: 7e1f6df1137794c3
+  en:
+    - 551be18e6c4398a2
+    - 7fb900a63b2d7862
+    - 9e8d2024bc4a0030
+    - bef9527edd41f954
+    - c19924d98b9411f6
+    - d0ce97ad34e03990
+  zh:
+    - 332023f827df1ce2
+    - 5c7aba750cdc8a5c
+    - 65f952495c2a6ef2
+    - 7901829de714b73c
+    - 7912adc99bd639a7
+    - d2907ff2ead98cbb
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision/plugin-manager:
-  en: 7ec1ad2a691bbd12
-  zh: 01057bbe0240056a
+  en:
+    - 070e27ce6a1556ec
+    - 0a382356b23c4d95
+    - 14d31eed02b7de38
+    - 3f480cf272fd40da
+    - 4b85e104be0dc2d1
+    - 75ceab922c2c6bc5
+    - 8a78c6342faacbc7
+    - a3a340cf844f6f31
+    - d5c73e744b9cd197
+  zh:
+    - 01123f244ddd51b0
+    - 0c31b995419b437d
+    - 14af885b5531403d
+    - 29365a793350b0ad
+    - 5aeed6e814410d8d
+    - 72f1b1ab5893c523
+    - a99e7254918e2fca
+    - e1648981965444c6
+    - faf1763d3e146687
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision/hmr-package-configuration-expiry:
-  en: c7de8dafe47a5587
-  zh: 6010a70d8451edd1
+  en:
+    - 20acfdbb77e8826b
+    - 4fe6399220772f19
+    - 708807bb1ad9aae0
+    - 89597219997cd472
+    - 939bce4e1265eb9e
+    - 9aa7a0cd52bb0985
+    - a14472365153adb2
+    - a2b28c44d6d19e73
+    - a3c52de604e53cab
+    - a571c75526b0c55e
+    - c24502eee6adae70
+    - c8d424d0989be89f
+    - c9369bdab1166397
+    - d54e24c7269f592a
+    - d68ff29ecad025fe
+    - d7d97ac1ae3d5d83
+    - dc48640f8dc7960f
+    - eb00419ff70aebc2
+  zh:
+    - 06d48161adf9e24a
+    - 235ae4614e3394dc
+    - 46626764403011ad
+    - 60ac7c0a921566e1
+    - 6b7e36141479ff93
+    - 82d309d614a25bd6
+    - 839ea55e26bb5ca2
+    - 88733ab22feda948
+    - 8af6aeeebcf8bdeb
+    - 8e6bf0582e49fb4c
+    - 924a56fd0995d4b3
+    - 99257434dc9fa825
+    - b286b7d504b1176b
+    - c6090de853c2d9ed
+    - cfe658f517153c8a
+    - d5583216ca0fafb0
+    - eeded6bc9ae32d46
+    - f6f88f392ccb2652
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/decision/future-work:
-  en: 8b5faf72418a43dd
-  zh: 3d676c9b54697a2a
+  en:
+    - 1f9645b2fd385f3d
+    - 55e3ae091f7f7ed0
+    - 5a3c56bc3c1f48a9
+    - b9cf8e2fae689e35
+    - c08091bfcd560813
+  zh:
+    - 050807030bc8b08c
+    - 1da8f63c49c204dd
+    - 1f7a972de60ce7d8
+    - 72e581be4647798a
+    - f1993ffab935186d
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/alternatives-considered:
-  en: f04a27b3525180b0
-  zh: 9f3a01d0400c5a88
+  en:
+    - 0df021dfaa337780
+    - 25af26872da96f18
+    - 49af88863d4d2fe9
+    - 6119e2aff3b6be5a
+    - 83f22fa3cc88f92e
+    - c5ec26f9b4e852d9
+    - ee7685fd4db6d881
+  zh:
+    - 12688ce6bc089d5c
+    - 4eed1e1f8e3020b1
+    - 6119e2aff3b6be5a
+    - 7d804baedef4212c
+    - b248d4192c6215d5
+    - c6afc35a7397b6c7
+    - fa48fdab7f000177
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/verification:
-  en: 939cedceed200cb2
-  zh: c7bb02d0da400c8d
+  en:
+    - 1546eb2745afaf54
+    - 1d704c63aa5cc152
+    - 431d3629e061e660
+    - 59db81a5606bfc92
+    - 80937328f4f7b240
+    - 91c0ac9f064219c7
+    - b6367471d5ee73df
+    - c6c0075e42b9a32b
+    - d1d22791aa317f0a
+  zh:
+    - 0542ec531ea5158d
+    - 06521c39447a8b3c
+    - 35d3daf7ee5f6fb4
+    - 696f518d1d7bad93
+    - 6ada6375d35e922d
+    - 80937328f4f7b240
+    - dd03d8ea9019977d
+    - e22c4d51b90bda72
+    - e36ad2fac1c52366
 /agent-note-refresh-runtime-resolution-after-package-operations-and-expire-hmr-package-configuration/consequences:
-  en: 5a0120a6a0d48912
-  zh: 649e7bc118bda1a2
+  en:
+    - 088d3936674ed63e
+    - 89452c3c3f042e75
+    - 921d7bb82e2c12b4
+    - bb7152f2ba2b8606
+    - cdc3c18f8daa05df
+  zh:
+    - 10b15078b10f8dac
+    - 26bcbaa85b2a94f7
+    - 89452c3c3f042e75
+    - a114c90715e245fe
+    - e4637e98c80427ad

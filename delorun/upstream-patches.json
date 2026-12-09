@@ -276,8 +276,8 @@
     {
       "path": "packages/boot/app-boot/README.i18n.yaml",
       "class": "security",
-      "reason": "Re-records the `/use-this-package/profiles` section hashes of both README sides after the `.env` refusal bullet changed in each, so the bilingual pairing gate reports the pair consistent. Lead verdict (2026-11-11): kept; re-recorded translation hashes for the home `.env` bullet. Lead verdict (2026-11-11): kept; re-recorded section hashes of both sides for the `PATHEXT` and `COMSPEC` bullet. Lead verdict (2026-11-13): kept; re-recorded section hashes of both sides for the bullet that adds the loader, OpenSSL, C library and Node data names.",
-      "sha256": "018095e2e8a04a8e440a54f5fecc7bf8b415c5d94843a425562469d036dd7ec6"
+      "reason": "Re-records the `/use-this-package/profiles` section hashes of both README sides after the `.env` refusal bullet changed in each, so the bilingual pairing gate reports the pair consistent. Lead verdict (2026-11-11): kept; re-recorded translation hashes for the home `.env` bullet. Lead verdict (2026-11-11): kept; re-recorded section hashes of both sides for the `PATHEXT` and `COMSPEC` bullet. Lead verdict (2026-11-13): kept; re-recorded section hashes of both sides for the bullet that adds the loader, OpenSSL, C library and Node data names. Its record moved to the block format with every section that still verified, unchanged in what it confirms (#246).",
+      "sha256": "a6608372f0c2dff4b3be3ce92ca0aef157ed4c080c625d3229f503d0d18fc5a9"
     },
     {
       "path": "packages/boot/app-boot/README.md",

@@ -1,19 +1,78 @@
 # Bilingual-pair consistency record for 2026-07-21-serial-cross-platform-ci-reference.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-21-serial-cross-platform-ci-reference.md
 /agent-note-serial-cross-platform-ci-reference:
-  en: 4dd700fefdda5d17
-  zh: 3a6a9bc2a28b3f39
+  en:
+    - bb0f432c7af8b002
+    - c5e98e3240f16d7c
+    - f6c90efe6ea36129
+  zh:
+    - 3a22aa55f026acd1
+    - 563614de4acca238
+    - c5e98e3240f16d7c
 /agent-note-serial-cross-platform-ci-reference/problem:
-  en: 4fb1c27a631b32d3
-  zh: 9dbe9a4b9aadfca9
+  en:
+    - 074a54ea27455ac5
+    - 70a969dce3283824
+    - 8174ba456f61d00f
+    - 9ee2ad99ef0388bb
+    - be42b29dc8615991
+  zh:
+    - 18c61bf840a6518a
+    - 682a09482c995aaf
+    - 974823421e739b6a
+    - ba12aba8080a99fb
+    - d3bcfb9f1b1fdb80
 /agent-note-serial-cross-platform-ci-reference/decision:
-  en: 5c6dc915c1a00484
-  zh: 7232e13491b0193f
+  en:
+    - 47d0f25a1a4f70d7
+    - 4bff43cff5d84ba9
+    - 6896f5d409fcef3f
+    - 8bdbafbd93ce914b
+    - 9506fc85a9402480
+    - a15c7c13f167e5ac
+    - b35a1bc5f8278447
+    - d673b3c811725071
+  zh:
+    - 3357ee07f48222b7
+    - 63bcc2ef60c2f344
+    - 7f23908039dabf68
+    - 869822e4aac2942a
+    - ba5087fcf9a3ae95
+    - bb06eefc1d6e2fbd
+    - c981de8e8dd7a0a4
+    - f9a7524cc1c5294b
 /agent-note-serial-cross-platform-ci-reference/alternatives-considered:
-  en: 3610152c5c4e93af
-  zh: f4c09d327716f750
+  en:
+    - 6119e2aff3b6be5a
+    - 62a2c178a0808a0f
+    - 62b0e1e818d70434
+    - 63a5a05ebc5b8fc1
+    - 7e6a33be6c95301e
+    - 8efdd2411172f709
+    - f3bed9bbad4a1cc9
+  zh:
+    - 1bcacc1b2f7aaed1
+    - 1d33a3176edfdf14
+    - 4c978cc16891f34e
+    - 686026be11e063af
+    - 76136ef5249c23eb
+    - 7a1e0dcdbb192653
+    - 8ec08140e568f04d
 /agent-note-serial-cross-platform-ci-reference/consequences:
-  en: 7042125ce6a209d4
-  zh: ef2be4fa8a4d6320
+  en:
+    - 54624b6abe321009
+    - 72485c27f054ec9a
+    - 7538781620146c2c
+    - 89452c3c3f042e75
+    - 9d335ccf6b686a6a
+    - ceedba0ab614e2df
+  zh:
+    - 002c2001a2c4719f
+    - 135f463e6925874d
+    - 1383541d8c350cab
+    - 44d56d5b86e5b35c
+    - 955c62d3e699f759
+    - 9bcad00a60c65303

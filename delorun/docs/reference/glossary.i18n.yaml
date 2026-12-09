@@ -1,43 +1,385 @@
 # Bilingual-pair consistency record for glossary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/glossary.md
 /delorun-glossary:
-  en: 0c07f2e191382700
-  zh: 6cdf3d58c83e0b56
+  en:
+    - 6212738d306b3c8f
+    - 6bd4ada8e2a5731b
+    - d4ffb7cafc367b2a
+    - ddccb1614e8d82ac
+    - f59e85711e61ac7d
+  zh:
+    - 00d99d7eb1659e1a
+    - 03b7ce33af4da00e
+    - 2f956452c20ce5f1
+    - 98cffc3ba8fbe93f
+    - db5408e6c25820c9
+    - ff4ea9fada6e4e32
 /delorun-glossary/contents:
-  en: 1b5b9f9ffe3fa53f
-  zh: 851d5f5d1f904ca5
+  en:
+    - 0d4a09dfbd7d7ae0
+    - 205b575d726f2512
+    - 624e5c6774ba967b
+    - 78aa105dd9432235
+    - 956c0eaa3ade46f6
+    - a7d244271ec102a3
+    - b600cbd11e6e091d
+    - be5552fd22d4091e
+    - e099e589df724031
+    - e72e9859c5b03c75
+    - f8e07df83288632a
+  zh:
+    - 08ee475fd35e437f
+    - 0c6028a6133c1ae4
+    - 1ac671053a5b8c7d
+    - 6bed75ac5099678b
+    - 72dba3107941343d
+    - 75cdc4ea2a09d0b4
+    - 932c1e0a0caba11a
+    - b831f0d813ec255a
+    - cf5123f8594db7c6
+    - e7ed18deb4d03ba4
+    - e8b0e5f74f0101c8
+    - f2fed76913008c4f
 /delorun-glossary/the-product:
-  en: e89891c0571eb4e5
-  zh: 2205ea0b97762d46
+  en:
+    - 15dc3be44a5ba1f3
+    - 22d07f3d0c7a6885
+    - 293979f9fcdcb148
+    - 2df13ccd04be7ed8
+    - 36dafb0ab49409a5
+    - 36e47530f11f0d79
+    - 3842687b97093faf
+    - 3a226ca7013a4550
+    - 3b178b608454d586
+    - 3e10508df758770d
+    - 3e73e69dc3aad621
+    - 3ff78e5e30d1c0b1
+    - 4a9b6455ea8774c9
+    - 4ac5ecb8b2c39189
+    - 62628856591760f0
+    - 64dba5d4a9ead571
+    - 6feaf9ce4d97b84d
+    - 70f7fde010dafea4
+    - 726f8f39f1c6298d
+    - 738d46d54fe87e04
+    - 75617002ba19412a
+    - 78e16d6d976ab7b5
+    - 802c44156aff4ea4
+    - 851995a0ebb916e7
+    - 881dcf6823135b50
+    - 98c6ca1ed47a2153
+    - 9e9fb425c1757c98
+    - a48900eebda816ac
+    - ab81c58d4d063657
+    - b29169411580b52b
+    - d14b59520b623115
+    - df287b75de28d80f
+    - e793c2c2a65665f0
+    - edf78072bb13890b
+    - f6e8b04d2f72d53c
+  zh:
+    - 09e6ed5cbff41386
+    - 09ecce797859adff
+    - 0fc27c1b96a08cfa
+    - 10191bae517fe1ed
+    - 137ae383e502bafb
+    - 14ac9618c17f7b16
+    - 296a03163de577e4
+    - 36c78bd1c6cded11
+    - 3b79e71b0c5e4c10
+    - 409ea3f93987c4df
+    - 579240a34818c5e6
+    - 5a5c1b0328be5d90
+    - 634e6f85796313eb
+    - 6594bde1ed3d1fe7
+    - 6a171d0982baefc2
+    - 704b698cbf1b6d87
+    - 72f1089529cd1524
+    - 734e20bf66ba9686
+    - 820b3d1a30a39a23
+    - 9abf6f4e35a6a484
+    - aa8d1b7b1b27644d
+    - ad045b15dcdfe75d
+    - ae5fd5f22bd48d17
+    - b19da57da55792c0
+    - b1ded488d456f8ad
+    - be8e671d31abda8f
+    - c381e075fc821213
+    - c76bae9fe56ac2bc
+    - cc80289a8bcc6621
+    - d8ceee8d5c0aaa6b
+    - de176a5f20e574a1
+    - ded9ea244ec9c415
+    - e34ac4c8cec32efd
+    - e61a46a6aff32019
+    - e9798b98087b2639
+    - ff60d94471ba1e15
 /delorun-glossary/where-things-run:
-  en: 43512392e74a21db
-  zh: f5d1cb2dd2c7da80
+  en:
+    - 0985488e2e385c2c
+    - 0b13ae49035f2aca
+    - 222e14b5f49e6472
+    - 27de91b39718199f
+    - 2916ee43ce8f3efd
+    - 2ab9c0597a996f91
+    - 34d173e045cfdaf7
+    - 4548780d1ce550c7
+    - 4e12a51e5068f3d9
+    - 678ac0030baf4ef9
+    - 72743ebfb7d8e30c
+    - b71f53e02c35da49
+    - bbaf0a67b6d6332c
+    - c064fedc746eca16
+    - c9f030eba02963f1
+    - d301254443f1e87a
+    - d66c3fb6a62a982c
+    - dd492bf88caa763c
+    - ddee7f0b36478ade
+    - e700e5dd8415e4be
+  zh:
+    - 134404c645ff4d77
+    - 1a7d11bb621fd8c8
+    - 1e7e7747a63fc968
+    - 2bef371dca0d5eea
+    - 31bfda16e39a252e
+    - 470e3085b909711f
+    - 57e88d3db4b785cd
+    - 661730f0c5b76476
+    - 6b88a1f1c0045b99
+    - 710271e22af7b1d6
+    - 7b2d17abd7e2519f
+    - 81d2dccae92b7dea
+    - 8ae0147249c1ebd9
+    - 9178d8d422063561
+    - a284309af6009227
+    - afda7914cadeaf7b
+    - b4caae09ae036ad4
+    - be0c2aaf9ac2234a
+    - cb65418bba0d8c48
+    - e26611a65ac9333e
+    - edf34b0edbd86330
 /delorun-glossary/reaching-a-studio:
-  en: dcc1fe7f7e5e11ed
-  zh: e88bf9de9bd517bc
+  en:
+    - 050d769cca54374d
+    - 14b2293b1e7f67a0
+    - 2f18e5177b1037fd
+    - 3b2cc7b720102600
+    - 3e401f42bd1600fb
+    - 436e37353d26842d
+    - 550fa828b7b29ae8
+    - 5f54b681d5323295
+    - 872c8e9e9543e275
+    - 9e811017a8b563bf
+    - cb557021e28e96dd
+    - ec2185916843ec27
+    - ef7593c542608063
+  zh:
+    - 04b7b3ca56d6663b
+    - 059171dd065d7aec
+    - 1870aa682a173aec
+    - 207120ce0f35d040
+    - 3547982762818bf1
+    - 5d5a79fa343c6724
+    - 65c552602313e431
+    - 6866bb4c4c185460
+    - 8a9b233a50832d71
+    - b78d29484c9ad490
+    - cc51f93318e892ed
+    - d7056f1eb68cb48c
+    - d8f03d7834d2fe7b
+    - e6c9335ff0c54fa6
 /delorun-glossary/signing-in:
-  en: 6ab01b0dad241627
-  zh: 76e0835f17538020
+  en:
+    - 05a9286751a0b1a9
+    - 55d33e6e2f45b988
+    - 58e763478da2a349
+    - 727e559ba6dac12d
+    - 80168022d527ae8b
+    - 93b5317c68e72dfb
+    - e00c9d40d19a4e19
+    - ec5bd480539cf76a
+  zh:
+    - 60ee6c566cf44b23
+    - 61eb04d25a85ee4b
+    - 685b9acc36821f22
+    - 6fb4467411b8c04c
+    - 76e78dde229062bd
+    - 782805ea73f9450d
+    - 878eb5c6ee23c1c4
+    - 98d0a21cdbb36615
+    - b52e1948778906fe
 /delorun-glossary/changing-the-harness:
-  en: b0642be54d6e3288
-  zh: a434f45522b81c1c
+  en:
+    - 02458511026a7436
+    - 144e884f9cbde345
+    - 214bcedd17c185ec
+    - 28b0a7d547ea8aee
+    - 2a3c28f17e41c838
+    - 341d097087bb5ee9
+    - 487bd355f21ba770
+    - 4a949fcf269dae59
+    - 9c17a03e27457a1e
+    - a104fad20faa89cf
+    - a30647d7465a913a
+    - aa28e12962c8b97f
+    - b47fe8ad4a4f01a4
+    - b6953fb88f27a237
+    - cd465f0b92c9c899
+    - ce74cded77ef8ca0
+    - ea7ccf4b79922807
+  zh:
+    - 02671a3b4ce1e555
+    - 044f561a7bb2b93f
+    - 1e664b944ed537cc
+    - 33534d72452cc899
+    - 45c53411c05c59df
+    - 469502fbcb112487
+    - 4dd93e20e8e51e10
+    - 542aee1ce420929c
+    - 641ae4b3e029932f
+    - 6f0adb06d9faa1d2
+    - 797f93628a9d69f1
+    - 883e8fce053c6624
+    - 9c0cc3c1d77ac7c0
+    - 9cc66899b90db0dc
+    - a2c64f1cdade0ed8
+    - c7b8f6f29a58bb0f
+    - d10d8fccc918c174
+    - f58bb55e0c3aa043
 /delorun-glossary/keeping-work-safe:
-  en: de22801509b66f01
-  zh: 20bda6c96c10af5a
+  en:
+    - 002a28d236b98ae8
+    - 01ee6cc144fa2e7e
+    - 10885581c766b3d7
+    - 175f3ed546234f34
+    - 2256a001645c2949
+    - 23b7194ca92d41b5
+    - 40b910db8883767d
+    - 5e0298cf2dd40e95
+    - 68b3009de78b1a7b
+    - 6e3f0bd8afcb8830
+    - 7bdfc2b9e0cfa885
+    - 80d6f847f855d2bc
+    - 81a4f133be6b5719
+    - 862deacadf64bca9
+    - 871b91d4e0924527
+    - ab9b27e0d0a3f23f
+    - b2880a530ab7f4c5
+    - b76c5b1375857114
+    - e17a2ae6bf155b05
+    - f9b254eaf9bf5955
+  zh:
+    - 021acbadde300dbc
+    - 034c82fb26d3d9d5
+    - 11b92feabb94c2db
+    - 200e97803c1c0188
+    - 292a7058a3dc7244
+    - 30915ee27549778d
+    - 37dd659dd27cc2ad
+    - 4596505f18b66b16
+    - 4768c6ac21cef75c
+    - 6076a3fc6093503b
+    - 6263c026ec8d9464
+    - 6b8f57f0e2a38178
+    - 783269f480fc4d6d
+    - 7bae2aeb58a45024
+    - 7cda7585dbd40311
+    - 88ba543bd3a6e685
+    - b955c5235cb68dcb
+    - c1148fc057c84f3d
+    - e3179033e761d47a
+    - e62b086e881d1b23
+    - ec704178a767b07f
 /delorun-glossary/community:
-  en: f96d4a97e80e7c75
-  zh: 26f2bfd68100c788
+  en:
+    - 204e94fd73dfa7f0
+    - be955f6b53654789
+    - c451bda8b482afb8
+  zh:
+    - 19b0462b64dfc143
+    - 38ccecfe871fd563
+    - eb66ac278d87216b
+    - f08b870e94572be2
 /delorun-glossary/building-delorun:
-  en: 5c6e6dcf357e74d7
-  zh: 66ed08ede6340a2d
+  en:
+    - 029c1458b6b643e8
+    - 1102572b81c8a16c
+    - 2c25401ee9f19674
+    - 2dfe7ff6266de0f6
+    - 594c7b942f869beb
+    - 5b755d119170124e
+    - 643cbf860cddacb2
+    - 73caf7f0829aea7c
+    - 7c786279bfa064c9
+    - a1a434b7fde2e0d9
+    - a500ad90a4a88de2
+    - d6e3ff9ef93833d0
+    - dc4152097b53985f
+  zh:
+    - 00407add9aebd409
+    - 29fa10f71e2c3a8e
+    - 30f150b8b66aba4d
+    - 320fcbe12eaa5447
+    - 67b367abb42a892b
+    - 86ab23fde3e10f4d
+    - b252dd46bd228385
+    - ba9f4b3139fc2738
+    - bac2bcac96c4ff95
+    - c09cfab25c3e5cc0
+    - c1d97afba01f8257
+    - dc764c44d6865c47
+    - e80f5c7e9d28aebf
+    - f85e29bfa75e8307
 /delorun-glossary/writing-delorun-s-documentation:
-  en: c9bc87a5dc800e0c
-  zh: 53a23cc194b6af9f
+  en:
+    - 052b4d71b9747977
+    - 1c3caff0bb652cd6
+    - 3501020f90feacf3
+    - 69d68982a63bd2d6
+    - d658ac0ac54deb35
+    - f89445cdb4eb017e
+  zh:
+    - 0c3ea1a5a322e3b2
+    - 4ea6cb8aeac77970
+    - 54d8298631c5f953
+    - bd958df4feff6bd8
+    - dd74bf03074f7bb0
+    - f16d564bbfff38f3
+    - fc2cf26989f9b892
 /delorun-glossary/words-to-avoid:
-  en: eb37a9ef9057359f
-  zh: a13fdb1742db7559
+  en:
+    - 006a06f1edd30410
+    - 0e86238557cb40f9
+    - 347daa7452dde4d2
+    - 37ed4bec6d3b6a3a
+    - 44cb1902472c5656
+    - 5d00fee6fbbb8932
+    - 5ff33d6b91626c74
+    - 6ab20c90704bf699
+    - a032b2f4a3112c07
+    - a54e541d6631259d
+    - dedfd56de1496d17
+    - eb75a1ed50956d61
+  zh:
+    - 00a53f6b2a781825
+    - 0e86238557cb40f9
+    - 3e54f928ea2b3af3
+    - 4600831b9fb86e73
+    - 4d188d947d24e4cb
+    - 98ee0828c3448bd8
+    - 99adbb5d4dd48215
+    - af3c0edb7d5b4418
+    - d599f8d9e2db5a79
+    - dc9b29a52611f5f5
+    - e1acdc3bad7e30e6
+    - fd4ee75a3be457c5
 /delorun-glossary/where-to-go-next:
-  en: 35f33b40531ed8f7
-  zh: 94fd4365a0393a14
+  en:
+    - 2f169370e2707b02
+    - fadf113ca784c516
+  zh:
+    - 87f05435d69c0368
+    - 96d0020879d8c5f1

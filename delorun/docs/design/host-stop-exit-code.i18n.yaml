@@ -1,31 +1,102 @@
 # Bilingual-pair consistency record for host-stop-exit-code.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/host-stop-exit-code.md
 /:
-  en: dd79b84e189d1560
-  zh: a0ae82ad35e31082
+  en:
+    - dd79b84e189d1560
+  zh:
+    - a0ae82ad35e31082
 /the-exit-code-of-a-failed-host-stop:
-  en: 66005b7e057d0ad7
-  zh: d67b916c0ec20588
+  en:
+    - 0b7a483f54521785
+    - 65887561da6e0f69
+  zh:
+    - 00d99d7eb1659e1a
+    - f4cbd86fb36c634e
+    - fb29d7b825e55e39
 /the-exit-code-of-a-failed-host-stop/summary:
-  en: ec409834112a27fd
-  zh: adeaf6a9a5121003
+  en:
+    - 0ac3daf905874084
+    - 30ac03ff33731529
+  zh:
+    - 3a10671ee50a9dba
+    - f240e14408fd11cc
 /the-exit-code-of-a-failed-host-stop/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-exit-code-of-a-failed-host-stop/what-exists-today:
-  en: ecc3f5f788b083f6
-  zh: 82e1c33eb6bfbde2
+  en:
+    - 07774313f8f05562
+    - 6124d0ad079784bc
+    - 62c56b85b19b7a36
+    - 6fbda0a6df1bf5e8
+    - 8205d19223ced43b
+    - ae28321960c55787
+  zh:
+    - 0bdf19bd90528347
+    - 14de67903e757a05
+    - 190a3c6e88060b67
+    - 65be1dcc3aa92029
+    - 8f56284265a245b5
+    - a19db849b11f3c78
+    - e6395709adcfca93
 /the-exit-code-of-a-failed-host-stop/the-rules:
-  en: 8f5892011fbb01cd
-  zh: 48c41f68624131f0
+  en:
+    - 1443fe18d2dc6cac
+    - 2e1addc2724409f1
+    - 3e9e1a9139ce0c9e
+    - 69ac054b668fcc66
+    - e99a04535c865f0d
+  zh:
+    - 29639973aa092753
+    - 91d6d1aad05ee9a3
+    - 9fdc4f4c8f7bc7e5
+    - be9454bd35582018
+    - c259f6155b6d2023
+    - d612af9c7014192e
 /the-exit-code-of-a-failed-host-stop/what-this-does-not-protect-against:
-  en: 43225bb2db6912c5
-  zh: a45393770305fa12
+  en:
+    - 736c2d01143bdab0
+    - c90c24d4d2723257
+    - fa41dc17362ba3f9
+  zh:
+    - 66a951384e9ac56d
+    - 671de155c551e84c
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
 /the-exit-code-of-a-failed-host-stop/denial-tests:
-  en: 799c8679595cd586
-  zh: 329cd2dc415a68b5
+  en:
+    - 1132d5ac42962d3e
+    - 688a01a538430982
+    - bd2f6e6e3d255a34
+    - c9e4a6d12c462ea7
+    - f708323a67db788c
+  zh:
+    - 1132d5ac42962d3e
+    - 688a01a538430982
+    - bd2f6e6e3d255a34
+    - c9e4a6d12c462ea7
+    - df958909200f82ec
+    - f2449771c9a7d335
 /the-exit-code-of-a-failed-host-stop/implementation-status:
-  en: 5f64b24d465f90c3
-  zh: 5da784994ac0fcf8
+  en:
+    - 2472fd6b979684d5
+    - 7e0afb8f131231ad
+  zh:
+    - 0ee26dce21aa9a52
+    - ea31b2b2d3332ced

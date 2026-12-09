@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for 2026-09-10-image-offload-events.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-10-image-offload-events.md
 /agent-note-durable-image-offload-events:
-  en: 13b817438040d321
-  zh: 490038f3c93551c7
+  en:
+    - 69b704252a7d77da
+    - 8442bf9215b0c021
+    - c5e98e3240f16d7c
+  zh:
+    - 6e76273958c4ae12
+    - 91f8e5493c61d2d8
+    - c5e98e3240f16d7c
 /agent-note-durable-image-offload-events/problem:
-  en: 352f3f7912a08a3e
-  zh: bf3a16a5bd2c3a84
+  en:
+    - 70a969dce3283824
+    - d249905ce81046d4
+  zh:
+    - 18c61bf840a6518a
+    - 88148bac8f0c38fb
 /agent-note-durable-image-offload-events/decision:
-  en: e1cbaf46e6a6a7be
-  zh: c3640a44c9be69af
+  en:
+    - 0085ae0498248899
+    - 1a168ce63cf153a1
+    - 3a1e1a351627abb4
+    - 3af27ee173d4f8f8
+    - 3f06d0688e31f0bd
+    - 5b2f8c54dc4e1180
+    - a15c7c13f167e5ac
+    - e02b57938f58a4da
+    - e25fbeb000f81e32
+    - ff1fdfd5a7897767
+  zh:
+    - 29cdc4e49bc6ea21
+    - 363fd7b9fdb38e06
+    - 46aaf38522b7ef89
+    - 5f13ee65c7e4ef40
+    - 63bcc2ef60c2f344
+    - 7e890947c23f141c
+    - 962419b1112c04c7
+    - a10c6092b4950243
+    - bd32a095f018a5e2
+    - d543c58b144d132e
 /agent-note-durable-image-offload-events/alternatives-considered:
-  en: f1ab95c3bf1a17f8
-  zh: 2708521190143182
+  en:
+    - 6119e2aff3b6be5a
+    - bf60f3f9b180da57
+    - c49164cf1db8e197
+    - ebcb97d75f70ba96
+    - ed73ac352bb1875f
+  zh:
+    - 4237c596c10e1ee9
+    - c748446fba0ffeb1
+    - ed5dd02c26c59bcd
+    - f314340dbc9ca188
+    - f76a02b426b5a736
 /agent-note-durable-image-offload-events/consequences:
-  en: 3a9b13af9673349b
-  zh: 7da10694e24edadc
+  en:
+    - 13f2f7f7af2c00b9
+    - 89452c3c3f042e75
+    - 913ab2d3e00e7c70
+  zh:
+    - 5ae387cd46f6599f
+    - 673914991fd4c6c5
+    - ba0d0bd2ba670e53
 /agent-note-durable-image-offload-events/testing:
-  en: 6fa4e40e7666aa68
-  zh: e31ffd143463ca15
+  en:
+    - 58c0e45301d54500
+    - 89bf76c56c20053d
+  zh:
+    - 5223cac7da8bb407
+    - 7b9fc215b23c8d37

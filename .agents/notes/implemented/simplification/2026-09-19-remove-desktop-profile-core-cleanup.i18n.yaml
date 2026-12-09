@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-09-19-remove-desktop-profile-core-cleanup.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-09-19-remove-desktop-profile-core-cleanup.md
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup:
-  en: c0f7b1fb34a21423
-  zh: 2ed4b90f28d21faa
+  en:
+    - 0385d088393f4679
+    - 74ee79dd30560941
+    - c5e98e3240f16d7c
+  zh:
+    - 396afd09ac497e13
+    - a8b83d80a8d2a183
+    - c5e98e3240f16d7c
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/problem:
-  en: 7176d7d629dd9e9f
-  zh: f0e02f220e3ae72b
+  en:
+    - 2f8a9518d3fc8cc5
+    - 70a969dce3283824
+    - a078862cef72e79a
+  zh:
+    - 23521c8d080bcddc
+    - 70a969dce3283824
+    - a8b3c29f362fc2e7
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/decision:
-  en: 411b72fcdcb37d61
-  zh: 7fac6dfd6d0ab0e4
+  en:
+    - 0cd8b024966145f4
+    - a15c7c13f167e5ac
+    - a40b68e7dcd9ec15
+    - bc87503d1073d9d1
+    - e40f75be2d9680ff
+  zh:
+    - 7314ce554d2d71c3
+    - a15c7c13f167e5ac
+    - baf1e77bef225dd1
+    - cf46c5528f947524
+    - e2d6071d11db2de3
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/alternatives-considered:
-  en: 92f74de20afec309
-  zh: 6ace8389378cc343
+  en:
+    - 28e1a641095cfb22
+    - 40b4d739f26e0884
+    - 46ba588a781825af
+    - 4b3e799fb5a9435c
+    - 6119e2aff3b6be5a
+  zh:
+    - 003cc78fc7013ee3
+    - 043ddcca163c13f1
+    - 6119e2aff3b6be5a
+    - 73a5d22d25245a31
+    - d72a901b8e3b5519
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/verification:
-  en: dfb7a6977452f472
-  zh: 424f2003f8372fe3
+  en:
+    - 0b402a9eb167688f
+    - 80937328f4f7b240
+    - f992b89f4428be80
+  zh:
+    - 80937328f4f7b240
+    - a52241a4d774b012
+    - df015aa8fa821215
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/consequences:
-  en: 1012a408f055e2f3
-  zh: 48329f673f2e440f
+  en:
+    - 02cdb9bc5094634b
+    - 89452c3c3f042e75
+  zh:
+    - 4625890536c4e340
+    - 89452c3c3f042e75

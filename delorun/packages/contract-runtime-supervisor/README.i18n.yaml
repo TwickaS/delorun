@@ -1,22 +1,66 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-runtime-supervisor/README.md
 /:
-  en: 2360dd88461fed48
-  zh: 9e99634e9932ba31
+  en:
+    - 2360dd88461fed48
+  zh:
+    - 9e99634e9932ba31
 /delorun-contract-runtime-supervisor:
-  en: 9e96abe8b8f4649d
-  zh: 2ab6c05868026a66
+  en:
+    - 62abedcd088615de
+    - f0563e6fe4b97176
+  zh:
+    - 00d99d7eb1659e1a
+    - 1e75a7b4efa8e08a
+    - 62abedcd088615de
 /delorun-contract-runtime-supervisor/summary:
-  en: 55a787bccda25fa8
-  zh: 25b10a8ae02b335f
+  en:
+    - 30ac03ff33731529
+    - 3d3595ba2ad74b7f
+  zh:
+    - 3e3ff838a77e5d9e
+    - f240e14408fd11cc
 /delorun-contract-runtime-supervisor/contents:
-  en: 764c51afdb255762
-  zh: e9d3870b783e60d1
+  en:
+    - 30d671d7465f5d5f
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+  zh:
+    - 1255da2476ab2a4d
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - fa3205b77fa245cd
 /delorun-contract-runtime-supervisor/use-this-package:
-  en: 21a1e12e88f339ee
-  zh: 227d8765a58ab395
+  en:
+    - 23abfc75835667db
+    - 9a03bdcbe4707bb2
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 0d9f7737c4fdd2fb
+    - 0faa8f9a27169b3c
+    - 76ce3fc4b2b40024
 /delorun-contract-runtime-supervisor/exports:
-  en: 44990ac861d8efc6
-  zh: 47f684b141cbf423
+  en:
+    - 0ffab6b88100428e
+    - 15ac9af866358718
+    - 5cc90394f753711f
+    - 6e57073a646468c4
+    - c26e349131eb4eca
+    - ce711fbef089cbd9
+    - d10e07b0bcf5b388
+    - d2be7ad48342f6f3
+    - d397ec391b1dc16b
+  zh:
+    - 2739bf8008efc7f3
+    - 46ada7d555a595c4
+    - 65dba4e1e1897e59
+    - 6c13e3e08424f9e1
+    - 866c9cbd3c5b4a8e
+    - 8b0753d90a888774
+    - 9bc6d1c900fb69c4
+    - cf62d18e4991f6d3
+    - fedd0eeba4f4cc6d

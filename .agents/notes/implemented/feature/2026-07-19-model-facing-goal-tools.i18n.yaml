@@ -1,34 +1,121 @@
 # Bilingual-pair consistency record for 2026-07-19-model-facing-goal-tools.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-19-model-facing-goal-tools.md
 /agent-note-model-facing-same-session-goal-tools:
-  en: 4d9b039620654dd6
-  zh: e8703b6a1723f910
+  en:
+    - 2c855b0bc062e522
+    - 582237cd167501ce
+    - c5e98e3240f16d7c
+  zh:
+    - 1f9c2089be9d4d42
+    - 9075bde816c1f32f
+    - c5e98e3240f16d7c
 /agent-note-model-facing-same-session-goal-tools/problem:
-  en: f8e860155bfc0b43
-  zh: 3279c90b622e8c08
+  en:
+    - 5dfa73f89ab9e78d
+    - 70a969dce3283824
+    - aef0ebbc94503d79
+  zh:
+    - 0ae031bb62e98231
+    - 18c61bf840a6518a
+    - ca67f156184467fa
 /agent-note-model-facing-same-session-goal-tools/decision:
-  en: 0ab1e1c40cb2dac9
-  zh: b4180b6681c130b2
+  en:
+    - a15c7c13f167e5ac
+    - cbc01ebe814fc73f
+  zh:
+    - 39fdb8a1d7b98fb5
+    - 63bcc2ef60c2f344
 /agent-note-model-facing-same-session-goal-tools/decision/tools-and-model-contract:
-  en: 8589421c225beac0
-  zh: d2a49dec31ba260c
+  en:
+    - 41cdbafd196c5e03
+    - 5357ad1b5dd7459a
+    - 66cd928ae872f333
+    - 70bb96fe5fd93392
+    - a633fbfb02750ff5
+  zh:
+    - 79b9391d2ed9f331
+    - 947b740abfb2fa29
+    - aa65139d631bb8b9
+    - baeebd021be097a9
+    - cf5b1d90ce688a0a
 /agent-note-model-facing-same-session-goal-tools/decision/execution-authority:
-  en: 63a9e7e85303b9f1
-  zh: d3f1d0c225103cfe
+  en:
+    - 287016a16b73f970
+    - 303ec497bb7629df
+    - 4421dc080613f878
+    - 634d3cc04133db3b
+  zh:
+    - 253405ba66493afa
+    - 546a0b077baae84d
+    - 631bcf267f69145d
+    - 9a04d8cfd579e1a3
 /agent-note-model-facing-same-session-goal-tools/decision/blocking-threshold:
-  en: 398de9518db40d11
-  zh: b7f36c4061ca7e78
+  en:
+    - ab75aa0a4e5b9dd1
+    - d319f181f4d194f1
+  zh:
+    - 3af08bdff731bdf7
+    - ab853fe7da4e17b2
 /agent-note-model-facing-same-session-goal-tools/testing:
-  en: 92650dd6648ca455
-  zh: 5b57276a6a983fea
+  en:
+    - 58c0e45301d54500
+    - d8b87b7f7ddbc38c
+  zh:
+    - 0d8b5edfc8b2a542
+    - 7b9fc215b23c8d37
 /agent-note-model-facing-same-session-goal-tools/alternatives-considered:
-  en: 84f7829c020f282b
-  zh: 37c4366efc9dd8dc
+  en:
+    - 50dc1ce02549006c
+    - 5a5fc9f9d755a86b
+    - 6119e2aff3b6be5a
+    - 64bc9e5743c50780
+    - 7008f2597e372ce4
+    - a089d6523e4f5cf1
+    - ce73bdfcc43fa575
+    - e4eb4bcfba34bd5c
+  zh:
+    - 130b3696d9d45d86
+    - 2898918df6fc6db9
+    - 4237c596c10e1ee9
+    - 7cbe2fc2c619d91e
+    - 8507a357f075ddd4
+    - a710031abe4c6a95
+    - e391a35c87948896
+    - eaa08ca0a2a23033
 /agent-note-model-facing-same-session-goal-tools/consequences:
-  en: e254571a176b37e5
-  zh: 01f76aff35e3618d
+  en:
+    - 0ca6cd004d9b6746
+    - 17129236f7228a5c
+    - 74c450eb37cc8ecc
+    - 89452c3c3f042e75
+    - 8e0d19ec84d3e5ca
+    - bcda7f415b71001b
+    - d1463da8e14fb840
+  zh:
+    - 2d97d7a166dc0816
+    - 4e50e2dec07728a0
+    - 5d648f95357bd5d0
+    - 9bcad00a60c65303
+    - 9c951007653e1cc6
+    - dbd35b0881b1557d
+    - de2c7e441847a7cb
 /agent-note-model-facing-same-session-goal-tools/known-limitations-and-deferred-work:
-  en: 61e119f3d8dc130d
-  zh: 1d543c4143d4cc21
+  en:
+    - 090570e2d179d4c9
+    - 1d79cfbfc0e8cccc
+    - 58743b69db638471
+    - 8171391c32be1c2d
+    - 9b26a109bec74107
+    - 9cde149656a4b496
+    - a65686e044d5250a
+  zh:
+    - 1764016743d4afc0
+    - 5f55d4a275a61e36
+    - 61269abe4eecdc10
+    - 64d58c820ef08291
+    - a5edd073fbfeac70
+    - ddf063c85f0816bd
+    - df897122a9110d13

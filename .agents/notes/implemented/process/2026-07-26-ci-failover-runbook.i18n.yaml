@@ -1,40 +1,105 @@
 # Bilingual-pair consistency record for 2026-07-26-ci-failover-runbook.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool:
-  en: 677b522817e84e2f
-  zh: f8518a7033b0fd54
+  en:
+    - c5e98e3240f16d7c
+    - cd77ccb369f4caee
+    - d291141ebd9f3731
+  zh:
+    - 9d7be86586d4f980
+    - c5e98e3240f16d7c
+    - cfd46843d999f656
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/problem:
-  en: 362e3d7b5c82ea40
-  zh: 9f7218ac54252edb
+  en:
+    - 70a969dce3283824
+    - d8272105da762c23
+  zh:
+    - 18c61bf840a6518a
+    - fd3fc0e44be35365
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision:
-  en: fed13ca92e488b69
-  zh: 9e5c9cdc118ab84e
+  en:
+    - 812c9befdc5e11e7
+    - a15c7c13f167e5ac
+    - d6e17f2cd82c2ca6
+  zh:
+    - 63bcc2ef60c2f344
+    - ae0de5eacac676ce
+    - cfac5de5f54cdfc7
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/release-rehearsals-share-the-linux-switch:
-  en: 687310a150d5b465
-  zh: ba032b5c9c961891
+  en:
+    - 08cae7cd3792b067
+    - 748c983759b893c7
+  zh:
+    - 183e6abae86c2a83
+    - 2a0e2b70342c98ad
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/what-the-in-house-pool-is:
-  en: 00d8934ed30e838c
-  zh: bdb5584fbaf27c7d
+  en:
+    - 5a9bf61a922dac34
+    - 63eb77820cf4e865
+  zh:
+    - 927e1e3eb13fae83
+    - c891d3af9904c2dd
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/what-the-in-house-pool-is/windows-pool:
-  en: f395af725d1deaf1
-  zh: 896cedbb36c13758
+  en:
+    - 8871bf48e5176356
+    - a9deac39dd640197
+  zh:
+    - 0a9e0a7a726af5ff
+    - f99157c7c60af73c
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/switch-any-repository-writer-1-minute-no-merge:
-  en: 2e3829fd72d6b1b0
-  zh: 563f0abade7974f9
+  en:
+    - 15fef67dbd8c7861
+    - 47ae95391ab3d3e0
+    - 6442453791d75f0f
+    - bcd9c9d7aa9dab8d
+    - c75e402ac8bc129f
+    - d7ae0b9cec9c8cc1
+    - e129a9e8eab7104d
+  zh:
+    - 075d400d031dfa15
+    - 180d889dc822b3ce
+    - 3a7ba3c0f6f575d2
+    - 5359be22ac6ec622
+    - 95f15cf152069c40
+    - edfd23ef39107570
+    - f7e7082412dcedaa
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover:
-  en: 3dffe12ecf2356c2
-  zh: 7e2385fcabab1398
+  en:
+    - 480828e80fa4c5f2
+    - 72d1d963ff4615f2
+  zh:
+    - 9c269a67ee3912d4
+    - b8bd9d7cf8089986
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover/switch-back:
-  en: 63cf911019db8d2f
-  zh: 5eb3903b0ceb30db
+  en:
+    - aeb7c12f5008c4bc
+    - d1b97653ac926e7d
+  zh:
+    - 09b30c6be220272b
+    - b77ac649ac70605e
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover/trust-boundary:
-  en: c05bc0ceba304ff0
-  zh: 19ae9a2d70f25d33
+  en:
+    - 3fa49ea735a8e68c
+    - 5af84e484caeef6b
+  zh:
+    - 6eaf7180becd4306
+    - ebe69360cf9e2dbf
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/alternatives-considered:
-  en: e68b70d7caca52f1
-  zh: e6f0be792105a9e6
+  en:
+    - 089070966bd73a44
+    - 6119e2aff3b6be5a
+    - d80061e965cfb6ec
+  zh:
+    - 76136ef5249c23eb
+    - 8dcec93fd90f4c90
+    - 8f5918044a6170ee
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/consequences:
-  en: d6de79eb73b7a6a2
-  zh: 329d8ed8e3e02f7b
+  en:
+    - 89452c3c3f042e75
+    - a4a8514f5ee948e4
+  zh:
+    - 9bcad00a60c65303
+    - ada201ce7a6d234d

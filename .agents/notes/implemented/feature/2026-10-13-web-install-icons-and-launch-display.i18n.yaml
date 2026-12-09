@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-10-13-web-install-icons-and-launch-display.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-13-web-install-icons-and-launch-display.md
 /agent-note-web-install-icons-and-launch-display:
-  en: 99458c7724588fd3
-  zh: 1af39a382e1a8b6a
+  en:
+    - aefcfb9bd7339feb
+    - c5e98e3240f16d7c
+    - f2c16b0f7b5043d7
+  zh:
+    - c5e98e3240f16d7c
+    - d79880812d4dee3e
+    - e042ec52491ea560
 /agent-note-web-install-icons-and-launch-display/problem:
-  en: 726b732fcaf49153
-  zh: b04aad2d0a65a42d
+  en:
+    - 013133a7598b8467
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - c9b974cd1eee66dc
 /agent-note-web-install-icons-and-launch-display/decision:
-  en: 65c6eb6a3ad5ab30
-  zh: 46ca48685f38269c
+  en:
+    - 2e9a7d63fda1d0a3
+    - 645e41ab8480d140
+    - 947b592dda89d034
+    - a15c7c13f167e5ac
+    - fb4bbbf2d820ded1
+  zh:
+    - 22687bef684a4c1d
+    - 5dd2478fe9cf47d7
+    - 91324fa1aaf92085
+    - a15c7c13f167e5ac
+    - a29294a947d63b1a
 /agent-note-web-install-icons-and-launch-display/alternatives-considered:
-  en: 588d709bd7c8c95b
-  zh: 871b618b86247926
+  en:
+    - 00d5a8de82f3c417
+    - 073387a032a03feb
+    - 29883d7d56d1751f
+    - 6119e2aff3b6be5a
+    - bbc0dd8ddb04607d
+    - cc5687e2d243c64e
+  zh:
+    - 2edf300893073201
+    - 3ef81570c36631fe
+    - 481bfa7ca47279e2
+    - 6119e2aff3b6be5a
+    - 9d2dbfd5b321bde0
+    - be56a59c766ea86d
 /agent-note-web-install-icons-and-launch-display/consequences:
-  en: 79695897b5237603
-  zh: b61304c9527e8dfc
+  en:
+    - 3583b3ea46cefb36
+    - 53600a07e40cd660
+    - 89452c3c3f042e75
+    - a7d0a72049720c42
+    - d2762118ef69d48f
+  zh:
+    - 6b583e994fca466b
+    - 8280cdd0b3421d58
+    - 89452c3c3f042e75
+    - b9a50d30b545ae81
+    - c8795934ee12ae53

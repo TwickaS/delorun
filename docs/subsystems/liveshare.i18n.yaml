@@ -1,25 +1,86 @@
 # Bilingual-pair consistency record for liveshare.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/liveshare.md
 /liveshare:
-  en: bcec4b0a3d28942b
-  zh: 2d3271b6abe51c75
+  en:
+    - 322e4488fe751a1c
+    - 7256c691478b6820
+    - 8a7a2fda312e2a25
+    - 9ecf0d7b8a71b9fb
+    - d034d70e94de067f
+    - d6740226d4b2250f
+  zh:
+    - 14f0615e0ae1b143
+    - 27b2856ae6480346
+    - 7256c691478b6820
+    - 83e191c2ec25e7f2
+    - 875b71be3d7e8ffe
+    - 8a7a2fda312e2a25
 /liveshare/enabling-and-visibility:
-  en: f6144f8e81359a9c
-  zh: 1924869ac7475b59
+  en:
+    - 0403099480493856
+    - d2210df49f5ce7b8
+    - ee66d74a26bc5eb9
+  zh:
+    - 1ce649e7b34b0e18
+    - 876df22294485a44
+    - a9d9c6db0fb679f0
 /liveshare/share-modes:
-  en: 17b6227cb7294e69
-  zh: cea4a9064b3d5655
+  en:
+    - cec57dad1349fa3d
+    - e7ba809bd5356f0e
+  zh:
+    - 38ba11aefc1083e2
+    - 917dff13f66de9bd
 /liveshare/forks-and-their-ceiling:
-  en: 7174fa32aa611279
-  zh: e85e8142a0e9e650
+  en:
+    - 01ca3818bd774c5e
+    - 1dbf01873a7635fb
+    - 403a82a3f0e0cf07
+    - 862b575ab6032d4c
+  zh:
+    - 401ecc3904dd8102
+    - 7058e81b404a8429
+    - d895c89c79aee661
+    - fe698fdae8734be6
 /liveshare/retries-recovery-and-revocation:
-  en: 6b1346e73ab6eab9
-  zh: 888cfc08c6bc8522
+  en:
+    - 123d167d59b806c3
+    - 98cf9107c365318c
+    - 99e3d64f8d979dbc
+  zh:
+    - 3525794d2a0bce0d
+    - 781166e8a31532d9
+    - 9a5246e3c2f36d41
 /liveshare/constraining-a-shared-session:
-  en: 7607ed3f99df06cc
-  zh: 290c9b8ed064da00
+  en:
+    - 60b3d2bfbcf15425
+    - 64d1a58276242ddb
+    - 8d2c4557183bee81
+    - 9f293e92d3bc866b
+    - b7018fcbee2c929f
+    - cca2699b83e6ff12
+    - d413fb3b36233292
+  zh:
+    - 1ec8fb6978147fd9
+    - 229c4a76ca854d0a
+    - 292e55149de1c71d
+    - 5585c4c52a0e3e13
+    - 64d1a58276242ddb
+    - e575143210ffb1cd
+    - f76087cf1a762475
 /liveshare/viewer-states:
-  en: b8bcb009e419fa25
-  zh: 31c4662b52e99ea7
+  en:
+    - 019db94f67396457
+    - 1df07c5196674395
+    - 21215a85566bb890
+    - b3b7fea51c7758c1
+    - bad254723f3435a4
+  zh:
+    - 02f8e855d6480f45
+    - 3622a88029971b2a
+    - 74eedcd30f6c23f8
+    - 77cf4e6ed92cf4b2
+    - 9de7f1e58854b3d0

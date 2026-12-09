@@ -1,88 +1,313 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/hooks-claude-code/README.md
 /:
-  en: 3570440302708236
-  zh: 6e4217f2856879a1
+  en:
+    - 3570440302708236
+  zh:
+    - 6e4217f2856879a1
 /deepseek-ai-dsh-hooks-claude-code:
-  en: 1320640b17bd33f3
-  zh: cffe24254ccc5e12
+  en:
+    - a9beef20a4d097d5
+    - f70d21e53f0a404b
+  zh:
+    - 51abc141074c899b
+    - a9beef20a4d097d5
 /deepseek-ai-dsh-hooks-claude-code/summary:
-  en: fd56bd2d9107d126
-  zh: de7e8358840e23b1
+  en:
+    - 30ac03ff33731529
+    - 71503a75efde2538
+  zh:
+    - 6d0152c9fecb950d
+    - a166cd4942b3a912
 /deepseek-ai-dsh-hooks-claude-code/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-hooks-claude-code/use-this-package:
-  en: 7534e384c3ba85f2
-  zh: dd28c3a11d096796
+  en:
+    - 1666abf8bb16fb65
+    - 276ceac8d78bf8cd
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 66cf1bd650ce3bb0
+    - a78f45ba4143e97d
 /deepseek-ai-dsh-hooks-claude-code/use-this-package/when-to-choose-it:
-  en: 5fdf4ff17e6d9a2e
-  zh: 82979c137758005d
+  en:
+    - 8b3c648957dc0c34
+    - da4b1676fb03b8e9
+  zh:
+    - 4a5b1d8ef14d8041
+    - fd6002543f5b7d4d
 /deepseek-ai-dsh-hooks-claude-code/use-this-package/smallest-working-setup:
-  en: b2724490aee1f8e0
-  zh: abbcb0eebb3207a4
+  en:
+    - 097d025c4c131553
+    - 1f88ba8cabc2a27a
+    - 2d4ba4d46cdb84c5
+    - 7a0e2e81f1b2b902
+    - b3cd77234c0b7c7e
+    - c1ef50d944c75dfc
+    - df3fe3f0177a6a35
+    - ec1c970036c8e24f
+  zh:
+    - 03291b68b07387ba
+    - 0e14b8c3b29a8617
+    - 2b97a6e6b324b11a
+    - 7b3c5273321ce754
+    - a99f34354fdf1102
+    - bbd4b3fe130f84a7
+    - c9ab220d83652ea4
+    - cef05b66dd50e43f
 /deepseek-ai-dsh-hooks-claude-code/use-this-package/what-your-hooks-can-do:
-  en: 6c3b126e6607c311
-  zh: 33199f443edb2824
+  en:
+    - 1c79567aa8b14d1c
+    - 290ecb06b8964896
+    - 2bfd79c04c1f644d
+    - 652a43bafab134a6
+    - 73c59d2ff6dc1731
+    - 9209710f3e34b491
+    - 9da464e758b1c151
+    - c0bb4ef51bce3627
+    - c346c06c4110da88
+  zh:
+    - 338ee76e1bfcf5a2
+    - 45bfa4a313e4138a
+    - 47ad0dfcb0ad64a7
+    - 5db6c4ffd1022af1
+    - 75cef839d977c380
+    - 8515f828fbb917f7
+    - 90e7c82fe96c13a4
+    - d169ec98ba9f6923
+    - de1cc9c3847d2c6b
 /deepseek-ai-dsh-hooks-claude-code/use-this-package/how-hooks-run-and-fail:
-  en: d2da19a016554a19
-  zh: 5c579bc80b04e7a4
+  en:
+    - 0a962b667c9f1955
+    - 1a559ff4fd79e779
+    - 5794082858a2ad8c
+    - 5f99612bda988aa2
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ad52c13a9568549f
+    - ce207c35eff9c0c6
+    - fa50cabb08e9f01c
+  zh:
+    - 06c10e5526c069ac
+    - 63d5a93282a28f7c
+    - 716bdd60f126a451
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 95314a3e2108049a
+    - c367be86078acba7
+    - ddafae08b490052b
+    - e3923254798a1755
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation:
-  en: d33ddd080880b3f5
-  zh: 64328f5239c26752
+  en:
+    - 0e27d62c5dc27fdb
+    - d9a0ecebf8b42d0a
+    - ee4615a04fa6503d
+  zh:
+    - 34028fadeb1e52ce
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/hook-point-mapping:
-  en: d315f54ec60f8860
-  zh: 53b7a6531d9f4bbb
+  en:
+    - 0bfc3297e6f1a355
+    - 655d93a86aff4b65
+  zh:
+    - 1f1ece884f5ba1f8
+    - 38a6903b6d4469f4
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/payloads-and-environment:
-  en: 0389b516653c7f45
-  zh: 15ec2182113a9aa4
+  en:
+    - 229797cbbfeb21aa
+    - 466cb15e11bd0796
+  zh:
+    - 50b73795f7c16bcb
+    - 70c6d63ef1cfb696
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/matcher-subjects-and-serial-execution:
-  en: 0f30690502687688
-  zh: 19d4ec653c19f00e
+  en:
+    - 4aded8ce741851e9
+    - 603230cf5f758620
+  zh:
+    - 80e4b39d443e7538
+    - ad802de80b38937c
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/detached-runs-and-disposal:
-  en: b04f07b845653345
-  zh: 9159c4a908e292cb
+  en:
+    - 9c2f1a60c146f5c5
+    - bf22f7c666ce865b
+  zh:
+    - 35fa6b4b16a8ce62
+    - b3ce0881548491d6
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/design-philosophy:
-  en: e9dc2e482e9a7b50
-  zh: 5fa4e92b75884f93
+  en:
+    - 09f95284e4f25fec
+    - 28cba6bcfdb4ebab
+    - 8f6366587e5fdffb
+    - 90509b97b04d432f
+    - a1bad7d655a5f001
+    - c32a05dd882e6286
+    - f38f73d1719f27a8
+  zh:
+    - 26360afde03f293b
+    - 3028438443cc6bfc
+    - 600ee21b3df7eadd
+    - 6613015ef6d5974f
+    - 6cfba2c5f1c26d89
+    - 6ea942f14d8db722
+    - d7f8034565484241
 /deepseek-ai-dsh-hooks-claude-code/understand-the-implementation/source-map:
-  en: 0289ee9e374d3606
-  zh: b88841c10ad5c10f
+  en:
+    - 32374d1f6b64fdb5
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - a7067e7de9f689d3
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 299fa62955479af9
+    - 2c78a4e4e9f1a26c
+    - 6e81067fbe0efbea
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-hooks-claude-code/further-exploration:
-  en: 1cb82f5b18b49430
-  zh: 20323fdd0d17c16b
+  en:
+    - 01e61017816a3d79
+    - 070901d14d98df95
+    - 1877b95a58ce319c
+    - 52148d6ba261271b
+    - 6fa7ecd80be0ad71
+    - 73be087e93080f9e
+    - 877b9c8d7076e4dd
+    - b70862a5dbe3d590
+    - c40866d4fc9b0ed4
+  zh:
+    - 070901d14d98df95
+    - 282006b596380fee
+    - 620de69f55bc73f7
+    - 73be087e93080f9e
+    - 8affca779798f586
+    - a7aef58e993b182a
+    - cabc7e0b0d5a8411
+    - d3486131dfc52401
+    - e26821a68a080e5d
 /deepseek-ai-dsh-hooks-claude-code/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-hooks-claude-code/model-experience/hook-provided-context:
-  en: 7b2f5028dacd7146
-  zh: e4d226735f7abfc2
+  en:
+    - 7b2f5028dacd7146
+  zh:
+    - e4d226735f7abfc2
 /deepseek-ai-dsh-hooks-claude-code/model-experience/hook-provided-context/what-the-model-sees:
-  en: 7b6edde085633c5f
-  zh: caadcfe8b9364c6d
+  en:
+    - 1312b98744781f91
+    - 6e064ae7f1c8a091
+  zh:
+    - 4f6b4a1e676c6a5a
+    - dce981b4ef456b44
 /deepseek-ai-dsh-hooks-claude-code/model-experience/hook-provided-context/token-effect:
-  en: b70e3524b160cd63
-  zh: e1011ee18d1bf12b
+  en:
+    - 4e71aa7b033b7e13
+    - cc9f825270eb77ff
+  zh:
+    - 0a153e8535787d4e
+    - b7554faa768651cb
 /deepseek-ai-dsh-hooks-claude-code/model-experience/hook-provided-context/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: f681f89596f500f5
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 69c1493d06c8299a
 /deepseek-ai-dsh-hooks-claude-code/model-experience/blocked-prompt-or-tool-outcome:
-  en: 82be8d95921ef639
-  zh: 11c185068ec18932
+  en:
+    - 82be8d95921ef639
+  zh:
+    - 11c185068ec18932
 /deepseek-ai-dsh-hooks-claude-code/model-experience/blocked-prompt-or-tool-outcome/what-the-model-sees:
-  en: 1313b662532a2bda
-  zh: 4002d38540286a94
+  en:
+    - 1312b98744781f91
+    - 962cf5075ef6402f
+  zh:
+    - 4c1dd5bb57d21a3b
+    - dce981b4ef456b44
 /deepseek-ai-dsh-hooks-claude-code/model-experience/blocked-prompt-or-tool-outcome/token-effect:
-  en: 7c13e10d2a0e3151
-  zh: 54ffd88bca4fce3a
+  en:
+    - 395b5e20bd50d769
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - f413be4703843cf3
 /deepseek-ai-dsh-hooks-claude-code/model-experience/blocked-prompt-or-tool-outcome/kv-cache-effect:
-  en: f84fa6c0511cd113
-  zh: f6ce9cdd47a72684
+  en:
+    - bf3aa210fef1781b
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - f8639f6a2169c5b5
 /deepseek-ai-dsh-hooks-claude-code/known-limitations-and-deferred-work:
-  en: 23ab8cf19542ea03
-  zh: e56f896b4393c1c5
+  en:
+    - 211d003b85d96ce6
+    - 255a42f7124eba76
+    - 428e45a78090300c
+    - 5629e14ebf0905ee
+    - 67ce200d49f5caaa
+    - 74c5d289a2b650bb
+    - 774307e9f2d9121c
+    - 7acae00ea4f0cf9a
+    - 8364a1003b7a0510
+    - 9757c8bedac6a9ce
+    - ba8c3534d3f02bfa
+    - d878657a0ca71287
+    - dc6970886d7da81a
+  zh:
+    - 0648ce26ac325cc0
+    - 1e16bbab9bae1dd8
+    - 2a13d019e3516373
+    - 35da51e02e2d927f
+    - 44607f1f9dd20556
+    - 4827578478343198
+    - 67ce200d49f5caaa
+    - 761b6d30269c1ca6
+    - 8364a1003b7a0510
+    - a97ff03ea2449e57
+    - e36ef17f1a8eafa1
+    - e6ca0f9870bf510c
+    - fd56059f533ae1a2
 /deepseek-ai-dsh-hooks-claude-code/known-limitations-and-deferred-work/dev-note:
-  en: b1e9a373ae8b7bb0
-  zh: 30446fe59d5ec8be
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - c2e0f7b129d061ea
+    - c539f6998d4b1861
+  zh:
+    - 01ccf47ca5ffdd61
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 3597c83ee5488014
+    - 88ac44c1aa8fc3c2

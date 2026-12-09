@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/account-remote-provider/guide.md
 /:
-  en: 561965d845c4ae75
-  zh: 169f6d5fe2d6d3e4
+  en:
+    - 561965d845c4ae75
+  zh:
+    - 169f6d5fe2d6d3e4
 /account-service-and-remote-imports:
-  en: ac80b8c714afec7b
-  zh: 62e1e73b51c3ea1d
+  en:
+    - 3f628c7b4c2c5712
+    - 948e5ac0c2a869ed
+  zh:
+    - 380c15574db9aa58
+    - 6e8f2b92783f45f0
 /account-service-and-remote-imports/change:
-  en: 7839978713aa24da
-  zh: 0225e3baa4425c46
+  en:
+    - 2da283da8bfd9eaf
+    - 82037982dd350891
+    - a5877ae25c9ba505
+  zh:
+    - 4468ce59b58ab46c
+    - 4bb70af9fada1a13
+    - 85c6802a50a25f9b
 /account-service-and-remote-imports/migration:
-  en: fcaddf93cb778db9
-  zh: 4921e5ef8d75ea9e
+  en:
+    - 11484d48f150df39
+    - 3051c365a901fd24
+    - 3f5514c15d931ba2
+    - a7b3aa35ccacc6d9
+    - dcc3f3d4f37b4cc9
+    - f4ad27b1bbb7ecd0
+  zh:
+    - 078188ba7162c7ee
+    - 2c23f9fec15e91ba
+    - 373062a804bd5e4a
+    - 6c046f067467e781
+    - 85bd44b8092482c3
+    - 9f259c660ec8c487

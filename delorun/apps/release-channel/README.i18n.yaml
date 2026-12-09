@@ -1,31 +1,158 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/release-channel/README.md
 /delorun-release-channel:
-  en: 7457ffa680aa2620
-  zh: 11079b2e15f7b660
+  en:
+    - 01ec3dea261dcab6
+    - 0d44d9417099fc59
+    - 0e5f3fefccc10ccd
+    - 287f17da8278fc4f
+    - 28f17562413892d7
+    - 3199332e794bd071
+    - 33079c2848f19565
+    - 41d0962677c19207
+    - c28db321dbb5f7b4
+    - d0725e58bdd9180e
+    - fd21e8e52a6ec352
+  zh:
+    - 00d99d7eb1659e1a
+    - 01ec3dea261dcab6
+    - 036efa67270e7a45
+    - 168a796aaa0c05f1
+    - 3ba878ae36b31d7e
+    - 5864b5c3de5f8be6
+    - 5e57007d08eef5c1
+    - 60038a43230d38c7
+    - 684fc323417e1f2d
+    - d18c91d16c1c5535
+    - f6e31c11e5ada3a8
+    - fcaa91b5a836ee28
+    - ffcd26e75214c02f
 /delorun-release-channel/modules:
-  en: 0733658df81786c9
-  zh: e355f59346077b45
+  en:
+    - 3dbd88619170feda
+    - 6cc27e0ded0169c4
+    - 777a46c85c39a79f
+    - 8314066461a60eb0
+    - 8dc66aa97cba6f5e
+    - cf58233ff0ff55b8
+    - f2d756a876071ff5
+  zh:
+    - 039ab375bd237e39
+    - 3524eb2631220b84
+    - 4b05128a0eaba0fe
+    - 6274305b59be4192
+    - 67df73be079a5a26
+    - bfa224cd2446b7aa
+    - cf9b714f0a0f2c02
+    - ee3123a5c05165c5
 /delorun-release-channel/the-stack:
-  en: fb4bbf8411e8d78d
-  zh: 8440fc923c1cf5a3
+  en:
+    - 1d1cf30431916bc4
+    - 456bfa4975796fe9
+    - 5805e23cbb0da40f
+    - 60ad9744f619ab1d
+    - 9104c64b083ed760
+    - 914378ae27fa3f56
+    - 9b6bb02878033954
+    - 9dd6695b2849677b
+    - bf1b79c3c8563df0
+    - f8a422681d61a178
+  zh:
+    - 0866a743d5ec9411
+    - 10b3626bf01f5305
+    - 1939a8b364446b0c
+    - 26281960fb2bfd3a
+    - 46b5287dd90176c4
+    - 4e494580b2358036
+    - 61f58b18232616f0
+    - 76bb9fbe9e7f920b
+    - d1dab95b5197fcec
+    - e54bd4170330bb1e
+    - ee07d609ac65893f
 /delorun-release-channel/public-routes:
-  en: cdc8c7f0470f3f42
-  zh: c55b7bb76bf2cb99
+  en:
+    - 581b7a473ec8753d
+    - 975331d1e2aa4460
+    - 9d4ff78a39fcada1
+    - 9d797b1ddab4c4b2
+    - edcc08b6b4a630d9
+    - f11af0f7fed898a2
+  zh:
+    - 0fec65432827405a
+    - 1ab042162467552b
+    - 511425a3fa8e166f
+    - 8cac78d7802f1d6f
+    - a8b9fac2e6b752c8
+    - bacab2e88632012a
+    - c7c225e5548d48b6
 /delorun-release-channel/timestamp-re-signing:
-  en: 901be449dcfb78d6
-  zh: bd316cf58de44f89
+  en:
+    - 2d1a1279d9cc513f
+    - 2fe964213519c22e
+    - 3592c69a52c18ef1
+    - 3c07dc507d76a712
+    - 3f1a25d43913746f
+    - 4b97dc10ffdc7f82
+    - 73522906dd12dff3
+    - e016c17d6d7df4f8
+    - e441d439de44fd56
+    - ee423bc4915618e0
+  zh:
+    - 237900cdf4e43e03
+    - 4e7cd3fc2e8515ae
+    - 5ccafa9e41dde683
+    - 79b48b8471884599
+    - 9f8cfa1197395810
+    - ae87220147c663c3
+    - b945f7af51721549
+    - c733876b73728d53
+    - da952558ea2d5a1b
+    - dd922b04432b8e5e
+    - e3649dbaab56267e
 /delorun-release-channel/publishing:
-  en: 1a3cf840e9d69a37
-  zh: 1611e4919a314ca6
+  en:
+    - 0ad42428ad402d26
+    - 1359bd6cbd326329
+    - 1ce12e5b2ce0c1e4
+    - f560d0c631f78b1c
+  zh:
+    - 59237451d5b91321
+    - 981960ee3163cbd7
+    - b62f4d445ff3c059
+    - f0023ede8a463064
 /delorun-release-channel/secrets-and-tokens:
-  en: 9ce3c1cf19f3c6dd
-  zh: 72a6fb77068dbd26
+  en:
+    - 0691d7e6a016e6af
+    - 07392629f8f08587
+    - 548c78dc2b9d9cdb
+    - 791b7dd65cf33acb
+    - b68f355df3256fa4
+    - bc398ee67429ee02
+  zh:
+    - 144ae72ea430c27a
+    - 1a9b54e2860b89eb
+    - 2a502853940881cd
+    - 7b504a19bf5a15af
+    - 8e868097ed6b3d8c
+    - db64a0089ebe3e2d
+    - f3cec7eb62507242
 /delorun-release-channel/deploying:
-  en: 94b0aa9ad67817e5
-  zh: 5fcebe7ba2a98281
+  en:
+    - 6f2f41b528103ab8
+    - ff96d35008f56060
+  zh:
+    - 996f0df924114afb
+    - c7e219e6c998d859
+    - d84aabf3fab309c8
 /delorun-release-channel/cost:
-  en: ff92e57cd6817d4e
-  zh: 740ffc7f15c1a090
+  en:
+    - 55d713383748d096
+    - a4651e26aa67e470
+    - d11a66af42ba8f46
+  zh:
+    - 51969a7639962131
+    - 85dcff7bd80bb933
+    - fa9862bbb9378fd8

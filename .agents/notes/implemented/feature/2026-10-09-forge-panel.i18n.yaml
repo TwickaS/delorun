@@ -1,22 +1,121 @@
 # Bilingual-pair consistency record for 2026-10-09-forge-panel.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-09-forge-panel.md
 /agent-note-change-request-panel-and-worktree-sessions:
-  en: a524673f0d9cc9d8
-  zh: db8a2c1ad8f9c8a3
+  en:
+    - 03d72b7d3d390438
+    - 6793a5e653a6cb13
+    - c5e98e3240f16d7c
+  zh:
+    - a8bd0651fea9f8c1
+    - c5d18a29a7aff391
+    - c5e98e3240f16d7c
 /agent-note-change-request-panel-and-worktree-sessions/problem:
-  en: 344bcc7e9825bbc8
-  zh: c1d0f4b54f5b3786
+  en:
+    - 1bb0566271ddd422
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 7aef1367aea68bb2
 /agent-note-change-request-panel-and-worktree-sessions/decision:
-  en: 4695a1e4f8aa7a25
-  zh: e17be0e36ea3eaa3
+  en:
+    - 03d58c7233ea299e
+    - 13604a7bb7f37989
+    - 30fbfe21f2710882
+    - 31a14f5d3cd67d73
+    - 8d3c8471063e1781
+    - a15c7c13f167e5ac
+    - a61ceaedcb76c7fc
+    - abdd2796b771de08
+    - c82547c11f9addf2
+    - f920e05a8a3d112e
+    - fd96aaf637565b9a
+  zh:
+    - 05fbef034c52f056
+    - 17342e339072a09b
+    - 25ce17466327ed80
+    - 347ec05ab9dba38e
+    - 62941ff8ed7d181a
+    - 92c27ff768f72906
+    - a15c7c13f167e5ac
+    - b9d2124e79e4df87
+    - cb1ec9a38c2fa5f7
+    - dbcfd46d7080b62b
+    - ee0675e0a85b4db2
 /agent-note-change-request-panel-and-worktree-sessions/deferred:
-  en: 32ef8af85f4d2f66
-  zh: b82b67f94346399e
+  en:
+    - 0819da80bb8ea935
+    - 0ed74a88419ff474
+    - 2516bdf0bf82fa90
+    - 30f6e15b0963f742
+    - 3687b90a37c8d046
+    - b98d55d501fe575b
+    - c80ffabdc379193d
+  zh:
+    - 0b94711aeda5676d
+    - 15b0a57694882ef7
+    - 2516bdf0bf82fa90
+    - 2c57c13f79a34f29
+    - 3edd80f9602138e1
+    - 6d8b06b62ced31c5
+    - c37ee00d36a89b71
 /agent-note-change-request-panel-and-worktree-sessions/alternatives-considered:
-  en: e471e16b6b6450ca
-  zh: 5fbc9242edc8d112
+  en:
+    - 09afb2195b9d96fd
+    - 191b7ba08f5c24c4
+    - 2c5722d9082b4c9d
+    - 3a8a51001ab18726
+    - 6119e2aff3b6be5a
+    - 6ac8c915e64e4a10
+    - 78fe00b3fbb50cf0
+    - 7cafbcb4978a030c
+    - 7e137a1006ece07d
+    - 825fa5588295fe81
+    - 8ce0e6449812bdbf
+    - aaa5dfa0e4423e5c
+    - ae80cdca8a9e944b
+    - b2bfb36565c9e88f
+    - b3191240722027d0
+    - cd0777d505ef1e83
+    - cd5f72a30abc8110
+    - de8e6da7f23b0135
+    - dec85dcfaf812745
+    - e123d78114cceeae
+    - e63346a9599e6993
+    - ea3605ada4896388
+    - ec80a91d977e2446
+    - f77f43d171c8cba4
+  zh:
+    - 0b45a6f333f844c0
+    - 1589975ffd7a656f
+    - 166cd20b2410f938
+    - 1920195319d1f7b7
+    - 1a6d26e6a98aa315
+    - 421ac39cfb95109a
+    - 49dace91fd143430
+    - 49fb27843c29068f
+    - 5134f0b19af29cf0
+    - 6119e2aff3b6be5a
+    - 68fe338054c57484
+    - 6bbdba672c113722
+    - 742cc8887639293d
+    - 76c21cb76d3b2aff
+    - 792d066ce6f87a37
+    - 8c4baeddcf26f0fa
+    - a32b13d560a6fb37
+    - b3075259be8f8b40
+    - c977400c199a8a11
+    - d1d48ed27129ed8b
+    - e03dfd32f0c80976
+    - eaa7dc8fd3be5f18
+    - ed64dc3416ea1e02
+    - f99e7809a8babe5f
 /agent-note-change-request-panel-and-worktree-sessions/consequences:
-  en: 0b785a2204963c4f
-  zh: be4bd8db40b801a1
+  en:
+    - 75464b41bbe1c4bf
+    - 89452c3c3f042e75
+  zh:
+    - 825b9cebee4cd9a9
+    - 89452c3c3f042e75

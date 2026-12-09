@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for 2026-11-02-subagent-catalog-names.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-02-subagent-catalog-names.md
 /agent-note-subagent-names-live-in-the-creator-s-catalog:
-  en: 987d2272bb47fe75
-  zh: 54e701ecbaa60457
+  en:
+    - 82571e69ba83aa75
+    - c5e98e3240f16d7c
+    - eb90523fa47c7ace
+  zh:
+    - 1d8896541f787cd6
+    - 8b23b365d88aa6da
+    - c5e98e3240f16d7c
 /agent-note-subagent-names-live-in-the-creator-s-catalog/problem:
-  en: d4798e7bbbd5d49d
-  zh: b388470cf1ff33ac
+  en:
+    - 1d8c222f9589332f
+    - 70a969dce3283824
+  zh:
+    - 25ee81cb717e88cf
+    - 70a969dce3283824
 /agent-note-subagent-names-live-in-the-creator-s-catalog/decision:
-  en: 8fafb256536d1bc5
-  zh: f45f9e6d6f9a2407
+  en:
+    - 24f3365c12b3b615
+    - 28aa494a75f9bbe5
+    - 65c643f29bd530c3
+    - 691e5654cb0c67f4
+    - a15c7c13f167e5ac
+    - e4c0aba7b575c885
+    - e6b183256c88c450
+  zh:
+    - 043b9265e1b9d773
+    - 0b6cd5d8ee21161a
+    - 751ca663e72902ee
+    - 9c8536f937660fd2
+    - a15c7c13f167e5ac
+    - c1211933a82b4404
+    - c6f65f284b33967f
 /agent-note-subagent-names-live-in-the-creator-s-catalog/alternatives-considered:
-  en: 14b564fd848248da
-  zh: 5f65c05bbe22d581
+  en:
+    - 15320daab31ec4e9
+    - 6119e2aff3b6be5a
+    - 90b46a184c382bbd
+    - aa8f0d292ac6df3c
+    - c8e3fd6ec2513019
+  zh:
+    - 17a3fa862baf95b9
+    - 18782ac6a7936c21
+    - 4f946473197d0ee8
+    - 6119e2aff3b6be5a
+    - 9cd069437f559fe8
 /agent-note-subagent-names-live-in-the-creator-s-catalog/consequences:
-  en: 4baa2557e5415ee1
-  zh: 8e8d7819c04f9043
+  en:
+    - 85ca78d9d68205c2
+    - 89452c3c3f042e75
+    - ce0a9fbd481b6275
+    - d6bec04a8c31b55a
+  zh:
+    - 1433d42a4593cc34
+    - 47547f3056b6e6e1
+    - 89452c3c3f042e75
+    - c4370edfb5a312ca
 /agent-note-subagent-names-live-in-the-creator-s-catalog/testing:
-  en: a7963eadbfe52c21
-  zh: 10bfc9fb28f6ae73
+  en:
+    - 58c0e45301d54500
+    - 6506e2a3f7dffece
+  zh:
+    - 03eaf25e2d429e9a
+    - 58c0e45301d54500

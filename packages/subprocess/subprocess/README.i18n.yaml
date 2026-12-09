@@ -1,73 +1,236 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subprocess/subprocess/README.md
 /:
-  en: 04735af7a998f2ae
-  zh: ab6bf3d0f098877a
+  en:
+    - 04735af7a998f2ae
+  zh:
+    - ab6bf3d0f098877a
 /deepseek-ai-dsh-subprocess:
-  en: f692e3fa2c598b70
-  zh: f7d899b31647ead9
+  en:
+    - 03a580077a7efa4c
+    - 6fa2b27160e3bcbd
+  zh:
+    - 03a580077a7efa4c
+    - 7f6e24f69a80bba0
 /deepseek-ai-dsh-subprocess/summary:
-  en: 4c3e83922d6ba18c
-  zh: d794f5cb99939e6d
+  en:
+    - 30ac03ff33731529
+    - 540dca46930dda7e
+  zh:
+    - 6b8ff567965d7454
+    - a166cd4942b3a912
 /deepseek-ai-dsh-subprocess/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-subprocess/use-this-package:
-  en: a43391b5840a4c58
-  zh: a0a9c3fa577d92c0
+  en:
+    - b3d3d70346457837
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 7e3cc76d80346500
 /deepseek-ai-dsh-subprocess/use-this-package/mounting-the-service:
-  en: 82be7c63ab95994f
-  zh: 8810e7c489b444df
+  en:
+    - 19dccfe8ffd6e274
+    - d341b5196bf179d9
+  zh:
+    - cf0a349db639a4d9
+    - e7221531de94964c
 /deepseek-ai-dsh-subprocess/use-this-package/starting-a-managed-process:
-  en: 891cb74d5d35095c
-  zh: 296cb1890116fb05
+  en:
+    - 75aa5400e635b4e8
+    - 9fece2f9ead9617f
+  zh:
+    - 102286cd8f84fba8
+    - 998f7e5e881aea3e
 /deepseek-ai-dsh-subprocess/use-this-package/choosing-how-output-is-delivered:
-  en: c02fe7246326c164
-  zh: 1d31096e31e1feee
+  en:
+    - 0ae4d30d206e0f40
+    - 44fe888c66d156a3
+    - 5426c03b7027efb8
+    - 920a5c83edb155e0
+    - 93c771fce62f09e7
+    - a0f3a25b61bc3501
+  zh:
+    - 12845fd3a400292e
+    - 3d8219e7d79b91a6
+    - 3f1ea1a0c45b7532
+    - 5426c03b7027efb8
+    - 5b4916aa20674cd8
+    - c1edb6dc929b123a
 /deepseek-ai-dsh-subprocess/use-this-package/using-a-control-pipe:
-  en: 0d1d6d55cd5f7ec4
-  zh: bab0c3f51ed743cb
+  en:
+    - 0ac3ef9807ac40aa
+    - b2d22e879dd6e86d
+  zh:
+    - 3157908c23f283b7
+    - 510c28db57cbefad
 /deepseek-ai-dsh-subprocess/use-this-package/managing-process-lifetime:
-  en: 83d662d278184411
-  zh: 2c4e7fbe76823fa8
+  en:
+    - 4c9f125d18c17b1d
+    - 6e4b7ab879bd0a7f
+  zh:
+    - 6c27bfabf1f1a7d3
+    - d2bd85cdbe578694
 /deepseek-ai-dsh-subprocess/use-this-package/running-a-terminal-session:
-  en: e3631497344c2ebd
-  zh: c4ebc7b08f0a316e
+  en:
+    - 2260a568da792bed
+    - af94a08791540f19
+    - ddf468b1d05c96a1
+  zh:
+    - 21b3cff76f45a552
+    - 59cf110301add08c
+    - f3ac0c006dd54d02
 /deepseek-ai-dsh-subprocess/use-this-package/environment-every-child-starts-from:
-  en: e6af7e89a37bfe85
-  zh: 51ff9cc1783c3073
+  en:
+    - 39e7569c387147a9
+    - 6b982a8a3a0d709c
+  zh:
+    - 33914838e88fdbd3
+    - bf214409245f8f45
 /deepseek-ai-dsh-subprocess/use-this-package/what-can-go-wrong:
-  en: 819a0d9b6ac823ab
-  zh: 57be33bc8204dd3e
+  en:
+    - 4c4cc629b76dfd8e
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 08e18c2edf28cae8
+    - 73be087e93080f9e
+    - 8215e04b75e2b97b
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-subprocess/understand-the-implementation:
-  en: 25cd344c959cfd9e
-  zh: 045880776ab82d1e
+  en:
+    - 0e27d62c5dc27fdb
+    - ac3abace3e46015c
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - cb1addac8eb33282
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-subprocess/understand-the-implementation/design-concept:
-  en: 07201ec2256c25f6
-  zh: 046109cfa92194f3
+  en:
+    - 5893a4c2c9a6bed2
+    - 8ca8918ba24ef091
+  zh:
+    - 26360afde03f293b
+    - d1a3afc2848446e3
 /deepseek-ai-dsh-subprocess/understand-the-implementation/source-map:
-  en: e56d6825d1b990a5
-  zh: c70cabda3bfcd2ab
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - a5df427bf39e578c
+    - dee8187076e07a76
+    - ee7a485e2bd58c53
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 7979effe02735db0
+    - d2368b17eb3872de
+    - f1a395bf5ff2f132
 /deepseek-ai-dsh-subprocess/understand-the-implementation/data-model-and-flow:
-  en: 9998dc0a990fbcf1
-  zh: ba179617f60cb9bc
+  en:
+    - cbceff151b133774
+    - f06e299b4485e85b
+  zh:
+    - a4c081424b21fcf2
+    - adf6123d3e1a0307
 /deepseek-ai-dsh-subprocess/understand-the-implementation/lifecycle-and-invariants:
-  en: a132325eea7cadb4
-  zh: 434cbbc61ff9cd0e
+  en:
+    - 6218d34c9a91e332
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b416c00d13b622dc
+    - d0ff63b3280e2767
+  zh:
+    - 47778a86b2c78d56
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8eff03db6051e09c
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-subprocess/further-exploration:
-  en: f560a70ff8ad00db
-  zh: 1a51eca4b30055cb
+  en:
+    - 070901d14d98df95
+    - 1c1a3cf9482cb00e
+    - 498adb65aa4091f7
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - aa6275f13e132998
+    - c634b57f078d5423
+    - d682ad5b27b1681e
+    - fcf440afda9a7a68
+  zh:
+    - 070901d14d98df95
+    - 337ce894b09d3265
+    - 3b83fb18aa4af980
+    - 4c181a45f0c42540
+    - 53ebd2790c7947c4
+    - 73be087e93080f9e
+    - a0db3f1a714861bb
+    - d3486131dfc52401
+    - faf6e80e201761b2
 /deepseek-ai-dsh-subprocess/model-experience:
-  en: 36d8f1820f81de29
-  zh: da18a4123bdd28b7
+  en:
+    - 215e7ba838619b7b
+    - 407e3aa227e84a27
+  zh:
+    - a311da3843709f90
+    - a58dd413d667d5b8
 /deepseek-ai-dsh-subprocess/model-experience/kv-cache-effect:
-  en: e290ccc9b3c92c08
-  zh: d75d48f485447a74
+  en:
+    - c955db966d8106a0
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ccee7175678c6bde
 /deepseek-ai-dsh-subprocess/known-limitations-and-deferred-work:
-  en: 0b1c46aec1ba628d
-  zh: cf2a0db9d0682155
+  en:
+    - 196b5d663583fa7b
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a4b27375c938c63a
+    - bb3c5f5df536977e
+    - d34da11b2f446d62
+  zh:
+    - 0648ce26ac325cc0
+    - 19f82118f882de29
+    - 487a52df739f96b3
+    - 67ce200d49f5caaa
+    - 81fd864ec4a69fc0
+    - 8364a1003b7a0510
+    - 951194146d966051
 /deepseek-ai-dsh-subprocess/known-limitations-and-deferred-work/dev-note:
-  en: 56709c22873429b5
-  zh: c0e86c62982a3e29
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 845c45ef88f8f9bd
+    - 88ac44c1aa8fc3c2
+    - 8dedada6839db8c9
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 7c6ab1705193dd42
+    - 88ac44c1aa8fc3c2
+    - bd7ac823cf4d24c9

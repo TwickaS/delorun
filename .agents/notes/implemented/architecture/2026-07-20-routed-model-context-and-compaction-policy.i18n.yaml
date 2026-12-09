@@ -1,34 +1,101 @@
 # Bilingual-pair consistency record for 2026-07-20-routed-model-context-and-compaction-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-20-routed-model-context-and-compaction-policy.md
 /agent-note-routed-model-context-and-compaction-policy:
-  en: eca190695d4857f5
-  zh: f9d6411b8a8612ae
+  en:
+    - 4efb9e691bd007a2
+    - 72d9f6aa93006fbe
+    - c5e98e3240f16d7c
+  zh:
+    - 7d6b9d6c472c05f2
+    - b496b259af436055
+    - c5e98e3240f16d7c
 /agent-note-routed-model-context-and-compaction-policy/problem:
-  en: f7d1f343e487d725
-  zh: c7f736180e44d586
+  en:
+    - 6c51230a46a04ed7
+    - 70a969dce3283824
+    - addd895f4cdb57d7
+  zh:
+    - 18c61bf840a6518a
+    - 308f5d68cf682bdd
+    - eea73d9d973ba008
 /agent-note-routed-model-context-and-compaction-policy/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-routed-model-context-and-compaction-policy/decision/adapters-own-exact-route-capacity:
-  en: 7bcf0ae2c74a0eb7
-  zh: bc0e04a25492d5ba
+  en:
+    - 8e871d1b49145e7c
+    - d4ef6307b3a29af0
+    - fd4fbb54e761cc52
+  zh:
+    - 3d7939d717c3c220
+    - a2451766583ea3fd
+    - b6578ff0c6b67fc1
 /agent-note-routed-model-context-and-compaction-policy/decision/token-measurement-remains-model-agnostic:
-  en: 51d1b39d06407320
-  zh: 85c88f6b5d8508d6
+  en:
+    - 4084e3c6c94ec248
+    - 525537b23a1356fa
+  zh:
+    - 2dde321d37ece259
+    - cf26ac452d690b9a
 /agent-note-routed-model-context-and-compaction-policy/decision/compact-basic-resolves-a-target-spec:
-  en: d8827f9fa70aa65f
-  zh: a9d29e05dcb0cfdb
+  en:
+    - 0190be39f071cd75
+    - 0c3268c5fc015ba2
+    - 9e1dd828f85daaba
+    - c986d18b5c6ff158
+  zh:
+    - 3bf7dddc7589fdd5
+    - d336fc0455345527
+    - ec756652f8e6f3c0
+    - fbbbba040afd40dd
 /agent-note-routed-model-context-and-compaction-policy/decision/target-specific-pressure-failures-preserve-optional-composition:
-  en: 1bd81ae0a1409e24
-  zh: 635c2937d5a94df7
+  en:
+    - 03b6e9c3ede4202e
+    - 1b34bc67ad8236fc
+  zh:
+    - 7f63df08a84ee325
+    - b83e5b7f3010d472
 /agent-note-routed-model-context-and-compaction-policy/testing:
-  en: 1ac13596df50571f
-  zh: 8605a6f0de049dfc
+  en:
+    - 58c0e45301d54500
+    - 79aca12fad78d040
+  zh:
+    - 37688d3b79c92d14
+    - 7b9fc215b23c8d37
 /agent-note-routed-model-context-and-compaction-policy/alternatives-considered:
-  en: 0ca0a4b1318188ec
-  zh: de98cd4494a6c0d0
+  en:
+    - 2f6ed1488ea58637
+    - 385aea05ac4c866e
+    - 3a92b6ff82391c0a
+    - 6119e2aff3b6be5a
+    - 6c77db3cdcdaefe2
+    - ba0be86a406c736b
+  zh:
+    - 3f3eb5e585ba5d57
+    - 4237c596c10e1ee9
+    - 516a44aed0c4ff6c
+    - 8a6869a8ce1e378f
+    - cda5583ab77f1198
+    - d6d0baab67dbabb9
 /agent-note-routed-model-context-and-compaction-policy/consequences:
-  en: d00f83e85ba5e431
-  zh: 32665480f0cdc4ea
+  en:
+    - 06617208cca6ca2d
+    - 1f762132d5555268
+    - 260a7e857dfeb459
+    - 3ca67f9c3b5292dd
+    - 8484554e206416c5
+    - 89452c3c3f042e75
+    - c6190a994851b60d
+  zh:
+    - 0bef5398f33d14a1
+    - 16ae69cee6fd70a8
+    - 4403731ebe110dfa
+    - 522cc7b0def01c7a
+    - 9bcad00a60c65303
+    - 9f26cd6c6ae8a429
+    - efc178fbaf08dab2

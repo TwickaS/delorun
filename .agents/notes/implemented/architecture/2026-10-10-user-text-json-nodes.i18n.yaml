@@ -1,40 +1,143 @@
 # Bilingual-pair consistency record for 2026-10-10-user-text-json-nodes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-10-user-text-json-nodes.md
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh:
-  en: 6185ac67a459beba
-  zh: 994bf90f05c0fd5a
+  en:
+    - 3aee8973435a1365
+    - c5e98e3240f16d7c
+    - d9e89e18660a8b80
+  zh:
+    - 8cf31ca3cb59e1ef
+    - a3c9502ce0861b7c
+    - c5e98e3240f16d7c
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/problem:
-  en: 42e3752efebedde5
-  zh: 75e23c5762efbb1f
+  en:
+    - 70a969dce3283824
+    - cd89e43b9cd6b0d0
+  zh:
+    - 18c61bf840a6518a
+    - 52cd94c18e59d707
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision:
-  en: 71f5b33f58cd2066
-  zh: 8365506795c0b158
+  en:
+    - a15c7c13f167e5ac
+    - bc21b5d9a98271e4
+  zh:
+    - 17fb6dafb5c6c2ac
+    - 63bcc2ef60c2f344
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/rule-roles-and-original-coordinates:
-  en: ed0fa9306f0605cb
-  zh: 7240e135f6d1b46b
+  en:
+    - 0348ef2938714baa
+    - 1051e1d6fff4eee7
+    - 6d2b43735cde677e
+    - a7dd87d6ecd11c63
+  zh:
+    - 3974cbeea3c0d7f2
+    - 6ed5fd5596e4fea6
+    - 79aa82fe89c6cf06
+    - ed5f57e7b355b73e
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/one-reconciliation-loop:
-  en: acaeb2dccfac3f07
-  zh: 2170ec2b858627fc
+  en:
+    - 37a6566139abfa92
+    - 37f1996a1f6a81e8
+    - 65b361d1eb917962
+    - bec4e877e731a32a
+    - dda53ac2f5f71d7e
+  zh:
+    - 1aa4ae46086f6d32
+    - 4ec60b9c41a930a2
+    - 99cb7d7e11746941
+    - d3a608421a3db0df
+    - fad7cd7b86036e5a
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/query-cache-and-traversal:
-  en: 55dee64de32bef9a
-  zh: 69eb625451f55268
+  en:
+    - 2a01100bbc4d752b
+    - 3ae7fc27423ae227
+    - b25a5fb96bd7c650
+    - cf2a16416d9ba875
+  zh:
+    - 4b6d05499c2e7f4a
+    - 5924f4e7d632f825
+    - 7400bea08ad1e353
+    - ebd7e187a8d6f3c9
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/actual-facts-dependencies:
-  en: 11bc718324d22c03
-  zh: 371576c1b2a90d62
+  en:
+    - 329f71da3db60caf
+    - 43afddc4d1ed1102
+    - 7a394ed20e90f40e
+    - c3340e7eb2996122
+  zh:
+    - 0e8d19c15efc5765
+    - 38afc2cbbd3f09c9
+    - b5990df3acffddc1
+    - f3046b6328b2d394
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/facts-text-and-registration-refresh:
-  en: 47bc3f32b9aa22de
-  zh: 59ffd06c800c00af
+  en:
+    - 201e2b914c8c290a
+    - 8b0deb772b50e52a
+    - af3a584cadddc7d6
+    - e1c8201c956d0ef4
+    - e8d5b3c4431adf9a
+  zh:
+    - 03000088786d0c1d
+    - 40a20c5de4766a18
+    - 6ba7f26b27f82403
+    - 928c5bf0cf21a972
+    - d81cb58cb6178ad4
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/decision/output-ownership-and-publication:
-  en: e076cb57a1fdcfc1
-  zh: 988c02c6cf751f16
+  en:
+    - 22a744d630fd66a6
+    - 7cf1eeb6070eb5ed
+    - 85b42cbeff757daa
+    - b8f838e42c2ca32c
+    - e6d1f3bd91f6133e
+  zh:
+    - 09ff7500547edc65
+    - 3e444af73bd2181b
+    - 87a4a3cf37fdc5d4
+    - 9497723737a494ea
+    - f38741ff3d681a89
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/verification-requirements:
-  en: 78127c1f18eacf8a
-  zh: fcc2ad5db1279356
+  en:
+    - 0fe89744d8f3020f
+    - 3259b15c8a371dc6
+    - 33515f7eee5a92ac
+    - 3e2a50935478fde8
+    - 70a43eff1c6bd7bc
+    - 7328531cce2d9d24
+    - 86758c8774d83454
+    - 8b3eea17d76a4c14
+    - 8bb00f084d40f517
+    - a8cf26f92a0b6a8a
+    - ca245ab843ac8f6b
+    - e3d0c439d0b88cb8
+    - f9c6f21c4f9cff40
+  zh:
+    - 14f576f2b505105e
+    - 3beb2a88b5726adb
+    - 3e004aab8887344a
+    - 47f7ab40742fb774
+    - 6a28ef579cdf3edd
+    - 7d6d2592ac67d7f1
+    - 7f344e93269a9831
+    - a1ea6fd44133c3f2
+    - a5ff5b443f63f406
+    - b97ee0795bba99ea
+    - bf052ca387728c7e
+    - edf1991d16e59874
+    - f6ac199406ae948e
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/alternatives-considered:
-  en: 439e5ecff6701938
-  zh: 9861805f2a19439c
+  en:
+    - 6119e2aff3b6be5a
+    - d8d092ff25238009
+  zh:
+    - e01a6c669a9ec6aa
+    - f42328552706313f
 /agent-note-user-text-candidate-scheduling-and-facts-driven-refresh/consequences:
-  en: 13bd26532d0353fa
-  zh: d6a4997b51af09d5
+  en:
+    - 6b9ce58c73f323e1
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - 949261280f86ef33

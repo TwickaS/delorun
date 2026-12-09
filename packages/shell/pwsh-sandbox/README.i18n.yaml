@@ -1,73 +1,232 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/shell/pwsh-sandbox/README.md
 /:
-  en: d42333572a114759
-  zh: 7de2bc8a30baf573
+  en:
+    - d42333572a114759
+  zh:
+    - 7de2bc8a30baf573
 /deepseek-ai-dsh-pwsh-sandbox:
-  en: e31fa5a5c2977440
-  zh: 72eac87630e20992
+  en:
+    - 328d90dd8d406128
+    - d57fbdaddba3c65d
+  zh:
+    - 328d90dd8d406128
+    - ac84efdba33dba05
 /deepseek-ai-dsh-pwsh-sandbox/summary:
-  en: b628a56aa2afe34b
-  zh: a6759e4d067f2e22
+  en:
+    - 18f9f16afafb5c66
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - a9945aaf1b4df3ba
 /deepseek-ai-dsh-pwsh-sandbox/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package:
-  en: 665eb9d5f77bcfe5
-  zh: 0fc5adf8b49167e2
+  en:
+    - 3331b031518137c2
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 7857a2151fc762be
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package/when-to-choose-it:
-  en: 8a43fa466bcf6fc7
-  zh: 28d2381299d1e592
+  en:
+    - 75844dd9523ad8af
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - 5d2273e96796706e
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package/modes-and-file-effects:
-  en: a097100674539423
-  zh: 6c25043f90650113
+  en:
+    - 13946bae688d2975
+    - 27d9b40ab990ed84
+    - 4aa37b9bf9eff0f3
+    - a7463fc5d5cbbd89
+    - fd7dd6cc55c4729b
+  zh:
+    - 1916db5ab9941316
+    - 1af3e65d40009164
+    - 603e828dcc8869ab
+    - d651194a5ee0380a
+    - ee78bc50e742b86c
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package/minimal-configuration:
-  en: b025d0473f259364
-  zh: 3c6f2153a68189e1
+  en:
+    - 7e32fdf2571d190c
+    - c583c37c7a33182e
+  zh:
+    - 0e14b8c3b29a8617
+    - 4ea1874fe4e32207
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package/denials-and-escalation:
-  en: b3deb62991a7388a
-  zh: 2b500e1912f95f28
+  en:
+    - bb41d19af381235d
+    - cebf5031140e3d0e
+  zh:
+    - 5375584f54232350
+    - 8ce1aad012018e18
 /deepseek-ai-dsh-pwsh-sandbox/use-this-package/failures-and-recovery:
-  en: 0d5b6818c3dad919
-  zh: e1d21581d66efb78
+  en:
+    - 1b9ad5f2ff234010
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9c3b487136ddd9e9
 /deepseek-ai-dsh-pwsh-sandbox/understand-the-implementation:
-  en: 05e2abe4a25886fd
-  zh: 3f7f1326dc3c1d3f
+  en:
+    - 0e27d62c5dc27fdb
+    - 26caf13d4bf7c16c
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
+    - f362b7c119ea23a7
 /deepseek-ai-dsh-pwsh-sandbox/understand-the-implementation/design-concept:
-  en: 0209cfdeae41c9b5
-  zh: f968694c21c96ec2
+  en:
+    - 4b5091567434d026
+    - 8ca8918ba24ef091
+  zh:
+    - 8af3cfd4827dd2f3
+    - b59f3873f53be665
 /deepseek-ai-dsh-pwsh-sandbox/understand-the-implementation/source-map:
-  en: e7af8c5552806441
-  zh: 2ad6a90d828bbd73
+  en:
+    - 3e15b8d25b7c97ff
+    - 554ac78ddc816913
+    - 6a12471b1b3cee72
+    - 76cb6c441b6a38ee
+    - 81c7f018476adf7c
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 32d20ee449bce1d4
+    - 5904d8395d951a6c
+    - b6f6fb9ce3608821
 /deepseek-ai-dsh-pwsh-sandbox/understand-the-implementation/main-flow:
-  en: 93f0842800cb0e52
-  zh: cfde2946230560ee
+  en:
+    - 6ed128ba3e2bbf2b
+    - a3ec4ebb6c8767f1
+  zh:
+    - 1e0435516298efcc
+    - b7299dccf1433e06
 /deepseek-ai-dsh-pwsh-sandbox/understand-the-implementation/invariants:
-  en: 56b6b8d45b5fc463
-  zh: fe1a53e4ad514bc6
+  en:
+    - 049f3708aae2026d
+    - 6341ec9767035362
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8981523b1f638989
+    - d0ff63b3280e2767
+    - ef7c80b09b4e7555
+  zh:
+    - 47b3c166f5bd86a4
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 91a126f8b687b0db
+    - b0dc088b7ff78e98
+    - beca7aedfd5b3432
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-pwsh-sandbox/further-exploration:
-  en: ff69a14d11ec46e4
-  zh: fd4994f0796fb9d2
+  en:
+    - 0007ce11d4830b18
+    - 070901d14d98df95
+    - 34087fe7a55bff14
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - a0feee88f940f58b
+    - b4b99283f6ffff24
+    - cf4ef3c2fd9d25ad
+    - f5b40289b0ef5c37
+    - f679e0654c3ec749
+  zh:
+    - 070901d14d98df95
+    - 19b3feac1e218d4a
+    - 245a53035311ab34
+    - 3084da7b07ee06ae
+    - 4b5db5cd1052130d
+    - 73be087e93080f9e
+    - 75f2c8ce580cbecf
+    - 8770e97969ecc813
+    - b86a4283cb328c39
+    - d3486131dfc52401
 /deepseek-ai-dsh-pwsh-sandbox/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-pwsh-sandbox/model-experience/confinement-works-denial-surfaces-as-command-failure:
-  en: 2348d676f74cc6fc
-  zh: 845691fedce1e35c
+  en:
+    - 2348d676f74cc6fc
+  zh:
+    - 845691fedce1e35c
 /deepseek-ai-dsh-pwsh-sandbox/model-experience/confinement-works-denial-surfaces-as-command-failure/what-the-model-sees:
-  en: 0faadadd5c52f3d2
-  zh: 28eec841864921d2
+  en:
+    - 1312b98744781f91
+    - 63e4e8833f9093d3
+  zh:
+    - c19b204e96d34fd4
+    - ddd1617f340fb279
 /deepseek-ai-dsh-pwsh-sandbox/model-experience/confinement-works-denial-surfaces-as-command-failure/token-effect:
-  en: 7a9e4f861d7ede15
-  zh: da79315a26df214b
+  en:
+    - 4e71aa7b033b7e13
+    - bf3e98929efba759
+  zh:
+    - b7554faa768651cb
+    - bb6a5f38a6648e52
 /deepseek-ai-dsh-pwsh-sandbox/model-experience/confinement-works-denial-surfaces-as-command-failure/kv-cache-effect:
-  en: 796af37d6f6add68
-  zh: 7975ff2a21c1b4f3
+  en:
+    - 79c59d4ac025466e
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - f5ea73e25eb81d7c
 /deepseek-ai-dsh-pwsh-sandbox/known-limitations-and-deferred-work:
-  en: 9afb663f40e5b8fd
-  zh: 76ceb6bfb2a5148e
+  en:
+    - 03b0206474be7075
+    - 207da24387e6524b
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a30d431237bcbe87
+    - f2ff2e48433d15df
+  zh:
+    - 01aebe405e1415bc
+    - 0648ce26ac325cc0
+    - 593cbf690aebe73b
+    - 67a9534aea864427
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e536ad49ce9bb76a
 /deepseek-ai-dsh-pwsh-sandbox/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

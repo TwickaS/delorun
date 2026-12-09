@@ -1,31 +1,107 @@
 # Bilingual-pair consistency record for adding-a-tool.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-tool.md
 /tool-authoring-reference:
-  en: 97ed54443f2a4464
-  zh: 09c294f281c0de75
+  en:
+    - 3757561e073834a2
+    - 51785ffb9444ddb6
+    - ca73f84c9c330ecf
+  zh:
+    - 7d86ef7b26a8d0c3
+    - ac3b8785a90917d6
+    - ae15af35fe5a2f1a
 /tool-authoring-reference/the-minimal-shape:
-  en: 2cc80a2a79e23005
-  zh: 87e43383055890ce
+  en:
+    - 3c867d8b7f924583
+    - bb13c9f0f0ded11c
+  zh:
+    - 504f36c253ee80d9
+    - 73d4e370465b2cf8
 /tool-authoring-reference/rules-of-the-execute-contract:
-  en: 545f07898489c6f5
-  zh: c601b2c21968efae
+  en:
+    - 076c93d8919f7e1e
+    - 4cbef000dfef8657
+    - 4d710c79b82bfd9e
+    - a15b6e489b9a3f1c
+    - aa43f4b51497c5f7
+    - ae0c4025aff51b35
+    - c5975c4d2a642725
+    - cbe48dbec5d18d64
+    - eb6c2304aec14352
+  zh:
+    - 2cc3a4fcdda93be2
+    - 38ba4afdc9bc16be
+    - 46bd74a825d92fa2
+    - 497b4666cc261a92
+    - 4b07c5fbbbe089b1
+    - 7913518f2f68e85e
+    - 81ed791f6cf3e9e5
+    - d44ed7eb0cbf43e7
+    - fdffa6849dacf305
 /tool-authoring-reference/long-running-work:
-  en: 5f6b0c15cb91e21b
-  zh: 633a2192df186ac3
+  en:
+    - 60e8a92810fd97db
+    - 6c34e1e88b553474
+    - b9778d2986059c21
+  zh:
+    - 3defa7d327d4b41f
+    - 4a2616984f4b21df
+    - eca7f8490f883895
+    - ffbc2c64f7a1052e
 /tool-authoring-reference/execution-policy-and-observation:
-  en: 9f894e50199d7ec5
-  zh: 934e4526f34c27fe
+  en:
+    - 8b2d114f2088336b
+    - b6fb49bcff2280fb
+  zh:
+    - 041f208fef2ace3e
+    - dd1f1c7a012a22c6
 /tool-authoring-reference/ptc-mode-reaches-your-tool-for-free:
-  en: b1c249d7dde7fbad
-  zh: ff183efd4871340a
+  en:
+    - 04e2f2ac45824142
+    - 05ecbd60b7671cb9
+    - a402e35b1a839960
+  zh:
+    - b2200543f74e6e2b
+    - f4778ab4b2bdc491
+    - fb68fb953fcfbaa7
 /tool-authoring-reference/how-your-tool-renders-in-a-ui:
-  en: e4520ce47c43ef22
-  zh: 13971ee10f90d30b
+  en:
+    - 0f53c9906e4ef4e9
+    - 46611acbb83fabe8
+    - 4bde7c75cf1984b6
+    - 91c20848047bd3c1
+    - 979b6ae0b954a869
+    - a59b43df93a6ad0d
+    - b108a4b039c6aa73
+    - ba7932de5ce0db1d
+    - e311e25466d6679d
+    - f2d1cbd9927c17dd
+  zh:
+    - 12e6a10dac8cbdf9
+    - 43ce3586253d1d12
+    - 630b304ab8ae5d1a
+    - af8b63ff599b1c9e
+    - b11e3f42fe32bd45
+    - cbdc23ac23d6451d
+    - d2ea0e2031d0256c
+    - d97263544074fba8
+    - def3a47601ec8228
+    - ee7718d97903b679
 /tool-authoring-reference/web-client-presentation:
-  en: 4a8bc6993ec4dcc1
-  zh: 9cf5f5cb2bf1d08a
+  en:
+    - 1624076b0ce92cea
+    - 1855ea8a068700d7
+    - 1ddd6e253c964e4e
+  zh:
+    - 4d80e3cc8427e257
+    - 77dd524833db4e4c
+    - da6195f6e0f970dc
 /tool-authoring-reference/verification:
-  en: 834e4936552af0a7
-  zh: ece3d791dc1e2a26
+  en:
+    - 80937328f4f7b240
+    - e20fda7f41bf7e54
+  zh:
+    - e05a57e9021b1185
+    - f88454c968d631e0

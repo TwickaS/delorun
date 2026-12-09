@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-19-provider-only-instruction-reads.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-provider-only-instruction-reads.md
 /agent-note-read-instruction-files-only-through-a-filesystem-provider:
-  en: 522a0143262cd96a
-  zh: 667e48df6cd37c61
+  en:
+    - 4c6ae80b38c626a3
+    - b10b1df7be697c6f
+    - f3fc11d72f858476
+  zh:
+    - 622604dfe06c5181
+    - 6806164f6b3e2e99
+    - f3fc11d72f858476
 /agent-note-read-instruction-files-only-through-a-filesystem-provider/problem:
-  en: 5426489eed9b447e
-  zh: 97132891bfff4b41
+  en:
+    - 70a969dce3283824
+    - b3124ef8dc48f5c6
+    - f99d676b73d7f8bb
+  zh:
+    - 18c61bf840a6518a
+    - 61961a95dc2fcd05
+    - 7dc4d01e9b9d84ff
 /agent-note-read-instruction-files-only-through-a-filesystem-provider/proposal:
-  en: 0096f75858b4c565
-  zh: 7c2c6a18fb111c08
+  en:
+    - 16d5c4658abf0fe0
+    - 312d1155e17d5533
+    - 7acb379417eaaee5
+    - 986dd8097aac4d3d
+    - cda626f0584450d4
+  zh:
+    - 2c89af85628555c5
+    - 732f1c64d894a3f7
+    - ad8532d67a133ee4
+    - c8f5bc20c1172445
+    - d563702310fcfd3e
 /agent-note-read-instruction-files-only-through-a-filesystem-provider/alternatives-considered:
-  en: c942573554ef1d63
-  zh: 7af89ae9434f7521
+  en:
+    - 0744a9b9ffeca25e
+    - 6119e2aff3b6be5a
+    - e0e4b5aa2e70d395
+  zh:
+    - 3e18b7bd4a21194f
+    - 529647b7f9f82f36
+    - e01a6c669a9ec6aa
 /agent-note-read-instruction-files-only-through-a-filesystem-provider/acceptance-criteria:
-  en: ea8f9800cfbea9e6
-  zh: a3c07d3a09d0fff4
+  en:
+    - 1486cb23583c4e68
+    - 1807671a08249936
+    - 26911898ffeba8be
+    - 95b082599a9f8ddc
+  zh:
+    - 65a6a11b2b224c0e
+    - 739955ec5b124865
+    - f739b56b76e7705e
+    - f8c63d590f5fb286
 /agent-note-read-instruction-files-only-through-a-filesystem-provider/risks:
-  en: f8b63ab7c6a924ab
-  zh: 753472b8491105f0
+  en:
+    - 1fae90643e8d2fe5
+    - 760bf5de8684dbff
+  zh:
+    - 074291de3bb64c2d
+    - 22430103d8d6de25

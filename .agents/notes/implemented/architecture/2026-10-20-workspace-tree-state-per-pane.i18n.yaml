@@ -1,37 +1,116 @@
 # Bilingual-pair consistency record for 2026-10-20-workspace-tree-state-per-pane.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-workspace-tree-state-per-pane.md
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open:
-  en: 3768a6ac42af3a0b
-  zh: ba3c0826b2a4d287
+  en:
+    - c5e98e3240f16d7c
+    - d3856b544779c567
+    - ff2e0ef914bcf9c5
+  zh:
+    - c19867917cc7ba8e
+    - c5e98e3240f16d7c
+    - c94a9a5a84bdfebe
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/problem:
-  en: 3a7f14dd68a3ff14
-  zh: b21be07e8a7e6024
+  en:
+    - 5c2685daaf929fd2
+    - 70a969dce3283824
+    - b19a3b1aab162e0e
+  zh:
+    - 18c61bf840a6518a
+    - 2ab107e349753614
+    - 39316e78d95914b5
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision:
-  en: a15c7c13f167e5ac
-  zh: ff261e3705c47ff0
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - ff261e3705c47ff0
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision/the-tree-is-drawn-inside-each-file-tab-and-its-state-is-kept-per-pane:
-  en: 432aff475f1dfd21
-  zh: bbc058c1f967c067
+  en:
+    - 05fb8adb14b41475
+    - 196fc1879f2166ae
+    - 4d6790b1b6e66f31
+    - a3f70e9ebd1ff482
+    - be0ca51218c8b46b
+  zh:
+    - 0041cc49f1fa2759
+    - 0ff2fdd9e1766adf
+    - 195ace813a6c4bb6
+    - c183a59ce83c657c
+    - fb2d960f11d8bffd
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision/the-rows-are-a-controlled-component-factory-over-flat-entries:
-  en: a06955933f9f7f0e
-  zh: ccda2bd27175d36b
+  en:
+    - 10fcdc99b3f47122
+    - e3dca451d45986a0
+  zh:
+    - 27c7d34167e63dd0
+    - 8ff4c32f3150772f
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision/the-plugin-that-mounts-the-tree-decides-where-a-file-lands:
-  en: 7cf8e3671900fe71
-  zh: 952f69cba9c44c10
+  en:
+    - 7322463a26c9b9e0
+    - 7ea6cf759c61c6ee
+    - 85ffb15c34eda00b
+  zh:
+    - 11c9309b660a8384
+    - 132ecfad7ae36202
+    - 94b77bd9af844f57
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision/navigation-is-consumed-by-the-destination-tab:
-  en: e7b254df55d9768d
-  zh: d3303f20bb9ebdd6
+  en:
+    - 366d3a53f6a0e740
+    - 97ce23d9c7e78c99
+    - ac9bda1f654ea237
+  zh:
+    - a7179c121780c6b9
+    - cb70f8af0fd2692a
+    - db4b4d2f1457ce97
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/decision/each-package-works-without-the-others:
-  en: dd160808a3ac77bc
-  zh: f63741f159717072
+  en:
+    - ccc417b7173bfb48
+    - e0e58786c3697c93
+  zh:
+    - 18191a7435c8ae7c
+    - 42b49f5eb8e67ca7
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/alternatives-considered:
-  en: 1c5501c71afc7748
-  zh: 3a2b0ec2d7923a12
+  en:
+    - 01b1438a692e906f
+    - 11251861f026e247
+    - 3d434d51b6539449
+    - 423c2d2dda482077
+    - 6119e2aff3b6be5a
+    - 74d22d2f3a86fdff
+    - 7e2fdef993b9b93b
+    - 919c471d16cc4ef0
+    - feb10134099163ea
+  zh:
+    - 4237c596c10e1ee9
+    - 4a26a6b5c487d6d1
+    - 6e8556aec8c4cf17
+    - 8bd18030c464932a
+    - a0da2bf38e763f49
+    - bc02303216c08bf8
+    - c229a6e6c9051761
+    - d2c4eec65a2c2beb
+    - da48c1784d80bbce
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/consequences:
-  en: 586ec09cfcf60b82
-  zh: ef683318fbf68d71
+  en:
+    - 0673c90b26f50547
+    - 820f1204328a907b
+    - 89452c3c3f042e75
+  zh:
+    - 7dcfeeb1ec89fec9
+    - 9bcad00a60c65303
+    - ade1c9d13956e486
 /agent-note-the-workspace-tree-is-per-pane-state-drawn-inside-each-file-tab-and-the-plugin-mounting-it-decides-where-files-open/verification:
-  en: eae354783022bed8
-  zh: fe2563a3bb259d55
+  en:
+    - 17096994e3b7ea7f
+    - 3e974e9fcbbea38e
+    - 43ba190e928b7f76
+    - 6666d79a41ffa349
+    - 80937328f4f7b240
+  zh:
+    - 08c0af22802ac5b0
+    - 35ab6fe3d01cca9c
+    - 3a7e1faa76ae597c
+    - 5904179fefc67f58
+    - f88454c968d631e0

@@ -1,40 +1,101 @@
 # Bilingual-pair consistency record for 2026-09-19-windows-acl-mandatory-integrity-confinement.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-19-windows-acl-mandatory-integrity-confinement.md
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny:
-  en: 2255e36ca94e90fa
-  zh: 7bfa70db175ce842
+  en:
+    - 8c102f361c4559c5
+    - c5e98e3240f16d7c
+    - ef42e63b0d44ed03
+  zh:
+    - 21ff888c6f944127
+    - 6548efd06193850b
+    - c5e98e3240f16d7c
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/problem:
-  en: adb85f1842b69545
-  zh: 42a0ebb3b8015a74
+  en:
+    - 122d8571cea133ff
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 1d5d050df9e40fbc
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/decision:
-  en: 08406f9c720d66c1
-  zh: b9c81901488d73b5
+  en:
+    - 34eb997b5f71bc55
+    - 6d607c9aee53cae7
+    - a15c7c13f167e5ac
+    - adceeadf290dd810
+    - b569cc7be95d5ac8
+    - b5dc44e206d59f1a
+    - bfd92c17b9f93a12
+  zh:
+    - 2d1b3065b7bbab7c
+    - 2dae841741ac98a8
+    - 4124681bc4cc17bc
+    - 49a10ce742cd2258
+    - 63bcc2ef60c2f344
+    - 7e3fe4357cf7fab7
+    - b89957cff7ae81bd
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 4237c596c10e1ee9
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered/why-not-make-the-label-revocable-per-session:
-  en: 198f33d224035c53
-  zh: 63068271658034e7
+  en:
+    - 10331fb6c63766ea
+    - aa2f45e5179ec9c6
+  zh:
+    - 5a8874f010961f60
+    - 7286f8c8d3549654
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered/why-not-untrusted-integrity-for-read-only-mode:
-  en: 5f53545a83ccd02c
-  zh: f8fd05c1f3440e41
+  en:
+    - 204627809c9be3cc
+    - 3275d3b13f7b1836
+  zh:
+    - 81bb57681a17c50a
+    - 8ad1f4b46e916d2d
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered/why-not-deny-file-delete-child-with-oi-ci:
-  en: 78a36aa70395d214
-  zh: 0dd32d8ca513cb43
+  en:
+    - 04e54cae427d27db
+    - c3e5fa509e54edab
+  zh:
+    - 61d3c698c2db5fd8
+    - ab6873d4e79f4bdc
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered/why-not-drop-the-confinement-layer-and-document-the-escape:
-  en: 9ff963493255783c
-  zh: 41b5577792e977cd
+  en:
+    - 5b3c96ccaa50aec8
+    - ff119b43bef4cd93
+  zh:
+    - 7f79889e638e5dcd
+    - 986ba1f9d79b5221
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/alternatives-considered/why-not-give-each-workspace-its-own-integrity-level:
-  en: c39c82f7b745d672
-  zh: 7b38d3c4b889dac6
+  en:
+    - 1df4f4046a188745
+    - 7239fc1f54a40b27
+  zh:
+    - 33d61ab748924b3b
+    - 6e7d0d27c91782b5
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/consequences:
-  en: 4930b2596686d377
-  zh: 022a62051a58181e
+  en:
+    - 89452c3c3f042e75
+    - ef4ce73aeb77335a
+  zh:
+    - 28cc0c6992c8bd81
+    - 9bcad00a60c65303
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/testing:
-  en: 6c1deeacdbff418d
-  zh: 4d7c546e19da5e53
+  en:
+    - 258063c76f0d2224
+    - 58c0e45301d54500
+  zh:
+    - 7b9fc215b23c8d37
+    - 8dafd5844202b281
 /agent-note-windows-sandbox-delete-confinement-mandatory-integrity-plus-an-ambient-delete-deny/related:
-  en: 7bcd65866358de4a
-  zh: a0fbb85274736365
+  en:
+    - 630a5d69a7093105
+    - 8d168646a0794e70
+    - fec186293aebea1a
+  zh:
+    - 0869e6dc77b92ffd
+    - a659ef963a1e7390
+    - c54ce3adb6c08c87

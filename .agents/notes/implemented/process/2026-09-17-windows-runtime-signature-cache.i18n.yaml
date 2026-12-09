@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for 2026-09-17-windows-runtime-signature-cache.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-17-windows-runtime-signature-cache.md
 /agent-note-windows-runtime-signature-cache:
-  en: 36e012be8a24f6d3
-  zh: 6caabddc72c89c95
+  en:
+    - 283999555d8077bb
+    - af2018033479d709
+    - c5e98e3240f16d7c
+  zh:
+    - 9e4ffc74bf72ccc8
+    - c5e98e3240f16d7c
+    - f344639050e6f2a8
 /agent-note-windows-runtime-signature-cache/problem:
-  en: ee8762f64fbefe3f
-  zh: 8781828a4b19d862
+  en:
+    - 202b14cc01f56348
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 84da8c31fcc8dfde
 /agent-note-windows-runtime-signature-cache/decision:
-  en: 4c114a4e0c81a753
-  zh: 3e05c0fcc9fe637b
+  en:
+    - 001faa798f0638c7
+    - 2dc361c34a43b7b8
+    - 551a870a380e3b20
+    - 86f57ce561bf1e23
+    - 8b95ff4a7ca8fcd7
+    - a15c7c13f167e5ac
+    - a4458f94eb90d706
+    - bd34d442b045fcdd
+  zh:
+    - 0037acb5667a6a70
+    - 0899347551f30bc4
+    - 1188dbb1610add7f
+    - 7e7f062885982434
+    - 8339d083b5c1ff52
+    - 95b4b25c2cb72174
+    - 985fae5834ff49ed
+    - a15c7c13f167e5ac
 /agent-note-windows-runtime-signature-cache/alternatives-considered:
-  en: f83b7439bb610dd4
-  zh: 938ae28e9f269406
+  en:
+    - 22b83960c49ef9fc
+    - 302e7cfbaaf405ba
+    - 6119e2aff3b6be5a
+    - 6ea7b69af2da968d
+    - a32d06da98f43f99
+    - dd892eddb745b7a0
+  zh:
+    - 30dde49a1be8e86d
+    - 6119e2aff3b6be5a
+    - 6b98bd2cdaef51df
+    - 8f025adbd06957ff
+    - ac3a81d8f692cf9b
+    - fc9a66d7beff116c
 /agent-note-windows-runtime-signature-cache/consequences:
-  en: 382899114280f46a
-  zh: c12090b052308163
+  en:
+    - 76f7f18cd113edbe
+    - 89452c3c3f042e75
+    - dac1b554ff765296
+  zh:
+    - 3cc10f10837302ea
+    - 89452c3c3f042e75
+    - a1082d231d6d30f7
 /agent-note-windows-runtime-signature-cache/risks:
-  en: 12b4df69b80bee3d
-  zh: 9cce7f8a26918f5d
+  en:
+    - 1fae90643e8d2fe5
+    - 277c8a48fd3fe037
+    - 9464eb9e405081b2
+  zh:
+    - 1f7dad6f4d5fc0da
+    - 1fae90643e8d2fe5
+    - a92f21a89592c6d5

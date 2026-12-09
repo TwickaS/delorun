@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-11-plugin-owned-message-projections.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-11-plugin-owned-message-projections.md
 /agent-note-plugin-owned-message-projections:
-  en: 534c84d25c21d930
-  zh: 30964b3e14ffaeac
+  en:
+    - 04c7a1fbc3576225
+    - a35f556d88593e74
+    - c5e98e3240f16d7c
+  zh:
+    - 966d7114e2ee1dd3
+    - c5e98e3240f16d7c
+    - d3373650ef84a837
 /agent-note-plugin-owned-message-projections/problem:
-  en: bd3ad5505204ec0b
-  zh: 770b6089c760d99f
+  en:
+    - 6ae8e863ed783dd2
+    - 70a969dce3283824
+  zh:
+    - 0243dbc3869f03a1
+    - 18c61bf840a6518a
 /agent-note-plugin-owned-message-projections/decision:
-  en: 50c02960b1f087c6
-  zh: fa3f5c18b897eab9
+  en:
+    - 85f105099adaa8d9
+    - 95b97fef5c6344d4
+    - a15c7c13f167e5ac
+    - abbfd429531856e5
+    - c66c86b52a3b48c2
+    - ccb7ba1b094741ef
+  zh:
+    - 088ef99f7cfda506
+    - 159c98e3dbbf7fe3
+    - 22bc51006a4c3feb
+    - 63bcc2ef60c2f344
+    - e8b8890643884cf9
+    - fca86dbd07e0f7cf
 /agent-note-plugin-owned-message-projections/alternatives-considered:
-  en: b0da1fbf24bc506a
-  zh: c4e35896599f824c
+  en:
+    - 26933c956e2b6d5b
+    - 6119e2aff3b6be5a
+    - 7704ca0de389a6b1
+    - 84235350292aafbb
+  zh:
+    - 23a1c007b0f3b5df
+    - 4237c596c10e1ee9
+    - 64a5d77c813d90dc
+    - e9799babe2997231
 /agent-note-plugin-owned-message-projections/consequences:
-  en: c2f3ff0b9639bec5
-  zh: 357f90d9a3423751
+  en:
+    - 53d9b85f4d2c4b0b
+    - 89452c3c3f042e75
+    - a3cbed6bc1b0b284
+  zh:
+    - 219763de285afd66
+    - 3befb24f66dc4aea
+    - 5ae387cd46f6599f

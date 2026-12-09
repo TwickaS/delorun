@@ -1,22 +1,88 @@
 # Bilingual-pair consistency record for 2026-07-23-acp-automation-only-protocol.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-07-23-acp-automation-only-protocol.md
 /agent-note-acp-as-an-automation-only-protocol:
-  en: 2881e2b2f824bbb5
-  zh: 8c9020f06bd61a0e
+  en:
+    - 1740ce9631c9926c
+    - 8c4b61697c82b710
+    - c5e98e3240f16d7c
+    - ef8a2072af64a286
+  zh:
+    - 0afa8eae777440f2
+    - b108ceab4bda5d51
+    - c5e98e3240f16d7c
+    - de8a8df65474af2a
 /agent-note-acp-as-an-automation-only-protocol/problem:
-  en: 5123f99030ae618e
-  zh: fa62dc7b9a4b9fef
+  en:
+    - 445c975ea33d82b7
+    - 70a969dce3283824
+    - a192d190c87f201f
+    - fd6d0b3ae048cd4e
+  zh:
+    - 18c61bf840a6518a
+    - 196ec44849b3e418
+    - 6f196c89db3e6ba5
+    - e391254811f05570
 /agent-note-acp-as-an-automation-only-protocol/decision:
-  en: d9a2404790fe7cf0
-  zh: 5fbd7f65d5ed1c4f
+  en:
+    - 2e240f35a2453566
+    - 843ef70a4aeba459
+    - a15c7c13f167e5ac
+    - cc68809fb351a943
+    - e60d56d51fb858f5
+    - eb8668e0559e6439
+    - feeaa9663293d006
+    - ffa10273573b04da
+  zh:
+    - 25c1785d459cef0b
+    - 42317f400c2e6d07
+    - 60ff361886e0f630
+    - 63bcc2ef60c2f344
+    - 6ae5dd63c6145352
+    - 993a5851779e6eca
+    - 9df7342dbce12aa2
+    - bcbf29a710bd9e7f
+    - cccd117b9680f5e7
 /agent-note-acp-as-an-automation-only-protocol/snapshot-boundary:
-  en: 4f015bfadd7027e2
-  zh: 7d68f4c3b9a875d5
+  en:
+    - 29d96cb3e087cc98
+    - 70cd07938d8c44ee
+    - a58f505f8ad1c549
+  zh:
+    - af82b997b9a2022d
+    - cde3d2297b73840a
+    - fa0ee38d0efa6421
 /agent-note-acp-as-an-automation-only-protocol/alternatives-considered:
-  en: 13192a25709b5d95
-  zh: 6cadde33a58510b5
+  en:
+    - 5939e239ce477a2e
+    - 6119e2aff3b6be5a
+    - 677b9da3f7fca53f
+    - 7342d49ba4e7ced1
+    - 9089972a602e8262
+    - b12a28db3e2a417b
+    - e1c289f1ab635b6b
+    - eadf5b1dd638912c
+    - f1a8f1a1e6bde6f1
+  zh:
+    - 4237c596c10e1ee9
+    - 46794b20cca7ca36
+    - 4c88f2a7d64c70cd
+    - 71fe2f52f3d3e42b
+    - a4b59403b01291a5
+    - f348cca41d97a6f9
+    - ff927b6da5dc829c
+    - ffe09e59448b8a7e
+    - fffedcaa72e0bac8
 /agent-note-acp-as-an-automation-only-protocol/consequences:
-  en: bce44fd4a6d9f755
-  zh: 351e80b7c02f6ce7
+  en:
+    - 82c81512e4c68501
+    - 89452c3c3f042e75
+    - d4bef4a3e29e4b6b
+    - d52440996839fcaa
+  zh:
+    - 638fa0602349b520
+    - 6aeebef0d26443c1
+    - 8b238297e6d1fa39
+    - dfbd2fb9fc50833b

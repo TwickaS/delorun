@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for web.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/web.md
 /web-access:
-  en: 3186d79f26bd8c45
-  zh: de31c570ea8be79c
+  en:
+    - 0243c1707c17f792
+    - 46fcc9da195d99fd
+    - 4ad5ea791cde03ad
+    - abc8a20873d761fc
+  zh:
+    - 0b7b5e5e86de0b74
+    - 31ee833984acb355
+    - 8f46282ab32799e0
+    - ee1c1d8789d22cd9
 /web-access/why-one-capability-has-two-operations:
-  en: 380da3cd0aabd52b
-  zh: 1317c26089c3ab07
+  en:
+    - 498e768179f850f3
+    - c62ca22247932aaa
+  zh:
+    - b2ba39ebd69f31fc
+    - fdc8d48bb1d67ab5
 /web-access/search-request-and-result:
-  en: c6eee490ae914ae0
-  zh: d576eaeb48480c81
+  en:
+    - 70999797aef40aaf
+    - e854ef956fc76f07
+  zh:
+    - a942ce9a4cfd9889
+    - b49a93c1f967df61
 /web-access/fetch-request-and-result:
-  en: b96bcdf42ced9eab
-  zh: aa927e2450238557
+  en:
+    - 38636db338fb0da5
+    - c6920e9349c5fa3d
+  zh:
+    - 01a8a4d60a926af1
+    - cf03bc7ce6d1d014
 /web-access/provider-availability:
-  en: ba99c3876cb05fd9
-  zh: cd366d7c3279bd87
+  en:
+    - 135e8dae67cf6d0d
+    - 1d45010bad816bcc
+    - 6eeb9fe50a24278a
+    - f2c96e4d819727a7
+  zh:
+    - 1436bebedca0fd0c
+    - 44d54012ff6d1f8f
+    - f76a90b0b1f164e8
+    - fb49afcfc9270628
 /web-access/fetch-network-policy:
-  en: 6851874be5841d90
-  zh: dc085bf3b82d77df
+  en:
+    - 7486924a59bb73d1
+    - a837c5e299749cf7
+    - f8223a923ddfa2e0
+  zh:
+    - 1e9986ae53945c4a
+    - 3aff19b860a99de0
+    - 8d3b869df579611e
 /web-access/errors:
-  en: b07c04f462b4a0d9
-  zh: de5f09cd2fb0324c
+  en:
+    - 4445f6cf6cdfdbe3
+    - 52fc4bfa74b59276
+  zh:
+    - 5429961b749fbae8
+    - ba49809a3fad8073
 /web-access/the-service:
-  en: c9e7dc85c08e64e1
-  zh: 277c52aac58f42dc
+  en:
+    - 3b450096181a918b
+    - 4533807d54afba85
+  zh:
+    - 827eab0592d4f7a1
+    - b1380b4f6edd7992

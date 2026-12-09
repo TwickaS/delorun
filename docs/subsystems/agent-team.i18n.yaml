@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for agent-team.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/agent-team.md
 /agent-teams:
-  en: 152195aeb3b5dea1
-  zh: 1cf6b3b36bd6f02c
+  en:
+    - 467f30a7eb73156c
+    - c71745b3c59ee6e0
+    - ece5508a6bcf9340
+  zh:
+    - 6ccf03e862ef8f2a
+    - 875db340c031240b
+    - ece5508a6bcf9340
 /agent-teams/identity-and-historical-roster:
-  en: 3a574287e378ecf9
-  zh: 818667289271c1af
+  en:
+    - 1816120048be72d8
+    - 5cf1701c7fdbc388
+    - 71b340e4c6c7c903
+  zh:
+    - 39cf5d13291d3e53
+    - 5d81ea1c158770a3
+    - 902b9722c5a94e9c
 /agent-teams/messages-and-historical-mailbox:
-  en: e50b723dfffd6758
-  zh: 6e4d5891b5d913fc
+  en:
+    - 035a98db5ce680e4
+    - 85fa9c6361133010
+    - 976dc8b19a06e188
+  zh:
+    - 7db0beef70e1c72e
+    - 85cb88bf38b94391
+    - da9111d551593109
 /agent-teams/shared-task-dag:
-  en: c70f0fd199fc7db5
-  zh: c6b77cb5a5cfd1c2
+  en:
+    - 1417bd3d8fe24dd0
+    - 60131699849a2a14
+    - 75ccaa5ca1ec6008
+    - cdeae68b77db5da2
+  zh:
+    - 1417bd3d8fe24dd0
+    - 785db5a53e23fe7e
+    - 95371436c7a7db18
+    - bdc8c362898d30ee
 /agent-teams/web-projection:
-  en: af4ffca1efab0f56
-  zh: 1f53c9c258cc5a75
+  en:
+    - 34549b36c0314f77
+    - 637107f35f3e1662
+    - 9484c3c577547e3d
+  zh:
+    - 098f12c6f2730ee8
+    - 4cd08a753834705e
+    - 5ed1f1b191aad54f
 /agent-teams/replay:
-  en: 448d32856f87b067
-  zh: 7fafd96314c7e2c5
+  en:
+    - 2bf46ce23f34dd32
+    - e7d763b7883ab32d
+  zh:
+    - 143cee7d9755be27
+    - a9dee63d2750de84

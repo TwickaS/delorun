@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for 2026-08-20-attachment-read-quarantine.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/bug-fix/2026-08-20-attachment-read-quarantine.md
 /agent-note-quarantine-unreadable-historical-attachments:
-  en: 044cc37c349ad018
-  zh: ba3336ebf923aeeb
+  en:
+    - 219e521539d48403
+    - a15927d571f7f783
+    - f3fc11d72f858476
+  zh:
+    - 1f33c6925d1ce203
+    - 3bb820fd2b2090ce
+    - f3fc11d72f858476
 /agent-note-quarantine-unreadable-historical-attachments/problem:
-  en: 8652fbd5afd34170
-  zh: b6399f48311b0a7d
+  en:
+    - 70a969dce3283824
+    - ed06c8a12ba952ae
+  zh:
+    - 18c61bf840a6518a
+    - 8e8711ace0fb14ab
 /agent-note-quarantine-unreadable-historical-attachments/proposal:
-  en: 2a7c272551d37bba
-  zh: cf58b062d716d301
+  en:
+    - 43af0e6e5e9d9c35
+    - 986dd8097aac4d3d
+    - 99b66b4677c77aea
+    - 9b4877b668010aba
+    - 9b79da595fd3aa05
+  zh:
+    - 062f9a3da9089e4c
+    - 2c89af85628555c5
+    - 2ff0a38e45154e33
+    - 5d73cc266d842e1f
+    - 8a2020fecf1df674
 /agent-note-quarantine-unreadable-historical-attachments/alternatives-considered:
-  en: bac910fed94331cd
-  zh: 6e9ea388c407e3a7
+  en:
+    - 0921059a2c1fbd14
+    - 1a58a8c0276d367c
+    - 6119e2aff3b6be5a
+    - 826730dc59c2fc91
+    - ba351672b656efc3
+  zh:
+    - 4237c596c10e1ee9
+    - 656e967d55219920
+    - 87008613c437ca79
+    - b20f740acc0ae086
+    - ea67ed35bc42358a
 /agent-note-quarantine-unreadable-historical-attachments/acceptance-criteria:
-  en: 862b6f6077457010
-  zh: 0b4fad8dc4cb0f46
+  en:
+    - 1f459c2c1603ace5
+    - 26911898ffeba8be
+    - 4c251b4f43b789c5
+    - cede678a5db74fef
+    - cf6233e2c31ff033
+    - f3974066760bbe73
+  zh:
+    - 1109b09fc548d462
+    - a29ac97919ce79f9
+    - c477a07c9e390786
+    - c80a7a564641abf4
+    - e290b5a075661d7d
+    - e99be32f305a3630
 /agent-note-quarantine-unreadable-historical-attachments/risks:
-  en: 17a076b575e981e9
-  zh: 15961b94d93cffac
+  en:
+    - 1fae90643e8d2fe5
+    - 9b2640283fcdec31
+  zh:
+    - 074291de3bb64c2d
+    - 40fac7ba4adb07e2

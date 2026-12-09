@@ -1,19 +1,49 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-host-qualified-keys/README.md
 /:
-  en: c31ab28dd4f1adb0
-  zh: d3d56d11d3350977
+  en:
+    - c31ab28dd4f1adb0
+  zh:
+    - d3d56d11d3350977
 /delorun-contract-host-qualified-keys:
-  en: 322585a0e92ba68c
-  zh: 6be9160919cfb79f
+  en:
+    - 9a666fb085416405
+    - d032a92df7a0ac0b
+  zh:
+    - 00d99d7eb1659e1a
+    - 44ffd9c48123ab0e
+    - d032a92df7a0ac0b
 /delorun-contract-host-qualified-keys/summary:
-  en: 425b3a343a8964e7
-  zh: 6769c425bb9acaa3
+  en:
+    - 30ac03ff33731529
+    - 9a7a27911d09d395
+  zh:
+    - f1dc6281f72985de
+    - f240e14408fd11cc
 /delorun-contract-host-qualified-keys/exports:
-  en: a2e7c33dce0809f7
-  zh: 3a6081aa0a93d4c3
+  en:
+    - 0fcbd828ddbcf4ee
+    - 2fa3b19560595ec6
+    - 484007790e87a5ff
+    - 816cde9afbeb354b
+    - 8dcfeaebc0e3cb2b
+    - 9e640b2837aedb0f
+    - d2be7ad48342f6f3
+  zh:
+    - 1cea3b6296acf3a1
+    - 46c0f209c0a0f2e3
+    - 65dba4e1e1897e59
+    - 6a2091ea19a4f454
+    - 6ae428035d1cad9a
+    - 7a3fd991a01a0d49
+    - 98cda54b26e9dc45
 /delorun-contract-host-qualified-keys/limits:
-  en: 7d60f46d0e9a564f
-  zh: 8ba0484567312d14
+  en:
+    - 68c8d3995fdaf422
+    - b5ca46a1ff74ca6c
+  zh:
+    - 651e1ec2dd53ee95
+    - fb4f7870679c54c8

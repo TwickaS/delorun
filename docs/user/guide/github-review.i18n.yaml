@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for github-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/github-review.md
 /create-review-sessions-from-github-webhooks:
-  en: d7326712d79158d8
-  zh: 02102a8b9e749928
+  en:
+    - 181ec219974531c8
+    - 661ef80a021b4020
+    - d3d5f7938d993bf9
+  zh:
+    - 69e2e7588578f196
+    - 6a91a9315d406e6e
+    - 87cbbba71aef00b5
 /create-review-sessions-from-github-webhooks/prerequisites:
-  en: 6784d85f90231608
-  zh: 3e62e9cadfdc2c18
+  en:
+    - 0713454148ec01e8
+    - 6ddf030a0af64e2d
+    - 710c6908eeb074cd
+    - bbd3d4949a6f237e
+    - cf20793f990dba7d
+    - fa6e05ac1203d59d
+  zh:
+    - 32270dd33a8b998f
+    - a1a6862ef29dec90
+    - abf73947a48cde65
+    - af19f30483c1c405
+    - e1cf1ac35eab020e
+    - efb4ea9c16812a5f
 /create-review-sessions-from-github-webhooks/start-dsh:
-  en: 6c2c8394bfaf5d11
-  zh: a863fa2ad6bc48bb
+  en:
+    - 7374dd9aebebb6f4
+    - ac5a1a46175b1566
+    - c32c90e3230bf30d
+    - c3f29dcda9286c65
+    - e8740cb8c26b0772
+  zh:
+    - 023ecbbc58032a59
+    - 1d2597fa3884459f
+    - 2b2a778ce8f2a4c2
+    - ce1a6425b488388e
+    - d26772356f762d1f
 /create-review-sessions-from-github-webhooks/expose-the-dedicated-endpoint:
-  en: f18a2969b3082da9
-  zh: 87d3d0e58d25a62f
+  en:
+    - 611d022496e2125c
+    - 7b695bdef712c2cc
+    - e980811f9b1c6640
+    - fe7d2c37b6f3492c
+  zh:
+    - 2975f03f62f2a947
+    - 3fe1fef41f2d0a8e
+    - 6f1964566b722096
+    - d01eb674be3f5711
 /create-review-sessions-from-github-webhooks/rule-behavior:
-  en: 3306087b78170a99
-  zh: 7c7b0baefa1dc303
+  en:
+    - 074deacbbb9cac73
+    - 42fedb30412711d6
+    - 5c00977a4a5b3bd6
+    - bb46df692cfbc911
+  zh:
+    - 0209a5a1aabd63ca
+    - 59d33f7c03047400
+    - 5c8c24d0b957c517
+    - fa5d7b424a9738b7
 /create-review-sessions-from-github-webhooks/programmatic-extensions:
-  en: d448fc3e440a0ec6
-  zh: 18568898933ef054
+  en:
+    - 1d1e9b9e11bc6287
+    - 8ba818161f73cf74
+    - c193d4d38c70f4ae
+  zh:
+    - 64cbd552b5b331bc
+    - 779b3572b7253399
+    - fde081a5716fbf51
 /create-review-sessions-from-github-webhooks/delivery-semantics:
-  en: 8d098eeb5a62a4ba
-  zh: cfc7f2759ebf129d
+  en:
+    - 0c6715bc6016087d
+    - d2b8bc98f7ba8302
+    - d844ca1bfc5c0a13
+  zh:
+    - 1a7a7bcab04a2ad1
+    - 307686122268aa1d
+    - 609534676d9fb675

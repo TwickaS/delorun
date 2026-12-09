@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-20-session-team-mode.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-session-team-mode.md
 /agent-note-team-availability-is-selected-per-session:
-  en: 5f36d81bd414ea67
-  zh: 71883b0fe2afd1b6
+  en:
+    - af7a05d8a34e81e1
+    - c5e98e3240f16d7c
+    - fd5badc6e8dbfeca
+  zh:
+    - 654513d6522e0300
+    - 951c58a7cd0772cd
+    - c5e98e3240f16d7c
 /agent-note-team-availability-is-selected-per-session/problem:
-  en: db7a81ab452fdd0f
-  zh: a14fdcdb8ff4cd47
+  en:
+    - 2107bb6cc7e6feaa
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - b3512e4607fbeb97
 /agent-note-team-availability-is-selected-per-session/decision:
-  en: d1174db5157b91ee
-  zh: ceb6dc5a89a0a8d6
+  en:
+    - 074927a344b69098
+    - 14c0f3ee6b1f7299
+    - 9b5da2bbc21694a1
+    - a15c7c13f167e5ac
+    - c65ef3a2045a5ff0
+  zh:
+    - 33038bf3956ba45c
+    - 7e6a202ad1acfbce
+    - a15c7c13f167e5ac
+    - cc8e06e7efdb2b04
+    - f87d0ed1515e5230
 /agent-note-team-availability-is-selected-per-session/alternatives-considered:
-  en: d50ed45e8f902281
-  zh: c01d9be4b6e5df06
+  en:
+    - 42c6f2cf9b71d44d
+    - 6119e2aff3b6be5a
+    - aac762824f3e5ad7
+    - d01a54e2b6fde6f9
+  zh:
+    - 2c03c06f0625a3b5
+    - 6119e2aff3b6be5a
+    - 73f93492fc37f5f4
+    - 97886f408a55d37e
 /agent-note-team-availability-is-selected-per-session/consequences:
-  en: b56a6a1c8ad1aa7a
-  zh: 43bdd8a5bccce8bf
+  en:
+    - 89452c3c3f042e75
+    - b64fb02aac9dd72f
+    - ebb9562d9094dd93
+  zh:
+    - 2b574980bcec8415
+    - 89452c3c3f042e75
+    - 9a11643d10317fc8

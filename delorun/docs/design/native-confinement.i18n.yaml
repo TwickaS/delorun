@@ -1,49 +1,178 @@
 # Bilingual-pair consistency record for native-confinement.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/native-confinement.md
 /:
-  en: 6af34025c00d3f5c
-  zh: 421177e533ca37c2
+  en:
+    - 6af34025c00d3f5c
+  zh:
+    - 421177e533ca37c2
 /native-confinement-on-every-command-and-platform:
-  en: 733c2f2b36e3f831
-  zh: 9f9c3ac91814442c
+  en:
+    - 677b091dc67cc82e
+    - bca97e9ee99aa2e2
+  zh:
+    - 00d99d7eb1659e1a
+    - a069e244ced5a13f
+    - c6a473b265b08d2a
 /native-confinement-on-every-command-and-platform/summary:
-  en: c5cd3c8412b19e77
-  zh: b30e1fb9d59df2ba
+  en:
+    - 30ac03ff33731529
+    - ab6473e10ccb4d47
+  zh:
+    - 9506930b8fba2358
+    - f240e14408fd11cc
 /native-confinement-on-every-command-and-platform/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /native-confinement-on-every-command-and-platform/what-exists-today:
-  en: f1407933a0e3f809
-  zh: bf7f3d4a21835032
+  en:
+    - 07774313f8f05562
+    - 2cafc993bcaf146f
+    - 8ab7c8f1b5a3d395
+    - a9be043c8527b6bf
+    - aa94a0d8d65d2b10
+    - afc3b8b8e479515e
+    - c1d1efb657f38776
+    - c8f57c330d5d602b
+    - e78b89f9e1b1fc1f
+  zh:
+    - 14de67903e757a05
+    - 21c70da35c90071a
+    - 6a007639ca3bc848
+    - 7b7cfeb86e9d2442
+    - 8f56284265a245b5
+    - 9b671c3db6a9a8fa
+    - aa3c0678c938a62c
+    - b3b88e135630a42f
+    - b547fe582ef25e88
+    - dec16766ec9345aa
 /native-confinement-on-every-command-and-platform/the-rules:
-  en: 69ac054b668fcc66
-  zh: 8fe5bc869b7c0713
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - 0d20964f9479f14f
+    - be9454bd35582018
 /native-confinement-on-every-command-and-platform/the-rules/every-way-a-host-boots:
-  en: cdf6f58bac2644d8
-  zh: a8c26f3f30d7cd7d
+  en:
+    - 4bdb6ed8983122bb
+    - 9bd4ed3021e1b96c
+  zh:
+    - 41e85b1b61c3077a
+    - 87d1d887fee74b79
+    - f846e9905a075450
 /native-confinement-on-every-command-and-platform/the-rules/checks-at-each-start:
-  en: 2dd4f5f8cbbade7e
-  zh: 796b6c02cbb9d4ee
+  en:
+    - 55ba3217a2f21876
+    - 5f66732446659ba4
+    - 90dc3160f1bed43c
+    - 946e2f5ded8f1833
+    - f8bdcaf00952f056
+  zh:
+    - 327625fa2a7acbd5
+    - 40b362fb0db2a2fb
+    - 60822ef1421eeb01
+    - 74fdd658bb85ae9b
+    - 7a5014af5e92a84f
+    - ac2fda383ca14954
 /native-confinement-on-every-command-and-platform/the-rules/full-access:
-  en: f89eb562a2e7f9a3
-  zh: 944c76b72639eec0
+  en:
+    - 3899a85f7f2c0c93
+    - 9e7f0f7644c3278b
+    - a69d20b592bd7672
+  zh:
+    - 2b96ef7621dc6771
+    - 434b4421d686f02d
+    - a649a75377ab31ba
+    - b1330ded063cd30e
 /native-confinement-on-every-command-and-platform/the-rules/docker-desktop-s-control-sockets:
-  en: 5bf78236672e8276
-  zh: bcf080068cc47df0
+  en:
+    - 3c88325700997acf
+    - 7db4e42b89f15a6f
+  zh:
+    - 335776bfb5096dad
+    - bf2b15487853733e
 /native-confinement-on-every-command-and-platform/the-rules/windows:
-  en: 71b76721161be076
-  zh: 91d406e943761de5
+  en:
+    - 3025a7ef215af794
+    - 5919ab8154499d0a
+    - 71e0b91b3a1f9e01
+    - d058ae1f65b4dea6
+  zh:
+    - 28a35a43a2c0fd0e
+    - 800709bf73ee5294
+    - d058ae1f65b4dea6
+    - f3662f4211dbb048
 /native-confinement-on-every-command-and-platform/the-rules/instruction-files:
-  en: 55492495440d5adf
-  zh: c1e5a521940662a6
+  en:
+    - 38fdfdf9c15ff0c9
+    - b2a2a4a66b4f4886
+  zh:
+    - 052d63432bfcc080
+    - 29639973aa092753
+    - fc4dd18fa3fb5ee6
 /native-confinement-on-every-command-and-platform/what-this-does-not-protect-against:
-  en: 4c657ccd5a219828
-  zh: 7eaa601af0e0c106
+  en:
+    - 94a46a7cf9a40ff8
+    - b939e2f982dcf79d
+    - e70f32b45df1bacd
+    - edec1118eb7a0e33
+    - fa41dc17362ba3f9
+  zh:
+    - 059b59935dd93a4d
+    - 6efeb9b6ae497164
+    - 8f31371f8b8a9773
+    - 922a60a63a3751ea
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
 /native-confinement-on-every-command-and-platform/denial-tests:
-  en: c71c3b9ed9d2d421
-  zh: 566b23a619c4c0e8
+  en:
+    - 461c20ba465dfd1a
+    - 487ba3c67cddcfab
+    - 4ff7ba8b02cc32d4
+    - 675bcde9cbbd8ee9
+    - 844e076068553747
+    - 933b2b114711e702
+    - 9d62abdbd7d68794
+    - b86b463647b1cd95
+    - c21b8edeb68a9074
+    - ce59d3c48ba936a4
+    - d67b5c6bf54b1e0a
+    - ef9fb94e4a924f80
+    - f708323a67db788c
+  zh:
+    - 0714746e05bbbf87
+    - 0a232457806e9db0
+    - 0be2b75b221b9e69
+    - 3e985b5f3d3c2551
+    - 46cb4b9772b083c8
+    - 58a8f6c18ac4db5a
+    - 80d52e20e919f98b
+    - 885bb1de2f9c18f0
+    - a92d004481b08440
+    - b606b11e3f807653
+    - cd74c115a510058b
+    - d58fef46f43e0835
+    - df958909200f82ec
+    - f2449771c9a7d335
 /native-confinement-on-every-command-and-platform/implementation-status:
-  en: 0d377395bd665a6e
-  zh: 47fef68310d0c051
+  en:
+    - 2472fd6b979684d5
+    - 344d7f5e83499ab5
+  zh:
+    - 0ee26dce21aa9a52
+    - 8bbad849a5bbf49c

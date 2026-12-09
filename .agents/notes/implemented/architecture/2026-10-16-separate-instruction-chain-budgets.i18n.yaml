@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-10-16-separate-instruction-chain-budgets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-separate-instruction-chain-budgets.md
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains:
-  en: 8ad05eb6bd0511b9
-  zh: bd0658fa58edc70d
+  en:
+    - 91c96c3f241df2fd
+    - b7e3180887f2e168
+    - c5e98e3240f16d7c
+  zh:
+    - 378979c29b75170e
+    - c5e98e3240f16d7c
+    - cd72d34666f94178
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/problem:
-  en: 77f3bb05053ce59f
-  zh: 4a1759900b71cc44
+  en:
+    - 70a969dce3283824
+    - d60e1be42152669a
+  zh:
+    - 18c61bf840a6518a
+    - f8ef07cae11d58e8
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/decision:
-  en: 5dd811039ee2fef3
-  zh: c9c1dc27890ff204
+  en:
+    - 6c762253481c1b3e
+    - 86e0e3e4e9191307
+    - 90d441e4b5d509de
+    - a15c7c13f167e5ac
+  zh:
+    - 5a9ee115146e4cd0
+    - 63bcc2ef60c2f344
+    - 67f6d5456ca4cee7
+    - b87dfb1b74247bc7
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/alternatives-considered:
-  en: 157837c9fbc377cb
-  zh: 32fb2d8427529772
+  en:
+    - 6119e2aff3b6be5a
+    - 64b36cf8133b2113
+    - 7f7d9b6498be695c
+    - af95f5dfad0d457e
+    - b2d9c0c8d1d67034
+  zh:
+    - 0847810d66a7a3c8
+    - 0cd9ebf7e626bdba
+    - b649eb9b77337266
+    - e01a6c669a9ec6aa
+    - e52284d575d3a721
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/consequences:
-  en: 186092d64376de0c
-  zh: 92fe504ff77cba71
+  en:
+    - 3ba0003d1e932238
+    - 87fcffb6b5884ea0
+    - 89452c3c3f042e75
+    - 9703a2c04b64e08e
+    - c5d35c1db8941a8a
+  zh:
+    - 308fee17bbba71cc
+    - 5ae387cd46f6599f
+    - a7d32f157ca62e16
+    - d59dcb7cdda133f8
+    - db0a1e2f804e2765

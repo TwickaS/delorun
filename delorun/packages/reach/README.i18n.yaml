@@ -1,31 +1,100 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/reach/README.md
 /:
-  en: 6c652e732931caa2
-  zh: 0a8f9bf17f39c785
+  en:
+    - 6c652e732931caa2
+  zh:
+    - 0a8f9bf17f39c785
 /delorun-reach:
-  en: 1b0cf3963b9d6f6b
-  zh: 057d4a7a3b151d44
+  en:
+    - 02b3176f6362c7bb
+    - cb845963564419ba
+  zh:
+    - 00d99d7eb1659e1a
+    - cb845963564419ba
+    - eb51af255355e748
 /delorun-reach/summary:
-  en: 74d82ba7ab613c32
-  zh: 15b1b4fe6d6bde32
+  en:
+    - 30ac03ff33731529
+    - 53aef93f6ca62019
+  zh:
+    - 03d7fefaae3bf363
+    - f240e14408fd11cc
 /delorun-reach/contents:
-  en: 4b1fcffc5a454034
-  zh: 84e28a0e9817352c
+  en:
+    - 043414567c49c3a8
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 6679ea1bd7653741
+    - 86737fa25d34f673
+    - d88d62c2b0e4ad23
+  zh:
+    - 17465aa76b1b02a3
+    - 28b046b7491c6c46
+    - 33404734475cd6cb
+    - b3c5185828db8b60
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - faddccbc0dc7265a
 /delorun-reach/the-reach-service:
-  en: 3456e8e334b62cb3
-  zh: 251f60dda0d90bb0
+  en:
+    - 289fefd11134df1e
+    - aab19a22f1a44a93
+    - ce9f23d1d6b2c215
+  zh:
+    - 59f9d43077bc76a4
+    - a88039da9be44506
+    - b0f91f55356c82c0
+    - d1a24ce872147f62
 /delorun-reach/the-tailscale-private-provider:
-  en: 3b4cf92863926b37
-  zh: 577226f92a7c0d50
+  en:
+    - 208849b942be07f6
+    - 3bd3a94362d9f9ee
+    - 4da2f28971b7c1eb
+    - 9983dcd4f03310de
+    - 999f5c92d3444211
+    - ac90f7cdb3272135
+    - ad79f0f38eb8308d
+    - b27227bffcdf20d9
+    - c76e8557174e07ae
+    - d68f2eda9d0ffeee
+    - e3d3429de61a5769
+  zh:
+    - 072f0bf718c5885d
+    - 13d0d8318510ea91
+    - 2a3be74bc5e5f3c0
+    - 45aab9b015a6af4b
+    - 4b4e56af45b5042e
+    - 52ad3649f5453b0f
+    - 57304bd9e1bf44ae
+    - 9e7e7c4e2cb64e2c
+    - a80401a5c957d8b1
+    - b1b68c30f2d52915
+    - c78010c3a58b89eb
+    - da3d66eda0a17ac6
 /delorun-reach/the-fixed-listener-port:
-  en: 84d9dc009fff52ac
-  zh: 60d022d80dc8db40
+  en:
+    - 55e693476c73ef8e
+    - d811f0d58b26b9ba
+  zh:
+    - 305e6c42c5aabf94
+    - 3989d7f701350b4d
+    - b621f7358cd1a129
 /delorun-reach/what-is-not-built:
-  en: 82337a020e1c60b2
-  zh: 4425dc25ae0c2180
+  en:
+    - 96b33d72fd7558e6
+    - ad6d4ebc035997dc
+  zh:
+    - 6db68ea721fb4d7b
+    - 90247cd579bf3e9a
+    - 962ab06518861013
 /delorun-reach/tests:
-  en: 3caea7668a0856d0
-  zh: c989f05b473d2df3
+  en:
+    - 6c41ab09f7ec2dd9
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - f4eda0fedf6755e9

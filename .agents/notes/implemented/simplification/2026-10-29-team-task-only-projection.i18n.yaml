@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-29-team-task-only-projection.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-29-team-task-only-projection.md
 /agent-note-team-projection-retains-only-tasks-and-mode:
-  en: 030f2abb8b5137fe
-  zh: e661455f374c8b1f
+  en:
+    - 508b6e90d75c0e04
+    - bbbe766c1578f008
+    - c5e98e3240f16d7c
+  zh:
+    - 016f1b2c936a0c12
+    - 203dfd4b225e5ffd
+    - c5e98e3240f16d7c
 /agent-note-team-projection-retains-only-tasks-and-mode/problem:
-  en: 43bd1c0daacd2b86
-  zh: a35efb4e84cd9288
+  en:
+    - 70a969dce3283824
+    - c697759792da5f45
+  zh:
+    - 70a969dce3283824
+    - da0dee5f1f394bac
 /agent-note-team-projection-retains-only-tasks-and-mode/decision:
-  en: dd21640eb965f332
-  zh: 345bc4df573cbadf
+  en:
+    - 09a727d869e2773f
+    - 74e655bae6d202da
+    - a15c7c13f167e5ac
+    - c1f970cd2596df26
+  zh:
+    - 4a4d7607e76881e9
+    - 7a2cf31fa2017b77
+    - 927c334ed61b5633
+    - a15c7c13f167e5ac
 /agent-note-team-projection-retains-only-tasks-and-mode/alternatives-considered:
-  en: 96a0f421f9f92746
-  zh: 314f4557f391f90d
+  en:
+    - 6119e2aff3b6be5a
+    - 69e8cfdfa0dbe08c
+    - c9de5656a20d6fae
+  zh:
+    - 2a10c2ff88bdbce0
+    - 6119e2aff3b6be5a
+    - 8a95a4839baa5254
 /agent-note-team-projection-retains-only-tasks-and-mode/consequences:
-  en: 1c1b767b7905869f
-  zh: 1241351bfc433b70
+  en:
+    - 4d8f9ffd7a2e6843
+    - 89452c3c3f042e75
+    - a710434dec7ffa1f
+  zh:
+    - 439e98ee5aa3bb9a
+    - 89452c3c3f042e75
+    - b9354c768ef13a38

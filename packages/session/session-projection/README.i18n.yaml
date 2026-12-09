@@ -1,70 +1,272 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session/session-projection/README.md
 /:
-  en: 85229e402add27cf
-  zh: 66473d34393c44db
+  en:
+    - 85229e402add27cf
+  zh:
+    - 66473d34393c44db
 /deepseek-ai-dsh-session-projection:
-  en: 4de14fc97cd52942
-  zh: 7395050ab82d4f45
+  en:
+    - 8183271fb3b82668
+    - 898f91900439f566
+  zh:
+    - 6a7c7489855156da
+    - 898f91900439f566
 /deepseek-ai-dsh-session-projection/summary:
-  en: 2a3b558f6432184f
-  zh: 205f43c59c6db2f5
+  en:
+    - 30ac03ff33731529
+    - d0ea470ea3321124
+  zh:
+    - 3f09951ee5b4d7e7
+    - a166cd4942b3a912
 /deepseek-ai-dsh-session-projection/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-session-projection/use-this-package:
-  en: 3a15581f0b043e79
-  zh: a11e84df84e15dc8
+  en:
+    - bbff250eba0f1b89
+    - f88fd8c3a5aabbda
+  zh:
+    - 0a618f05cc88ee2b
+    - 66a23ee0ba9b03c7
+    - fa0f6c2c525deb80
 /deepseek-ai-dsh-session-projection/use-this-package/when-to-choose-it:
-  en: e16fd6f4fcace77c
-  zh: ceb437606ce6f119
+  en:
+    - 8b3c648957dc0c34
+    - da76cbb53f71406b
+  zh:
+    - 3aa8557531a6ae20
+    - 4a5b1d8ef14d8041
+    - 8d1727aa4157383c
 /deepseek-ai-dsh-session-projection/use-this-package/define-a-projection-unit:
-  en: afeb96d90f91de21
-  zh: ceb09b13235bb9f3
+  en:
+    - a65e71c0e9771b24
+    - e2705e300ccb9899
+    - eeb750b1faa8dd5e
+  zh:
+    - 1b72e9b4c5416279
+    - a7266f3c00ae20c7
+    - fdba720d08ca0326
 /deepseek-ai-dsh-session-projection/use-this-package/register-and-read:
-  en: f15e81dd7df0eb5f
-  zh: 8b36c8c94b86400e
+  en:
+    - 16e89f3b03dffd75
+    - 2bd5c7feb74c265b
+    - f1652b9b47807f21
+  zh:
+    - 1103f32bc166b20c
+    - 16e89f3b03dffd75
+    - 9cf81a468f0329d0
 /deepseek-ai-dsh-session-projection/use-this-package/bind-several-states-to-one-session:
-  en: dac4ea4d67ce057d
-  zh: 1cf3e5c7af5a5203
+  en:
+    - 0db54a0e7a1fdf19
+    - 486a88f7101dc1b0
+    - 6bd7a4b6209468a6
+    - c50e7008507627c7
+    - e67f32e3ea56d342
+  zh:
+    - 07d4f5bf654e3ffe
+    - 1e28f9c923c3e9e2
+    - 38f8e1920330d859
+    - 7279d3532a64604e
+    - c50e7008507627c7
 /deepseek-ai-dsh-session-projection/use-this-package/deprecated-plugin-compatibility:
-  en: bfbeab7e33fc7f8f
-  zh: dd2b3e4f7a016908
+  en:
+    - 2f1dea2cc563d3c3
+    - 5ba14f0b6fafd927
+    - 7d31df7481fa2eae
+    - 930beeb762d2ce6a
+    - a816204b1821fa27
+    - b5d859c6e2eeba03
+    - da8de58b5a3c1e98
+  zh:
+    - 00ea666225e2a010
+    - 4dea5e43d72e0e9f
+    - 52a513bac95b2300
+    - 628d8290da76ee18
+    - 70a357711034423b
+    - b5914effa4432fe6
+    - d1daf64e07acb867
+    - e1e92b405b5531d6
 /deepseek-ai-dsh-session-projection/use-this-package/persisted-checkpoints:
-  en: b8196b8cfcacefac
-  zh: 4dd8e04fca04a580
+  en:
+    - 2d0a01ecf4ed69f4
+    - a60645c26be089f0
+  zh:
+    - 7b7b9a307f0c2e58
+    - d612b18f2ba6b9db
 /deepseek-ai-dsh-session-projection/use-this-package/session-summaries:
-  en: 4c1fc4b15314b694
-  zh: 089c87372d3b232d
+  en:
+    - 66aba3b682096a3e
+    - a4d3bc85cc42c471
+    - b9de5673a2500b61
+    - ed3eb2de5979639f
+    - f0eea10875a55011
+  zh:
+    - 156185eb376a6ef8
+    - 598b403f65073c5e
+    - 64de2c648c59d8fd
+    - a4d3bc85cc42c471
+    - cb1f20f688950302
 /deepseek-ai-dsh-session-projection/use-this-package/rules-for-a-projection:
-  en: acc05e3cff53b16c
-  zh: ec17c3e578c10fb3
+  en:
+    - 080803bc53f70a73
+    - 319d5651ba517733
+    - 45d98ebd52eb094a
+    - 4f42fbf15e0198f8
+    - 73be087e93080f9e
+    - 7704a6b0f55cecd3
+    - 88617dc234e54213
+    - 8ba7cbaed052d636
+    - 94853f8098a05357
+    - 9a0b095d17cc29b5
+    - a5e745e2e7745ae3
+    - bc16b99d5954c92c
+    - e1e712dcf29fdd4d
+    - eeab6d644c280f74
+  zh:
+    - 056d3f24ff3d21fd
+    - 05990c8d1b9f613f
+    - 08049ff2cfc8ea47
+    - 09626f12233a0c57
+    - 158f6dc5ced96ac4
+    - 28bb36b3f2a81a5c
+    - 4d3c9ba9ee4630eb
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a162f75998dbb8a3
+    - a1af54af37453dc1
+    - af25eeb8dae0945e
+    - cb58422324aef16e
+    - f2f6dcc5129242a7
 /deepseek-ai-dsh-session-projection/understand-the-implementation:
-  en: 3397f58d6f49bfda
-  zh: efb85d382e25574d
+  en:
+    - 0e27d62c5dc27fdb
+    - 4ca809cc4ba134ca
+    - ee4615a04fa6503d
+  zh:
+    - 2027c16db4a60d47
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-session-projection/understand-the-implementation/design-concept:
-  en: 8afa0fdb49898f6d
-  zh: 6b2da34455963935
+  en:
+    - 8ca8918ba24ef091
+    - fba67ff11faff76e
+  zh:
+    - 26360afde03f293b
+    - d93a8501513dfb60
 /deepseek-ai-dsh-session-projection/understand-the-implementation/source-map:
-  en: c19f656b022506fa
-  zh: fdcba0083f08a76b
+  en:
+    - 1f3c36bd6d85ffff
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - fdb95382f9e146c7
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - a599c5aabd0be67d
+    - e1378c3c2a4d6a6f
 /deepseek-ai-dsh-session-projection/understand-the-implementation/drive-and-checkpoint-flow:
-  en: 6d38875ac6f20b38
-  zh: cc4fb064642f30d9
+  en:
+    - 68a0907dac8a827f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a937bae58caf3998
+    - d0ff63b3280e2767
+  zh:
+    - 64c39c69766068ad
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b65175f539769a73
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-session-projection/further-exploration:
-  en: 304a03d08ea5c9f9
-  zh: 200a0505e8d11e0d
+  en:
+    - 014bda4fb34149c4
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 5ddb9bc1af607858
+    - 73be087e93080f9e
+    - 7be1151c1ddaa9cb
+    - 95e0a7f37957dcfc
+    - e94ae4caaa00d8fa
+    - eaf27e2fe60d1355
+  zh:
+    - 070901d14d98df95
+    - 17a3026827f9a2d1
+    - 552c87849e5d52b9
+    - 63066d02a63252d2
+    - 73be087e93080f9e
+    - bd241c0dcb66756f
+    - be4d8e26535e2b53
+    - d3486131dfc52401
+    - ea9c112a543552e9
 /deepseek-ai-dsh-session-projection/model-experience:
-  en: a24045627fb43695
-  zh: a8465196c3948796
+  en:
+    - 215e7ba838619b7b
+    - 953bb997234293d6
+  zh:
+    - 3dec25a8ad2ad643
+    - a311da3843709f90
 /deepseek-ai-dsh-session-projection/model-experience/kv-cache-effect:
-  en: 8a592dae9bc946ab
-  zh: eca939995bb5f8e0
+  en:
+    - 77760c5de46d3da5
+    - d3d420496198e5e6
+  zh:
+    - 177db2b29949c607
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-session-projection/known-limitations-and-deferred-work:
-  en: 2c26ef65c8425be6
-  zh: 4a797644f492772a
+  en:
+    - 22caa8eedcc447c0
+    - 255a42f7124eba76
+    - 27305b8007975c31
+    - 2f246d6d1b7b156c
+    - 4b9294ae40a0aff9
+    - 5651a6ac6821c8ac
+    - 582277682f55e81d
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - afba9ff32ab437f3
+    - f6a35a5b2131c6b7
+  zh:
+    - 0648ce26ac325cc0
+    - 0a51dcaf4f49afe4
+    - 0dc459e3b939c373
+    - 0f184a4fba4194c4
+    - 2c871c00e11e005e
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a873044084e6e10b
+    - cb73e98e51097d0b
+    - dc5ed0ba4e9eb2ad
+    - ea9145ada87871bc
 /deepseek-ai-dsh-session-projection/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

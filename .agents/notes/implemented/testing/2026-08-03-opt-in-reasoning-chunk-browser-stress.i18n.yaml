@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-08-03-opt-in-reasoning-chunk-browser-stress.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-08-03-opt-in-reasoning-chunk-browser-stress.md
 /agent-note-frame-coalesced-reasoning-chunk-publication-and-browser-stress-validation:
-  en: c63de146daf09530
-  zh: 5e117bc92e2ac783
+  en:
+    - 67c90f60527c2242
+    - 9f8cc48d597cf1b1
+    - c5e98e3240f16d7c
+  zh:
+    - 33a83e4bfa8206ca
+    - c36a278cb4b9ab8c
+    - c5e98e3240f16d7c
 /agent-note-frame-coalesced-reasoning-chunk-publication-and-browser-stress-validation/problem:
-  en: 73673725b44538c9
-  zh: 32027f7a457ee3ae
+  en:
+    - 3706f2da3bbe117f
+    - 70a969dce3283824
+    - 96f4da00595cec80
+  zh:
+    - 18c61bf840a6518a
+    - 57f87c5301316104
+    - 73a1f1bf0a0fd926
 /agent-note-frame-coalesced-reasoning-chunk-publication-and-browser-stress-validation/decision:
-  en: 76879cc8efbe7c80
-  zh: 539556341dcb04e5
+  en:
+    - 18a3224b97d03652
+    - 2c4162ebd02565a1
+    - 6b592c4547ab51be
+    - 733ec4d6cb2e7f5d
+    - a15c7c13f167e5ac
+    - e50c01f6b01eedd0
+  zh:
+    - 1429199ca85e6cd3
+    - 2c0c714022c20709
+    - 3ef91cd5c5ab06aa
+    - 63bcc2ef60c2f344
+    - 8ad4e4a9b6c8eab2
+    - a387d632b35050d7
 /agent-note-frame-coalesced-reasoning-chunk-publication-and-browser-stress-validation/alternatives-considered:
-  en: 8d0a7be0a8660a9c
-  zh: c1e94daae31893c5
+  en:
+    - 45528a2a7d5afae8
+    - 532320a6d796088b
+    - 6119e2aff3b6be5a
+    - d78dc1c789df7e12
+    - fcbc06acd9387961
+    - fce4da9c60e359b6
+    - fdfdbd4e65ef11c9
+  zh:
+    - 68e16b5d6dc123a8
+    - 76136ef5249c23eb
+    - c5939b9178612506
+    - c6e7414290f44d9d
+    - cc4f0452986d531d
+    - dfa908ee77d6b5ca
+    - f4f6c6cb3e8f1d4e
 /agent-note-frame-coalesced-reasoning-chunk-publication-and-browser-stress-validation/consequences:
-  en: 7b67ec0da7f08635
-  zh: 2b808c760e8df494
+  en:
+    - 3a990f41188452ab
+    - 3cf324c98abc5743
+    - 89452c3c3f042e75
+    - bd1027d3d5741cb0
+  zh:
+    - 6ef28c6be857469f
+    - 8f7e08afda89d1b2
+    - 9bcad00a60c65303
+    - dfea3997ec6ea10d

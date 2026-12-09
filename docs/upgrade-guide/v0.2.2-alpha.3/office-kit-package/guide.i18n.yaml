@@ -1,16 +1,59 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-kit-package/guide.md
 /:
-  en: 0e3fae218b0fe86f
-  zh: 31fa1f4ac5cfffe6
+  en:
+    - 0e3fae218b0fe86f
+  zh:
+    - 31fa1f4ac5cfffe6
 /deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf:
-  en: e9c8bf48217b3e1c
-  zh: 710a0cd0489a65b7
+  en:
+    - f576bfb7f4c1e45c
+    - f7cd8f2c983c1286
+  zh:
+    - 04a5b21a90b72aec
+    - dab776354e3a8e99
 /deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/change:
-  en: 885088211bc994ac
-  zh: ee8192f950f2597b
+  en:
+    - 06a80c65d3409b54
+    - 0cf5c4dea755a20a
+    - 10bf618571585784
+    - 1393be004b87e223
+    - 181655a3e17328d8
+    - 2da283da8bfd9eaf
+    - 3d99c349fcd36a86
+    - 7e63554db8093abd
+    - bad5ecb527ecebcc
+    - d6d4dfeb0ab1c62d
+    - f41057e533caea3b
+    - fb982efad8e8069c
+  zh:
+    - 010d71a63811f8cc
+    - 0cf5c4dea755a20a
+    - 181655a3e17328d8
+    - 1962cdb558cd7745
+    - 3d99c349fcd36a86
+    - 4468ce59b58ab46c
+    - 5e5742601669fd91
+    - 76802f8b1d259243
+    - 7ddfca7ef48498d1
+    - 822929d1551c605a
+    - a79bf47ffb74c81b
+    - d81bbcbd145de130
 /deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/migration:
-  en: 9871a035772e8bbd
-  zh: 53f05c66de3ceb0e
+  en:
+    - 007733af99cc3350
+    - 16d00bd4077b8561
+    - 193086deb56fd54c
+    - 1eb3c19942165118
+    - a7b3aa35ccacc6d9
+    - c45da81323bd7557
+  zh:
+    - 13f3150a8bbbabfa
+    - 3c114c3c12c12e76
+    - 6c046f067467e781
+    - 767d02812a79ea78
+    - be5d4a189a67b51a
+    - c37d5b8f51f5a268

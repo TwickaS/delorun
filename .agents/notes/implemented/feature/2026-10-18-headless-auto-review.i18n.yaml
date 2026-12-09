@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-18-headless-auto-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-18-headless-auto-review.md
 /agent-note-headless-caller-authority-for-auto-review:
-  en: 9be347ac387545f7
-  zh: b360764b7d22d1d6
+  en:
+    - 49fc540108432f9d
+    - 5780549499096cb3
+    - c5e98e3240f16d7c
+  zh:
+    - 4f20ea634ec6921e
+    - c5e98e3240f16d7c
+    - e67f358c01393572
 /agent-note-headless-caller-authority-for-auto-review/problem:
-  en: 01dcd32fe547f90c
-  zh: f9f577c4d72ebdbe
+  en:
+    - 1a342405e2509e02
+    - 70a969dce3283824
+  zh:
+    - 705db6def151d7e4
+    - 70a969dce3283824
 /agent-note-headless-caller-authority-for-auto-review/decision:
-  en: 372c020d57c6186a
-  zh: 31c00bb5175930b1
+  en:
+    - 2439fdee7aa78efe
+    - 44ec919a47720509
+    - 60232846953b41d1
+    - 8669dc0859ea58a5
+    - a15c7c13f167e5ac
+  zh:
+    - 3bd95d513d4f050a
+    - 695d342826057664
+    - a009b26e8d049af4
+    - a15c7c13f167e5ac
+    - aac2e3554a448169
 /agent-note-headless-caller-authority-for-auto-review/alternatives-considered:
-  en: 7e7aefd55c59837c
-  zh: e119a25a2171d376
+  en:
+    - 1bee787013cc670e
+    - 2ddfae193a6700ce
+    - 4bbe51b2ee482e57
+    - 6119e2aff3b6be5a
+    - 759712fcc39b0192
+  zh:
+    - 4da081ca9b9d4253
+    - 6119e2aff3b6be5a
+    - aaf94ba20e334bcc
+    - b15205345ebdeb58
+    - f5580062583e3069
 /agent-note-headless-caller-authority-for-auto-review/consequences:
-  en: e3c7afb422c73478
-  zh: 2acb65eaa03ad716
+  en:
+    - 89452c3c3f042e75
+    - e1ff152a6dfea42f
+  zh:
+    - 1309e07ca96aa766
+    - 89452c3c3f042e75

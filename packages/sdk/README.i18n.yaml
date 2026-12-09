@@ -1,25 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sdk/README.md
 /:
-  en: 3345ee8fe0f8ee0c
-  zh: 541859dcfff0f0f4
+  en:
+    - 3345ee8fe0f8ee0c
+  zh:
+    - 541859dcfff0f0f4
 /sdk-drive-a-harness-runtime-from-another-process:
-  en: efbce831921b3f74
-  zh: fe9b17c3a7eb2d5e
+  en:
+    - 1789a0e4b1097a2d
+    - 500743f090efbd29
+  zh:
+    - eae03c3ae6a8c34b
+    - f7342af85540f4a1
 /sdk-drive-a-harness-runtime-from-another-process/summary:
-  en: 39c9cb8ecdb16158
-  zh: d76f7d8796695bcc
+  en:
+    - 2eb4d46ed7b13f12
+    - 30ac03ff33731529
+  zh:
+    - 9dc64014f7ceeaf2
+    - a166cd4942b3a912
 /sdk-drive-a-harness-runtime-from-another-process/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /sdk-drive-a-harness-runtime-from-another-process/packages:
-  en: a3f3e5d6995e43e3
-  zh: 96dbb7bffba5495d
+  en:
+    - 1db0005ecd0013d6
+    - 38d3b1a08b1c0068
+    - 521250fdc615d7f1
+    - 55fd24012e149534
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - cf9855629355a25a
+    - d0787f610ebdd00c
+  zh:
+    - 322ca987fa59a39b
+    - 4f9bc9d6b740b2df
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d791ddc7a48a60b7
+    - ec02b016aced88b2
+    - ef81d729fc644c98
 /sdk-drive-a-harness-runtime-from-another-process/related-documentation:
-  en: 210c368adb807508
-  zh: b71e550f542bdf57
+  en:
+    - 67ce200d49f5caaa
+    - 69e635f1962507f5
+    - 76cc586965ecd05f
+    - 7725eaf051ed6be3
+    - 7b016ad05edbbe2b
+    - 8e5560369869e162
+    - 9b6e9b404de1af55
+    - b704cede4a8fa61b
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 50c580d2fe54a0ec
+    - 67ce200d49f5caaa
+    - 749fcbc14cfedca0
+    - 8d7ea5a5943b85d5
+    - c6ab330b03b3e639
+    - e88ebc1825287905
+    - fdbcde256158c3df
 /sdk-drive-a-harness-runtime-from-another-process/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

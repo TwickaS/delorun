@@ -1,19 +1,57 @@
 # Bilingual-pair consistency record for SAFETY.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write SAFETY.md
 /safety:
-  en: a374f70c56b3f221
-  zh: 421e23948cd37dcb
+  en:
+    - 3e2061c7e436bd9a
+    - 82c4f078ff997132
+  zh:
+    - bddaa5d66785c647
+    - c2e11d6344b22928
+    - c5cd1a2455cd33e2
 /safety/preview-status:
-  en: d44cb68ab66aa1ba
-  zh: 4595443d971029a0
+  en:
+    - 53aabb184e18662b
+    - 58ec33dffda52a88
+    - 6b00f1739200d776
+  zh:
+    - 15ca49589b2fc1c5
+    - cf049636bd013e27
+    - e2b47d724619ec48
 /safety/what-the-sandbox-does-not-do:
-  en: 811e4086db941a19
-  zh: 35bd424359b9c6d8
+  en:
+    - 45b91a8843dfe805
+    - 9397edff523c8df5
+    - d575db428a26bd52
+  zh:
+    - 00caec092713fd2c
+    - 04f0c8d87e73548c
+    - 15a8c5e538194186
 /safety/using-it-responsibly:
-  en: 938f4b6d74d1c71e
-  zh: 8cfd6377c1ba4927
+  en:
+    - 350d9e47fd1cd372
+    - 5ce154fd44fa0b43
+    - 64f0b4d865c4bf45
+    - bea68ad1a0b744e3
+    - c206aacf974d2971
+    - dcb0f69500e0d23b
+  zh:
+    - 1328fcd1a91f1f61
+    - 2bdf82c9dec5c5fc
+    - 812f535704606cef
+    - b0036b0a762e0d87
+    - cb807e4bdc79d84a
+    - f1c4eca72df5a499
 /safety/no-warranty-or-liability:
-  en: 0f662ef760c0f6ad
-  zh: f256519c33db7fe0
+  en:
+    - 1c1255f45b9d4154
+    - 2d5a47c6197f852f
+    - 70161812f4137506
+    - db3c9b056433d323
+  zh:
+    - 4e1aae35a3be1fb6
+    - 6b53b6bd836e8ce2
+    - db3c9b056433d323
+    - ef56786192c75b5b

@@ -1,34 +1,107 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/crypto/README.md
 /:
-  en: c3004d7d489da8f1
-  zh: 8b6af2f3f48d5544
+  en:
+    - c3004d7d489da8f1
+  zh:
+    - 8b6af2f3f48d5544
 /dsh-util-crypto:
-  en: 6dc993c2420066da
-  zh: d9da22117dc5dcd9
+  en:
+    - 145b6c57585f505c
+    - 2afd75677336068d
+  zh:
+    - 2afd75677336068d
+    - 7e7ffa18df8bb7e7
 /dsh-util-crypto/summary:
-  en: 55f117af7ba9f8fe
-  zh: 2cde7f6b69dc4bf8
+  en:
+    - 30ac03ff33731529
+    - 6ea6d7943271156b
+  zh:
+    - 13a9deec1e788f15
+    - a166cd4942b3a912
 /dsh-util-crypto/table-of-contents:
-  en: cd2a60a905c978d6
-  zh: cc71d387d0cbd442
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 60462cc065ba0ed1
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 60462cc065ba0ed1
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /dsh-util-crypto/use-this-package:
-  en: 594d34627be8618a
-  zh: 68723dfafb88ac84
+  en:
+    - 259fc9799783c29e
+    - 38c564374732cbd9
+    - 73be087e93080f9e
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 38c564374732cbd9
+    - 73be087e93080f9e
+    - 80bc18492b86957c
 /dsh-util-crypto/api:
-  en: 21d8f33a1c652edb
-  zh: 07a3629d66301d85
+  en:
+    - 070901d14d98df95
+    - 40caf66c4de56e46
+    - 481d44238716e1fe
+    - 548cd43c6167ec27
+    - 759731b118a56c20
+    - be6580e85280fcf8
+  zh:
+    - 070901d14d98df95
+    - 2691cbdeed12a8dc
+    - 3f076556c4f1d948
+    - 40caf66c4de56e46
+    - 510cb02f71943886
+    - 645001587106abca
 /dsh-util-crypto/model-experience:
-  en: beb00a2635b78870
-  zh: d93b828c08217472
+  en:
+    - 0aafc83cd809d2ca
+    - 215e7ba838619b7b
+  zh:
+    - 500d88ff1172152d
+    - a311da3843709f90
 /dsh-util-crypto/model-experience/kv-cache-effect:
-  en: 3f396619298fe1ae
-  zh: d46e51c86231d485
+  en:
+    - 8e66696c67dab7c7
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - afd9c0f2a4a4cd80
 /dsh-util-crypto/known-limitations-and-deferred-work:
-  en: 2c79cf7c12f39ab1
-  zh: c6f2ad3e53a62473
+  en:
+    - 255a42f7124eba76
+    - 36d12de3f3bf7c02
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 961b1cda71cebb17
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 79a793c716bea3c6
+    - 8364a1003b7a0510
+    - 87beb1e033fd65a6
 /dsh-util-crypto/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

@@ -1,46 +1,158 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/home/README.md
 /:
-  en: ffe46b0e6f97e5cc
-  zh: 30d2e91d3cf7240d
+  en:
+    - ffe46b0e6f97e5cc
+  zh:
+    - 30d2e91d3cf7240d
 /delorun-home:
-  en: 030011ff62d253c1
-  zh: 18194f28edc3f427
+  en:
+    - 9e87baa0839ca275
+    - aa3ffb10a76089e9
+  zh:
+    - 00d99d7eb1659e1a
+    - 19f6643954e31e77
+    - aa3ffb10a76089e9
 /delorun-home/summary:
-  en: 9a8f8ed62e46c71f
-  zh: 7f404a23467e04fa
+  en:
+    - 30ac03ff33731529
+    - 34263b788e38561c
+  zh:
+    - 0f486d8da81aa166
+    - f240e14408fd11cc
 /delorun-home/contents:
-  en: 1d300757bd578733
-  zh: 7e41012ffd200daa
+  en:
+    - 2998117be1479b6a
+    - 3a452fa8ac7a8afc
+    - 45466f906e3710f3
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 796e1fdfe800222f
+    - 84a4ae29856794be
+    - b03a4ee858a7d533
+    - c019ed9159b682da
+    - d3e0bc534ebb03c2
+    - ff2752f5dc35acb1
+  zh:
+    - 05ff0b166e85ea84
+    - 0ff0e11ff0f647b7
+    - 1255da2476ab2a4d
+    - 1a55ca3fa8f08c95
+    - 434e197e9aeb8702
+    - 58166b42b0915337
+    - 8e0a4f30f478e357
+    - c6511b68ac1c60ab
+    - cc3a42f184f3e6e2
+    - d003c75a65fc5781
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
 /delorun-home/use-this-package:
-  en: f52f9a863547b688
-  zh: dab3f53fb24a5f60
+  en:
+    - bbff250eba0f1b89
+    - f70995b37f2f2d75
+  zh:
+    - 0a618f05cc88ee2b
+    - 6ecd7b31736e2d71
+    - ad36bb9c7b354ae9
 /delorun-home/resolving-the-home:
-  en: 4534fdfec610008e
-  zh: d5aabfad5efbee10
+  en:
+    - 529264d0caeb1392
+    - acf31d45de43abf7
+  zh:
+    - 9129a119af2b9fc1
+    - bf219ddd20001d5a
+    - f401eef810180ed3
 /delorun-home/the-tree-and-its-modes:
-  en: c081dbc32f2a1456
-  zh: d47210359a54834f
+  en:
+    - 5d618983a9c24bdc
+    - dc2d7c49e4b53b74
+  zh:
+    - 3d0092eed9f41e96
+    - 6a0ad08f2f49ae5e
+    - e21b94248630a65f
 /delorun-home/protected-files:
-  en: 61e0c351f3eec285
-  zh: 610cc7025b7c44f9
+  en:
+    - 22366ce8e35feafb
+    - 5cc42b28b475d6f3
+    - 6fc3b1cfa057c371
+    - a27aa6e98825ace5
+    - b1defafc764b83d7
+  zh:
+    - 1725cf8e50646a2f
+    - 27d3477bdcc017ab
+    - 3e6b07073dc4e270
+    - b858ef1438c165af
+    - c2e8caebba1580f8
+    - f2f4222b81f28b26
 /delorun-home/the-home-lock:
-  en: fb8fc87f8632c9b6
-  zh: 6acb781a45a869a2
+  en:
+    - 1d6fca227850b363
+    - 22bfe83d1641d388
+    - 3d51b83f64e8d34a
+    - 3debf6fc7b29da58
+    - 4986a1968d319370
+    - 50f713cfe5a6d5df
+    - 863b5d7c28e38129
+    - c41565dd9168a829
+    - de71338881ebafb4
+  zh:
+    - 2a407f5a966b4275
+    - 2c247d07131ba233
+    - 2d7bbf19caa3241d
+    - 3e2f7b8289571503
+    - 9dfafb47124a2057
+    - bfdf680c60ab5363
+    - c80a43efa397e80a
+    - e1d4d68306811508
+    - eebd847cdefccb49
+    - fbcfa112ae3b4f97
 /delorun-home/the-start-token:
-  en: e54de141d6c7e4fa
-  zh: e2f7289c5f641733
+  en:
+    - 14c1139dc88472b5
+    - c85e50818b1ada8e
+  zh:
+    - c242a939f6574ce0
+    - f0b0db5234998d9b
+    - fc61d8c82675625b
 /delorun-home/the-token-channels:
-  en: a036cbb9076ddd74
-  zh: 8e00606fa66ea55b
+  en:
+    - 3476276cf3875882
+    - 7aa9e4fcced3f5c2
+    - a839b872eb308c48
+    - c31ba47793df70c6
+    - ca99f94e7dff30a8
+  zh:
+    - 339511f2eb6f31dd
+    - 7269cf2e291eb01e
+    - b60bddca03c7e8b6
+    - ccf54e6b253e9fde
+    - d06e8a529d052425
+    - f9fc8554ed5e4a3f
 /delorun-home/where-a-request-arrived:
-  en: 36f03f8372add940
-  zh: 525cd7767809e876
+  en:
+    - 49be640c8a2ba1dd
+    - cfee62725cf00642
+  zh:
+    - 8f7232a252c43854
+    - 96e726fd27ae19c6
+    - 9d75ca8cb8f873f0
 /delorun-home/not-implemented:
-  en: 1e949f45453fbcb5
-  zh: 6d70db835c28724e
+  en:
+    - 03a782351101dddc
+    - 8dd1e1be2fb7c835
+    - fce897ae619d5af6
+  zh:
+    - 6ff86f9cfdca0449
+    - b2b8123ba8663213
+    - c19beee19e5694ae
+    - ea827b261ab12ca2
 /delorun-home/development:
-  en: 2f97dcbbab34548f
-  zh: ce37906432d1cea9
+  en:
+    - 08b48c3d0b1898f2
+    - f4c113c1c6a30137
+  zh:
+    - 08438e4c862c62af
+    - 6aa206f09591de9b

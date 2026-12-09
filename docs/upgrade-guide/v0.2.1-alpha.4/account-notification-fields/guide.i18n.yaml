@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/account-notification-fields/guide.md
 /:
-  en: 9b6666d42852a11b
-  zh: b14c7d8590c54ba5
+  en:
+    - 9b6666d42852a11b
+  zh:
+    - b14c7d8590c54ba5
 /update-account-notification-consumers:
-  en: 586faed9ab20343f
-  zh: fb3cc099b39b0386
+  en:
+    - 40ab3d617741f5f0
+    - d0cf0122478175f1
+  zh:
+    - 44495e69eff10a84
+    - 61166dd4a3f8d663
 /update-account-notification-consumers/change:
-  en: 20cc8ba42b771270
-  zh: da0ca5f650c74117
+  en:
+    - 2da283da8bfd9eaf
+    - 8d19524b245fae09
+  zh:
+    - 4468ce59b58ab46c
+    - c3655de48d5e6d74
 /update-account-notification-consumers/migration:
-  en: e9fe0c1ebba8acfc
-  zh: 05b94685fb4c5ead
+  en:
+    - 232fe13504a032de
+    - 3dedef78b7e9bcde
+    - 913a6aa5c03ac367
+    - a7b3aa35ccacc6d9
+  zh:
+    - 581d14e9bfb22a10
+    - 6c046f067467e781
+    - c9b5db07daf60e92
+    - fb8aa69fc5b2cdb9

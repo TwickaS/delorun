@@ -1,34 +1,227 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/cua-macos/native/README.md
 /:
-  en: 43b5e4e8cad52456
-  zh: 657b0fc9d4391135
+  en:
+    - 43b5e4e8cad52456
+  zh:
+    - 657b0fc9d4391135
 /dsh-cua-native-helper:
-  en: dd53c24d4b95e89e
-  zh: 361d6704c41a155f
+  en:
+    - 289a64f15472e149
+    - cc3c137bfe5c2d7c
+  zh:
+    - c958e71c487ddff1
+    - e4540c024a09a542
 /dsh-cua-native-helper/summary:
-  en: 77932e97f4675ccd
-  zh: 7ea800f4f0b3a45d
+  en:
+    - 30ac03ff33731529
+    - cd55b1ec6b8d69af
+  zh:
+    - f240e14408fd11cc
+    - fa1f10e5cd68955f
 /dsh-cua-native-helper/table-of-contents:
-  en: e8cbc43d38786c40
-  zh: 52b3ba85d98011b9
+  en:
+    - 5c4855c176c16ca1
+    - 5e03df9e0cee95db
+    - 619d5d8161791c4d
+    - 736be3d20bdd5514
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - c20ec80bc61aae8b
+  zh:
+    - 23bd7661a7340340
+    - 619d5d8161791c4d
+    - 63e5b3cc117d5d19
+    - 73be087e93080f9e
+    - ae74bd468f604b7b
+    - e4e9470276bd3050
+    - e7ed18deb4d03ba4
 /dsh-cua-native-helper/build-and-service:
-  en: cba6e086569cf919
-  zh: ca6a7aeea51769bb
+  en:
+    - 18a7521ef99fbfa4
+    - 2af0dee3a5445e2a
+    - 33a39a180c03c0de
+    - 40e97093b3eb6d11
+    - 640e64b82fbdff6d
+    - 66ebb1d3d3d10d8a
+    - 73be087e93080f9e
+    - 79984fc0ae0c6403
+    - 822312b9a6257d39
+    - 991c49d763ee31db
+    - aa14ed0c008dc022
+    - bb4ad66f5e99e28f
+    - ccc4f31d67ca0f35
+    - cd72d4bb31d724a8
+    - d0e2f9ff83bd9c91
+    - e61a8ffa2e7b2adc
+    - f17911040a4046ea
+    - f2a68f9879297856
+    - f44ad4995aff3134
+    - f51f01bf1b0e3bc6
+  zh:
+    - 1e582da9dfaf0e78
+    - 23de0d3f34cb3311
+    - 375d8347210e4d71
+    - 3a9b9987c516495a
+    - 4b96c12203159c0c
+    - 5d71a07995ca8652
+    - 609272d74780c14d
+    - 73be087e93080f9e
+    - 7752309135fab7e6
+    - 8110b5f8470a7ecd
+    - 8685b09b945aaea6
+    - 993276e1f9382404
+    - a52d3ae3809e7e66
+    - a6777da2d92b2db3
+    - b051aa5b9d063d1f
+    - b99d3a966b7a94ff
+    - bdb9d09bd3f8f99d
+    - ccc4f31d67ca0f35
+    - f17902e92afffe71
+    - f9b3b5ed831585d9
 /dsh-cua-native-helper/request-protocol:
-  en: 60db6c41c868f7db
-  zh: 1de5d504b2d84e61
+  en:
+    - 0d88a16cd25cf826
+    - 18722d952e92ac1c
+    - 196dd77c481b275a
+    - 264adfc92d9b029d
+    - 2764a4271a20022c
+    - 39cc410ff0cd24b6
+    - 43a446e4f3b3e3ca
+    - 4f365c053b59cc2e
+    - 6959a3fa26ac4937
+    - 6d67f67f72f5d9e4
+    - 73be087e93080f9e
+    - 7433eaf7e639e382
+    - 7a8c4d17ae060511
+    - 8586af2bfe50ff01
+    - b73d6c5287e6b7b7
+    - bba7f7fb205ffb4e
+    - c6010b5880192efe
+    - d7b8de5150dfd34a
+    - da396016ccf5c7c0
+    - e16535dc43e53dfe
+    - e251882cd7af617c
+    - e6e4c477e644d24a
+  zh:
+    - 10329c6e55cc794d
+    - 155c47f063e5d3b3
+    - 1c841a7995046a27
+    - 3a95d952c2f465b7
+    - 4041e79b733312b3
+    - 43a446e4f3b3e3ca
+    - 49ab69b888dee0e5
+    - 61e94a4f2670d6e5
+    - 708c94b6c78a7ca4
+    - 739c6d0d4e75831d
+    - 73be087e93080f9e
+    - 834ef6b28e79feb7
+    - 874682bd4b5db0d3
+    - aee8720790fbef1c
+    - b16af002b978242a
+    - b2d388eb283a9ab2
+    - c0b49a5d4c48906e
+    - ca498202aa5bd7e7
+    - ddf19e0b63136adb
+    - f0cebe5d5b0b826f
+    - fa5125c386df4847
+    - fb8201573ef3b9a1
 /dsh-cua-native-helper/observation-and-input:
-  en: e632562614b20e7b
-  zh: 254e70199bf151c8
+  en:
+    - 000e172d9158a9dd
+    - 04b99a1aff5cc76b
+    - 066a35b39895f0c2
+    - 10e06e89d4871cea
+    - 489b0884f73790d9
+    - 53869b8068aedbeb
+    - 53b3949b2e0444e4
+    - 58aabd33ebd444ec
+    - 700e76e2c82184e3
+    - 73be087e93080f9e
+    - 8794938967370d2b
+    - 96a461714d876405
+    - a8a9c54625c1d781
+    - bf675afcec22ac75
+    - d4a33a064b345d24
+    - d9b6bb86d52fa7c9
+    - da69f14971cb995f
+    - e8241927580ef6e2
+    - e8818c3ee19f557b
+    - ee8fdc52c2102ee0
+  zh:
+    - 0fae05ee0e930d53
+    - 1fd8d0c8f3606840
+    - 206c54c666f3b0f4
+    - 2e5f002617e95108
+    - 312568bdeb48b07a
+    - 3404add5ba44029e
+    - 347af092da5da5e6
+    - 414415ffb74c472a
+    - 4fa336e473e9b461
+    - 58aabd33ebd444ec
+    - 6e5d0fd3f639cae7
+    - 73be087e93080f9e
+    - 83f7e9b6ca8ed5e8
+    - 884de87b76044540
+    - 8d7ad4a14ef66a14
+    - 98bc66ff1127707d
+    - 9cdb0097fd9037e4
+    - 9e7a4a8f068df994
+    - b41cc06a6e7e5aae
+    - bd8efa4a77d0b3cf
 /dsh-cua-native-helper/verification:
-  en: 1134f6aa4de9cd22
-  zh: e751ec6a87e345c0
+  en:
+    - 02d24323282f7a2a
+    - 19279186a8306f78
+    - 2938c2398ded9596
+    - 4ef28900c92f6190
+    - 73be087e93080f9e
+    - 80937328f4f7b240
+    - 869f6bc002045e46
+    - 9218c352ba3a3530
+    - 932d614521766c29
+    - 9f0ec554e0b4f837
+    - d3e81b3a394abe58
+    - d4d60a3bdef23267
+    - d74e5049fc4b9874
+    - db2f32e3ba86a73b
+    - de9a32acb495779a
+    - e12973672e050117
+    - e3830f23487850c3
+    - e3b474be0dfb4534
+  zh:
+    - 08774eeae2e7cf0b
+    - 109c664d53825f71
+    - 11ee7f5a30072db6
+    - 27b7c6e5a357c3a0
+    - 2c40ba2ac57da50e
+    - 2da4bd8c52e95068
+    - 314b48c552bb6fe0
+    - 31a2d3ddf954e94a
+    - 620d040b60469cc7
+    - 70fc9a9135717290
+    - 73be087e93080f9e
+    - 7f1603c339a79eb9
+    - 8526afffa1445827
+    - 87346fc69a19cd41
+    - 899b958b6558a696
+    - c11a006eec6ce711
+    - f529d116b9b91cf6
+    - f88454c968d631e0
 /dsh-cua-native-helper/further-exploration:
-  en: 265e1927952ce6d7
-  zh: 7c35d9fd98b6e6c8
+  en:
+    - 52148d6ba261271b
+    - c0f12ebe4a6fe10f
+  zh:
+    - 92356bbf7ffa75f4
+    - ef5365a04b6c1c8f
 /dsh-cua-native-helper/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

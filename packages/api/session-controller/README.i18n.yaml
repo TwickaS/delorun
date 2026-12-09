@@ -1,40 +1,205 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/api/session-controller/README.md
 /:
-  en: 82789442228fc62a
-  zh: f1d511ad838187de
+  en:
+    - 82789442228fc62a
+  zh:
+    - f1d511ad838187de
 /session-controller:
-  en: c7a4c58ea6d3437b
-  zh: 45c2b472a074bb1b
+  en:
+    - 0db219ed3487063e
+    - 0e6cfacd50ee6fce
+    - 4afaf1a7b608c66f
+  zh:
+    - 0e6cfacd50ee6fce
+    - 974718ab79fb7cc9
+    - a22ea927f7af9684
 /session-controller/summary:
-  en: 4914824c347fdab5
-  zh: 684a7b7fa970c39f
+  en:
+    - 30ac03ff33731529
+    - cd02a27c10741ee3
+  zh:
+    - 6c6c83ae0d6d1a0a
+    - a166cd4942b3a912
 /session-controller/table-of-contents:
-  en: 1fdf707322fb6996
-  zh: 0204f7e9d4aa3cce
+  en:
+    - 01d3dfeb8c90bae4
+    - 08c0d7c6f81844b1
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - a9bb99792345341e
+    - cb9a5938af40b62d
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - 75c4ab644a66cae4
+    - 7b0cae7aaecfe332
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - f2eb945d35eff7ee
 /session-controller/use-this-package:
-  en: e6f8ae5e7066a5c2
-  zh: 8d1bf20f848e1b48
+  en:
+    - 029db7b36af1cb12
+    - 0717f6b8fb6b544c
+    - 0cbc6f97ea6e8c30
+    - 0f3b8f304ec6a9c2
+    - 12654e0b7d793ca1
+    - 1920c9ad5d43fdc7
+    - 1975e15ed87b1074
+    - 32195ca0be83ea9f
+    - 3d0020ee5537f3fa
+    - 6978b5fa7e8553e7
+    - 6d72a8fca1f45e18
+    - 73daac25aa10e4a0
+    - 8381d67a14b13df0
+    - 98604bff83faf546
+    - 9a5db59f7161373c
+    - acb4f4f411c22069
+    - b135aecae3b863e5
+    - b3bc3d2fd3e17982
+    - b60cee8bd8781929
+    - bbff250eba0f1b89
+    - d5b33fdd598ff0eb
+    - dabeb53a8e6ddca3
+    - e039f9857505052e
+    - e3c6bc1a8d3f2f56
+    - e587c45c1e81e7af
+    - e9449be4d1465089
+    - ec27431cf82357aa
+    - f07d1ce62311670b
+  zh:
+    - 0a618f05cc88ee2b
+    - 1e280f6d3575946e
+    - 1f615b6674d0d061
+    - 2c4deb6d4e2582a1
+    - 4140c849fd234d7a
+    - 44351803f6425a33
+    - 5e538a14a824cf91
+    - 716cdd8a83ed37a8
+    - 85776a4944294255
+    - 8f51a9563127cd97
+    - 94c5ecd62c6a1aa3
+    - 9a5db59f7161373c
+    - a041166d44b3f374
+    - a483911d8dffb8ff
+    - b58224fb2f1e9109
+    - b67d0e04fcbcba89
+    - beff3fb50c85ebca
+    - c273084baf1bfb58
+    - c45b6615283ac4b6
+    - c7397f61c17d3285
+    - ce8b1450d97f4873
+    - d368a1584e0ea9f4
+    - d6d7ac5b96d6881e
+    - d8adb651a9285a55
+    - da955674d8c3ed53
+    - e71c89cfca1215a4
+    - ebbb818182e0f2c8
+    - fce61f2bdd702b5a
 /session-controller/client-references:
-  en: e8979a803ec3e194
-  zh: c567efcd971728ba
+  en:
+    - 18ed372d84d75265
+    - 26d3be90a4f2eea0
+    - 417ec740eea3fcd1
+    - a15972a64837d4ec
+  zh:
+    - 92ae6cf12ec3fd12
+    - a15972a64837d4ec
+    - b79704ff777102be
+    - f8d8dd57e65d8d01
 /session-controller/session-media-references:
-  en: 954923654eebe2dc
-  zh: 6bd9a7d2ea965aed
+  en:
+    - 068adb5ade206b45
+    - 1a0458f9bdcc51bf
+    - 41987d46b52f94a8
+    - 73be087e93080f9e
+    - 87f9da3e3d0004b6
+    - e2ab682d3805834e
+  zh:
+    - 53756351a9011f7a
+    - 73be087e93080f9e
+    - a785a1f2caaefb87
+    - b458b41413603967
+    - e2ab682d3805834e
+    - e488452d8fb41f57
 /session-controller/configuration:
-  en: 8f62f7183c67fc02
-  zh: 0e2db400b376629f
+  en:
+    - 01d92070b99bde7f
+    - 070901d14d98df95
+    - 37f210b46aa90130
+    - 73be087e93080f9e
+    - a33bdba459f4d58c
+    - b3cd77234c0b7c7e
+    - d626326846334511
+    - e2800cdd32932265
+    - f739938edd25d380
+  zh:
+    - 070901d14d98df95
+    - 152a15662623e483
+    - 2d7d5609a9ed3cc3
+    - 54b4aeb2f61bf703
+    - 73be087e93080f9e
+    - 7948666142e16c55
+    - a99f34354fdf1102
+    - e015160a7a441b6d
+    - fe17b1a93a037554
 /session-controller/model-experience:
-  en: 30b917bf822bb4df
-  zh: b0b023b5b526c317
+  en:
+    - 215e7ba838619b7b
+    - 57ec6f824803cf5b
+  zh:
+    - a311da3843709f90
+    - e2669dcf9c491664
 /session-controller/model-experience/kv-cache-effect:
-  en: 22fc0c9dbedd3bb6
-  zh: fad040ca55fd0e0a
+  en:
+    - a1c58072da6f07fc
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ada2d896811a52a1
 /session-controller/known-limitations-and-deferred-work:
-  en: 23bc3db43e84daa6
-  zh: 0242338ac7bd24fa
+  en:
+    - 255a42f7124eba76
+    - 29ec06bb143c47af
+    - 325f04e84836aa20
+    - 3f1d85bfe53afdaf
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a2b351fb955c77ae
+    - b6abb1b0712b5bde
+    - bd1471e97faa75de
+    - dcc98ce1bbc3b37b
+    - fe70292e8af583f9
+  zh:
+    - 0648ce26ac325cc0
+    - 200c286921f692ff
+    - 441d3711c3874e0e
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8fdcb0c421431e2b
+    - af3fb90e00cc1bb5
+    - dd57ced245ac9c65
+    - e6dd1d3496b67179
+    - ed194ecbef8fad5b
+    - f91b15b52cf1bda9
 /session-controller/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

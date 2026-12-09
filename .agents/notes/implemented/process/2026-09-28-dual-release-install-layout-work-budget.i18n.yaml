@@ -1,22 +1,81 @@
 # Bilingual-pair consistency record for 2026-09-28-dual-release-install-layout-work-budget.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-28-dual-release-install-layout-work-budget.md
 /agent-note-dual-release-install-layout-work-budget:
-  en: 808f7c1d11ce15b5
-  zh: 861c63dd2de66452
+  en:
+    - 09680039c63c8ed4
+    - bdb099e48a891352
+    - c5e98e3240f16d7c
+  zh:
+    - 1726abc78355d017
+    - c5e98e3240f16d7c
+    - fb64f8c94ee3780b
 /agent-note-dual-release-install-layout-work-budget/problem:
-  en: 46916488210ba493
-  zh: 98107c3805a22b2c
+  en:
+    - 70a969dce3283824
+    - a49ce64aecda7f5c
+  zh:
+    - 70a969dce3283824
+    - bdd1b1ff1cf6d69a
 /agent-note-dual-release-install-layout-work-budget/decision:
-  en: b900469750b27f81
-  zh: d5380d7751332e9c
+  en:
+    - 05b2e10b8438669d
+    - 6b7c92c9d6f43524
+    - a15c7c13f167e5ac
+    - fdbb08808e2c182c
+  zh:
+    - 26c230ee85fd4f45
+    - a15c7c13f167e5ac
+    - bcf604a31fa22997
+    - fdccd7f9dbec2be4
 /agent-note-dual-release-install-layout-work-budget/what-the-resolution-costs:
-  en: 463df1fae15ae2fc
-  zh: 733c9ddb4900e3fc
+  en:
+    - 1086bf96b3eb7a08
+    - 19a70496ebcdb69a
+    - 379d89fa85b21ca1
+    - 67ee674cc2ecbd53
+    - 6e26296f44f97bf6
+    - 7989c3990eb7ef3e
+    - 7df48688d067ae4d
+    - a80838a1a4800c71
+    - baf595bba16e6ba8
+    - d5cffd537b137f0b
+    - fc560b1f64b398d1
+    - ffbf87005d38d778
+  zh:
+    - 38a01a26089fd8d1
+    - 74727431a25dd0cc
+    - 786bc85e4d605020
+    - 7df48688d067ae4d
+    - 8231a11dcf47ee62
+    - 992e85c2082b4ef0
+    - b4f53b5c93b4e0a3
+    - b76b4c55f92315a2
+    - c905eb3b1cb89d9b
+    - d3f4b96846243c17
+    - d92c0d69772f9d75
+    - ebb2174d6c65c5f8
 /agent-note-dual-release-install-layout-work-budget/alternatives-considered:
-  en: 29987b7634c84d28
-  zh: a1469e4b6aaa46e2
+  en:
+    - 2e897a9e8c342ca0
+    - 4555f77c0d643fcb
+    - 4f92f75d8f3e39d0
+    - 6119e2aff3b6be5a
+    - b73f9dc08d5831ce
+    - e89aa7ca56223fb7
+  zh:
+    - 1c98d8e1b1183bbc
+    - 399920974f8c71a1
+    - 6119e2aff3b6be5a
+    - 78e9951f988779c6
+    - a472a5d4367f4460
+    - b18e31d4aebf31b6
 /agent-note-dual-release-install-layout-work-budget/consequences:
-  en: 4226e2216abe042d
-  zh: db8f308ef40f47e9
+  en:
+    - 242fd538d2651df6
+    - 89452c3c3f042e75
+  zh:
+    - 41a064c30fb49d67
+    - 89452c3c3f042e75

@@ -1,25 +1,106 @@
 # Bilingual-pair consistency record for 2026-08-26-generic-file-upload.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-26-generic-file-upload.md
 /agent-note-generic-file-upload:
-  en: e82308b967a63c32
-  zh: 743f8f4eda638827
+  en:
+    - 414a7fa73048537e
+    - b46461c65c4844b7
+    - c5e98e3240f16d7c
+  zh:
+    - 3dfab4b952159afc
+    - a90ab0120ce56dda
+    - c5e98e3240f16d7c
 /agent-note-generic-file-upload/problem:
-  en: e7c3b5d7702714fe
-  zh: 268f162b553b37d1
+  en:
+    - 1b5af6ea0cd00946
+    - 70a969dce3283824
+    - f1a17b7d283b2c05
+  zh:
+    - 18c61bf840a6518a
+    - ae48b9e38a9cc4c0
+    - bfca6243c8218e39
 /agent-note-generic-file-upload/decision:
-  en: 1769950d73d30dca
-  zh: bf296b920ea9b997
+  en:
+    - 1de7690a7adc6005
+    - a15c7c13f167e5ac
+    - f5658aae02133c55
+  zh:
+    - b2a6c22cfc908bf7
+    - df5bd23764a59c87
+    - ff261e3705c47ff0
 /agent-note-generic-file-upload/alternatives-considered:
-  en: 23f386b05e4e79ef
-  zh: 0756c4fa30e8d0eb
+  en:
+    - 0311ddce3ca558cc
+    - 40594c03bf07573c
+    - 49653da888db54fb
+    - 4c7a5c1e6cca3381
+    - 6119e2aff3b6be5a
+    - 97def32f859633ae
+    - 9e704c51ba2ed271
+    - 9f684623b82d679d
+    - a1a6c117ccafc3a2
+    - e7f1f75881300292
+    - e99c3ac8e1934889
+    - ea2e97593be74d27
+  zh:
+    - 138db5f841d20d3f
+    - 14b465045ff65af6
+    - 17388a26cddf336f
+    - 4237c596c10e1ee9
+    - 7ee63c96915c1e32
+    - 8551fed0ce10450a
+    - 9a9a38ab8e675ddc
+    - 9af31ac6a6076c7e
+    - b908994441ab6444
+    - c6f92080ae9a2201
+    - d883338cb2fd3de4
+    - de218d57c4fcc8ec
 /agent-note-generic-file-upload/consequences:
-  en: e07df040738c45bb
-  zh: 9de3b560cb104bd3
+  en:
+    - 2aadc8cdbaf2da93
+    - 2c9c40c844d80486
+    - 41b3a3dbc397c882
+    - 6fb9a9500122490d
+    - 80bf2933e53ecfd9
+    - 8121d6434315b780
+    - 88d9664a1b32b7ec
+    - 89452c3c3f042e75
+    - 95e6cf5292b45275
+    - a5b6c6ece312b447
+    - c2147c12afad8280
+    - d8f41e11e68420f1
+    - f8aebba1e686ea46
+  zh:
+    - 11a092eed37f83df
+    - 23afbb6d34066447
+    - 2939d0d5e64207cf
+    - 2e0508fe49e2b1fe
+    - 3684ab5fdf107b19
+    - 4479fd1c8b82ea26
+    - 6f383ef3c01d15d4
+    - 88d266b2f027af0d
+    - 9bcad00a60c65303
+    - bbb7191356c8b1fd
+    - c0d1dec1d4fccadf
+    - eb2698390eebb984
+    - f0de345af272b66a
 /agent-note-generic-file-upload/testing:
-  en: 3a50ac370d51cda9
-  zh: d490f58922f8795b
+  en:
+    - 58c0e45301d54500
+    - ce44217d0f3c8c43
+  zh:
+    - 3f5a73427ee6bc9a
+    - 7b9fc215b23c8d37
 /agent-note-generic-file-upload/related:
-  en: 14e8659b89dc08a8
-  zh: dec5baa11f168e91
+  en:
+    - 630a5d69a7093105
+    - 6fee521614051454
+    - c04396db0637654a
+    - ee6b1a881f3d10a7
+  zh:
+    - 9bd1cd56ef0fc076
+    - b9dc1e49414e4deb
+    - e02883dd6faca83d
+    - f6e93eba077d1d29

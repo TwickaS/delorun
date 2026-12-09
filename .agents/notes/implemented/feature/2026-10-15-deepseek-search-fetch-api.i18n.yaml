@@ -1,37 +1,120 @@
 # Bilingual-pair consistency record for 2026-10-15-deepseek-search-fetch-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-15-deepseek-search-fetch-api.md
 /agent-note-direct-deepseek-search-and-fetch-apis:
-  en: fb19be7e7fc65810
-  zh: 865aaed5b7f802cc
+  en:
+    - 3526f54616a9b50a
+    - c5e98e3240f16d7c
+    - ce95f452bb4ad97e
+  zh:
+    - 2d787846ccc74e0c
+    - 2e26d4db453fe242
+    - c5e98e3240f16d7c
 /agent-note-direct-deepseek-search-and-fetch-apis/problem:
-  en: d1aad580a4db9872
-  zh: 1eb3bac59353291d
+  en:
+    - 70a969dce3283824
+    - 8db5067268d509c4
+  zh:
+    - 18c61bf840a6518a
+    - 5c6da6b9a23fa616
 /agent-note-direct-deepseek-search-and-fetch-apis/decision:
-  en: 43298ccae4f7a6d4
-  zh: eb7ef46b6f290c15
+  en:
+    - 69ed86cc1ea1fb6b
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 6e17cc1219e600b2
 /agent-note-direct-deepseek-search-and-fetch-apis/decision/protocol-selection-and-deployment:
-  en: 90e5031d0d2fa9e4
-  zh: a9c0229b20555d9e
+  en:
+    - 600d4d0541fe1a3a
+    - 76644996db78e8a2
+    - a39888712e51c8a1
+    - f40720516b159155
+  zh:
+    - 3a4577ce2c6064c6
+    - 64e61e90ad138590
+    - ddf9594058bf01ee
+    - e3a75d32d28a55bb
 /agent-note-direct-deepseek-search-and-fetch-apis/decision/search-results-and-model-input:
-  en: ad7b3e4fbe528cf2
-  zh: 8ab8779bfdaaa4fa
+  en:
+    - 26b66a22f0367f8e
+    - 3e0f05391ec3fa53
+    - 7926ba041cfd9fe1
+    - a22b64d1ff2e7178
+  zh:
+    - 1ccac27ee8d33f36
+    - 274658dfc16b05fd
+    - 5f80a4f284094319
+    - 96f72b6928966928
 /agent-note-direct-deepseek-search-and-fetch-apis/decision/fetch-metadata-and-ownership:
-  en: 7566e400f9ab3a51
-  zh: 118b2e84d0030480
+  en:
+    - 1833795b124b43c6
+    - 60b46d0c81b27adb
+    - d966e807e0141fea
+  zh:
+    - 1675b4404cca7425
+    - 365442db1cd615ef
+    - 7831502d4334bca7
 /agent-note-direct-deepseek-search-and-fetch-apis/decision/default-migration:
-  en: cb2f0910955b6730
-  zh: 7df057048acd7858
+  en:
+    - 877b32973ee9d820
+    - 9f5db1f47fee37d7
+  zh:
+    - 13fe2b993f55d825
+    - a0206507d39fb506
 /agent-note-direct-deepseek-search-and-fetch-apis/decision/legacy-messages-search:
-  en: 0dcc97d8105fab60
-  zh: d80d40ae3a0c601d
+  en:
+    - 26ef3ada7ec87e7e
+    - 9b5225624a1a1529
+  zh:
+    - 377e66111f5da8aa
+    - c0c8930683d753db
 /agent-note-direct-deepseek-search-and-fetch-apis/alternatives-considered:
-  en: 907e0b8424943d43
-  zh: f45e583e7cb4eb63
+  en:
+    - 14d88518de01c49e
+    - 2642d7f17aff1935
+    - 4dd49972ea3102b8
+    - 6119e2aff3b6be5a
+    - 638cd4cf33707f8b
+    - 6dab06a5f5233c76
+    - 70449835d8208d1b
+    - 7a27da1f990512ab
+    - b5862887b73f54eb
+    - c01de310c0a7a0dc
+  zh:
+    - 107c80d38ceb2b82
+    - 25fcbe195621713b
+    - 2a8356a0d3f13265
+    - 4237c596c10e1ee9
+    - 449b55c1dccdb062
+    - 5a1b1c82d918938f
+    - 70eb9344f985dea3
+    - 8d514026cb442a91
+    - cb1fce7880b2cd97
+    - f3b03883eab79e1c
 /agent-note-direct-deepseek-search-and-fetch-apis/consequences:
-  en: 7ec21c5b1124e5f8
-  zh: af769dbdb4face9f
+  en:
+    - 77c0dc8f0b153380
+    - 89452c3c3f042e75
+    - d8ca64b1f6ba2ba3
+  zh:
+    - 5ae387cd46f6599f
+    - 8067a2da7954a240
+    - a8fa1dc25bd77355
 /agent-note-direct-deepseek-search-and-fetch-apis/verification-and-remaining-api-adoption:
-  en: 595a35ce727a7c82
-  zh: 10b2197663198015
+  en:
+    - 147eecf6f03e931e
+    - 307022df4c0bbe5c
+    - 481d19e3fc1c0243
+    - 682c685ba1f21944
+    - b5d5779893b4b532
+    - d4867ad76f7bab34
+  zh:
+    - 4afdded707cc86d0
+    - 602d3575344b56b4
+    - 7f194023a6f228e0
+    - b7e6965d05c4ec08
+    - d0625f2e0773a82a
+    - d376175178cb07cc

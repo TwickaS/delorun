@@ -1,46 +1,362 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/bundle-local/README.md
 /:
-  en: b200eb4e3cc35102
-  zh: 5114a38d02753560
+  en:
+    - b200eb4e3cc35102
+  zh:
+    - 5114a38d02753560
 /delorun-bundle-local:
-  en: b77cd600d24e6689
-  zh: 29bda7b6e2bf822d
+  en:
+    - 789c90eff47532bf
+    - fc4e1212a525ea32
+  zh:
+    - 00d99d7eb1659e1a
+    - eb1cda1b5bef847d
+    - fc4e1212a525ea32
 /delorun-bundle-local/summary:
-  en: 07d8c01bebd561d4
-  zh: 22371418688fd26e
+  en:
+    - 30ac03ff33731529
+    - c96d81984af2d9f1
+  zh:
+    - 59251ec7315b8c78
+    - f240e14408fd11cc
 /delorun-bundle-local/contents:
-  en: 286a106c69e49a1e
-  zh: 588cf835bf41f6ba
+  en:
+    - 208e771ceb0cb2a1
+    - 536194eab9443720
+    - 591378e25f6c4f59
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - abd35be526e10f88
+    - bf11600baa373d5d
+    - cbfaad3b4f44cbd7
+    - d9465f7c3add38ff
+    - ddbb65c27a7e4445
+    - ed6f8a45d965f2f7
+  zh:
+    - 131be858d4404d23
+    - 357502ec22134c48
+    - 54335033042c5867
+    - 5c6fa9668e75394d
+    - 6920c2b4e723b87b
+    - 9b516d831b979274
+    - a759a0ccd5d375ee
+    - b46ec4fba2eddb62
+    - ce669c93de59a05e
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f103f52632bdf45c
 /delorun-bundle-local/use-this-bundle:
-  en: cccaacb96c48947d
-  zh: dd5edd29556c70af
+  en:
+    - 0ff02783aaf3c077
+    - 258b7898678f6ade
+    - 2c7beed2cb10c0e9
+    - 6534f7275b5e30e8
+    - 6a9a3f4f0276824e
+    - 6f33474ad216632c
+    - 976b28ee61fd2885
+    - a7a42c44842df09c
+    - b0f7bcad08ee1d3c
+    - cf3fa4889b2058ad
+    - d0bddfd4e7ea1327
+    - e930c52b9d78fab8
+    - ebe58b6d430e5e3b
+    - f5c0ea76a48a3927
+    - f626bed8f5ad539d
+    - fc275dff0e993850
+  zh:
+    - 22c10f96cccf4f7b
+    - 23516ec088f634b6
+    - 353454aa70df133f
+    - 40192b775ae2ac53
+    - 45041b9bdcacef30
+    - 47bdc8876abd8b6e
+    - 545209d5bc37dc0a
+    - 61738134d6b5516c
+    - 65bb03f2e7cdec96
+    - 776acc1992dc51d3
+    - 9302b796fff10d32
+    - b09306bb18a2262f
+    - babfab1d7a4b9ae2
+    - d56e9d70432f222f
+    - dd59f5117f201923
+    - e325bac9117cd805
+    - e94d9dc5bfdaf1ec
 /delorun-bundle-local/rows:
-  en: 9a8dbb22c9bd36b2
-  zh: 725e1ef7193fd5cb
+  en:
+    - 006c6d803fc3bc3d
+    - 0a34ce09339d02df
+    - 14dfc6d176313b2a
+    - 193733feb9055368
+    - 1f46512069ed200f
+    - 1f5bbbc1b055ba3e
+    - 2a435c8b7e41c892
+    - 2bc27dece09f353a
+    - 2f741d7f90d9cd46
+    - 35efb60ba9f321cf
+    - 403fee88fce3cc8d
+    - 4369fd0a24590038
+    - 4405c8efb5e924f1
+    - 48e98916fc67a17c
+    - 4b7ff806f5281aea
+    - 4f7a433b77a717c9
+    - 531f36fc90f5aeff
+    - 54a218a0bf94bdca
+    - 6b50e252b0072a70
+    - 6daac435f10cb471
+    - 7a3ce661ae3cbb3e
+    - 7bb788efdf49700e
+    - 7f43b6a9559d9c70
+    - 82fd4d0b64da73d8
+    - 886d70d85af1bb45
+    - 925d39cbf333cf2b
+    - 96797a709f4ee4d8
+    - 9d8665ec1e216f65
+    - a6d69f23bfd25a36
+    - a873736be5a88d32
+    - b869f9c239cf3839
+    - b89607b5e609eb4d
+    - b9c20d976979131f
+    - de3d2c4f93df93d0
+    - e3c92ca9e413c457
+  zh:
+    - 02074afb0efbdc81
+    - 112c9f056eef802a
+    - 12346f7f15d75fc1
+    - 18d0f2b5df86801b
+    - 1e8ddcbef39c9092
+    - 1f5b457dd59e8020
+    - 26ad876789502784
+    - 26d3f064bf666fd8
+    - 360f3e199d4e74a6
+    - 4a72a9f7826f699e
+    - 4fd4209d7aebe6fb
+    - 5292702d9488bf49
+    - 590a152d72e40f10
+    - 59853b90d73e7e53
+    - 5f90b28c12962b4a
+    - 609b68e630c9aa30
+    - 77b34579e82fdfd9
+    - 78b9483a8c762887
+    - 8f73b9530d1894cd
+    - 96c1f27cc2141524
+    - a84863f24c7f8109
+    - ae032600ec7818a1
+    - b961f8cc0884fa3d
+    - b9ae66b20da6ac45
+    - c6e2a253b698a921
+    - c8bff412f8fe1fec
+    - d85a9df4769e8e08
+    - d92368f8167baa7e
+    - dc547c7ee584187a
+    - dd99d24cc727c09f
+    - e2423b1fb337d85d
+    - e3de42a23d71f742
+    - e7d343b19a8dbcd6
+    - f34212604317dfb3
+    - fa5064d15d3f89ef
+    - ffde5f306a9ac5e0
 /delorun-bundle-local/the-privacy-section:
-  en: 455b9d59990a163e
-  zh: 490776df49c29269
+  en:
+    - 004db314a307b028
+    - 01e721987ca2b597
+    - 19fa33a08169d6b9
+    - 45a0ce3bf2b9f450
+    - 4e4eac15292adf4e
+    - 7f8c8a33b8551e7f
+    - aa159f3f8aafc51c
+    - c20c2f8cedc97fdc
+    - c666a3d2d6637fd4
+    - ccb545d42d9f1b98
+    - ecd45589cdbe033d
+    - ee2f43fbbe7cae56
+    - f746aed6f7be2889
+    - f7b4f92ac4a367be
+  zh:
+    - 0a356d05e41d9a5a
+    - 46b9e68456652253
+    - 4e987c4496ffb9c9
+    - 5440c66b45df8c26
+    - 871440290e0bb826
+    - 941280eceefa0b20
+    - a3c94194f928e6da
+    - a7684f67c274e1f5
+    - b4a22ec76ee4034f
+    - c8b108a1e861a01d
+    - ca67bcf0e604ca1f
+    - d095e3ddcb2ce746
+    - e3b99103587dc10e
+    - f4c1b568611db3d3
+    - fffd98a2ed6a3196
 /delorun-bundle-local/pin-mode-on-a-device:
-  en: 44a2d407bb86cf3e
-  zh: 34139462673095d4
+  en:
+    - 1f2b83d1eb6ebadb
+    - 63c071502528df05
+    - 9387038af24b3848
+    - b0ad4d978a447430
+  zh:
+    - 38ed667fdb4b54c3
+    - 4b7db05d03fd6011
+    - beae0a0e86371029
+    - c584783c365b32dc
+    - efcaae6ff374cff2
 /delorun-bundle-local/the-pin-mode-section:
-  en: 0c2b6b41bb542a7e
-  zh: ed00eed777592001
+  en:
+    - 1c7136f02123b0fe
+    - 250c5f20b8bd8725
+    - 7d35b2a804a966e0
+    - 8a4225f6a99db654
+    - b6ca882c8173f300
+    - c8476f830260c5c6
+    - d83014d19387b0cb
+    - e7322500da01f2d8
+  zh:
+    - 10f863740baffa63
+    - 17f74836924de935
+    - 207edf61fd6435d9
+    - 22424c994c81bed4
+    - 2e7dce1330b5646d
+    - 46bf513c6d31d08d
+    - 998237b5f386d859
+    - caa0fd2efb77a8ac
+    - e1322bcfa46be4a8
 /delorun-bundle-local/the-consent-surfaces:
-  en: 4136996772e34fbc
-  zh: 4a4bed9bdafe1fbf
+  en:
+    - 2f52e5bc4a6ad3b1
+    - 3962bf8f47937d4b
+    - 3e9fdc4bda7bcd9f
+    - 4c0f38d6f7a02e56
+    - 64457e066b72e8d4
+    - 6c140c904a8047e2
+    - 7652f9939bbbc6fa
+    - 77b02ab20e6c63b8
+    - 8fdf1f76b0185871
+    - 99bca1cf562d3d12
+    - b300be6ec38ab160
+    - b6203ab0a246968d
+    - d67903d303605042
+    - dd3f74acd0cf3b6e
+    - e6349e893fc54032
+    - ef3dc78a864dec44
+    - f081ca56effe2337
+  zh:
+    - 0705868cf6bbeb3f
+    - 0df3a8a5fa7b4830
+    - 11aec9d308d3bf38
+    - 1f78e397ba7b144d
+    - 221485899c066567
+    - 2bcfc662b2666941
+    - 2d0b039b350d7531
+    - 34371aeae19466e2
+    - 494f5f23c1586103
+    - 5047b28aea8b8b4d
+    - 5e7d66dc1fee4528
+    - 818f3e82fc9d1d4d
+    - a9b9db8cc8f3b9d4
+    - bcbd3e45d603adac
+    - bd5b67a8d7d5d3ae
+    - c09aa538175f60d3
+    - d9f5ef27d413c3a4
+    - f40ca6c1f49bdc58
 /delorun-bundle-local/a-turn-continued-after-a-restart:
-  en: aac421fce1b78bf4
-  zh: e25ff8e74508e313
+  en:
+    - 3c1262b8791c3b3c
+    - e0984b03aebfe663
+  zh:
+    - 0eb3000f37118b42
+    - 44b10ab2deac8ac0
+    - e90440254d86d1ef
 /delorun-bundle-local/the-browser-page-routes:
-  en: 2b100d2e219b241e
-  zh: f34a27fa21aa3f99
+  en:
+    - 82c25778fff096c9
+    - 8af4676cf54d3b2e
+    - ceccdede73389488
+    - cee497a5754a8069
+  zh:
+    - 3df2e0eb698c59f5
+    - 6db68ea721fb4d7b
+    - 7e6594948d51348d
+    - 8e509ed4dcce4dda
+    - d8e16d05eaaaeed3
 /delorun-bundle-local/tests:
-  en: ff36485114c53f60
-  zh: ecd5a688b2d308c2
+  en:
+    - 065659dcab31c966
+    - 0b8790e6ba4a79b0
+    - 0e6e83ac66a5658f
+    - 0eaa85db564f3e26
+    - 17657483a1677c22
+    - 200ea2d655ad8b27
+    - 2914e4031ce0afad
+    - 351e7d518dd7baee
+    - 39c63f4cb6a909bf
+    - 43c2eb78d3d31124
+    - 62f0cfbc25193834
+    - 65aff27d991fe032
+    - 722c87649a281d1c
+    - 73821b47c0df9fd3
+    - 76acc091fc2b37d7
+    - 79cec0aa4cc46f49
+    - 79e0b7017b4130bb
+    - 83f9aebfc57e48f8
+    - 8b1a2bca483ccee0
+    - 9091f919a3acf061
+    - 960e7f095c573c3b
+    - a6ba403a51861dd4
+    - b29833863f740dd8
+    - b57217d516dcf7c7
+    - b78f4f8e27ffa310
+    - badb2bd2debd23ab
+    - c3268bdbb317ddca
+    - c52511433af56d61
+    - fe30daf5f3bd1e1e
+  zh:
+    - 16112ff8687e2ae8
+    - 2038705b8d4af8f5
+    - 2121e15f3f03fd6f
+    - 2187331bea8524c9
+    - 238076406d5ff91a
+    - 2722a8f1ff03f6ba
+    - 274b28217c01ccb0
+    - 2878c9c0f46be2a2
+    - 2e15e406ef7bdfa2
+    - 58a970a5aa6e188e
+    - 5dbbc4a608e1428f
+    - 5fbd6080020a5b92
+    - 7b7627f64cade04c
+    - 7b9fc215b23c8d37
+    - 87b6ac1183e89b75
+    - a1f89ef256e263c9
+    - a877a1678d81cfb0
+    - ab8e9426de79a87d
+    - adf0de21e3761b1e
+    - af67f3f99d54befb
+    - afd25eb7b6cd53e3
+    - b18c4d8bb5d67ea3
+    - d199b3cab33fc8cb
+    - e20a5203689b4e41
+    - e45a705d8f313ff8
+    - e8460191ad88d502
+    - eb16341d6f649e28
+    - f1a06431aa35026e
+    - fdabe0acf445e5b2
+    - fdf286aca38aa9f1
 /delorun-bundle-local/limits:
-  en: 9bf3b950ecabab27
-  zh: 6f815c74f3d05d46
+  en:
+    - 261e656f4a461cd1
+    - 38e75e69e647da61
+    - 3d5a31ef219baa52
+    - 3dd285143f97ca30
+    - 57978dea2c271544
+    - 68c8d3995fdaf422
+    - f60dfed8f8fc2846
+  zh:
+    - 017df34d70bb6826
+    - a04baa23bf852ea6
+    - ad6bc039cb70e0a5
+    - b3efa63f11729a7b
+    - c73fddaaca97f116
+    - ecdd731c8273d3e1
+    - fb4f7870679c54c8

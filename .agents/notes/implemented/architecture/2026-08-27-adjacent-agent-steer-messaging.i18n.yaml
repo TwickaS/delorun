@@ -1,25 +1,96 @@
 # Bilingual-pair consistency record for 2026-08-27-adjacent-agent-steer-messaging.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-27-adjacent-agent-steer-messaging.md
 /agent-note-adjacent-agents-share-one-steer-send-message-operation:
-  en: 9d0af2bae38b1eec
-  zh: 8a6e8502a5195548
+  en:
+    - 5f1e7f512209a2b8
+    - 7d8eb2e74248b3aa
+    - 7f508339564e0ba0
+    - c5e98e3240f16d7c
+  zh:
+    - 01a3535167a40813
+    - ac038474c0924727
+    - c5e98e3240f16d7c
+    - e06e37adc954ad08
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/problem:
-  en: 5dc4c218f648c27e
-  zh: b48531fac94b25db
+  en:
+    - 3f1f16f0f691fd02
+    - 6eb271ea695f10fd
+    - 70a969dce3283824
+    - 8653ff8062fa1a9b
+  zh:
+    - 18c61bf840a6518a
+    - 1fdd203c80c3c382
+    - d3e2c49b86cb02ee
+    - f8797e80259041a1
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/decision:
-  en: f4789878ac0e79b2
-  zh: 68eb68d34cba810d
+  en:
+    - 16c06bae86233c81
+    - 54fad9d12f89c9df
+    - 88f1c94a00c634e8
+    - a15c7c13f167e5ac
+    - f3efa4ceb0271d76
+  zh:
+    - 5deff5f1544a28f3
+    - 63bcc2ef60c2f344
+    - 6e414d23c5cf5448
+    - 8f5952e9884a2e2d
+    - ae63d1afc62434a2
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/decision/one-model-tool-and-one-return-instruction:
-  en: 62284bd7dd804188
-  zh: b3a8dfebffc01bdb
+  en:
+    - d2e79f8b6e505c50
+    - ea7dfc29c127379c
+    - f400d86fc4dbde7e
+    - fd643aae4bdca6be
+    - feeccc2bad11f4fa
+  zh:
+    - 31355e76d857e136
+    - 4f58a7c55da1316f
+    - 6f91ddab16a74fde
+    - 881f81d6289d1318
+    - fbb2c38628ddeb1c
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/decision/complete-removal-and-reintroduction-condition:
-  en: 8cd78e21602f17f0
-  zh: 3843fea07e9b93a3
+  en:
+    - 70fd3a4d4cc9e369
+    - bac2dcba44517bf1
+  zh:
+    - 030deb6f1169d856
+    - 7ffabc95f45d6a15
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/alternatives-considered:
-  en: 7386e88e7051dce7
-  zh: dcea5b9e30374be3
+  en:
+    - 53454b9ace419599
+    - 53d457dfc1932289
+    - 5faac73e6a1db2bd
+    - 6119e2aff3b6be5a
+    - 9c50aa04ece834de
+    - b2ebc18a6d4931f2
+    - c83e5e02744c374d
+  zh:
+    - 3a6d0e92ee5494ed
+    - 4237c596c10e1ee9
+    - 42fec0218e9125ee
+    - 75218ee77d5c05ad
+    - 8e849fd94cc06c87
+    - f1ed2657c6dd6b5b
+    - fb14292e32ff39da
 /agent-note-adjacent-agents-share-one-steer-send-message-operation/consequences:
-  en: 22a3af4c51aee23e
-  zh: 9d59315313d0f761
+  en:
+    - 12539df48f390359
+    - 3ecb7b435003ec89
+    - 63fb801593b95828
+    - 727a8132b08e50da
+    - 89452c3c3f042e75
+    - cf7220cbb7d6a98c
+    - d0db9cde06b06423
+    - d9ffb3b18cd8063e
+  zh:
+    - 02035e25f6974ed9
+    - 307621972cd6bd67
+    - 381c4966c96d0899
+    - 460843de8494a940
+    - 800ccdabf0c365fa
+    - 8c39efc54f49674d
+    - 9bcad00a60c65303
+    - ea251e79db24dea0

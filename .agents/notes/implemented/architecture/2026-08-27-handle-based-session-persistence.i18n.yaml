@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-27-handle-based-session-persistence.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-27-handle-based-session-persistence.md
 /agent-note-handle-based-session-persistence:
-  en: ca49a1cfae00a590
-  zh: f1fe21b5dbaf0d68
+  en:
+    - 135cb4d4a23245c7
+    - 4053c03a5bd7c6e6
+    - c5e98e3240f16d7c
+  zh:
+    - 75f09b750319a683
+    - c5e98e3240f16d7c
+    - fdc8a2b4e0f1c705
 /agent-note-handle-based-session-persistence/problem:
-  en: e4a62db37d44cc11
-  zh: 860058651d2817de
+  en:
+    - 70a969dce3283824
+    - d172abfaecccf36f
+  zh:
+    - 18c61bf840a6518a
+    - dec5abc2ea39e05d
 /agent-note-handle-based-session-persistence/decision:
-  en: 52184217a0939497
-  zh: 404783efc001e6cc
+  en:
+    - 332cf6a1929e711a
+    - 6baee76b7e0ceb32
+    - a15c7c13f167e5ac
+    - bcb397fafceb5ba0
+    - cdee53e4d2e79020
+    - e4904b1df1cd9280
+  zh:
+    - 63bcc2ef60c2f344
+    - 7fac48e154f78d26
+    - 9ea0a33d3b12a3f2
+    - a742d84a1735370a
+    - dc9d8f3f79f7a0d4
+    - ded2651b876bb0d7
 /agent-note-handle-based-session-persistence/alternatives-considered:
-  en: f3f7a3abe905c97d
-  zh: 28018bc45290a455
+  en:
+    - 2b785487090d1e8c
+    - 455877f0ed0e8a3e
+    - 6119e2aff3b6be5a
+    - 6bbb0193e56bae20
+    - cbedb34cdbd2266a
+  zh:
+    - 1a8301ef14a14d3c
+    - 31bd9c9dae5905d3
+    - 4237c596c10e1ee9
+    - 63a9964ef3875d25
+    - dd1ab7be58eebb6b
 /agent-note-handle-based-session-persistence/consequences:
-  en: 5917a573cbdc5fa4
-  zh: 3c3769070539a0a9
+  en:
+    - 52eac216159582a1
+    - 89452c3c3f042e75
+  zh:
+    - 9633b7f108e5f891
+    - 9bcad00a60c65303
 /agent-note-handle-based-session-persistence/related:
-  en: 0ff54c05c2a64c07
-  zh: f3bd6a5d1f37563f
+  en:
+    - 2108a9775373c8db
+    - 5da5572723144563
+    - 630a5d69a7093105
+    - 6c57025dff726285
+    - b735aa310ce50b3b
+    - f9aa5446163eaec5
+  zh:
+    - 27877b703f7459f2
+    - 4e2ab8cdefab8769
+    - 97fae062a50c7a23
+    - a3abf1aef3238ecb
+    - a659ef963a1e7390
+    - e65cff7850a59b76

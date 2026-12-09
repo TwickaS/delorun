@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-07-19-fold-compaction-package-split.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/simplification/2026-07-19-fold-compaction-package-split.md
 /agent-note-fold-the-single-compaction-backend-into-its-service-package:
-  en: 22e69a4c9159be12
-  zh: c68cd8f8f536dc03
+  en:
+    - 4267e1dfc2574d46
+    - c11328a9ed09e27a
+    - e6d585e0923ba9a0
+  zh:
+    - 626836e1efbf1473
+    - bcef15f04bedff9e
+    - c2b2df066b4583f1
 /agent-note-fold-the-single-compaction-backend-into-its-service-package/problem:
-  en: c83a7bcd45d82228
-  zh: 13b4a0f635017335
+  en:
+    - 1a8b82c9b2ef8007
+    - 70a969dce3283824
+    - cb8f6ca1cea81c1f
+  zh:
+    - 069a4bb494703580
+    - 17a0f0b5be7743c1
+    - 18c61bf840a6518a
 /agent-note-fold-the-single-compaction-backend-into-its-service-package/proposal:
-  en: 4db8bc2ee4039e44
-  zh: e1a8c9714d1c4de0
+  en:
+    - 65d2452324ad1f64
+    - 6c157f5973336e9a
+    - 986dd8097aac4d3d
+    - cc41f304f60322d3
+  zh:
+    - 2c89af85628555c5
+    - 363d452fa092aa35
+    - 90d01449514359b7
+    - 9b732fcc4e625381
 /agent-note-fold-the-single-compaction-backend-into-its-service-package/alternatives-considered:
-  en: 0c7f4bd4b7745c96
-  zh: 9bf5a98dd485dbbd
+  en:
+    - 3aec73d915543964
+    - 6119e2aff3b6be5a
+    - 91df73129afb7da5
+  zh:
+    - 25bb91c0a32a72c7
+    - 3b04d7213a00c3cb
+    - e01a6c669a9ec6aa
 /agent-note-fold-the-single-compaction-backend-into-its-service-package/acceptance-criteria:
-  en: 40a7d8d774a68237
-  zh: 004e8b40effa2f8d
+  en:
+    - 154aeb93b89ccf44
+    - 26911898ffeba8be
+    - 529323f917b8cc79
+    - 651004f11615c03f
+    - a4cf71ee991c630d
+    - c0035914b42c703c
+  zh:
+    - 2084b48f6fb54ee6
+    - 249b8204acb12e60
+    - 2f680de7ba1d38b9
+    - 6283bd7d303533c0
+    - b006630aac8523f4
+    - f8c63d590f5fb286
 /agent-note-fold-the-single-compaction-backend-into-its-service-package/risks:
-  en: 899ebc22beb60647
-  zh: ae23733b92c2ae36
+  en:
+    - 1fae90643e8d2fe5
+    - 43afa7cb6450910b
+  zh:
+    - 074291de3bb64c2d
+    - 62f1de1c6e47e6b5

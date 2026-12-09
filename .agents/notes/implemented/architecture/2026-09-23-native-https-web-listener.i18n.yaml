@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-09-23-native-https-web-listener.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-23-native-https-web-listener.md
 /agent-note-native-https-on-the-web-listener:
-  en: bdb6e7794af113f0
-  zh: b9f325b0cbe8d34d
+  en:
+    - 23e1c3a221b685e9
+    - c5e98e3240f16d7c
+    - ee53cdb169eddbb2
+  zh:
+    - 967558adeac23f83
+    - c5e98e3240f16d7c
+    - d20499b51cd40f87
 /agent-note-native-https-on-the-web-listener/problem:
-  en: 685a00e6f84f642d
-  zh: 404e463f56ec5a1f
+  en:
+    - 70a969dce3283824
+    - 8ec52bb7578fae5e
+  zh:
+    - 70a969dce3283824
+    - 72434c20d9631f0a
 /agent-note-native-https-on-the-web-listener/decision:
-  en: 7f9ea8a4f2577d2f
-  zh: e9b2a1fc6944428e
+  en:
+    - 04becc169f0b1c59
+    - 42bb64f082826f70
+    - 4620090782db0a8f
+    - 4e9f2c15184f466e
+    - a15c7c13f167e5ac
+    - a4dc198abcb192f1
+  zh:
+    - 093f7539a99eca1e
+    - 0d3dbf1ffacef530
+    - 38708ffdcd61eea8
+    - a15c7c13f167e5ac
+    - ad01e5a180b7c739
+    - b8de0ab0ed529ffa
 /agent-note-native-https-on-the-web-listener/alternatives-considered:
-  en: 44c051936dd2529e
-  zh: 7588669ec4c302ef
+  en:
+    - 6119e2aff3b6be5a
+    - 6ddb9ced923f27f0
+    - 70aa3c44524d5b16
+    - 8d51f793b0b34def
+    - a71e2c794841a10a
+  zh:
+    - 27548c65447f3299
+    - 3036dfa67019e2dc
+    - 3e14e73838e2bf46
+    - 6119e2aff3b6be5a
+    - d4cbdd61772a03f0
 /agent-note-native-https-on-the-web-listener/consequences:
-  en: 6a8be07b24f957ba
-  zh: fbf48476e092dfc8
+  en:
+    - 89452c3c3f042e75
+    - e29e7936c9172b56
+    - ed7f8adee7a91c1c
+  zh:
+    - 35a47f4f75cbbb89
+    - 89452c3c3f042e75
+    - f12434b0297aa1f2
 /agent-note-native-https-on-the-web-listener/testing:
-  en: f92f7ec224dba94d
-  zh: 0f0e0304c834f0af
+  en:
+    - 58c0e45301d54500
+    - b561714d9615613b
+  zh:
+    - 58c0e45301d54500
+    - 70e3ded955ad90c2

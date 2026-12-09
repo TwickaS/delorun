@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-11-04-unprefixed-experimental-package-names.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-04-unprefixed-experimental-package-names.md
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix:
-  en: b84bbfa015f35105
-  zh: dff2c32694314996
+  en:
+    - 48a70dcc8cf1ccd9
+    - c5e98e3240f16d7c
+    - edb18855d5d26c22
+  zh:
+    - 5214f8accc064b5c
+    - 5892b77a8b350e9e
+    - c5e98e3240f16d7c
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/problem:
-  en: 84638e34c7b1d291
-  zh: 0c3928b3424db016
+  en:
+    - 70a969dce3283824
+    - f37936146f027b8e
+  zh:
+    - 12037e0678224d01
+    - 18c61bf840a6518a
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/decision:
-  en: 0f13619da3b05747
-  zh: fac563c2a8b61270
+  en:
+    - 0e8b32a68ebfcf34
+    - 78601ec739a92e78
+    - 9d424fe966ac7b6b
+    - a15c7c13f167e5ac
+  zh:
+    - 47aff0f897a2335c
+    - 63bcc2ef60c2f344
+    - 8e5d1182866b8ad3
+    - ebe2a652513631fe
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/alternatives-considered:
-  en: 1c6a08a813dcb3a7
-  zh: 16bf31184377c80b
+  en:
+    - 2e71c3dc308fbe29
+    - 6119e2aff3b6be5a
+    - 751bf6af795993a2
+    - b568c38172555b88
+  zh:
+    - 4237c596c10e1ee9
+    - 887ee978f2153808
+    - 9e05a9924467698a
+    - a94231a7748d1a87
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/consequences:
-  en: 2b536c42672e8850
-  zh: f6a551964855308e
+  en:
+    - 87f8f167b7463f80
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - d8497a3d552ccb58

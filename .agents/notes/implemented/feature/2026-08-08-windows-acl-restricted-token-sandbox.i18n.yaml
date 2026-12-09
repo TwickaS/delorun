@@ -1,43 +1,103 @@
 # Bilingual-pair consistency record for 2026-08-08-windows-acl-restricted-token-sandbox.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-08-windows-acl-restricted-token-sandbox.md
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer:
-  en: cfc871213b6d8360
-  zh: 18ff96c2272fee09
+  en:
+    - 0ed4fd5e1449a273
+    - 6c5832e1e6b39599
+    - c5e98e3240f16d7c
+  zh:
+    - 6c5832e1e6b39599
+    - 84dd8d1bd1538c68
+    - c5e98e3240f16d7c
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/problem:
-  en: f62d87b7623a9904
-  zh: 48bbb7c35298f96c
+  en:
+    - 70a969dce3283824
+    - f31dff276f250231
+  zh:
+    - 18c61bf840a6518a
+    - 37444021d8cff082
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/decision:
-  en: 10e9cfb7972cff03
-  zh: 8406ba64d72a1fcc
+  en:
+    - 319ce18fbfdfa803
+    - a15c7c13f167e5ac
+  zh:
+    - 0e18eed5f1057a6a
+    - 63bcc2ef60c2f344
+    - de976a76b1c16151
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/acl-diagnosis-and-recovery:
-  en: a5bcdf2a6133abfe
-  zh: 477d4915d61945e3
+  en:
+    - 5c636248e14d8371
+    - 665e6c72e6b862b0
+    - df7f7aad5ca52bba
+    - fc54aadac24d97f7
+  zh:
+    - 5da3f6b03baae425
+    - 61e315052cfaf169
+    - 83923377d49e74dc
+    - d1741a1558bb0c76
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/how-the-restriction-works-why-no-new-identity:
-  en: 1ba89a61a733b371
-  zh: 4fa134ad1b2059a1
+  en:
+    - 551e78622a2bfbd6
+    - d467c25e16c4ee1b
+  zh:
+    - 4c15dd9b5a1f480e
+    - 551e78622a2bfbd6
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 4237c596c10e1ee9
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/alternatives-considered/why-not-mxc-microsoft-xcontainer:
-  en: 0bb56896664ab257
-  zh: de921ecab11cf572
+  en:
+    - 47682acf93865be4
+    - a5017df1d4652552
+  zh:
+    - 2e2975e826312999
+    - f9fb9c5df640ebde
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/alternatives-considered/why-not-appcontainer:
-  en: 6e7ed26630c25476
-  zh: edd52735b36b0b12
+  en:
+    - 66f1d8065bdaaa3c
+    - 86ce134bbf21d4b0
+  zh:
+    - 4cf77705a404425a
+    - af5f1b832352b80f
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/alternatives-considered/why-not-landstrip:
-  en: e2c573d90c4ddeb9
-  zh: f0259213e1321722
+  en:
+    - 72729dcf2cb11618
+    - b15c4df20a591d2c
+  zh:
+    - 198a7188a60debcd
+    - 9e8f222aa05467c0
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/consequences:
-  en: dd43744417f207a5
-  zh: d7b4fee1e2d87b60
+  en:
+    - 89452c3c3f042e75
+    - adcfd3e7e8cfe686
+  zh:
+    - 9bcad00a60c65303
+    - cf98bf9ddc496c73
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/testing:
-  en: b223cb2cf13193c9
-  zh: 61ddd0a0b99f8f56
+  en:
+    - 29d1af263d5c785e
+    - 58c0e45301d54500
+  zh:
+    - 7b9fc215b23c8d37
+    - a29987a48dc032a1
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/related:
-  en: dd16f0c5815df991
-  zh: df3c1cf511ee52bf
+  en:
+    - 4998ea6cdec51724
+    - 630a5d69a7093105
+    - ea9880e8514d30ef
+  zh:
+    - 22db34b5507fd941
+    - 630a5d69a7093105
+    - 889e6c71ba7d8483
 /agent-note-windows-sandbox-rung-raw-acl-restricted-tokens-over-mxc-and-appcontainer/follow-up-2026-10-26-lua-token-is-dropped:
-  en: 5262178f0035b215
-  zh: 10505c394ea33ee3
+  en:
+    - 0c7e27984f9c2636
+    - 2299997dbd342b55
+  zh:
+    - 6d09325370c1c668
+    - cf2618b6ca9e6091

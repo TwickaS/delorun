@@ -1,40 +1,209 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/changelog/README.md
 /changelog:
-  en: 30fef98149308def
-  zh: 5b510d0fa4030cf4
+  en:
+    - 4bf8b81ff9c03021
+    - 58372165e4fc43d2
+  zh:
+    - 125a1f9422e5dc72
+    - 4bf8b81ff9c03021
 /changelog/summary:
-  en: ba1880b31cabf4b2
-  zh: 63c97541c3da3454
+  en:
+    - 30ac03ff33731529
+    - 84e696fb7ba185e1
+    - e2822fa6bee89004
+  zh:
+    - 9683b568bfa193e8
+    - cbff81d88d6576d7
+    - f240e14408fd11cc
 /changelog/contents:
-  en: cd15164f93d1b14c
-  zh: 6e71ca38f0afa4d0
+  en:
+    - 326a31387badb6fc
+    - 3541661cb7183f8d
+    - 624e5c6774ba967b
+    - 6252aed5d639b5c1
+    - 7d4484fb47a6b92a
+    - 7f947c9bb3aea446
+    - 81330c3c3857fbfe
+    - a3d32306d3c31415
+    - db104630d1aace3e
+    - dfa031a0b4938541
+  zh:
+    - 0e504a0fd7c40fd4
+    - 1a606debef7c5650
+    - 2e4d7a1bf0c7f536
+    - 56ea1d8fef2ac883
+    - 803ad0d9ee9a26ef
+    - a5bd6c7274d3ed98
+    - ac5cafae83c0b261
+    - bb6c926a33853d2e
+    - e7ed18deb4d03ba4
+    - f125282c7e6363e5
+    - f6d820aff07caf29
 /changelog/folders:
-  en: f99953d663c9a637
-  zh: 75fd3e0ab505dd5c
+  en:
+    - 11f7d9178c52dea8
+    - 12ba8640cfe5ad68
+    - 9175b8e9b8ae3323
+    - d0595702f5a9f0e1
+    - d77b0cd16af413cd
+    - e7ffdb84eebc1843
+  zh:
+    - 07ccf719ca1a138b
+    - 0fbc0677953bcbca
+    - 332d4cab79f8d938
+    - 3cac60d37eb65875
+    - 44b29d26db6bea42
+    - ba254c5c2fd130d9
+    - bd87b54c9cc29381
 /changelog/fragment-format:
-  en: 8845630b9bfc0550
-  zh: 97dc4019245ecc31
+  en:
+    - 092786e1dd11b1df
+    - 0a8426cd4e52ff08
+    - 1a13a3dac616ba0b
+    - 29bf6358eb1c4e8a
+    - 2c1afd5e43ca8b33
+    - 2fecd657ca668004
+    - 3066f49206d6207c
+    - 36d1cee167f138bc
+    - 47d333410e6ecc62
+    - 50b093bc43358f3a
+    - 6542056199c98d19
+    - 70eae003cd406d37
+    - 74df808a7992fe6a
+    - 8411cc74f5024017
+    - 98bdde16943617ce
+    - 9b3a8cd2e69f842a
+    - b186b385497507e7
+    - b3846d0412d23545
+    - bc4a60a6a39d498e
+    - c42a833dcf809e45
+    - c72f20ff95a4b8b8
+    - c8f675efbf3a2cc2
+    - cd443cfedba726b3
+    - cde852c529b00370
+    - d15d8a1dd147d274
+    - f3b2dd5214458fe4
+  zh:
+    - 023df2bc9ecfbb9c
+    - 02fd5480fdcc390e
+    - 097bf947bd36f905
+    - 11790ee45caae1f5
+    - 1886813c3e29fe4c
+    - 1e4338d56db7a9b2
+    - 269a4bd88c5753d2
+    - 35c79cf6a9723b36
+    - 4026894ce174bfde
+    - 4eb59c1f913751fd
+    - 6a28694fbc8f3492
+    - 6dc30e51ef93724f
+    - 72b074fe14fbc2f2
+    - 7cd5a9194a000964
+    - 9b7e66382ab78a2b
+    - 9c16995229a4ff54
+    - 9d200851788a555f
+    - b4e94849a32f07be
+    - ba85fc4428baf492
+    - bb5624f42d8f99b8
+    - beb78825f3f08e15
+    - c278738b83165c41
+    - cb54a5866b1e9045
+    - db05f36b0c7ecf94
+    - e954140f386a0df6
+    - eca453d715e8286c
+    - f0cbc215ba9aa8f1
 /changelog/edit-in-place:
-  en: b625cf96a74e5a6d
-  zh: eaac23974259e8d0
+  en:
+    - 671c4e28b481c33b
+    - 796f8acc5a1f4241
+    - 96c89e6f1dc3cf77
+  zh:
+    - 0c4ab335436eba1d
+    - 3a18bb51d342c257
+    - 420d2e80d25fe041
+    - 82b83cee698b94e9
 /changelog/where-a-change-belongs:
-  en: 2c1057dc19cdb418
-  zh: c39593438cd4fee1
+  en:
+    - 6fca310396ff4eef
+    - b1d7aa6bb0f5991f
+  zh:
+    - 3cdb5b623af45197
+    - 57e8653a7a589ea8
+    - 967587da614f287f
 /changelog/sub-versions:
-  en: a70a38b05e3516eb
-  zh: 3ff6537734d23abf
+  en:
+    - 2381f73c4bd8e7a7
+    - 3c7bf0443283e920
+    - cbfc350a249ac252
+  zh:
+    - 211ef157799fc093
+    - 5b351e7ef36e6b63
+    - 71225292473d39a0
+    - 917272ab8b97b956
 /changelog/what-assembly-writes:
-  en: 8a1b1acfc8891373
-  zh: 69769fc7970581aa
+  en:
+    - 1935ff23eb0997d1
+    - 24abc02bfe46d66f
+    - 31474f2ac9ab1f10
+    - 3d881303250934c7
+    - 80e88d589f90f507
+    - 915046c71c5d5095
+    - a865bff2fd9f14ff
+    - adff1181e09a8605
+    - bc2128030b9c5b7d
+    - c054ef6fd262f64a
+    - e24320e3ad68e27c
+    - fc859ba07e918916
+  zh:
+    - 01b5c5fd94e36923
+    - 035839fd47de2e09
+    - 39eefd6eb12bc483
+    - 3d078a6025ea95db
+    - 7fa1f635827bbe18
+    - a976cc0ba310cfed
+    - c3e1c92ec6e7e835
+    - d82e8f2ab9b80789
+    - edbeeace3c31665f
+    - f12890a74ef385d5
+    - f308864d4990b105
+    - fbd9a00f5c1b8c58
 /changelog/who-reads-the-data-file:
-  en: 2d5a0ed227bd5351
-  zh: 4533991c61d052ed
+  en:
+    - 04188108bc58a7b7
+    - 4019d2c29dceb8dd
+  zh:
+    - 8ab4a7dad7fac03d
+    - b00ccadc8e3de25b
+    - ece6dc3e672d93b6
 /changelog/commands:
-  en: b383e190da60850a
-  zh: cd7318c380d62580
+  en:
+    - 36cd3f2bb454f575
+    - 420af992ee9a1862
+    - 60113a262a76fb90
+    - 6190b10ede02acff
+    - 6845419f51dc80aa
+    - 95a8a95ff6af938a
+    - a79ccfc2ccec7555
+    - db6831a61970e31d
+  zh:
+    - 1d8434ffbc4c541d
+    - 5f5732b8a11f5b56
+    - 67c6be2a222edd2a
+    - 721e23c7bde4f2e1
+    - a0c9a2fb03ecdd79
+    - a7897921911d1d21
+    - be5771ed437efb7f
+    - d747bde289ca6600
+    - ee80db2c4fb22e72
 /changelog/when-no-fragment-is-needed:
-  en: 178e669cfc04655d
-  zh: a437a5a23b66b800
+  en:
+    - 0e57dde1dfc61885
+    - c1f5833fc0e9f276
+    - dbb54e8b66076c34
+  zh:
+    - 07163f27653c3e44
+    - 5da91618623a8cf7
+    - bf49c45c2b115358

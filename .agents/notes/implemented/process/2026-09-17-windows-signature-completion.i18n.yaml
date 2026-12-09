@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-17-windows-signature-completion.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-17-windows-signature-completion.md
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion:
-  en: 1e28eec77c3e64c0
-  zh: 59e5a5cd5b377949
+  en:
+    - 28a7a4db81851a3f
+    - 96e230fd89aeb779
+    - c5e98e3240f16d7c
+  zh:
+    - 8321958b4f6d9d93
+    - c5e98e3240f16d7c
+    - d22bac444b652712
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion/problem:
-  en: 7fbde4e99b78b965
-  zh: 9137ec46c0645b25
+  en:
+    - 70a969dce3283824
+    - f29035668fb78531
+  zh:
+    - 18c61bf840a6518a
+    - 34894b26c8d2179f
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion/decision:
-  en: deb7b785a51ef40f
-  zh: 751965c28a9c303f
+  en:
+    - 15fbe889468e428e
+    - 26765dfec2c54976
+    - 974b4dfbd1547525
+    - a15c7c13f167e5ac
+    - ccba4be762ec1648
+    - d14c7fb0260762c9
+  zh:
+    - 0d823f7ee38f6aaa
+    - 63bcc2ef60c2f344
+    - 6ad6725ff7ff12f4
+    - 793492c3195f4ef9
+    - ce439b2ff65eaae2
+    - d75037bbc2833db9
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion/alternatives-considered:
-  en: ee16de94898ac51e
-  zh: c6f1de465d8bb261
+  en:
+    - 36bb04ea3b9c3f1c
+    - 6119e2aff3b6be5a
+    - b261fb7a57fb9950
+    - eb74505945774e65
+  zh:
+    - 3715c57a0cfbe963
+    - 4237c596c10e1ee9
+    - 97c250ff099890f2
+    - b341199ad05675e5
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion/consequences:
-  en: 9e228d85054ce3e8
-  zh: f5d6af6411bc3b13
+  en:
+    - 285a9391a67eb1cb
+    - 538a62d996eb04ef
+    - 89452c3c3f042e75
+  zh:
+    - 3245ac4d8134b960
+    - 5ae387cd46f6599f
+    - 8135c12bd97a6cfd

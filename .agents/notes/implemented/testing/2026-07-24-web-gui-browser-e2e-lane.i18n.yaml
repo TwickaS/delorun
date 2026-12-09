@@ -1,46 +1,149 @@
 # Bilingual-pair consistency record for 2026-07-24-web-gui-browser-e2e-lane.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-07-24-web-gui-browser-e2e-lane.md
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui:
-  en: acbf72f6a3c5bea9
-  zh: 4d655027ac2b78db
+  en:
+    - 08e40b9edf0381fc
+    - c5e98e3240f16d7c
+    - fe01ebeb3b78c985
+  zh:
+    - 12706ee48f1e6777
+    - c5e98e3240f16d7c
+    - fb228a8ea1ede523
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/problem:
-  en: 63a2f51853b2c530
-  zh: 2babef0ecce89b21
+  en:
+    - 70a969dce3283824
+    - f039d47757231af6
+  zh:
+    - 18c61bf840a6518a
+    - 4605c6c5f7dd1a5f
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision:
-  en: c2f86db5f0b6b5a4
-  zh: dd07b529cc65e7d2
+  en:
+    - a15c7c13f167e5ac
+    - c104d1d35a100fb8
+  zh:
+    - 26f7d5eab3fbee50
+    - 63bcc2ef60c2f344
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/scaffold-apps-web-tests-scaffold-ts:
-  en: 3d09cd693966a674
-  zh: 4cda02850961f8d0
+  en:
+    - 1ca48fbc36acca37
+    - 228912b90db34fd3
+    - 65aa2464e8434e84
+    - e10b381e019e1e23
+    - e33d4c7fdffc7d2f
+  zh:
+    - 8655c78be68a3b07
+    - a4fde3230309e74f
+    - a826036df277a648
+    - ab1fcd68d5501666
+    - cf23b1acdd3da5a6
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/determinism-rules:
-  en: 41790d8d79b7ada3
-  zh: 1fc7e85a1accd806
+  en:
+    - 1de2e96a627fcae0
+    - 2431c5fb42240d8d
+    - 3c171368620ee480
+    - 52be13ef717c721b
+    - cf4c82b08ed116c2
+    - f8d6133059aee1bb
+  zh:
+    - 01fb76449cccb44b
+    - 274faaca09a3b3aa
+    - 8280565cef1997e6
+    - 8a9052ea345061ec
+    - d2de5229e782ffd3
+    - eed47f96234b2887
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/expected-outputs:
-  en: ca1ae9ccbeab8c01
-  zh: 662cd5d98ee20ccc
+  en:
+    - 289cc9653d398dbd
+    - 9bba5f15df794c49
+    - e534787adfd353f4
+  zh:
+    - 165e450c10ba3d9e
+    - 9dd5d59339e65106
+    - b5242dc8e1d69174
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/modes-and-fixtures:
-  en: 54f10befeaaade72
-  zh: 3a7726c1f4be51cc
+  en:
+    - a6313ad081261c79
+    - f92c85c4edd09491
+  zh:
+    - 019eec0556daa26c
+    - 1120ada110b9bc32
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/coverage-contract:
-  en: c529437d4fbaeeb3
-  zh: fe13551e56cba7df
+  en:
+    - 4d8ea80e6df2608a
+    - 62645c62463402ef
+  zh:
+    - 278cbd5df53b74d1
+    - e43ee22a6a18344b
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/ci-stance:
-  en: a4ed258cd19db1c0
-  zh: 913e079a6250d7d7
+  en:
+    - 033cea65ad43af88
+    - 44813e9e3bc01fd9
+    - c2bc01d76b8e2b69
+  zh:
+    - 6425e003a9fc76df
+    - b90e9a1a22543b9b
+    - ba8f34b07fe2db2d
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/prior-art:
-  en: 7472e212043721dd
-  zh: 61dd9f5a8e12730b
+  en:
+    - f3663d9d6e78b407
+    - fe5d8f54a409437a
+  zh:
+    - 149f1444e6c3ab8f
+    - 9c6bf94e5d1545cd
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/alternatives-considered:
-  en: 5bd57b3dbacd8380
-  zh: a154f27d93930f77
+  en:
+    - 23c389a44085f691
+    - 44d56b7cae2eeb49
+    - 585b6d16ad2a534e
+    - 6119e2aff3b6be5a
+    - 74947c03797cd4d9
+    - 7add1f0ab724a9fc
+    - 7cee987aa23af400
+    - 8c9ecbaf583967ad
+    - b554bb9a0a0c49ce
+    - efaff8dfc8e92225
+    - f0f06ecaf8a7db1d
+    - f53ca8fad739ad89
+  zh:
+    - 36def13220348671
+    - 4169c476a4c843ce
+    - 75a3062858a329b5
+    - 76136ef5249c23eb
+    - 77292e281d7f46ba
+    - 7756b4d9bcdde57d
+    - 7e45f50a32f85f8b
+    - 9304704e7ce1fcaf
+    - 94c32c6efb8f9a81
+    - a713cf77179ff7d2
+    - b3cd40d4b432559b
+    - b69cbece6adab36f
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/testing:
-  en: f4459a24f56c9cfe
-  zh: a15bdc45785ed7e8
+  en:
+    - 58c0e45301d54500
+    - 93d7ec7f22ab01d8
+  zh:
+    - 061851fbf64f05c3
+    - 7b9fc215b23c8d37
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/deferred:
-  en: aef84d3933bb72a1
-  zh: 1cc5e2f1c9bcccf9
+  en:
+    - 220960ed750729a0
+    - 2516bdf0bf82fa90
+    - 602433f5730ab9d3
+    - 788fff8a0251b236
+    - d1b7a20c4368b458
+  zh:
+    - 11a804796ac36efb
+    - 4fc5792b438c2131
+    - 8217f72c54e128d3
+    - f28c7a695378b4b5
+    - ff503d4c4267ad31
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/consequences:
-  en: 30928e1b547ddc34
-  zh: 068bd12b2ac119dc
+  en:
+    - 6730101f38a3bbda
+    - 89452c3c3f042e75
+  zh:
+    - 06921f55e920fe3c
+    - 9bcad00a60c65303

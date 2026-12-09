@@ -1,61 +1,248 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/ptc-runtime-python/README.md
 /:
-  en: d9caf4b17c0e6fe4
-  zh: 7233b09cfb890559
+  en:
+    - d9caf4b17c0e6fe4
+  zh:
+    - 7233b09cfb890559
 /deepseek-ai-dsh-experimental-ptc-runtime-python:
-  en: 98894607ad9de9bf
-  zh: 068899d3766c2628
+  en:
+    - 690ff46363bd0a3a
+    - 7d1555208402c695
+  zh:
+    - 690ff46363bd0a3a
+    - dfdabdc0ae3c2797
 /deepseek-ai-dsh-experimental-ptc-runtime-python/summary:
-  en: bdcd4f38f97a3bab
-  zh: d93074f86ac2b9f5
+  en:
+    - 30ac03ff33731529
+    - 71c898a035ac02d0
+  zh:
+    - a166cd4942b3a912
+    - be67c71bcae1c6ad
 /deepseek-ai-dsh-experimental-ptc-runtime-python/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-ptc-runtime-python/use-this-package:
-  en: 4695160db934a010
-  zh: 90dcd69e2aab43b3
+  en:
+    - 2188457c9ba0cb88
+    - 3aa6ec67b16b6645
+    - 98294e8ccd6c9861
+    - ac3c8e795f7b8c2a
+    - bbff250eba0f1b89
+    - d7bb232ee2c350ac
+  zh:
+    - 0a618f05cc88ee2b
+    - 145a452139fccd7e
+    - 73b8e9a57e580082
+    - 84c16466c3f495ef
+    - e34d5b859dd1d883
+    - f27c9abb05733645
 /deepseek-ai-dsh-experimental-ptc-runtime-python/use-this-package/what-you-get:
-  en: ca7b9cc958069c7f
-  zh: 8a4ac72d02ad76eb
+  en:
+    - 0ffb89f3bad4a969
+    - feaac25a065ffae6
+  zh:
+    - 78f8b7fe3e0346b5
+    - ad46d3bd774f7e33
 /deepseek-ai-dsh-experimental-ptc-runtime-python/use-this-package/the-wire:
-  en: e690628dc6197c3b
-  zh: 2b9cdad8b41dcde5
+  en:
+    - 91d826e66c1666ea
+    - e73f13f81a25d664
+  zh:
+    - b1ada610f7891dc5
+    - dcbe6f9a754fa6f0
 /deepseek-ai-dsh-experimental-ptc-runtime-python/use-this-package/what-can-go-wrong:
-  en: 9a0c3294b510cd22
-  zh: 5635886060044ae3
+  en:
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 95fe03f722d754a8
+    - cef1fe52d271cce2
+  zh:
+    - 08e18c2edf28cae8
+    - 348ac7e7547944b3
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - cc5acf00b5c986a5
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation:
-  en: 7824816505e2b844
-  zh: 3603d1c332c2ed5d
+  en:
+    - 0e27d62c5dc27fdb
+    - e6ff2fe092480a0e
+    - ee4615a04fa6503d
+  zh:
+    - 76a15364004bb984
+    - 8cefba6499e96edc
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation/design-concept:
-  en: 706fb5750d6e766f
-  zh: b8f054bffb4c1ff2
+  en:
+    - 8ca8918ba24ef091
+    - c6cecaf38a5314ff
+    - eabaa5e0bd769668
+  zh:
+    - 991922042cb24f37
+    - b59f3873f53be665
+    - fb09d808112aa30b
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation/wire-contract:
-  en: 56cb353442d0aa01
-  zh: bcb13e5dc761af4a
+  en:
+    - 892ce716cadf2741
+    - e843e1f7f3e55618
+  zh:
+    - 2bc7f94c6b3ba687
+    - cce4b7a5873ca0b2
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation/lossless-json-crossing:
-  en: 6252e86fa10e9dd0
-  zh: 9b95b033ea0b5463
+  en:
+    - 4205f0aafb5dc290
+    - 5db3f6ba0e5e486d
+  zh:
+    - 3f59647c8c2b70b0
+    - baa3c0be23111043
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation/mirror-alignment:
-  en: 167a08a71870f227
-  zh: 43f671b45104849f
+  en:
+    - 75daa697a04a70ea
+    - a0077ab10b5dfa29
+  zh:
+    - 5a739b4de92cbb76
+    - e6394c885842e419
 /deepseek-ai-dsh-experimental-ptc-runtime-python/understand-the-implementation/source-map:
-  en: 4f322d79bbf578f6
-  zh: 7f7f9187f49af439
+  en:
+    - 09b039c138a9871d
+    - 2cb8beb9a1387b52
+    - 3ca490df7ca07773
+    - 554ac78ddc816913
+    - 597c02d6a234428c
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - dbeca98e252dfeae
+    - f9a70a4695355fa2
+  zh:
+    - 19576d960b11e4cb
+    - 268af137c3a78812
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 745f2cda5c3d721a
+    - 7d37a971ec579144
+    - 88ac44c1aa8fc3c2
+    - ca455ac7c6e40d65
+    - d0ff63b3280e2767
+    - e70b5d67c30aa76f
+    - f6d22afaf9f66939
 /deepseek-ai-dsh-experimental-ptc-runtime-python/further-exploration:
-  en: ab4a08f301de599d
-  zh: e698b35ccf3ce665
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - a0a99ab4faacfa27
+    - a85e1eb46c470176
+    - af913ee56d96e186
+    - b771fefe63ab0111
+    - c2e21caa784f3177
+    - f5f94835dec80d49
+  zh:
+    - 070901d14d98df95
+    - 17289161e5ffa63c
+    - 233a82f102e08022
+    - 6fee494846f2da41
+    - 7370e727316a9742
+    - 73be087e93080f9e
+    - 816ab05a530f57ca
+    - a836710bad4ddc87
+    - d3486131dfc52401
 /deepseek-ai-dsh-experimental-ptc-runtime-python/model-experience:
-  en: 79863a171221fa59
-  zh: 961125d015b1e800
+  en:
+    - 215e7ba838619b7b
+    - 43fa888ab584dcfe
+  zh:
+    - 6168b0b62936493d
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-ptc-runtime-python/model-experience/kv-cache-effect:
-  en: 40294c1c31b74824
-  zh: d805c6bd7270505e
+  en:
+    - 666c3137acad6732
+    - d3d420496198e5e6
+  zh:
+    - 1b87364f66b6f8ca
+    - 466cfd6d93cfd172
 /deepseek-ai-dsh-experimental-ptc-runtime-python/known-limitations-and-deferred-work:
-  en: 5d62ed07fefbefc4
-  zh: 2a03d9bc9265a200
+  en:
+    - 0a0bbbb1df835382
+    - 1017b73ad55be2fa
+    - 1ee7bc6a61ebe82e
+    - 255a42f7124eba76
+    - 386e895ce4451537
+    - 3bdf8447764c5490
+    - 412873e0861fc89f
+    - 4b0fac4c97584158
+    - 4ba8b4a366940c68
+    - 5304515260a6c7b3
+    - 67ce200d49f5caaa
+    - 705ad0b019254b20
+    - 797c48fd86380619
+    - 8364a1003b7a0510
+    - 9b975c0c78acfccc
+    - 9d6f95afee6d0db1
+    - a3747dc6ffa7d99e
+    - a7575ee02dbe3c89
+    - bc0234c90a85d904
+    - d58479ff4cb3d5f1
+    - d8bd2b9f993cef2d
+    - ea073fc575e503e5
+    - eb027019b964f7b1
+    - f192c8b585cf1426
+  zh:
+    - 0648ce26ac325cc0
+    - 086a5200df68076c
+    - 153960395a21a810
+    - 3066aa5629ea1a3c
+    - 32eaa3697eef3589
+    - 35901772405a4b0a
+    - 4b76d15419fb8d11
+    - 5ddc7b05a67abc1d
+    - 67ce200d49f5caaa
+    - 68a7090cfc2c6edb
+    - 73013eb084565389
+    - 730895544fc463b7
+    - 740ca51693b7669a
+    - 794b8ffc2fb46704
+    - 7b2ecf2f995d6e32
+    - 8364a1003b7a0510
+    - 9358137b3ba3cbcd
+    - 9ad8d81f96b9a8c9
+    - a0cfc15a43656d3a
+    - a47575d81011f93a
+    - c4b95f740186628d
+    - c92bcd6f9b7bb4aa
+    - d2ccb2ac39c9f6e9
+    - f86ea64370067388
 /deepseek-ai-dsh-experimental-ptc-runtime-python/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

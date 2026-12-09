@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/guard/README.md
 /:
-  en: 686a2d1a60d83d95
-  zh: a83604e78920e5f8
+  en:
+    - 686a2d1a60d83d95
+  zh:
+    - a83604e78920e5f8
 /guard-loop-hygiene-guard-family:
-  en: 7ec1ea7779315a9c
-  zh: 0786cd17a5bc5980
+  en:
+    - 10e713b626cac1aa
+    - 15837bee29bcbd31
+  zh:
+    - 175a71f88f493205
+    - 1f1d87b8df1f80ba
 /guard-loop-hygiene-guard-family/summary:
-  en: 8569a7ad49a968c9
-  zh: 911e6327d70294a8
+  en:
+    - 29e577ae1ad2f5d6
+    - 30ac03ff33731529
+  zh:
+    - 17784c39394deff7
+    - a166cd4942b3a912
 /guard-loop-hygiene-guard-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /guard-loop-hygiene-guard-family/packages:
-  en: 94709a168b24fa55
-  zh: 3eb300975fdc440c
+  en:
+    - 177d544b1d1ba69c
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d0e2a226e81b4c4c
+    - d6b6eeab08badfee
+    - fda21100aee58bed
+  zh:
+    - 37c283687b50810b
+    - 496445e939b530e4
+    - 73be087e93080f9e
+    - 88ab2248ef5328bd
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - f09e09353827fb99
 /guard-loop-hygiene-guard-family/related-documentation:
-  en: 9289eddb3e91bbb3
-  zh: 5b2ae5b3986fab82
+  en:
+    - 0ace863bec409b23
+    - 1ac0e0ec83365672
+    - 67ce200d49f5caaa
+    - 67d3fb84552f68a3
+    - 8e5560369869e162
+    - fccaf3ba3749db2e
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 45f7bb7c9c6b7297
+    - 67ce200d49f5caaa
+    - 74926a904382fc25
+    - b2d82b56282c9934
+    - cbc61bbf96d68394
 /guard-loop-hygiene-guard-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

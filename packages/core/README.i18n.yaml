@@ -1,25 +1,104 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/core/README.md
 /:
-  en: 4284a43b1c3c1d63
-  zh: 1a621645bfcbbf14
+  en:
+    - 4284a43b1c3c1d63
+  zh:
+    - 1a621645bfcbbf14
 /packages-core:
-  en: c299b7860ef8b9bb
-  zh: 9a248e5818a1df63
+  en:
+    - 657044c56201eee0
+    - ce1478eb839898d9
+  zh:
+    - 657044c56201eee0
+    - ffe033fbce5208a2
 /packages-core/summary:
-  en: f316301077cd3111
-  zh: a08dd43a6c0beeb0
+  en:
+    - 30ac03ff33731529
+    - ad82d1a944d0c527
+  zh:
+    - 10803fd2029c7e7d
+    - a166cd4942b3a912
 /packages-core/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-core/packages:
-  en: 083b59ee474230e8
-  zh: f11c7bc21bbcdbe6
+  en:
+    - 03ffc7d877234b9d
+    - 132229be36796297
+    - 29d50697fa91e661
+    - 338cdb91fd6f0d4d
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - c3fe4468eb61f78a
+    - cf23bcd172a6aeef
+    - d0787f610ebdd00c
+    - d4d62689f256e447
+    - e7bbf41ee51615e5
+    - fac066398796afc9
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 1818469ceef13771
+    - 3848b74596fc8f19
+    - 3d3fd071a4021741
+    - 4823c3f7d7dd97f0
+    - 5a5e44b40e1f4d84
+    - 73be087e93080f9e
+    - a5804663f9f402d0
+    - b674fe0954dbd1de
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - f9e184fa1f329a2e
+    - fccd28535a0f6581
 /packages-core/related-documentation:
-  en: dfe5990edf146a91
-  zh: b64e4b2d812286d4
+  en:
+    - 0e27f339e6e576e0
+    - 28d83feec432db0d
+    - 67ce200d49f5caaa
+    - 683edf1897d2fc38
+    - 710299797a3dbff8
+    - 713704f1e132b07a
+    - 73be087e93080f9e
+    - 8238089bb8464a02
+    - 8e5560369869e162
+    - a978cf70a5c515c8
+    - b658c545cd2c7697
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 2f21e43576dd89e5
+    - 67ce200d49f5caaa
+    - 6e2147dd419ff781
+    - 73be087e93080f9e
+    - 9181a7a51f932a1d
+    - 9bcf9330425f802d
+    - d2174a782dcab73b
+    - dcd73e5a443940ab
+    - e88de5b416db5102
+    - ef3dd8974b198e6d
 /packages-core/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

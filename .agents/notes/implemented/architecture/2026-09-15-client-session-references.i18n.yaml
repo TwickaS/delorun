@@ -1,49 +1,310 @@
 # Bilingual-pair consistency record for 2026-09-15-client-session-references.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-15-client-session-references.md
 /agent-note-client-session-references-reference-sources-and-ui-status:
-  en: 720fca3e1f085f8f
-  zh: 3480eb43eb5f0e44
+  en:
+    - 0bfc05bd48dc5664
+    - 8229c6d64e382185
+    - c5e98e3240f16d7c
+  zh:
+    - 05c947036f2119c4
+    - c5e98e3240f16d7c
+    - ff2b27b771d81a45
 /agent-note-client-session-references-reference-sources-and-ui-status/problem:
-  en: 0f4d2b6e8b0393dc
-  zh: fe20aca8b4fd0701
+  en:
+    - 70a969dce3283824
+    - 9601dfc8ab3446b1
+    - 9d0ced4644e77d54
+    - da486098d972099e
+  zh:
+    - 17c112deaf28ed40
+    - 18c61bf840a6518a
+    - 1ad25438c399e59f
+    - 99aae1e90939f50f
 /agent-note-client-session-references-reference-sources-and-ui-status/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/scope-and-ownership:
-  en: 3f04f9c2b7b0fc2b
-  zh: ebfcbac3de8463a3
+  en:
+    - 10df5a19da9361ee
+    - 3763d541e50144fb
+    - 48d43734c57eaf07
+    - 4bed7c57cbe3d188
+    - 5734a73f5afb3a0d
+    - 7190488eb2e009bd
+    - a0d12d56c9a4104a
+    - ad03644502108422
+    - b9b2dfcc137e2976
+    - bc6d209c27ad9166
+    - d97d61597efc3ddb
+    - e2973e51e9a37961
+  zh:
+    - 165e4836af084625
+    - 29a35713feaab39f
+    - 492140a2cd2f3249
+    - 6ed01d83036a4d3c
+    - 7a7df75d6697a561
+    - 9550295eba26c94e
+    - c065db047f9af760
+    - c87c98b2c146dd5f
+    - d96a862e532ce557
+    - eb8b72264f91d598
+    - ec0b36fcab2061c3
+    - f0b77af922ab5862
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/addresses-bindings-and-references:
-  en: 3743abc8bca00348
-  zh: d79e6a9311f0a2fe
+  en:
+    - 05f3f0043aeb1ea8
+    - 0f3bee7df476f6a1
+    - 2e4a90f053cb354e
+    - 3315e0ae79f7172d
+    - 456dbf67aeee441d
+    - 92c53d22a80a44dd
+    - 9e1c39c63d01bf98
+    - a01fc903229aee92
+    - a53dc7873b3a3ac9
+    - bd912a1d23189242
+    - e5f4473f01ab8fa7
+    - e68993a878288bdd
+    - e6f0a794db00d402
+  zh:
+    - 018141c8a29ca756
+    - 10f8059c7bfcbc0b
+    - 1c457d0b5f3c69f9
+    - 605286dd31ed420f
+    - 6a23695f19f2598b
+    - 87b3dda44a6d8086
+    - 90423926038dd06a
+    - 9337fb2b91049889
+    - 9618e20cbbb529b7
+    - a359aa6243900359
+    - a885ae1084fe343f
+    - f00749853c947f3e
+    - fb357563668da429
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/acquisition-failure-and-release:
-  en: 84e9528d4f995460
-  zh: f79f197d3dfbe8e9
+  en:
+    - 0479e88b28c820a5
+    - 2384deac590ea113
+    - 76763da4068409c7
+    - 8119032c776bbb32
+    - a6152edf6cd7bf3e
+    - aec2871f171df469
+    - eb885bc320eab19b
+  zh:
+    - 019faf5aea10c7f1
+    - 219c72166aa24668
+    - 40a07265bdb7479d
+    - 615eae9090a21585
+    - 6a8a8f846e15808f
+    - 785c05e9139f9272
+    - 986d35c8c22ef2a9
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/reference-sources-and-session-list-records:
-  en: e2de83d10542f93b
-  zh: 3855b38fc8c48ea3
+  en:
+    - 137b865d8de88d41
+    - 1fd798d4ecf0977b
+    - 44803c198c83e103
+    - 49086c92a4a273ae
+    - 8f8b7d8605cf176c
+    - 95693739f54c2ecf
+    - 9640626ff875eacd
+    - 9d5acb92d4ecc706
+    - b50ab216cf4db317
+    - bc4bfd54f6d8ee7d
+  zh:
+    - 0539eff7fcb370a3
+    - 227bcb84adb6ded1
+    - 3b225e54a63a5734
+    - 4231665c002a7b2d
+    - 4344708a6056033a
+    - 97cc6f0dcacddf84
+    - c085cbd690257d31
+    - c45c802bb3f67fbe
+    - e46ddec757bc94ba
+    - e7a9ea77eee944ee
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/unified-ui-session-status:
-  en: 2d75aef5cf5f1fc8
-  zh: 87a7051f24f9871a
+  en:
+    - 15bb99063bbf1b7f
+    - 43dafc4014015035
+    - 47f07352b995967b
+    - 582cad67f67a6db5
+    - 6927e9fe08c3b693
+    - 79e9b3afee8f8a1b
+    - 8c6de9aef7b446ce
+    - 8d1d6383acdd3b7a
+    - 93523a63916ac817
+    - a42df9978097a17c
+    - ab407bb6ffb3cd92
+    - acbf6a835dba7778
+    - b5d609d9cca2b53a
+    - c264ab9603a7a4db
+    - e9ca5666205040ec
+    - f90a22536d341491
+    - faf56f59bd18abd1
+  zh:
+    - 10dab6a097547ecc
+    - 808efea553aeedc0
+    - 841639ffa58aa348
+    - 84672212cc974034
+    - 873b1ab7af71efab
+    - 8811f477fe8f0a95
+    - a97da066bcf896b5
+    - af62558c59e27f1f
+    - b1199ab5cfa050eb
+    - b84aeb6141ec0d65
+    - b9190eebbcd86bc7
+    - cac976a8bc5dd408
+    - d12bde0643f35bbb
+    - d44227fc1706dd1f
+    - e23607d8201f49c3
+    - f0cc3bc009fc6403
+    - f4b0758ed81d0a75
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/explicit-providers-and-consumer-lifetimes:
-  en: 04802baa0147fec1
-  zh: b86037bf2e4bc936
+  en:
+    - 0c6954c790b9b7df
+    - 6440966efa767e3e
+    - 72c5e1c88e775fa1
+    - 72d2bd8355d26e48
+    - 749c61cd4c70abac
+    - 77d3b65dca95a2ec
+    - 8a7443f2eb5bb0dd
+    - 9e904caa082953cb
+    - a7cabc9e889778f9
+    - b3f9abdfbdb84369
+    - b691d463b1abfd3b
+    - ba2e04aea2ec7408
+    - bfa7333d3714512b
+    - e9d8b575fa9786af
+  zh:
+    - 004eab92f4c43ba4
+    - 0267b25f876333d7
+    - 1d9fe7d43fc3a9f2
+    - 39ff9c45df1e727c
+    - 45a067e435ea7783
+    - 554f1a7188803b89
+    - 6330de933aefb4f4
+    - 6d7be2b94304a59e
+    - 9e06f0089051f7ac
+    - afaedb2db36fd054
+    - cbe2359eca2c31bc
+    - d46ba4e203ab97e6
+    - d97338b42e3af6d9
+    - e2a9e2765b15e516
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/main-area-navigation-and-presentation:
-  en: 508268f083a644a9
-  zh: 9a3c0931d49fcedc
+  en:
+    - 0d874fb9cffdfcc1
+    - 10cc6682b1765dfb
+    - 4c8bd26146231a64
+    - 58d988beaedecf0f
+    - 5eb9b30bcdd76987
+    - 946da74103f46df8
+    - 949dc4bde6b153e9
+    - b416d739a0bfb074
+    - bb6aafdabb58fe70
+    - c76618a4b5ce63f4
+    - c89ebc34ba1b7990
+    - f18609be5390c88e
+    - f33a090f67697def
+    - fad3d5e16a6088b8
+  zh:
+    - 1c16d1b5f5082e19
+    - 20055ff094ed8153
+    - 2e8429defe8f6df6
+    - 36bb5828818900e6
+    - 36cc200551d380b5
+    - 46d37574843c295e
+    - 5a0b4b4083217707
+    - 69ad876fdeefae64
+    - 6fa1d07720155cd7
+    - 829775af4195366f
+    - 87dc8198f4050316
+    - 9cc16a58b1d362dc
+    - a52d5f99210208c6
+    - c545ccb938164c9e
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/presets-and-creation-flows:
-  en: 70ef26a3cd399b14
-  zh: 5c81515ff896f91a
+  en:
+    - 01f7c9d06ac16cc8
+    - c91f3fc147eef42a
+    - db4ce12ec50d7a98
+  zh:
+    - 023e06e876b1d8e7
+    - 41e7a7f58c9cd1e7
+    - f92ba4e7ef60936a
 /agent-note-client-session-references-reference-sources-and-ui-status/decision/host-event-context-ownership-and-typert:
-  en: eb3be89cf9431c44
-  zh: bfc26899286b37ad
+  en:
+    - 58887153b86d8d4a
+    - 97b731c07a898b48
+    - b7a4f4afefd86255
+    - cb83fbbd312fbec3
+  zh:
+    - 18d52b0afa695bb1
+    - 2fb012378ddee35a
+    - 385aa2006529c5f1
+    - cb65bb7551552cf2
 /agent-note-client-session-references-reference-sources-and-ui-status/alternatives-considered:
-  en: 658731de6bc235f3
-  zh: be16e5067f450b6e
+  en:
+    - 014ec6ed06a34721
+    - 07daaa2b70ca33de
+    - 0c298a396225eddd
+    - 3d65a83fe7b76e33
+    - 3ffacab8433a2279
+    - 6119e2aff3b6be5a
+    - 6186446a9cea585e
+    - 675feac4c9e64329
+    - 791d3e450107612f
+    - 9ea381126b9262aa
+    - a3721a09c9520e20
+    - a5899015cdc4137b
+    - be593f4ba99c4e67
+    - e6cdd7724bc3f124
+  zh:
+    - 0ce74c58459fefcb
+    - 2c8f00e3f1945a17
+    - 4237c596c10e1ee9
+    - 7bcf2c9091530a01
+    - 807c82d7b9702781
+    - 88f1d3ed14f1127b
+    - ac4c7eaf40b4ba95
+    - c2755e635c525adf
+    - c46142879a637498
+    - cd47f8695ee68004
+    - d433c8f2fc1875da
+    - e3c812f4ab0bc083
+    - ea72edb77f82c4f7
+    - fce48304662b351c
 /agent-note-client-session-references-reference-sources-and-ui-status/verification:
-  en: b7a7bb90877fedc3
-  zh: 8b39d7a9624d6b43
+  en:
+    - 1a61a52490a44c2c
+    - 36770098fa1a2ccb
+    - 53cc2dbf9d131f53
+    - 80937328f4f7b240
+    - 9ef75083d8ed7701
+    - b678210c1209323a
+    - cf1e3d460650888f
+    - debca35c5ec4c8e3
+    - efcc4132375836c9
+  zh:
+    - 02e50529fd4ee283
+    - 05caca252feee2e7
+    - 5ff1082c5a83c590
+    - 7fda9d5b6c952ac4
+    - af9b3ccb558fa582
+    - cf7667e6b4ac160d
+    - e1ba34a1a5f056dc
+    - ef59cd33d5646f23
+    - f88454c968d631e0
 /agent-note-client-session-references-reference-sources-and-ui-status/consequences:
-  en: aa1b46303452c3e8
-  zh: 01571143251dfc61
+  en:
+    - 2175f32c22f1d1e5
+    - 89452c3c3f042e75
+    - 92db415252981c6c
+    - adcddeefc92d9a18
+    - f17200cbc14e9767
+  zh:
+    - 4ce2ced928cf3e88
+    - 70146ee39584ce39
+    - 711993fecd531044
+    - 9bcad00a60c65303
+    - dd5458a325ecc233

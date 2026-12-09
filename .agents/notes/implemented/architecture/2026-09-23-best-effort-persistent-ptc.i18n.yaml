@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-23-best-effort-persistent-ptc.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-23-best-effort-persistent-ptc.md
 /agent-note-node-ptc-execution-modes-and-in-memory-state:
-  en: 078a89753b06cd6a
-  zh: 4004e5e4bb42f2cc
+  en:
+    - ac7c18849ea73c79
+    - c5e98e3240f16d7c
+    - d07e42da7bbaf184
+  zh:
+    - 138c6989d3f6ddff
+    - 9e6c2ea0e6fea13c
+    - c5e98e3240f16d7c
 /agent-note-node-ptc-execution-modes-and-in-memory-state/problem:
-  en: e42db40b879fdbf4
-  zh: 6017da9c4da17835
+  en:
+    - 1257d45931907813
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 360d9e9f9ee23048
 /agent-note-node-ptc-execution-modes-and-in-memory-state/decision:
-  en: 411054071757d5fe
-  zh: e683ef7d80f33fc6
+  en:
+    - 0050bf1e452dbfc9
+    - 2fbf6a904af8e3ee
+    - 54d3237002bf7dd9
+    - 5888677e45d2da40
+    - 795eb4654964f7f7
+    - a15c7c13f167e5ac
+  zh:
+    - 3bc7248ec75450c6
+    - 4a0a9f49f42d835b
+    - 547b6438b2b62b5e
+    - 63bcc2ef60c2f344
+    - 7783f4a207cb2bee
+    - e6d1b352ddfdec88
 /agent-note-node-ptc-execution-modes-and-in-memory-state/alternatives-considered:
-  en: 396157a9fc293198
-  zh: a061f05b4423e26f
+  en:
+    - 6119e2aff3b6be5a
+    - 7de7bfe2750bde46
+    - 9f2d81d82edb3351
+    - b18eb8d10082213f
+    - d19dbfe61f206c5c
+  zh:
+    - 4237c596c10e1ee9
+    - 7ca4b00336ce657b
+    - 8caa62e00071e03f
+    - b8f5a6ae7e6eeb15
+    - f487c1089eb4bb61
 /agent-note-node-ptc-execution-modes-and-in-memory-state/consequences:
-  en: 56fa39e2958afdff
-  zh: d04f539437d0c00d
+  en:
+    - 89452c3c3f042e75
+    - d3d1c12aaf31f0c3
+    - e10226c540d40b37
+  zh:
+    - 02a882b6cef5c3d9
+    - 5ae387cd46f6599f
+    - 60406c647fb314ec

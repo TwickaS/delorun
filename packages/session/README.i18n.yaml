@@ -1,37 +1,152 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session/README.md
 /:
-  en: 4301d9cb9fc0a0e9
-  zh: 3127f24ac355656b
+  en:
+    - 4301d9cb9fc0a0e9
+  zh:
+    - 3127f24ac355656b
 /session-durable-session-data-plane:
-  en: 16a515a77b72eab0
-  zh: 005647121230f6ec
+  en:
+    - 3c705e26385286e5
+    - 40c61f09e98fc0d5
+  zh:
+    - d906df4775642bdc
+    - df18785d4768c252
 /session-durable-session-data-plane/summary:
-  en: 4cced6bd65f9b42c
-  zh: 1e5c5fd08f3e2655
+  en:
+    - 30ac03ff33731529
+    - 4eee4d1696872098
+  zh:
+    - a166cd4942b3a912
+    - de80236f0a2dfd44
 /session-durable-session-data-plane/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /session-durable-session-data-plane/packages:
-  en: 7be50f4cafe40dab
-  zh: a6f06f187e686c05
+  en:
+    - 403a8bbfd68c9b65
+    - 8b78543399bbb82c
+  zh:
+    - 2a5b732a3063376a
+    - c9721723df6e7282
 /session-durable-session-data-plane/packages/persistence:
-  en: cbe033c3f37b8aa7
-  zh: 69aa84f0712d0111
+  en:
+    - 06a19b5139617a3a
+    - 20375b5e71ca0c01
+    - 36469c4728bb5bae
+    - 5055edf51f2ba6a5
+    - 559f931e0a5dd5dd
+    - 64462df010025f36
+    - 6a7a1adcac126856
+    - 96db4e1e2c029cb3
+    - b9ae1547522c6891
+    - e9385a3a44a4c803
+    - f81990d82b2ebdde
+    - f94dde4bed4a4b69
+    - fb9f9664aa02550e
+  zh:
+    - 01bc0212d82df28c
+    - 0a6d89782e7176d6
+    - 0d4f7b4dee8e6807
+    - 104d51b522dc38a2
+    - 1ca04c686cd8f423
+    - 2d8bcebcf6a8ead9
+    - 4cc98f8da73cc848
+    - 600924111307e09d
+    - 71b865c964d98958
+    - 72e9445e83eeeb5e
+    - 8f9f2d361f3ee79e
+    - ce463fa09d9c69c2
+    - cfba5f0dcd08e7e7
 /session-durable-session-data-plane/packages/projection:
-  en: 706441e1ab2fa853
-  zh: a7fa44caab3ddada
+  en:
+    - 148bbf57e46ae522
+    - 91a7dd7a068d36c6
+    - b0a482f0eb1c3255
+    - b13ddce45731fde4
+    - bf0615f9f77df4f4
+    - cdf314322aa4bd45
+    - e7fecc15a6ba4200
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 206f5f6773e20bc3
+    - 34365e1ebf62e368
+    - 379b0d1bc3ebc045
+    - 8f530636e23cd4a7
+    - 907f06bc583625da
+    - c1ac4810c9192de0
+    - c221b0a8e7db3800
 /session-durable-session-data-plane/packages/titles:
-  en: 81245e5ca5f8b773
-  zh: 0abee7434238c342
+  en:
+    - 38243a5be110b3d3
+    - 5165d3c0a3b5ea36
+    - 8db55bbab485704a
+    - cc85e5cefe079b22
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 12a3a08eea778013
+    - 156a36f07ab40bc6
+    - 312163d3579a5738
+    - e03f77b368b245f5
 /session-durable-session-data-plane/packages/telemetry:
-  en: e0edfc0566463495
-  zh: 4af9904d7ba97d97
+  en:
+    - 0f201087971930ea
+    - 623524262fb3f3c5
+    - 73be087e93080f9e
+    - 73f80ab9286a0412
+    - 741145f67e8ddba0
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 110e814379c9fe05
+    - 5c6227390542c233
+    - 73be087e93080f9e
+    - b639b527f7555a00
+    - d0787f610ebdd00c
+    - d62f8230109480cd
 /session-durable-session-data-plane/related-documentation:
-  en: 9380a0278b1453e8
-  zh: 6cf3e8d1e5e9f27a
+  en:
+    - 229f4f765a7e61a3
+    - 4eabba0f06fbaabf
+    - 5b33406919faf22e
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - ac4ec1e43ff7c77e
+    - ba6eeca33f7f14d5
+    - c5805826007abfad
+    - f1e6fb4cd7e7d45f
+  zh:
+    - 13147dc5633a3f1b
+    - 2122bed173ab159b
+    - 216c7b8bcb0dc9a2
+    - 2e233813bfdaf4a1
+    - 3e103afb8bb96192
+    - 4fdc4400beb2b99e
+    - 67ce200d49f5caaa
+    - 9ab99dc7f4174891
+    - ea0dedf34390bbd2
 /session-durable-session-data-plane/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

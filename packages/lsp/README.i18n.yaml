@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/lsp/README.md
 /:
-  en: de26a0afcbda2fda
-  zh: a4f20046396ddfd7
+  en:
+    - de26a0afcbda2fda
+  zh:
+    - a4f20046396ddfd7
 /lsp-language-server-code-navigation:
-  en: b3663a479c6987c1
-  zh: 0a77728178955b55
+  en:
+    - 3adbc980751ceb90
+    - b93040d089a3e0f3
+  zh:
+    - 95c7aab2cf66636b
+    - f9764aaeab2fcbbd
 /lsp-language-server-code-navigation/summary:
-  en: c519cb73d4fb82c8
-  zh: cae489e30b74c832
+  en:
+    - 1946f09f0676a240
+    - 30ac03ff33731529
+  zh:
+    - 05c7b6da39bc7510
+    - a166cd4942b3a912
 /lsp-language-server-code-navigation/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /lsp-language-server-code-navigation/packages:
-  en: cbf9c6ede451bdc5
-  zh: e2bd760703c05834
+  en:
+    - 1aeca80cf7891bd0
+    - 392c84bb051f4e7a
+    - 4334bd6b92ad716a
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - b8771c51f1482a07
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 73be087e93080f9e
+    - 8fe6ca3452e1a04c
+    - 93dc10589e562795
+    - b0d89b5a8d669853
+    - c502c3667ff3bd87
+    - c9721723df6e7282
+    - d0787f610ebdd00c
 /lsp-language-server-code-navigation/related-documentation:
-  en: 4f3ff4a06e810f77
-  zh: 89c0bdf89cdf4dbc
+  en:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - 8ebf0d8f8dd0aea4
+    - a39482f7c4d08453
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 6547adf7d610c04d
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - f6fb9fb05b497b39
 /lsp-language-server-code-navigation/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

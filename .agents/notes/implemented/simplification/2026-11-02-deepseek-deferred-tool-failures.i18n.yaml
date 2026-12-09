@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for 2026-11-02-deepseek-deferred-tool-failures.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-11-02-deepseek-deferred-tool-failures.md
 /agent-note-expose-deepseek-deferred-only-request-failures:
-  en: 1c4af8b4e2ec0e46
-  zh: fcb806d33973025e
+  en:
+    - 54df3f58c53a92cf
+    - c5e98e3240f16d7c
+    - e7c575e199799e82
+  zh:
+    - 6b2bd342b1ac0142
+    - ba570cfe5a67639d
+    - c5e98e3240f16d7c
 /agent-note-expose-deepseek-deferred-only-request-failures/problem:
-  en: c974406f21854541
-  zh: 701cd64cabdfee79
+  en:
+    - 70a969dce3283824
+    - 770fb452116c0fb9
+  zh:
+    - 70a969dce3283824
+    - b6318f6e6c0d0ca9
 /agent-note-expose-deepseek-deferred-only-request-failures/decision:
-  en: 6878caaaebd91a41
-  zh: 2ebd5da04dfb1ac6
+  en:
+    - 4f38d54c63746290
+    - a15c7c13f167e5ac
+    - ef2d532c1d4bc7de
+  zh:
+    - 1d8b3bc2c6a164a8
+    - a15c7c13f167e5ac
+    - c6d13d652984b7f4
 /agent-note-expose-deepseek-deferred-only-request-failures/alternatives-considered:
-  en: d10efff97379cfbb
-  zh: 572b124ddbb2d86d
+  en:
+    - 1afdd8ae2e2fe30f
+    - 6119e2aff3b6be5a
+    - f1e04b974fe7fd9a
+  zh:
+    - 6119e2aff3b6be5a
+    - d66a305700e2f69f
+    - eec88d92d63a6615
 /agent-note-expose-deepseek-deferred-only-request-failures/consequences:
-  en: d60323c595b076f4
-  zh: 1bf1068424777b7e
+  en:
+    - 807206495f926b5c
+    - 89452c3c3f042e75
+  zh:
+    - 009fbe356354b9fe
+    - 89452c3c3f042e75

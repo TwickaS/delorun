@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-22-subagent-target-user-controls.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-subagent-target-user-controls.md
 /agent-note-user-controls-address-the-target-subagent:
-  en: d7dcf54ddb311881
-  zh: 5f388447737c5414
+  en:
+    - 18683d5be56ecee9
+    - 256c5bb570ca115c
+    - c5e98e3240f16d7c
+  zh:
+    - 58ca75ef9c88aa19
+    - c5e98e3240f16d7c
+    - d96ea6166b2aa496
 /agent-note-user-controls-address-the-target-subagent/problem:
-  en: 962c75771235903c
-  zh: 203b651c0830310e
+  en:
+    - 70a969dce3283824
+    - db5875a0bd38dee2
+  zh:
+    - 18c61bf840a6518a
+    - cd14f3a12a8ddb7a
 /agent-note-user-controls-address-the-target-subagent/decision:
-  en: 13a2617e28445744
-  zh: 75d193ef7d8c7804
+  en:
+    - 67290cec67964024
+    - 7daded9be839a584
+    - 9c1c980689928973
+    - a15c7c13f167e5ac
+    - cf34a6a4a44215fc
+  zh:
+    - 02a4cb8bc4417cee
+    - 63bcc2ef60c2f344
+    - 6fe178c9b97849d6
+    - a7edf57bf869386b
+    - a94214c5ee585069
 /agent-note-user-controls-address-the-target-subagent/alternatives-considered:
-  en: 447adb24280bf2bb
-  zh: 08d95a93b14aa5c7
+  en:
+    - 0aa3bbb5066bcbb2
+    - 6119e2aff3b6be5a
+    - 782a1ef6d55dc60a
+    - 7e43ca0569fd4d4c
+  zh:
+    - 4237c596c10e1ee9
+    - 48e9d93f3ab0a86f
+    - eed24ab46cef6455
+    - f87e9444954ccd34
 /agent-note-user-controls-address-the-target-subagent/consequences:
-  en: 98e784f55775247d
-  zh: 1c62d2ebc71b658f
+  en:
+    - 04f4daaaca4e0bac
+    - 89452c3c3f042e75
+    - ef6a1b06c3bfc027
+  zh:
+    - 0d953d60a30f6e8b
+    - 5ae387cd46f6599f
+    - 5d09dcb69b0403dc

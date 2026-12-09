@@ -1,34 +1,111 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/interaction/user-questions/README.md
 /:
-  en: 49ea5bf7d681936e
-  zh: e65549bc2fc385a4
+  en:
+    - 49ea5bf7d681936e
+  zh:
+    - e65549bc2fc385a4
 /deepseek-ai-dsh-user-questions:
-  en: 79d2910e509a2512
-  zh: 7af1982658f00d64
+  en:
+    - 293207b3354bc4c5
+    - 3a3b343a6deae341
+  zh:
+    - 3a3b343a6deae341
+    - 4a0e08018f0e10ea
 /deepseek-ai-dsh-user-questions/summary:
-  en: 2c1ade8d86e6a8c7
-  zh: 97d43dcf997d6ff7
+  en:
+    - 30ac03ff33731529
+    - 9a5aaadbd70f9065
+  zh:
+    - 6ff3b26b2947adf3
+    - a166cd4942b3a912
 /deepseek-ai-dsh-user-questions/table-of-contents:
-  en: 382a21c0ea17b2e4
-  zh: 1a4335e571de92dd
+  en:
+    - 01d3dfeb8c90bae4
+    - 60cfb9e8e4765b06
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - a534adb99ef41663
+    - b7976aa4e6f5cf7c
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 5d918f78370881cc
+    - 60cfb9e8e4765b06
+    - 6f2550c5a099f1dd
+    - 73be087e93080f9e
+    - a49dcf7cc50cb28f
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-user-questions/ask-a-question:
-  en: a9a852f48c387045
-  zh: f418e1120c66dc07
+  en:
+    - 0237dd26dac841d4
+    - 0b6667dda70ed1e5
+    - 570617c5443ab878
+    - 803bf5042cc78c61
+    - 9cdd0cbfca9efd10
+    - aadc251b2802d1a1
+    - d94ea66bb8a6a7bc
+  zh:
+    - 0237dd26dac841d4
+    - 26ecb1a79379df97
+    - 6d65f2b80af72b1a
+    - 73e903d8aa9c9359
+    - ccdb44534211e00e
+    - f29243f869797d9e
+    - fe6eab2d61304c78
 /deepseek-ai-dsh-user-questions/role:
-  en: 1a321b5a204dc4dd
-  zh: 5e30055a3774e606
+  en:
+    - 070901d14d98df95
+    - 7215940879d42928
+    - ae2d08dcf5603d2b
+  zh:
+    - 070901d14d98df95
+    - 5c7bd20b94c0d3c3
+    - fedb5a84af511249
 /deepseek-ai-dsh-user-questions/model-experience:
-  en: 95167d0c957a0ab5
-  zh: 582c04395648786c
+  en:
+    - 184ac660590c4cc6
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
+    - b39683f60227eea8
 /deepseek-ai-dsh-user-questions/model-experience/kv-cache-effect:
-  en: 40294c1c31b74824
-  zh: cd40bdfe1a1c37dc
+  en:
+    - 666c3137acad6732
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 634910b197a4d1ca
 /deepseek-ai-dsh-user-questions/known-limitations-and-deferred-work:
-  en: a2334c0fcb02d2d8
-  zh: 4592c204397387ac
+  en:
+    - 255a42f7124eba76
+    - 5637f35b1a95978d
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8d31d9eeb84435e1
+    - fda133585dab7726
+  zh:
+    - 0869c47f0fadecd0
+    - 56cde257852938b9
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - cd1bc2e73e916562
 /deepseek-ai-dsh-user-questions/known-limitations-and-deferred-work/dev-note:
-  en: 23f77437b2447181
-  zh: 30115a0a4bda7a61
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+    - d1b2c2a9e80faa3f
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1
+    - f56200fa92e00525

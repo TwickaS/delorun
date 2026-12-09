@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-15-desktop-native-fatal-recovery.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-15-desktop-native-fatal-recovery.md
 /agent-note-native-desktop-fatal-recovery:
-  en: 753dfd819203ac69
-  zh: 5ea088778b13d940
+  en:
+    - 02f860073fc5a45d
+    - be33a49de6f164bd
+    - c5e98e3240f16d7c
+  zh:
+    - 3c9c394832971d42
+    - 9eb7ca3aa1c69322
+    - c5e98e3240f16d7c
 /agent-note-native-desktop-fatal-recovery/problem:
-  en: 9cf7ba7dfd36aee0
-  zh: 356fdbb01870981e
+  en:
+    - 70a969dce3283824
+    - 75c4082cd776bb33
+  zh:
+    - 1d460e8341842220
+    - 70a969dce3283824
 /agent-note-native-desktop-fatal-recovery/decision:
-  en: 02d07a5458e01321
-  zh: de9f480b7196f2c0
+  en:
+    - 185afa3df8f47d38
+    - 5743b6cb4ec9fa86
+    - 9db8648848f76536
+    - a15c7c13f167e5ac
+    - fb35c242c07f27c9
+  zh:
+    - 1ae91ac41b576eab
+    - a15c7c13f167e5ac
+    - ae899a0d6e43d2ec
+    - b002d11733cc9269
+    - b054d11d1c1fecd6
 /agent-note-native-desktop-fatal-recovery/alternatives-considered:
-  en: 624d62bc0b73c37a
-  zh: 81c3d7cd66782f73
+  en:
+    - 1c2dd9e9acfdab53
+    - 6119e2aff3b6be5a
+    - de9768d991453e7e
+  zh:
+    - 6119e2aff3b6be5a
+    - a9d922cd42b51e3f
+    - bdb0dcff11414c1f
 /agent-note-native-desktop-fatal-recovery/consequences:
-  en: 309a935614b0b6a1
-  zh: 58db41cd59568a6d
+  en:
+    - 89452c3c3f042e75
+    - 9bfba31ca049d53d
+  zh:
+    - 184a30625be01ed7
+    - 89452c3c3f042e75

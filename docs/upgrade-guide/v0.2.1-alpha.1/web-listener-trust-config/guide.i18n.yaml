@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/web-listener-trust-config/guide.md
 /:
-  en: af5832d4e9eece99
-  zh: 8f97dad6921ed8a0
+  en:
+    - af5832d4e9eece99
+  zh:
+    - 8f97dad6921ed8a0
 /web-listener-and-trust-configuration-moves-to-webstartup:
-  en: de3788e700062659
-  zh: 9def0e8f38896304
+  en:
+    - 0f0fcd891f53972f
+    - 7cedd741280259ea
+  zh:
+    - 64b4db0850c7c158
+    - 8ea4197f93d1911f
 /web-listener-and-trust-configuration-moves-to-webstartup/change:
-  en: 19f901fb2974aab5
-  zh: b4ef886f85b61637
+  en:
+    - 2da283da8bfd9eaf
+    - 81f21d6b10a16f43
+    - f2a7bbebeb5a0821
+  zh:
+    - 4468ce59b58ab46c
+    - 4b97adc9b1ed5859
+    - 513094c2b6ba7224
 /web-listener-and-trust-configuration-moves-to-webstartup/migration:
-  en: 30917eb37ead3e10
-  zh: fd1b26eada570dd3
+  en:
+    - 5123ea8ca05c9746
+    - 7646f89a4fe42749
+    - 7c2e1105077b5332
+    - a7b3aa35ccacc6d9
+    - b2870bc3f7baee29
+    - bcdf7f3aa9e55758
+  zh:
+    - 1987c8a11767bd08
+    - 2b98cf0eace2c40a
+    - 6be6f1e90a2af4df
+    - 6c046f067467e781
+    - 8edf266c8cae7767
+    - bf1dca0528d141f3

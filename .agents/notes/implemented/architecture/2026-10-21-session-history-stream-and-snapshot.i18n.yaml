@@ -1,28 +1,89 @@
 # Bilingual-pair consistency record for 2026-10-21-session-history-stream-and-snapshot.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-session-history-stream-and-snapshot.md
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation:
-  en: 0c9a7bc6591feb16
-  zh: 3606a2c1caffd36f
+  en:
+    - 111847f322ecdd35
+    - 3e86e25cae9b84b0
+    - c5e98e3240f16d7c
+  zh:
+    - 65dbfa96d4d9577e
+    - bbc367f65acfd4ad
+    - c5e98e3240f16d7c
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/problem:
-  en: ac1583e7ae1377f8
-  zh: c60bdbda9ee89144
+  en:
+    - 70a969dce3283824
+    - 802b7a9786e815b6
+  zh:
+    - 70a969dce3283824
+    - f9dd7d19ab3550db
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/decision:
-  en: 45c63df5dac389eb
-  zh: d72a5bcb94de22f1
+  en:
+    - 13d332a6a289cfe6
+    - a15c7c13f167e5ac
+  zh:
+    - 7dbe13d8e656a24d
+    - a15c7c13f167e5ac
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/decision/reads-and-subscriptions:
-  en: a2439f02cb9654f9
-  zh: 9de786792cba6a1d
+  en:
+    - 56f9db2326386cee
+    - 6ee992e198efa2c3
+    - 7fdd59f7b7548588
+    - 865199913cc35535
+    - c4234020a6127f6b
+  zh:
+    - 6b6ef6fb15b4931c
+    - 9443e781aca7022c
+    - d9d5287797b85f09
+    - e1fd75566aa4f907
+    - f2d5acdca7130ff7
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/decision/follow-ordering-and-ownership:
-  en: 352ff87a3e9cd110
-  zh: 4ac6366cecfc08a3
+  en:
+    - 442c6c78433aaf3a
+    - 535210bf58d56ccf
+    - 7cdf704115228bea
+    - ceb660451f45428f
+  zh:
+    - 1ad7daa4e214258a
+    - 3ef2e1253584624f
+    - 48279f99e2cc72c5
+    - 6ede79fd16bf31cf
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/decision/state-and-wait:
-  en: a87c7427582e6b03
-  zh: b28d2a73b36eb27f
+  en:
+    - 0598fcdc65a4e42c
+    - 5429deadafa8460a
+    - 5743a1b76e12cf7a
+    - aa8b064bc52570ce
+  zh:
+    - 08dcd927820ef1ab
+    - a24de4cfa7e86f28
+    - df842c5584e14f46
+    - f303ee4d7fea61ad
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/alternatives-considered:
-  en: c5fb06ab9df9e7ad
-  zh: b20adf151018111c
+  en:
+    - 1fa5a9ee43de9194
+    - 3f26758ee6865a39
+    - 5730903050ea18fd
+    - 6119e2aff3b6be5a
+    - 749f654dc794ed32
+    - 91f43ec133779254
+  zh:
+    - 1677012be661d798
+    - 578d85c4b7e9c801
+    - 6119e2aff3b6be5a
+    - ade00ae19473e7b3
+    - e08ed80ac2ef616b
+    - e836753c2d9da111
 /agent-note-session-snapshots-passive-subscriptions-and-web-aggregation/consequences:
-  en: dc1da262b4911a31
-  zh: 2a4e503696fc477b
+  en:
+    - 47e8730f0b7e0d40
+    - 4d200ca725f277c1
+    - 871b0e8a1b96de58
+    - 89452c3c3f042e75
+  zh:
+    - 6a5811826cec3274
+    - 89452c3c3f042e75
+    - ce74bf858f024d74
+    - e71eb5f18233b027

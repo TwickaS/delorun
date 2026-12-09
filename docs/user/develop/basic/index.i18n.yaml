@@ -1,37 +1,98 @@
 # Bilingual-pair consistency record for index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/index.md
 /your-first-plugin:
-  en: 66684c875e13acbb
-  zh: 48b5444386cf714c
+  en:
+    - 11cc4217d1799126
+    - 566b1a5878566f82
+    - cd989f30f9627400
+  zh:
+    - 47376e4661589abd
+    - e49b0c786c7c5c86
+    - fbdec5124f401260
 /your-first-plugin/create-a-local-project:
-  en: 2a9ff85da3a6ea8b
-  zh: 9ac5daf1dd3e3b95
+  en:
+    - 0e6fe80552bb8e0c
+    - 9ee4be27bbe98142
+  zh:
+    - 6ee0c1fa7c56c3d7
+    - 8aee167e2e891f83
 /your-first-plugin/what-is-a-plugin:
-  en: 0bca3ea987fecb61
-  zh: b4d398b887da6648
+  en:
+    - 968ae96642a10952
+    - b162146c137aca74
+    - eed9e6a50f99407c
+  zh:
+    - 3908b642d60414ba
+    - 956467714e60cbdd
+    - ec10eb420943b231
 /your-first-plugin/create-the-plugin-file:
-  en: 80e4e9f139d4773e
-  zh: c045d63ec04a2f3d
+  en:
+    - d534b0516c86da44
+    - e94de9b2ec5c0c67
+  zh:
+    - a61ac12854d7a496
+    - d857c99709f80c9b
 /your-first-plugin/register-it-in-cordis-yml:
-  en: 216e79287d237f2a
-  zh: 16e5e8ad2b1b9263
+  en:
+    - 1e474088f932d47e
+    - 570e9aa05914cdaf
+    - 6dcf4dfd5a9d1d82
+    - a218fe661190f444
+    - ba964f325cdcbae2
+  zh:
+    - 08ef65b7767c7480
+    - 16a74ac310ecc935
+    - 1a9fc1fb48f674e3
+    - 9dcf4d46307763ad
+    - c02ffa8d0989492f
 /your-first-plugin/automatic-cleanup:
-  en: 0a1486714b9d67d7
-  zh: 544df97baa7a8c59
+  en:
+    - 259b50bfe64394c5
+    - e404081e7fd62140
+    - f5429e3e0981385f
+  zh:
+    - 062c2eb894dbeb19
+    - 67010ce723ef844f
+    - 6e8e507588c965dd
 /your-first-plugin/declare-dependencies:
-  en: da59e4c09e258f94
-  zh: 1b3ef70741eccb31
+  en:
+    - 17dcd396e107ba4b
+    - 31b9a1c2fc312f3d
+    - 5af658b3359b43db
+  zh:
+    - 34561c35eeaadb70
+    - 6f0e76b119e22948
+    - e280be26d63ae6d9
 /your-first-plugin/three-plugin-forms:
-  en: 155369321743b317
-  zh: e2e98be100be297b
+  en:
+    - 8d424ca7fd383eb2
+    - 9ca8b3a98a50a0b9
+  zh:
+    - ac154f54523b45c0
+    - c2d54860e54024d4
 /your-first-plugin/three-plugin-forms/object-form:
-  en: d674c416f5b0fd14
-  zh: a2224f5fe6ceae73
+  en:
+    - d674c416f5b0fd14
+  zh:
+    - a2224f5fe6ceae73
 /your-first-plugin/three-plugin-forms/class-form:
-  en: 130f504f9ebacebd
-  zh: 4e91d3fa2555390d
+  en:
+    - 17abee1e0fa2e3c1
+    - 629862588630fc4c
+  zh:
+    - 259189469b74e240
+    - 564db84ba501daa1
 /your-first-plugin/next-steps:
-  en: 9836e246d8279c8b
-  zh: 681475e2251ba006
+  en:
+    - 3a5d9cbc49e6e5f0
+    - 9f04d6c3280e4552
+    - da407df5c816982b
+    - f78b7f2359df4707
+  zh:
+    - 14ffa7c1e1a66305
+    - 87f05435d69c0368
+    - 98f86f54f5ea6307
+    - ccfa4720f3a8115a

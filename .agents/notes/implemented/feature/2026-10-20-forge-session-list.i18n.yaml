@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-10-20-forge-session-list.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-20-forge-session-list.md
 /agent-note-forge-state-in-the-session-list:
-  en: b5876f7873857921
-  zh: 56fac53370de206d
+  en:
+    - 493baf27bd878421
+    - 7bebc4e4674017cb
+    - c5e98e3240f16d7c
+  zh:
+    - 3f4e3516cb2a9a51
+    - c5e98e3240f16d7c
+    - c8f54dc4d6b19064
 /agent-note-forge-state-in-the-session-list/problem:
-  en: 07ba0c3bf73a2446
-  zh: 2413783a6697133e
+  en:
+    - 70a969dce3283824
+    - 7cdc7686a980f5b6
+  zh:
+    - 70a969dce3283824
+    - e1a4381720bf93aa
 /agent-note-forge-state-in-the-session-list/decision:
-  en: e1d03cf4e1afd5aa
-  zh: b2386cb7c17c58dd
+  en:
+    - 03812e6ffceab13a
+    - 2058c41e3d579306
+    - 23f70cbef5f02d7c
+    - 6a80cc5b9b60cd51
+    - a15c7c13f167e5ac
+  zh:
+    - 26a864770e36a533
+    - 642095801b5d155e
+    - 741dc47472708c76
+    - a15c7c13f167e5ac
+    - ff13040fe2af34a8
 /agent-note-forge-state-in-the-session-list/alternatives-considered:
-  en: 3b08440ee2bf7809
-  zh: a90e3fcb89cf3f74
+  en:
+    - 097760f3fff4f52b
+    - 0d04462e58323f5b
+    - 3f3327f31aa18e78
+    - 5f2f4f3508970710
+    - 6119e2aff3b6be5a
+    - 8fd13c71326892fc
+    - 929304f4d07a1b87
+    - cd00e3a667cc51bc
+  zh:
+    - 032ff41df38a6bd0
+    - 6119e2aff3b6be5a
+    - 6d7ad7bc68d6020a
+    - 80a4642ee22983c9
+    - 90c4109d1f4fd690
+    - 9190c9099b26a190
+    - e3dd6c13775de7bc
+    - fec9dcee62cba098
 /agent-note-forge-state-in-the-session-list/consequences:
-  en: 25a17eac43beb705
-  zh: c138f693ff07c91d
+  en:
+    - 174ae7a49d6ae932
+    - 89452c3c3f042e75
+  zh:
+    - 3f909132a3b03250
+    - 89452c3c3f042e75

@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subagent/README.md
 /:
-  en: 8f20c437b8a32075
-  zh: 3057529ec3ceadca
+  en:
+    - 8f20c437b8a32075
+  zh:
+    - 3057529ec3ceadca
 /subagent-subagent-capability-family:
-  en: 08588a11264e9d49
-  zh: d45e5ad1e3f73f6e
+  en:
+    - a4228e9b988673f7
+    - c39fea59c2e0262d
+  zh:
+    - acd6303a982605cc
+    - d5861d6438eee967
 /subagent-subagent-capability-family/summary:
-  en: 4cb71f430f89dd03
-  zh: 9cd59de2a92d0711
+  en:
+    - 30ac03ff33731529
+    - 501586730f2e3e64
+  zh:
+    - 9f5a9768778c324f
+    - a166cd4942b3a912
 /subagent-subagent-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /subagent-subagent-capability-family/packages:
-  en: 6e34528cfd8a3b2c
-  zh: 88655c4fbe96c861
+  en:
+    - 21ae00400e805361
+    - 21e7336eb72c6202
+    - 36bdfa5d6c317ff1
+    - 416ee638dcf8b4c1
+    - 4fe0cb0876eb6036
+    - 632245c7eaf2ae50
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 9c754b4434b5aa4f
+    - a41e67bcde6bb058
+    - d0787f610ebdd00c
+    - ee7561cacb74aa22
+    - fb9f9664aa02550e
+  zh:
+    - 11f714de3f3ff2cc
+    - 1f6ca2496b3bd019
+    - 32fadf15232bd3bc
+    - 46dc072476d9e769
+    - 5ecd408d852385f6
+    - 73be087e93080f9e
+    - aa775201717da21b
+    - bded28b83b3763b9
+    - c021b4621885a7ab
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - e26104f694ec41d4
+    - ec52d3982595cff4
 /subagent-subagent-capability-family/related-documentation:
-  en: e525958323eebabe
-  zh: d32725ee5393ad33
+  en:
+    - 30ebed6f46b3b030
+    - 67ce200d49f5caaa
+    - 8dcff3dfcd5232fb
+    - 8e5560369869e162
+    - 9e029dcee3c20bac
+    - b0c1cb3edd7955af
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - a150a5510e2fa4b0
+    - b18194c2646730a2
+    - b372f73fecd55e27
+    - cc9a3a7fb59262ef
 /subagent-subagent-capability-family/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

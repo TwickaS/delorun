@@ -1,22 +1,53 @@
 # Bilingual-pair consistency record for 2026-10-13-text-derived-message-quotes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-13-text-derived-message-quotes.md
 /agent-note-recognize-message-quotes-from-markdown-text:
-  en: a2abd7f693937d51
-  zh: f9e4bb817536dbbe
+  en:
+    - 75eeb20c5efe9280
+    - 8bfd4493d39303f2
+    - c5e98e3240f16d7c
+  zh:
+    - 8d17f96033386205
+    - c5e98e3240f16d7c
+    - da568d9204ac9aa1
 /agent-note-recognize-message-quotes-from-markdown-text/problem:
-  en: d71ebbacbd9bd8a3
-  zh: 45c1f7fd1d797f61
+  en:
+    - 6a7cc7b8bc573a27
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 612557afae66fce6
 /agent-note-recognize-message-quotes-from-markdown-text/decision:
-  en: 0abb09d5ba396f69
-  zh: dd067b0ca5fd376f
+  en:
+    - 69f34b0aee47d3d1
+    - 6ca4b769251a64df
+    - a15c7c13f167e5ac
+  zh:
+    - 1575e5744ef9bda1
+    - 298409539edcbd7d
+    - 63bcc2ef60c2f344
 /agent-note-recognize-message-quotes-from-markdown-text/alternatives-considered:
-  en: 05c6009796927583
-  zh: 9f08229767c07b31
+  en:
+    - 6119e2aff3b6be5a
+    - e744794f72bf0f2e
+    - f706b77c36114720
+  zh:
+    - 4237c596c10e1ee9
+    - 58dad8a3414c7e76
+    - 88816a6de5b3fa14
 /agent-note-recognize-message-quotes-from-markdown-text/verification:
-  en: 790598fd0f3f0c67
-  zh: 0399e0e322ffca40
+  en:
+    - 80937328f4f7b240
+    - b615ef1f3cbb9bdc
+  zh:
+    - 2746236107d9b763
+    - f88454c968d631e0
 /agent-note-recognize-message-quotes-from-markdown-text/consequences:
-  en: 21f96c04f6edcc1d
-  zh: 8ea3f42a8e981592
+  en:
+    - 89452c3c3f042e75
+    - 89add22456584722
+  zh:
+    - 50933edde83d9702
+    - 9bcad00a60c65303

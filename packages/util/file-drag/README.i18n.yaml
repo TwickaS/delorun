@@ -1,25 +1,70 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/file-drag/README.md
 /:
-  en: 698a0c2307c84f75
-  zh: 7c97281f0e2f3edd
+  en:
+    - 698a0c2307c84f75
+  zh:
+    - 7c97281f0e2f3edd
 /deepseek-ai-dsh-util-file-drag:
-  en: 14576e00ef611dc8
-  zh: 5025097fae022087
+  en:
+    - d172f71bd9d41891
+    - f05c6d2148841217
+  zh:
+    - 8023d8d5602a2476
+    - d172f71bd9d41891
 /deepseek-ai-dsh-util-file-drag/summary:
-  en: 5753bd56a486ab0f
-  zh: c9e10cf5ce140921
+  en:
+    - 30ac03ff33731529
+    - cf1da50cc0905f5e
+  zh:
+    - 1bf079182e83b6ec
+    - a166cd4942b3a912
 /deepseek-ai-dsh-util-file-drag/table-of-contents:
-  en: d2f09029bb49c4b4
-  zh: 9856543a60ee4dfa
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - fc8e1830a0daedef
+  zh:
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - c9565777c81cb233
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-util-file-drag/use-this-package:
-  en: eb8406a0ccaa5b8f
-  zh: 4037ddee904b21e5
+  en:
+    - 1cf7d1a412ec1854
+    - 4f6bf4f06c2f6412
+    - bbff250eba0f1b89
+    - d270ace949a748bf
+  zh:
+    - 5c0c3134288dfa92
+    - 7b483c4b448539fe
+    - b1a81622a048697b
+    - b20a47f82d8ab6e0
 /deepseek-ai-dsh-util-file-drag/known-limitations-and-deferred-work:
-  en: 5e1af9ab5f8427f5
-  zh: 1272263effff89c8
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - bd15348d2c277ab2
+  zh:
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 96ea0b4bbe5249ae
+    - c47d688a83276ef8
 /deepseek-ai-dsh-util-file-drag/known-limitations-and-deferred-work/dev-note:
-  en: b836f01bd0bceb4a
-  zh: 8122fa08b2aa95fa
+  en:
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+    - ec025c57b1412ce2
+  zh:
+    - 03cdb7772b70cbfa
+    - 873d8f4d26ba4d7f
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

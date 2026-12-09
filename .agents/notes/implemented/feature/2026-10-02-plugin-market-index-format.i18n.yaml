@@ -1,46 +1,261 @@
 # Bilingual-pair consistency record for 2026-10-02-plugin-market-index-format.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.md
 /agent-note-plugin-market-index-format:
-  en: ee3515adb22d4af6
-  zh: 5dfd687255f64e95
+  en:
+    - 169bddcaf0bcbe5c
+    - c5e98e3240f16d7c
+    - c961fe26e025401a
+  zh:
+    - 5d4204b60b386d02
+    - 90fffb620cc7d5a4
+    - c5e98e3240f16d7c
 /agent-note-plugin-market-index-format/problem:
-  en: ce5e4a362f558af6
-  zh: 29d93e0655b99217
+  en:
+    - 314f4f17a610b123
+    - 3a85c6185a5043d1
+    - 65c6d8316d2cd834
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2503c98e02e1a241
+    - 5e0a856489313167
+    - 965b55a8211fefaa
 /agent-note-plugin-market-index-format/decision:
-  en: 906ac925fc53dd87
-  zh: affcc405e186b0d7
+  en:
+    - 57e46f0dc3c4ff15
+    - a15c7c13f167e5ac
+    - ddba672505b28719
+  zh:
+    - 3afbbb209a2e0616
+    - 63bcc2ef60c2f344
+    - 74a3fb2ad3bf0ba4
 /agent-note-plugin-market-index-format/decision/example:
-  en: 1b1c960c966cf912
-  zh: 97be87cb14893c26
+  en:
+    - 1ffa200fa6b3ec58
+    - b9b5449b4e5cc2bf
+  zh:
+    - 682872f3d867e31d
+    - fa9be57f4cf4a267
 /agent-note-plugin-market-index-format/decision/root-fields:
-  en: 1723f6d4f6ff1b67
-  zh: 02021e246a8f7d9f
+  en:
+    - 06f7e9a945d31256
+    - 2b157a17e578122a
+    - 35ad35bf3da9eeb5
+    - 4b9e349f4207456c
+    - 5bdbb9ab67e4ac19
+    - 9157d5a76d2040db
+    - 9b632b5c84e59b39
+    - a904f01121760b47
+    - b957050547be49b1
+    - e798831008627125
+    - f065cec023c1f0eb
+    - fb30c9bc014f835d
+  zh:
+    - 081731290161b8e2
+    - 08c2e8eb3d720f50
+    - 19a7eb43b5d81004
+    - 634e0d508a45e276
+    - 6cbf67fd6def9e3d
+    - 759498a28ac8878e
+    - 76aa947d8893912f
+    - 79e96013ad3128ea
+    - 86c0114418473f80
+    - a84b1560e6b28187
+    - ec227d6ab98d36e9
+    - f65ac4324b05575d
 /agent-note-plugin-market-index-format/decision/plugin-fields:
-  en: d083215d5f5f94b8
-  zh: e0175c8869be6ff4
+  en:
+    - 09d98f0a5bfd191f
+    - 0a31f3a775360dad
+    - 0d364bda3783dd16
+    - 2eb6e57388751aed
+    - 312fa6e93435c241
+    - 316670ce911f1d41
+    - 4b74081ec2a053f1
+    - 700eafc64d813f57
+    - 8158ecb00384838f
+    - 8e011fda75f9f675
+    - 90f130173a884b8e
+    - 91367fcbca2b32cb
+    - 9b632b5c84e59b39
+    - aaf484a9bb2198e3
+    - af1f727de4578a00
+    - b82570576dc14df8
+    - bdde8d8a94cf1b03
+    - f526be3237bf2f2e
+    - fb30c9bc014f835d
+  zh:
+    - 0797e87f2761bf84
+    - 09691e6457eac038
+    - 0bbd66005aced826
+    - 0f5ab34f9cbcf31f
+    - 30eefcc6ea79659d
+    - 55f5b75cde4eb22b
+    - 5ccbb90c2e6c5cb8
+    - 634e0d508a45e276
+    - 796ecdb88a14bd45
+    - 85bd7614791aca8d
+    - 9dfc2d23cbbb1137
+    - a84b1560e6b28187
+    - aebc686346f61792
+    - b524cbe13b105d82
+    - bb352dced92fed2a
+    - be067de1bb6e294d
+    - cf94a3e8176924d8
+    - e97fa94daaf18309
+    - eda14eea2bd5ad96
 /agent-note-plugin-market-index-format/decision/version-fields:
-  en: d6c0fa99e1cbb068
-  zh: 3d2a7b85299c679a
+  en:
+    - 29f8c3065f358d4e
+    - 522213a5724b5afa
+    - 63780c7d9e57a933
+    - 9b5101912196b2cb
+    - ac1a5bbf30d1a2ea
+    - b053e34ad2bd0bca
+    - bca4b7d84cc3e3c5
+    - bd6f36933b339fc9
+    - c8a61b6f0a142ab5
+    - d1ff5d66f7dc1ec8
+    - fb30c9bc014f835d
+  zh:
+    - 1245ffa62b0f16af
+    - 2a63f59be4084b85
+    - 4bac94875d03493e
+    - 57b76967ecc48936
+    - 634e0d508a45e276
+    - 7fbc1adcad405b08
+    - 863cf95468ad38d5
+    - 9385a1dcc02e5534
+    - beb1e6a90ce58e2b
+    - e30dfa4f1a41b8b7
+    - e7b458e42ec4e602
 /agent-note-plugin-market-index-format/decision/install-arguments:
-  en: c748cdc4d8ce349a
-  zh: 5740fa0d6106e637
+  en:
+    - 134f3d2880ec927e
+    - ab880e4bd9b6ac9f
+    - d43ddbcfcafeded1
+    - f0f14ff208c95c26
+  zh:
+    - 8f34da2ff314ae7a
+    - a5ef89f117b17c87
+    - bc9de19c194d22e0
+    - dfb25431967c888d
 /agent-note-plugin-market-index-format/decision/dsh-compatibility:
-  en: 00fe507b9b5dfea7
-  zh: 55de6aaeb3865e84
+  en:
+    - 6f5c853eccc34aca
+    - 72564656ee89b505
+    - 7c25ba6e3a490cc2
+  zh:
+    - bb0fc2845e762a3d
+    - d83d71a0b7be1046
+    - e381a5fc5d07f5af
 /agent-note-plugin-market-index-format/decision/generator-obligations:
-  en: 923849223cb1e70e
-  zh: f3daf398bc06c81a
+  en:
+    - 1c924a7c5254b6c2
+    - 355153a0b25210d9
+    - 4274226a93add6ba
+    - 4c30bc88e8cd5071
+    - 7d5e1ebcd46e08dd
+    - b32dfa4224ebfed8
+    - cd231f04f9adcfe4
+    - f2dd38d9b6290515
+    - f4c7e04819dac44d
+  zh:
+    - 0c1a52af642bc312
+    - 0d345caf6f93b06a
+    - 17671ef8695f7ced
+    - 2592f801b56f1c1c
+    - 6a7d3219584fe7ca
+    - 9c369eeb431639e8
+    - cdf062c7c7e6af6c
+    - d47a2bc6f11f2f20
+    - e5713688e22cc57e
 /agent-note-plugin-market-index-format/decision/reader-rules:
-  en: d41a2bd38b0e3830
-  zh: 5cdf73d5bda7d596
+  en:
+    - 0287d3bbaf316e9b
+    - 26fc9319df34419b
+    - 589d811baf3756b3
+    - 6592170033bbdae7
+    - a011075fdca8a2a1
+    - acbb7e5cc1a40c18
+    - b7a885c8c1e03062
+  zh:
+    - 0408a7be4521f6a1
+    - 2355542ebb78506d
+    - 685b8dc729344ed6
+    - 9ea406f858cda861
+    - 9f7e88b58dfad0b1
+    - a7904ec4589601fe
+    - b421d2ffff3c8a89
 /agent-note-plugin-market-index-format/alternatives-considered:
-  en: 908407ed974101d2
-  zh: b4b7391c513bda60
+  en:
+    - 0102868a3d76ed65
+    - 090d09fdc2d95178
+    - 4194ae319c699bdd
+    - 5f620a226efa52fc
+    - 6119e2aff3b6be5a
+    - 6eda2c0c62e540dd
+    - 7c739474c12a5a4b
+    - 87a894651c663c00
+    - a4477ce446ef48b1
+    - a6ef021a46a4de71
+    - ba6cebdbfe8cc07e
+    - bae274efbfa631b8
+    - c541ec8f1770198d
+    - c7e886e12e35cc07
+    - e265d3f2eea4a818
+    - ef205e861ba1de5d
+  zh:
+    - 028c6cbe90ccdede
+    - 106c8bed1733ca36
+    - 10edc9a0b15428af
+    - 2174cf92bfa9ad45
+    - 2a2f305babd05c2f
+    - 2d2dd306c0d18710
+    - 2fdf2937d143fc33
+    - 4237c596c10e1ee9
+    - 44e1e7224985a2cb
+    - 4846c6361c744f0f
+    - 48735b84e0aab046
+    - 4d09f1c34616c2b9
+    - 9388c5beef5badcd
+    - aacbf0ab6817bbbc
+    - cb22d4de1eb1c7cb
+    - dc1e5531ecac29e9
 /agent-note-plugin-market-index-format/consequences:
-  en: 4aee5ff31901049a
-  zh: 8187b6216bb8b06b
+  en:
+    - 18c4554c9656cdb5
+    - 46d6792505fa959c
+    - 89452c3c3f042e75
+    - aa41ab818ad32575
+    - ac918d5046a576f1
+    - b81ed273818cf9b4
+    - c4f0d9dc99701b40
+  zh:
+    - 32c69a31dd4b702d
+    - 631640802c1b801f
+    - 8f4fe42cf90fdba0
+    - 96b608176190a09f
+    - 9955084000b309b5
+    - 9bcad00a60c65303
+    - cf9c8dba3b98c074
 /agent-note-plugin-market-index-format/risks:
-  en: 41170d483b17df80
-  zh: 1bfd8f44e0f09036
+  en:
+    - 1fae90643e8d2fe5
+    - 37bbcae39800f47b
+    - 62588a81c2a542f0
+    - 6de8e56a908c520d
+    - 6f1813fec086c417
+    - b5b026b017ce254e
+    - d7f2d752c77d018c
+  zh:
+    - 01d7fba0c76b3ce6
+    - 074291de3bb64c2d
+    - 0a6adeaa905b16f3
+    - 6d3a843b3c35cf95
+    - 78a8a619e4ef5449
+    - aa6eb62c24b84f20
+    - ca3398dfe0150bca

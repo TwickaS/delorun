@@ -1,28 +1,86 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-fetch-guard/README.md
 /:
-  en: beb22d18e902899f
-  zh: 994eabe263fa239d
+  en:
+    - beb22d18e902899f
+  zh:
+    - 994eabe263fa239d
 /delorun-plugin-fetch-guard:
-  en: 5508583aa7056354
-  zh: 39eb8b49793404d6
+  en:
+    - 71679e49268c0256
+    - f38fddb41c7a84b0
+  zh:
+    - 00d99d7eb1659e1a
+    - 71679e49268c0256
+    - c167bd30ddc6d26a
 /delorun-plugin-fetch-guard/summary:
-  en: 3eb309acdbbc1164
-  zh: 4c5bfab0672b59b0
+  en:
+    - 30ac03ff33731529
+    - b49957937d0dd5fc
+  zh:
+    - f240e14408fd11cc
+    - f6999927f2b3bd88
 /delorun-plugin-fetch-guard/contents:
-  en: 73a8b921c70b4cb6
-  zh: 03d8dbbafebdd50b
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-fetch-guard/contract:
-  en: 18f88281a4ffd477
-  zh: d8e1adcc67ba67be
+  en:
+    - 3674394e35116892
+    - 6e6c94e41949daee
+    - a5636d3907ed22d8
+    - a6a679b6345a7aff
+    - d288bf2b6f52d757
+    - d32ec2a8b0eda155
+    - f569b2364e616d15
+  zh:
+    - 4d8bdd194461d4c0
+    - 9cd17127ad0156f1
+    - a1aaba047c686895
+    - bc5d2a4d34e6c4de
+    - de87003ab06cc41a
+    - e2ab682d3805834e
+    - edf2d3d748753cde
+    - f98450677829bde9
 /delorun-plugin-fetch-guard/configuration:
-  en: aa642a2a64448e68
-  zh: 9a372563a341bee8
+  en:
+    - 37f210b46aa90130
+    - 3d3ef78e623addb1
+    - b3cd77234c0b7c7e
+  zh:
+    - 01bb4136b25db6a7
+    - 2d7d5609a9ed3cc3
+    - 42b9ced4b4157a46
+    - a99f34354fdf1102
 /delorun-plugin-fetch-guard/known-limitations:
-  en: 7b48a44d67ff0ff2
-  zh: 9debe5789affcc2b
+  en:
+    - 22bfdf59630972a9
+    - 6f896f02d628708e
+    - aab38d606e164af7
+    - e0beffb4cced8972
+  zh:
+    - 2b7b84c0c28abaf9
+    - 37c8525fdfca8bfe
+    - 50bd630cfc88ec53
+    - 6db68ea721fb4d7b
+    - 7d80e3d9744ef41d
 /delorun-plugin-fetch-guard/tests:
-  en: 07d692eac5570e23
-  zh: c1b36cc53db2c7ac
+  en:
+    - 42842ee90d4779cf
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - d66714c78df2b266

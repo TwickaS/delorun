@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-11-02-team-task-owner-names.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-11-02-team-task-owner-names.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-11-02-team-task-owner-names:
-  en: a43808c05ced0aee
-  zh: 44561dea17e94aaa
+  en:
+    - 823e94eb268a940f
+    - fade7eed2d5d54dd
+  zh:
+    - 823e94eb268a940f
+    - b25fc3a8cea9e929
 /2026-11-02-team-task-owner-names/summary:
-  en: 4736e13a29707934
-  zh: 7d9a2e65a31a5c65
+  en:
+    - 30ac03ff33731529
+    - b1df603df3544e89
+  zh:
+    - 9324e95bc52aef47
+    - a166cd4942b3a912
 /2026-11-02-team-task-owner-names/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-11-02-team-task-owner-names/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-11-02-team-task-owner-names/compatibility:
-  en: ffa0669cd780f696
-  zh: cdc5a302b3fc4ee1
+  en:
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+    - 822f5da097895908
+  zh:
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
+    - 8ff5e4e2e00734b4
 /2026-11-02-team-task-owner-names/verification:
-  en: 90d1e1c177ff1fc0
-  zh: 6438d6dcb53596b8
+  en:
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+    - b5a9dc730e6b7d4c
+  zh:
+    - 67ce200d49f5caaa
+    - c6771a9877f895a1
+    - f88454c968d631e0
 /2026-11-02-team-task-owner-names/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

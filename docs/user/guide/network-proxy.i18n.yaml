@@ -1,25 +1,96 @@
 # Bilingual-pair consistency record for network-proxy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/network-proxy.md
 /run-dsh-behind-a-network-proxy:
-  en: 7659888fbb3e2e0d
-  zh: 96c019583f5bf7ab
+  en:
+    - 29b6caf646e4f63a
+    - 38b973c7f4fd45c5
+    - ae3736a5d8d2b19f
+  zh:
+    - 16a44309b94f7edd
+    - b69488fe81e67986
+    - d289c270d10f5984
 /run-dsh-behind-a-network-proxy/export-the-variables:
-  en: 6c92d33cc57ced2a
-  zh: 653b6ffeb4d102b0
+  en:
+    - 2c9c313fd816a42d
+    - 48e4b6fff5fe15bb
+    - 9453362269a6424e
+  zh:
+    - 5acb659fcc045310
+    - 72e8a37802242a3d
+    - c9d2e7bd272c2d40
 /run-dsh-behind-a-network-proxy/why-your-browser-is-proxied-but-your-terminal-is-not:
-  en: d565b202923482a1
-  zh: 7eb5a36a3d7504d7
+  en:
+    - 3676673baaa7e64d
+    - 4e317f1311fbeb77
+    - 5d594dcf48acd8ca
+    - 782e2ba7f6d6a906
+    - 7f51cb402020d43b
+    - c9c3e31238dc87bf
+    - db79b7f60ea3cd2a
+    - e6b7b68f31767386
+  zh:
+    - 64301ce86534c42c
+    - 6d3bc2ca537bcd6f
+    - 74361139c2ad7cef
+    - 828816ac6dbec15b
+    - 9c5442d1090b5ecd
+    - bce80266b9489d72
+    - d70dca3249caccbc
+    - ddf7a4b9985a3461
 /run-dsh-behind-a-network-proxy/choose-what-stays-direct:
-  en: 307f5b01e6e09661
-  zh: 39eccb0287afc128
+  en:
+    - 0f4ec803fb372297
+    - 1b715d3bc608258b
+    - 297351bbf0e4b0e2
+    - 4ad7c71879d8e6b5
+    - 57b9f3a5857e42fd
+  zh:
+    - 553cf5be56d26bc9
+    - 678a065fc2f596f4
+    - 85d3745b291cafe4
+    - 8c80bd1947f37372
+    - e31d6d8d113d9a2b
 /run-dsh-behind-a-network-proxy/limits-worth-knowing:
-  en: a2d2a969d1a76624
-  zh: 83b06f86d6002275
+  en:
+    - 161c07bb4f62a89f
+    - 63f79c8c920cffc8
+    - 648fb4189a6b6bad
+    - 9bd0d6362b890a7f
+    - 9cb27ae817d32635
+    - d3981706d97da01a
+    - e129e1ac995737b1
+  zh:
+    - 91f01c83c88770f1
+    - 9b8bfd6e6f0a650d
+    - 9da590befc70538a
+    - d6c309cc1d4d6062
+    - e0453c13bb72d0ae
+    - f8c8d37f66dd1be5
+    - faefac128458bb45
 /run-dsh-behind-a-network-proxy/what-stays-direct:
-  en: 34b04f98af3e09ae
-  zh: 4c530b755b552942
+  en:
+    - 1402c63bd90854f8
+    - 18512cc617fee7e1
+    - 88901c63c3d44aa3
+    - 8f2d36b52d59c350
+    - c308ecccfc8d8912
+    - dd7f372fd1ea3c06
+  zh:
+    - 140516e3f3d537d9
+    - 30e29706d92061e1
+    - 33bdc6d4b4ef0cd4
+    - 42bca531d87d6ebd
+    - ba079c2d9137db0a
+    - f345a1eabe3523ba
 /run-dsh-behind-a-network-proxy/check-that-it-worked:
-  en: d7455972489f79a8
-  zh: 1e7295e10a211769
+  en:
+    - 712a7a2c514d00f8
+    - 7d9af47a069d073c
+    - c75658aab8b64b69
+  zh:
+    - 25574e7b45a381fd
+    - 47ee675093904366
+    - d2f6fcba00af7cc8

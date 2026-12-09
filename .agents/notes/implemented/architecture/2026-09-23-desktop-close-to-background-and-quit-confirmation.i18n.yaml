@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-23-desktop-close-to-background-and-quit-confirmation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-23-desktop-close-to-background-and-quit-confirmation.md
 /agent-note-hide-the-desktop-window-on-close-and-confirm-interruptible-quits:
-  en: 92bb54cd9fe6b168
-  zh: b0952405c6066416
+  en:
+    - 580806f35c2384b4
+    - 6a4769880ceb9e12
+    - c5e98e3240f16d7c
+    - edebe084f7e1b94d
+  zh:
+    - ab1075d001c7f966
+    - bf1e16771ff59030
+    - c5e98e3240f16d7c
+    - edebe084f7e1b94d
 /agent-note-hide-the-desktop-window-on-close-and-confirm-interruptible-quits/problem:
-  en: 782e934449eae28c
-  zh: 0941465dff3a26d9
+  en:
+    - 70a969dce3283824
+    - 9c0f6eca0d23dfe4
+  zh:
+    - 18c61bf840a6518a
+    - 29d28177801cb0d7
 /agent-note-hide-the-desktop-window-on-close-and-confirm-interruptible-quits/decision:
-  en: 54c0d8811a8a4390
-  zh: 2baa107b3d25a138
+  en:
+    - 09eb20da957114a2
+    - 9db4de41a43c3aca
+    - a15c7c13f167e5ac
+    - bc3fa531b3d33aeb
+  zh:
+    - 46f43329587b41ec
+    - 63bcc2ef60c2f344
+    - f2245a39053627b3
+    - f9fd626df50b0807
 /agent-note-hide-the-desktop-window-on-close-and-confirm-interruptible-quits/alternatives-considered:
-  en: 74dcbb66adffd7be
-  zh: 1be3d3fa8e68d81f
+  en:
+    - 454454bfcaeb106c
+    - 6119e2aff3b6be5a
+    - 777a294cbf308672
+    - 7f17fe3680cac82b
+    - e458bb1f842f68df
+  zh:
+    - a6fd96fb81ebb0c6
+    - b60c87a7bf43aac2
+    - bdab976dccc27cd1
+    - e01a6c669a9ec6aa
+    - e655e565751aa3c3
 /agent-note-hide-the-desktop-window-on-close-and-confirm-interruptible-quits/consequences:
-  en: dc219aecdf03014e
-  zh: 621cd97cef5dc858
+  en:
+    - 193b39627c05eade
+    - 38059d5a31936832
+    - 89452c3c3f042e75
+  zh:
+    - 58eeb2ab4a485016
+    - 5ae387cd46f6599f
+    - a030552dda90c042

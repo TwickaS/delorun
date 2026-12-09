@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for tool.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/tool.md
 /build-a-tool:
-  en: 7cc993f14da8bb11
-  zh: 32cc4de7310ace97
+  en:
+    - 2ebb640a122ceabc
+    - 9f87127b7b2d1afd
+    - cdcb6dd1c8ac97eb
+  zh:
+    - 284b74d9a5d0e60d
+    - 762428f64bf8e6c4
+    - d7fb9714afaebacc
 /build-a-tool/create-the-tool-plugin:
-  en: ee66fee86af58d93
-  zh: ee7d157e69d01ae4
+  en:
+    - 3a7470bb0fd51265
+    - e2b36b8d90469d69
+    - ec70c1365285ae1c
+  zh:
+    - b35e156ab2755891
+    - bb86e1b509cbb984
+    - c00273de86d07d39
 /build-a-tool/run-and-call-the-tool:
-  en: 3bdae6640d729bfc
-  zh: d1e945ac53cbb467
+  en:
+    - 154d69ba80722499
+    - 294b6a968432a16b
+    - 8194475dead33849
+  zh:
+    - 03403245844c5732
+    - 6768d7d3ed2721c9
+    - 780b16136aa35b42
 /build-a-tool/next-steps:
-  en: aba2c55a0ba557f9
-  zh: d4615e9e57c540bd
+  en:
+    - 0ac7b6f8b63788c3
+    - 3a5d9cbc49e6e5f0
+    - d068ed230ba91778
+    - e1c94b39f8a423d7
+  zh:
+    - 11c7e6cc7121e09e
+    - 1c8b5830970fa3dc
+    - 818fc95997de4868
+    - 87f05435d69c0368

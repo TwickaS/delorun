@@ -1,22 +1,85 @@
 # Bilingual-pair consistency record for 2026-07-29-projected-token-usage-and-request-context.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-29-projected-token-usage-and-request-context.md
 /agent-note-projected-token-usage-and-context-occupancy:
-  en: 293fcae41011ed29
-  zh: 9a018a07b6491173
+  en:
+    - 677184c637a3ab9b
+    - 7db83cd03a7b8fee
+    - c5e98e3240f16d7c
+  zh:
+    - b19f098e25be957a
+    - c5e98e3240f16d7c
+    - cf5dd529102dcd2d
 /agent-note-projected-token-usage-and-context-occupancy/problem:
-  en: 081098cb08ca80aa
-  zh: f829b6630a68fc3c
+  en:
+    - 25a8c91e912d1a00
+    - 278e7196636f9de2
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 38e68b3a290e4212
+    - fe1d4694d21022d4
 /agent-note-projected-token-usage-and-context-occupancy/decision:
-  en: a2ee4260a00cd576
-  zh: 15b5f187830539bd
+  en:
+    - 21840274673389a0
+    - 2b15d32d6d19b9c4
+    - 384bfc5737d782f1
+    - 827652df7a96e7f7
+    - 82a266eee340a67c
+    - 98a6ecf2cf7afb9e
+    - a15c7c13f167e5ac
+    - b62f7b9db5bed04d
+    - c6368441519db060
+  zh:
+    - 2ef50085f6f79ef0
+    - 3326ab6c45b151ad
+    - 405a21b6b0f3b595
+    - 48fbf310a640519e
+    - 5f89cfe900b96582
+    - 63bcc2ef60c2f344
+    - 99d7dfdfe129b3fd
+    - a383bd4c1282cc78
+    - fb5181e601470657
 /agent-note-projected-token-usage-and-context-occupancy/context-occupancy-is-approximate-and-that-is-the-decision:
-  en: 9df83c0a48f462d2
-  zh: 94c2ad19af4b13fc
+  en:
+    - 27b684c1b3c0630a
+    - 329b3c7020e4f682
+    - 58eedc52149f48f5
+    - 95e8f2fea06262c1
+  zh:
+    - 0d34749d71441fd6
+    - 3b97cc31ba215e87
+    - 51af0fa3f5b3d653
+    - 83e0269288ebb502
 /agent-note-projected-token-usage-and-context-occupancy/alternatives-considered:
-  en: 50272313b4f061cc
-  zh: 1cfd7374e4bdfed9
+  en:
+    - 229efdc39b88c6bc
+    - 2d28b62dc44f2c8b
+    - 3f589246bab076ae
+    - 5cab7eca69be1261
+    - 6119e2aff3b6be5a
+    - 9e062b1817031e37
+    - a4ee30cfc577692c
+    - ac673cf0f50c1209
+  zh:
+    - 048c350fc032b64c
+    - 1e7e8786b11d4286
+    - 34b0367bd54311a0
+    - 4b6f53d5042f328e
+    - 6f2b06a6b903e79c
+    - 89bb32bde696c29b
+    - c1559128c7eb3279
+    - e01a6c669a9ec6aa
 /agent-note-projected-token-usage-and-context-occupancy/consequences:
-  en: c7a407dc3964fb9d
-  zh: b1ac7c53abb5cb09
+  en:
+    - 1fb50b5559c5aa55
+    - 404f111e09e05210
+    - 89452c3c3f042e75
+    - e37f33547dbae7a8
+  zh:
+    - 641b2993013a5789
+    - 8784f0271cdaefc5
+    - 8fbb29901903fdcd
+    - 9bcad00a60c65303

@@ -1,55 +1,235 @@
 # Bilingual-pair consistency record for parity.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/parity-with-deepseek-harness/parity.md
 /parity-checklist:
-  en: 1a87191129bcf1b3
-  zh: d1f4fdc0969645b5
+  en:
+    - 3e57347f3822c609
+    - afb79998dc2416a8
+    - fa1c5b3939b9f7ff
+  zh:
+    - 00d99d7eb1659e1a
+    - 0a9d07431b4c820b
+    - 27c2a296eb67b811
+    - d2ccf94a1ec0f2fe
 /parity-checklist/how-rows-are-judged:
-  en: e9ff303645bc2ae9
-  zh: 31bd221b1b58217e
+  en:
+    - 1798a3f4f5c5f31a
+    - 33f3b402718775ad
+    - 77a5caf8afb79e4e
+    - fcc8ba4be504e0bb
+  zh:
+    - 5f0cda9d92f3f1b7
+    - 704f831cb28a02d7
+    - 79da3940ab066395
+    - 873f11a274d1e961
 /parity-checklist/liveshare:
-  en: 59026256666f7bf5
-  zh: 802932c342d6893a
+  en:
+    - 018bdbb031b3f7e5
+    - 072fc0c2710e1d95
+    - 3cf4ac62f9962398
+    - ab66cbf109903a77
+    - e11a32fed7883812
+  zh:
+    - 38dbf9e7bef623a0
+    - 3cf4ac62f9962398
+    - 4cb49552240c58fc
+    - 6399aa7762ed52d3
+    - cfce955740b46f22
 /parity-checklist/desktop-app-payload:
-  en: 15e28efa82365070
-  zh: 3c237a9d99e1031f
+  en:
+    - 2e953f57372141f7
+    - 313c60551fd0c695
+    - 9cc643b53dd9d043
+    - e11a32fed7883812
+    - e86527a4a47d3bb2
+    - f89c3911d264b71c
+  zh:
+    - 4cb49552240c58fc
+    - a4ca5b49f92c8643
+    - c60a70110ccfce42
+    - ccb8d0571035cd8e
+    - cec29b1d77ca9f24
+    - f44790f0a06eb157
 /parity-checklist/sdk-runtime-selection:
-  en: 243fac0490ea6311
-  zh: c04cda931fe7d9f5
+  en:
+    - 097d23afbcdf1817
+    - 38fc2096dcf6c1c6
+    - e11a32fed7883812
+    - f3c7c2468bdce944
+  zh:
+    - 11ed6502e79a6f2b
+    - 4cb49552240c58fc
+    - d3df37b982725e7c
+    - fa872e3f8a20b2ba
 /parity-checklist/deliberate-differences:
-  en: 805ff9c9d820573b
-  zh: 2c9712039c51bbcd
+  en:
+    - 6361698d19547451
+    - 75656f4732517ae6
+    - e8de084b15f74f29
+  zh:
+    - 828e17ead3a43185
+    - 8da5cc059a056b4d
+    - 98e37aa442796830
 /parity-checklist/deliberate-differences/home-and-account:
-  en: 04fee07cfc0d77d7
-  zh: 825714008fbb0cec
+  en:
+    - 5782eee8e6977e66
+    - 6a0d28430a1b3238
+    - 8daf7cdcb5c53ae4
+    - e11a32fed7883812
+  zh:
+    - 0a8755f7416a0cb6
+    - 34e691395673895f
+    - 4cb49552240c58fc
+    - 580bf64b2292905f
 /parity-checklist/deliberate-differences/setup-and-model-providers:
-  en: 39d289027a6fc737
-  zh: 563f820bd2ba7953
+  en:
+    - 0a172f480bfdeae3
+    - e11a32fed7883812
+    - e80007976671ceca
+  zh:
+    - 2edea944ca239df7
+    - 4cb49552240c58fc
+    - 91d78e31ef63d5da
 /parity-checklist/deliberate-differences/permissions:
-  en: 00024f8a73cb06ec
-  zh: cb07fbd09403a8b5
+  en:
+    - 04d4207abfbf1d88
+    - 3307e500532a2bab
+    - 70693cf1578b8d06
+    - 7dda4c820cdef53f
+    - d16c8b1258b67c9e
+    - e11a32fed7883812
+  zh:
+    - 039913b0a6c090a1
+    - 4023df3141c9653d
+    - 4cb49552240c58fc
+    - a1b8f90843bf71fb
+    - b2249ebca744982f
+    - f24db95d531f26c7
 /parity-checklist/deliberate-differences/model-visible-tools:
-  en: 4a8182267137d890
-  zh: d376e90666bb0249
+  en:
+    - 3bb31044880f5348
+    - 4389e5313a84a9fc
+    - 95a3a662dd02161c
+    - e11a32fed7883812
+    - e8267ccc70da7560
+  zh:
+    - 4cb49552240c58fc
+    - 75659c5b8e1861cc
+    - 7e5b1523580a4c5f
+    - 96d1ce95e0288db0
+    - c1cf8815ef5cc2eb
 /parity-checklist/deliberate-differences/data-sharing:
-  en: 1de8ba2686f0b2f3
-  zh: 25f538fa47e5945d
+  en:
+    - 3189a9ad4eb3f56f
+    - 38b7cab1114be4c6
+    - 70f61a8df61018f1
+    - 833b69b92c8e9fcb
+    - 90fff8acdcbf44b0
+    - c31251e64c245be5
+    - e11a32fed7883812
+  zh:
+    - 335f0442f0d071a2
+    - 4cb49552240c58fc
+    - 540bfe6c1aff15f0
+    - 90452fd0f800da78
+    - a8d8ba06dd41c808
+    - b375699fbbaa6564
+    - f1af6cff0d6fd919
 /parity-checklist/deliberate-differences/web-fetch:
-  en: fd5f1668a7887800
-  zh: 4093fc03b4bf6116
+  en:
+    - 181e8b0e3d89f288
+    - c92936e7b816b149
+    - d25ba2aeef554c76
+    - e11a32fed7883812
+  zh:
+    - 181e8b0e3d89f288
+    - 4cb49552240c58fc
+    - 5e36b99e46457036
+    - fba3d2435d94ddeb
 /parity-checklist/deliberate-differences/consents:
-  en: c6f77c46bd1dcefa
-  zh: 2c369c02ba87fdab
+  en:
+    - 214e39fd09561580
+    - 8b7ca945345bc825
+    - b1338d988ba193ef
+    - d446b0f5790eefea
+    - debe46ac740c2f42
+    - e11a32fed7883812
+    - e279737f18ff6e99
+  zh:
+    - 02552d10a70e0a29
+    - 17b3bdcb7da1e63c
+    - 37e22a430d321f3e
+    - 4cb49552240c58fc
+    - 5834d4f3a19a94ad
+    - 86c298d645351c90
+    - bba52543e0514741
 /parity-checklist/deliberate-differences/browser:
-  en: 5859d16532cfe534
-  zh: 4ee955f431da0807
+  en:
+    - 3c2476e011461e53
+    - 5a1a150cd839cc61
+    - 912347083972b39e
+    - e11a32fed7883812
+    - f64719bac1195630
+  zh:
+    - 12b91e22030c4711
+    - 4cb49552240c58fc
+    - b6df4a24985d62c4
+    - beea270dcf98ba8c
+    - ddecff4d17fde191
 /parity-checklist/deliberate-differences/confinement-and-containers:
-  en: dd6eea069043cff0
-  zh: cf89f6f31bcdb7c0
+  en:
+    - 7ad36740d38c7762
+    - 829aa0d3b5ca507c
+    - cab051667db32b83
+    - e11a32fed7883812
+  zh:
+    - 13c53646853cea5f
+    - 28ee1db9ae4f5312
+    - 4cb49552240c58fc
+    - 642788bedf32c3b3
 /parity-checklist/deliberate-differences/studio-and-other-c16-switches:
-  en: 9b703d96f17ff669
-  zh: e616110141aea860
+  en:
+    - 2a771615e2cf1436
+    - 3e94332389a5a28d
+    - 418340fc7173ed6f
+    - 50c7ea80e4ab0da8
+    - 565e2bb53b5c6f8a
+    - 58c803d31d305e70
+    - 6bd6538b9160cb6c
+    - 6d6c5a6f3cf25203
+    - 8498f11a8e3b9f31
+    - 932dd55c2d2ec268
+    - 9bd6a6195f1f3125
+    - 9e2f283640e1648d
+    - d9c6944df9b36b35
+    - dd1d39284de4102f
+    - e11a32fed7883812
+    - e51cccbc0b799d26
+    - f79fabcce7c210df
+  zh:
+    - 00a9b7a61a766c41
+    - 08ddc168bf5de57f
+    - 3742a6f40d608cc5
+    - 41c6761e6c61a146
+    - 4cb49552240c58fc
+    - 4d3a718abbcd76ab
+    - 788a4bb538ac6c94
+    - 7b37d3df0c97176a
+    - 7e53cfe012e5a4a1
+    - 7eb2950f46a1f862
+    - 80883bda6a7be1bb
+    - a183d69410c626cd
+    - bbe3ec75132697ec
+    - bc1fb28f6302e750
+    - c700b05cfd8cf351
+    - e02df9563d232bc8
+    - f1d5e839da456aca
 /parity-checklist/where-to-go-next:
-  en: 79fe937b3391b490
-  zh: d06b9718afb003c9
+  en:
+    - 2f169370e2707b02
+    - ff7c51701a2fc2e0
+  zh:
+    - 87f05435d69c0368
+    - a038a98d2f69d768

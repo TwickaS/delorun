@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-21-context-menu-contributions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-context-menu-contributions.md
 /agent-note-context-menu-contributions:
-  en: 380bed76b1989558
-  zh: ecbb5c15933431f6
+  en:
+    - 7f31fae8be8801f6
+    - c5e98e3240f16d7c
+    - f143d388de43e040
+  zh:
+    - 1ed657ab8e8a957b
+    - c5e98e3240f16d7c
+    - ef693475cb6e4bc5
 /agent-note-context-menu-contributions/problem:
-  en: baf7f6e331fd9f03
-  zh: 8a45faaad34e6b0c
+  en:
+    - 70a969dce3283824
+    - 71430494dbb4195d
+  zh:
+    - 18c61bf840a6518a
+    - dd1b53d6e0d73e13
 /agent-note-context-menu-contributions/decision:
-  en: f04341778de57140
-  zh: 12147060ea28feb1
+  en:
+    - 0d1ae3d5ae6ae31b
+    - 1d8998be7cc127ca
+    - a15c7c13f167e5ac
+    - e1fb0265c3838fe9
+  zh:
+    - 63bcc2ef60c2f344
+    - 842a0d078b2162fe
+    - 98eb4802678303fc
+    - e48f611e7db02a68
 /agent-note-context-menu-contributions/alternatives-considered:
-  en: 1fc419cf3a0642d3
-  zh: f774e64679bed2ab
+  en:
+    - 6119e2aff3b6be5a
+    - 6b8d3733f2a93d0e
+    - 9d46925be74b1a84
+    - daaf116b2aa92a40
+  zh:
+    - 0575f8347070436b
+    - 4237c596c10e1ee9
+    - 4ebc5d90db7a5fad
+    - de758a3315647ae0
 /agent-note-context-menu-contributions/consequences:
-  en: 7a55e405714d598f
-  zh: d7ff74ace672bf22
+  en:
+    - 40937297277a3d7c
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - abee8c561eb3343b

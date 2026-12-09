@@ -1,22 +1,76 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-instruction-consent/README.md
 /delorun-plugin-instruction-consent:
-  en: 842a9cb7a0449598
-  zh: 0227617fbdbc0c2a
+  en:
+    - 1ad9dec26956374c
+    - bfa6b6ba2c478cfa
+    - d263710f82aab23d
+  zh:
+    - 00d99d7eb1659e1a
+    - a6db1efb986fe597
+    - b32d10e172784ac7
+    - bfa6b6ba2c478cfa
 /delorun-plugin-instruction-consent/what-it-provides:
-  en: c312eaf584be48c6
-  zh: 2dac9667eebe0918
+  en:
+    - 1090e6e6efdef3d3
+    - 51e59051200dad75
+    - 549ca30705c41aea
+    - d08494f0b556214a
+    - e7f25232d6f313d7
+  zh:
+    - 0f1049a3207e523c
+    - 13b0129867cc57ab
+    - 2fc6d6e3ad98eb25
+    - 341448dd209def1d
+    - 810ed6de6ecf18fb
 /delorun-plugin-instruction-consent/classification:
-  en: 4919229c164bb064
-  zh: 123b49c0b8ff6527
+  en:
+    - 239c1d4de4267001
+    - 3fa6fac1bc019f4e
+    - 50ca9fcad286ff0f
+    - 72c67753f3c5d321
+    - 86da8186c4d3f27e
+    - aaa59df7017f5911
+    - ac1240c76c175c06
+    - c0e077e4da1dbd9a
+    - d1e0860292c2db9e
+    - ea1cc85eb78adf2b
+  zh:
+    - 06aaa4b2934e38e1
+    - 24e58f86244c5e9d
+    - 2e39550599466f4d
+    - 31d1ee0bc1f68e7f
+    - 4cc46e366b76e056
+    - 7da7a0b4fdef29f0
+    - 8e6b1d345a6eddbb
+    - a23282430b4f4f4d
+    - da1f5e2a44bf6047
+    - e5a8b4b6d7c185b9
 /delorun-plugin-instruction-consent/writes-to-an-approved-plugin-s-folder:
-  en: d88cbe3063c2e9f2
-  zh: 373cef91427b399b
+  en:
+    - 1e7760a5968ee90c
+    - f88bea7656bf7e25
+  zh:
+    - ac658a11afbd0051
+    - f13ffe7351bd185a
 /delorun-plugin-instruction-consent/configuration:
-  en: ea40006c38b1744c
-  zh: 1adeb3ac1062dc82
+  en:
+    - 37f210b46aa90130
+    - 5a20e55a740075ff
+    - 7b9a633b3d2ab2df
+    - 7c777d9588212332
+  zh:
+    - 269936d5849b121b
+    - 2d7d5609a9ed3cc3
+    - 488459bf9a8c5cee
+    - c62ac6ee8c04dda3
 /delorun-plugin-instruction-consent/tests:
-  en: 7f85c8b0b26cd209
-  zh: 796fe12ffb7189b9
+  en:
+    - 33c65e13a47d8452
+    - 8b1a2bca483ccee0
+  zh:
+    - 3acdcc88dfbcf1e1
+    - 7b9fc215b23c8d37

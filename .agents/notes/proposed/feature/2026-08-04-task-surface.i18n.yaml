@@ -1,40 +1,217 @@
 # Bilingual-pair consistency record for 2026-08-04-task-surface.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-08-04-task-surface.md
 /agent-note-task-surface-for-structured-session-interaction:
-  en: fd53b5c7554236fc
-  zh: 6ff988716b5624cf
+  en:
+    - 388de9d38f83a2aa
+    - 879773aa95baa292
+    - f3fc11d72f858476
+  zh:
+    - 58e55708d52262c2
+    - e40b13bed66be8cd
+    - f3fc11d72f858476
 /agent-note-task-surface-for-structured-session-interaction/problem:
-  en: a4c96dae864a027e
-  zh: 432e6de734832966
+  en:
+    - 1b64804377652871
+    - 6384bf811fcde61f
+    - 70a969dce3283824
+    - 9bd5a057254cb32f
+  zh:
+    - 18c61bf840a6518a
+    - 2115effea7907c1f
+    - 5e95f5bfb6af72d4
+    - ae82678d671261f1
 /agent-note-task-surface-for-structured-session-interaction/proposal:
-  en: 7f8d02649159a3a6
-  zh: f63982864b6ad943
+  en:
+    - 2c52bd35ba94f016
+    - 384e850c44969dbc
+    - 718441f27b92961e
+    - 95ce4dd0759816c6
+    - 986dd8097aac4d3d
+    - a516723a4b3dcf70
+    - ad9e2160747b981a
+    - e0991cf08c678d1b
+    - eab6b4f2bf312bb5
+  zh:
+    - 0bea4973591bfc45
+    - 0c132cfa8648d954
+    - 17da573a540319a7
+    - 2c89af85628555c5
+    - 4fead44dec7c17ea
+    - 659f6430e3a6f7f7
+    - bad37f073d1f1a7f
+    - f26dbd9fa30e5159
+    - fe12e1bfb50dab59
 /agent-note-task-surface-for-structured-session-interaction/declarative-model:
-  en: 9650ef8f65049b7d
-  zh: c0925b701a6b681c
+  en:
+    - 762438f1f0b2309a
+    - 801ba94ac3b5c43e
+    - 80743182a733ba2d
+    - 8d72c2e2835d3e61
+    - a57ca29106864836
+    - a7e741032890579c
+  zh:
+    - 0e8d9bd8c4aceb9c
+    - 3abbccc27ccbc5e3
+    - 3c8309c9dc29052e
+    - 58cd2f83b9c3d938
+    - 8674af0b49eb6a4c
+    - a5f0f3be0c917a93
 /agent-note-task-surface-for-structured-session-interaction/tool-and-presentation-contract:
-  en: 13f923b5958b5f6d
-  zh: c8aa92cac29769fd
+  en:
+    - 10982cb0cddef75f
+    - 388d862b7d993570
+    - 82ed733a1070fd65
+    - 85611ace7daf1412
+    - c26016d3b589bb9e
+    - d9359522566d2b22
+    - f2fd579006bd8d30
+    - fcb43acf44d219d0
+  zh:
+    - 10fa55929a728f95
+    - 4f73f4186a18b553
+    - 6a89ea1382ddac20
+    - 73a1d91e4d2cb22d
+    - 758768589ef8d3b7
+    - 87f8aec075c0e362
+    - e64e9a035805539f
+    - f55f9a6856563277
 /agent-note-task-surface-for-structured-session-interaction/submission-contract:
-  en: 480c434bc0825063
-  zh: bbcace61f8d82188
+  en:
+    - 01ca172fb5c72286
+    - 177452c5602f2592
+    - 251e70987a5afe9e
+    - 36883475b1ec4e31
+    - 59dc42d20442639f
+    - 880a03058a68500e
+    - 8bc829ca3d483de8
+    - 948ce201929f8a00
+    - c90702eb908f05b1
+    - f254de0955d3ed2f
+  zh:
+    - 0a6c681f5e2e98a8
+    - 219ebda65cda1f58
+    - 44cacaf29dd2f7e9
+    - 56e34ed1ccc0631c
+    - 89c5001106a9c463
+    - 8da705800c8c178b
+    - b2713365e172db07
+    - c8e9fa47e6c7fc75
+    - f633faa50881eec0
+    - fabd1f63497fbc2a
 /agent-note-task-surface-for-structured-session-interaction/lifecycle-and-recovery:
-  en: 26beff219ebb0ce9
-  zh: 664d4c76adf56175
+  en:
+    - 3b7350a0703ecd81
+    - 572abf5bb06f85a3
+    - 5d45abd8ad573501
+    - 9df3fac421e34f32
+    - ee077c8d75042e41
+  zh:
+    - 119076b6d9a61476
+    - 33e1c6b305e4b07d
+    - b139dbc14b4ed057
+    - b9a762f560f24e43
+    - c5e9d368e8efb7e2
 /agent-note-task-surface-for-structured-session-interaction/package-boundaries-and-dependencies:
-  en: 02aad87dd24d822f
-  zh: 9d49b5fa588e5e11
+  en:
+    - 0725bb9944079b1b
+    - 088e896f0d4d9f03
+    - 0e948c53387b4a78
+    - 7240addc9001224f
+    - 8fb7ff480aadd9ea
+    - 9365b0b63756519a
+    - c8c6bb7fe8549385
+    - d3805700948aca84
+    - e48045d965a19a36
+    - eec5e9d7bb192569
+    - f00fec57b6d554ed
+    - fa6de921e0066695
+  zh:
+    - 24ebae2f87c2bd0f
+    - 25e177f2b8f5acaa
+    - 301b03886f85e0bf
+    - 50dcc60139639471
+    - 64c6f726b5787825
+    - 657c3a4bff23c07c
+    - 88f6a67eba75d7c4
+    - 941aa324f5e467eb
+    - d7364663b477152b
+    - d791ddc7a48a60b7
+    - e6753b35e98dc723
+    - fe0eb3b153615017
 /agent-note-task-surface-for-structured-session-interaction/delivery-stages:
-  en: 25d0951356cf412d
-  zh: 994619aaab7c2348
+  en:
+    - 057e6be0bc8aaa26
+    - 3db00268374447a5
+    - 83b39922a5e1747d
+    - fa7fc65ff77eb16d
+  zh:
+    - 101fa7646ce494b5
+    - 179152832ddd8a28
+    - 5b00177a2e64981e
+    - 73cbeabe3e217fa5
 /agent-note-task-surface-for-structured-session-interaction/alternatives-considered:
-  en: 121ceb5920763980
-  zh: 7d7c1576faf4f331
+  en:
+    - 026334bc13059884
+    - 2f58203b02814f90
+    - 42ddb7151f940988
+    - 53cebbb1bf0af7b7
+    - 6119e2aff3b6be5a
+    - 9e3421edb51642c0
+    - aa0137c858a761bf
+  zh:
+    - 03c4d19c33a55ac8
+    - 0413f2ac121e9de5
+    - 1ff7e65bb9c76c91
+    - 255e10bc2c97f031
+    - 3762dbdb5b7dc946
+    - 3979becbaef1bf37
+    - 4237c596c10e1ee9
 /agent-note-task-surface-for-structured-session-interaction/acceptance-criteria:
-  en: 2b278bc21a87232a
-  zh: 49d0556ec77b542f
+  en:
+    - 26911898ffeba8be
+    - 365c559cdd621ccc
+    - 4539aff63fa0f8b8
+    - 4e401298b8e178d8
+    - 7581def37058af2b
+    - 898fd74237aa57ca
+    - 92410bda362ba0ca
+    - ab4f80e4e46012b5
+    - b2204c8fd35b760e
+    - bc61062bab0379f3
+    - c1125099f312b167
+    - ea4bbb3d13925722
+  zh:
+    - 10d02d27f43bdb27
+    - 1dfd73cb33a615e2
+    - 3ab1197a39044f86
+    - 4791438b6c3102b1
+    - 6b937cd646f0a2fa
+    - a05bd39d82c36349
+    - b0c908133fc1b2c3
+    - c378b228ad54140b
+    - ca133580a78efce6
+    - f25c00f2d0b363fa
+    - f8c63d590f5fb286
+    - fb648b911b0b3f5d
 /agent-note-task-surface-for-structured-session-interaction/risks:
-  en: 84a297fcdef9aaad
-  zh: a9ce38547d650e55
+  en:
+    - 130f558debec307c
+    - 1fae90643e8d2fe5
+    - 216257d335af2753
+    - 2c28b6654c5f0a47
+    - 6722d140f36bdb93
+    - b63303aee9cfe2c8
+    - dadcb2903a60b257
+    - eaa2114249a7630c
+  zh:
+    - 074291de3bb64c2d
+    - 50a1ca9be0756c4a
+    - 6763f29c72ae8eef
+    - 687cf38f05ea50d0
+    - a40cde86edc0938a
+    - b8446cd854d8a3fd
+    - bbe1b05c02d1ec83
+    - c107cea6a601c946

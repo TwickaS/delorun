@@ -1,49 +1,161 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/README.md
 /agent-notes:
-  en: a10991a192c7b55d
-  zh: c2e5b938ece4f366
+  en:
+    - 445dbc0fdf0b9bd7
+    - bcb863a86a686090
+    - f1e2e834c676ff7c
+  zh:
+    - 32d05d66c9064d82
+    - 445dbc0fdf0b9bd7
+    - 798e3f2b67d2575d
 /agent-notes/layout-and-naming:
-  en: 0a517dfc15d4af0a
-  zh: 517979b0a6082832
+  en:
+    - 009b2590390ad5ce
+    - 05fc249fdb4bda7b
+    - 0a766996079eab81
+    - 133539ac6bfe5476
+    - 25e813d99d1149de
+    - b615283d19b1d624
+  zh:
+    - 23803562357f3e0b
+    - 6ef2408e2e7e7213
+    - 9dab00b63cc3f9fe
+    - b8832d8b138f5427
+    - d44e2b100ee5501e
+    - d7b0b1079e12b6b2
 /agent-notes/delorun-s-notes:
-  en: 3094c67e44d245e8
-  zh: be162a9427df3aa0
+  en:
+    - a3e95c1493043072
+    - a6a35d8d76d6933f
+  zh:
+    - 46c57a542095249b
+    - 49d4f265a2de1438
+    - bf82f385ab4e3a42
 /agent-notes/classification:
-  en: 055a5e49f9af3dc2
-  zh: 9f7c78409cccfded
+  en:
+    - 31793a8c12d91895
+    - 4355c41afd6f18fc
+    - 5ea37cf5397e3f0a
+    - 75f11cb5a2723214
+    - 86da8186c4d3f27e
+    - ae4c15fbdb0fc337
+    - c4f3e8a3920ffe10
+    - dc269edec26e5165
+    - e5f125a9c653dc5f
+    - fcadc4aba07eb094
+  zh:
+    - 06aaa4b2934e38e1
+    - 09ec3438977d8ec2
+    - 17cfe6c832eb9739
+    - 4b93e420543f8d80
+    - 531f6c4c1e5ddd9c
+    - 707bb9419b62dd95
+    - b3e92cdaffa9572a
+    - bfef605bcabeeec0
+    - f924e3c64f9971cf
+    - fb9d2ad14ea5948e
 /agent-notes/archiving-and-deletion:
-  en: 3c678e1d888d3787
-  zh: cf8ff1c30ea9423b
+  en:
+    - 65e775a4ebfcd3a9
+    - 7297252f4542b1b1
+    - d68affcefb893d45
+    - f226d7b120fe95d4
+  zh:
+    - 04ecc8c124dd628c
+    - 199769b5d9cfc222
+    - 19fd7199d1533b24
+    - a7ff79c7173eeab3
+    - e3d2028aae77f797
 /agent-notes/when-to-write-one:
-  en: 2beb1b94d8fb633c
-  zh: 889b5542bb771205
+  en:
+    - 1de71bedae830c9c
+    - 385b83425865bea3
+    - 5425d26122d9e978
+    - ab89aa02cc7d5e0d
+    - e68d1e2ca1f713b3
+  zh:
+    - 3085eba84b39ff09
+    - 58075e75f252a4db
+    - 78098a421528ac39
+    - 8d60423105b8a184
+    - a557d3db7bc861e0
+    - bf9239ece466a12d
 /agent-notes/the-file-format:
-  en: c8efdd37e51c8746
-  zh: 0080340005bd31db
+  en:
+    - 1e7df8d913bed003
+    - 6bdb73ac62e422af
+  zh:
+    - 9ebb4ef424134ce5
+    - c324184e3adf49e4
 /agent-notes/the-file-format/the-header-block:
-  en: 16fdaab0c74a5bb5
-  zh: 2553f145a1eb878f
+  en:
+    - 199ad8058661ce14
+    - 6fea07cce8cb4d76
+    - 882576764ae2aca6
+    - 9ad4367d8dc7f086
+    - bc88fd66d16bf569
+    - f08e330ed1d17ed1
+    - fe35efa0e067a11e
+  zh:
+    - 374f82168adb402b
+    - 4e7bf8f3fa12ee72
+    - 6fea07cce8cb4d76
+    - 882576764ae2aca6
+    - e5a7bb649273c34b
+    - f7d6c9d19f518b39
+    - fe35efa0e067a11e
 /agent-notes/the-file-format/the-body-skeleton:
-  en: 740b7e964b9aec37
-  zh: 8551ddef1ffa776a
+  en:
+    - 02c2e776c41b367e
+    - b9465eaaf8f9b350
+  zh:
+    - 9baff015a16e8048
+    - 9e09e0440b958142
 /agent-notes/the-file-format/the-body-skeleton/proposed:
-  en: acc0c035c5ca6fd7
-  zh: 8a65816dfac9e580
+  en:
+    - 2e57acb31ce3588a
+    - 92dc49629ab1ac2b
+  zh:
+    - 4c606b4016c798fe
+    - 92dc49629ab1ac2b
 /agent-notes/the-file-format/the-body-skeleton/implemented:
-  en: f3523d7e40cc4e2f
-  zh: 574fa8959f8829a1
+  en:
+    - c3821e15986b10d7
+    - ec58a007cd23d048
+  zh:
+    - 5571f7a1bb3af479
+    - ec58a007cd23d048
 /agent-notes/the-file-format/the-body-skeleton/rejected:
-  en: f0ff5d05191f2315
-  zh: 3f9df0dd01a5cbed
+  en:
+    - 39ed8ff06e0ed1dd
+    - 8da55f97e0b9c507
+  zh:
+    - 39ed8ff06e0ed1dd
+    - 3eab16f50fa0cd53
 /agent-notes/the-file-format/alternatives-considered-mandatory:
-  en: fe1bf385aee54033
-  zh: 37cb4ea86ec6d99d
+  en:
+    - 4abb8d2d5056e75f
+    - 9068d2042b8726b0
+    - de0f8be58b64651c
+  zh:
+    - 2120aec4846626f8
+    - 761d883124dc3461
+    - cee2e9986cc10499
 /agent-notes/the-file-format/moving-between-lifecycles:
-  en: d3f18ba194dfb677
-  zh: 3d202868deda2f31
+  en:
+    - 126526d2b66235fb
+    - 2ac6e6a031e4db2c
+  zh:
+    - 452cd687c18d9845
+    - b9bdba501ffef2f2
 /agent-notes/the-file-format/chinese-counterparts:
-  en: d72a33b7c63722b2
-  zh: f8320c91b1f77ae6
+  en:
+    - 33275a23c3eb9002
+    - efb03f7ff909924b
+  zh:
+    - 3e5654da751f0ee3
+    - 84c01d69f9e32c15

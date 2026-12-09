@@ -1,31 +1,144 @@
 # Bilingual-pair consistency record for python-sdk.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/python-sdk.md
 /get-started-with-the-python-sdk:
-  en: 97975036927be6e3
-  zh: fe37c7bf8844277a
+  en:
+    - 31a30e2a452d280d
+    - 4cf9d79ecba950ff
+    - 7cb883867a184aa5
+  zh:
+    - bfd2d38c644b135b
+    - c13f27a4b3c14c47
+    - ec2c60fd79b83045
 /get-started-with-the-python-sdk/prerequisites:
-  en: b2325593e46ef88a
-  zh: d1ea5fd94d9be07c
+  en:
+    - 2dad3975e0f643d8
+    - 4c61cd6769c71685
+    - ac267fde26d2c770
+    - bbd3d4949a6f237e
+    - dfcc374fb5509f63
+    - f6d5eda0c6d669c7
+  zh:
+    - 0bf9306e0eeb5d10
+    - 2711cd46c0ad33ab
+    - 79f583829720c0b1
+    - ac267fde26d2c770
+    - b097a0a916f80801
+    - efb4ea9c16812a5f
 /get-started-with-the-python-sdk/install-the-sdk:
-  en: c2b15716ea155625
-  zh: 0879be26f0afc452
+  en:
+    - 3d88b8cd3055962f
+    - 712a175151f0d13d
+    - 9da331edfd71c4b6
+    - d3bb6df2d2d88830
+    - f1ae2a75ed1f9972
+  zh:
+    - 035842b2ef5728e3
+    - 712a175151f0d13d
+    - dcee89532c72c671
+    - f1ae2a75ed1f9972
+    - f7fbdb210b23be3d
 /get-started-with-the-python-sdk/run-the-checked-in-example:
-  en: 23d04cd9dcb6a530
-  zh: e7a9471b9493b888
+  en:
+    - 1076d8d63e15f49e
+    - 1e47a54099d8b811
+    - 712a175151f0d13d
+    - 712a175151f0d13d
+    - 8bcf8fc283331587
+    - 8d54252601715476
+    - dc6e82d5b32724d4
+    - e477922e2cbac738
+    - f1ae2a75ed1f9972
+    - f1ae2a75ed1f9972
+  zh:
+    - 712a175151f0d13d
+    - 712a175151f0d13d
+    - 719126cca988dc77
+    - 86732dad218a9a43
+    - a7ee6d832b6621cd
+    - c8c320b812f5249b
+    - ec51640a89dedb58
+    - ec9083445a2056ac
+    - f1ae2a75ed1f9972
+    - f1ae2a75ed1f9972
 /get-started-with-the-python-sdk/use-the-sdk-in-your-program:
-  en: d1e350be0ba38196
-  zh: 893220ee7b12b12f
+  en:
+    - 22248a62dff890b5
+    - 5bb0a98eaf33cc3d
+  zh:
+    - 2456a08bc8e98c27
+    - b85ae3d873c893e6
 /get-started-with-the-python-sdk/install-or-define-plugins:
-  en: 592dd306b920cd83
-  zh: 8c22110621c12ba5
+  en:
+    - 04a186cea28e7441
+    - 3037896d44c90841
+    - 41c79bc32ad54e0f
+    - 65de06b191686710
+    - 712a175151f0d13d
+    - 996c0463bcf1c74a
+    - aab8ff43c0841968
+    - f1ae2a75ed1f9972
+  zh:
+    - 0f4f8e4f77b05632
+    - 606f5a743d3d3245
+    - 712a175151f0d13d
+    - 8c9ea47b599006f9
+    - a8311cf7defae47f
+    - aab8ff43c0841968
+    - afb90c76e2572d72
+    - f1ae2a75ed1f9972
 /get-started-with-the-python-sdk/install-or-define-plugins/opt-in-to-str-replace-editor:
-  en: 83bd8ce585536906
-  zh: 955f9fe02992b387
+  en:
+    - 257766a326d9fa2e
+    - 40104de2f0e5d274
+    - 6371c0981a7b65af
+    - e5d4e5eb049f5ab2
+  zh:
+    - 026be4a0bd8916f9
+    - 3c3f10626945f4a4
+    - 9066c6c7980ba711
+    - e5d4e5eb049f5ab2
 /get-started-with-the-python-sdk/install-or-define-plugins/enable-team-mode:
-  en: 820e942903b8660a
-  zh: 195b8f6cb00009b8
+  en:
+    - 1215d8386db212f3
+    - 53a2aad9b94b4929
+    - ba19e10f3c24f422
+    - c2755b2b9712a37f
+  zh:
+    - 12fa9234e1d579f5
+    - 1ca267bc6555c315
+    - 68f160b89680d8aa
+    - b2f804233fd23e84
 /get-started-with-the-python-sdk/understand-the-minimal-profile:
-  en: ea2a6521cff50517
-  zh: 3769760a5e40af8d
+  en:
+    - 0200a48594499c21
+    - 1895684ddfa91439
+    - 2a5c484cd4571a07
+    - 3d1e92de19eed00d
+    - 48b12a850ff4614a
+    - 5eb9e8f0f19e074b
+    - 83360f78e2ff0ba4
+    - 8f5938e3980ec164
+    - 92404680d1694fc4
+    - bae034cd6cbe2fcc
+    - d767e1718762bc9f
+    - d86cdac56cd38c59
+    - f4817c3c16ea1d16
+    - fd351b84573a78a5
+  zh:
+    - 09d544da3ad21b18
+    - 0a6203ea335412c3
+    - 0eedb8cfa9da834a
+    - 1e81131b2d260ee3
+    - 28b7f0dd915255f8
+    - 4c29b889d44d261f
+    - 4f12579fc9187914
+    - 65c0e6d392893059
+    - 67995a3cb0ad2027
+    - 7e74f9ba6f897aed
+    - 8fd641cbc8f03882
+    - a42faaf9970d32cc
+    - cfe1e8b590a87bd0
+    - d0e1992eb92f216f

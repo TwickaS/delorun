@@ -1,49 +1,214 @@
 # Bilingual-pair consistency record for 2026-07-27-session-projection-and-command-log.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-27-session-projection-and-command-log.md
 /agent-note-session-projections-and-command-lifecycle-logging:
-  en: c4b22a24c549feb8
-  zh: 4e4921326e0cd13a
+  en:
+    - 6f78e5434f189370
+    - 9b4899b3cd4e08f9
+    - f3fc11d72f858476
+  zh:
+    - 1a6f893ab271be90
+    - b8ab062a077ef93a
+    - f3fc11d72f858476
 /agent-note-session-projections-and-command-lifecycle-logging/problem:
-  en: 017166a86aa35cad
-  zh: b6a2e826fbed2474
+  en:
+    - 0b165ae6766d5d6e
+    - 1e56d414cd5f4fb9
+    - 44ac12a174e2c6c0
+    - 4512dc05bc56a138
+    - 70a969dce3283824
+    - 901d46ffca24b2dc
+  zh:
+    - 18c61bf840a6518a
+    - 4eb2bf89863804aa
+    - 5011a4298c5030bb
+    - 892587f9802bf39b
+    - a2bf132f19c85efa
+    - c832ae8afa7750de
 /agent-note-session-projections-and-command-lifecycle-logging/proposal:
-  en: d13f906be5b62374
-  zh: 1cf74760f668902a
+  en:
+    - 1c50be3c8454ae3b
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - 87f9fc7b8497bd6b
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/whole-value-event-rule:
-  en: e6c93d89a25f0d03
-  zh: 65e1f5842bc74008
+  en:
+    - 1299f0918aa710cc
+    - 29612e6b235f84e5
+  zh:
+    - 4c699c62c3b5cd3f
+    - ecf24b82bf37862e
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/host-projection-registry-dsh-session-projection-new-package:
-  en: bb52ae77e0302d2d
-  zh: 75e6a76ce7d02342
+  en:
+    - 035a4f89fae1707d
+    - 58d0c83d12f13603
+    - 671a9e91d81eca54
+    - 7235f3a8fa9d4e66
+    - b0b09a65205eb481
+    - dab4a88e84d41afe
+    - de5faae00b3f3de6
+    - fdb75701fc4f6d1d
+  zh:
+    - 11718cb5a7bba1a7
+    - 4b337bd1eb68cedb
+    - 548a83640c4d2c71
+    - 9c8ae5b933b9044d
+    - a6a065e3d576f20a
+    - b20c742217cf995b
+    - f3cc18b0b2d46ec6
+    - fa2feb34f9bbe152
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/shipped-consumer-the-subagent-identity-unit:
-  en: 10093535660c3cae
-  zh: a7f4ff9e71ee6751
+  en:
+    - 36aac0d082753974
+    - d57f720c55143491
+  zh:
+    - 09df78829c6431c6
+    - 12398d363f152a0c
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/wire-projections-block-on-the-history-tail-page:
-  en: 1a6357e8821e7951
-  zh: b4b75959af4f3910
+  en:
+    - 76767d2da6269246
+    - ac759dfc77c6e815
+    - c11529e5c93b7027
+    - e47fe484dfd0d3d5
+  zh:
+    - 2e30516c352bd446
+    - b2f1b86cc912a88e
+    - c5349e9986fd182f
+    - d1cd899a0d790d43
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/push-frame-and-the-client-value-store-domains-write-zero-client-code:
-  en: e95962f82eefed51
-  zh: d2b3dfa8a23c8f0f
+  en:
+    - 34602e07aea1204a
+    - 7dec928e39d801fd
+    - a1bd9cf876aa55b5
+    - b12dab496ae6771b
+  zh:
+    - 669891aa2a77edfa
+    - 9b21b93df05793c9
+    - ae45c88c5f11ba6c
+    - d23b2b56113d251b
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/plan-through-the-standard-command-channel-worked-example:
-  en: be319089ba75cae5
-  zh: 2cf0ec8d0ef79564
+  en:
+    - 15107e6e01255c17
+    - 4558b8d0e8ff1870
+    - 596c30b3880e3a9d
+    - 9f613ab28036f0f9
+    - c38af230d008628e
+    - c75560cfb2880c7c
+  zh:
+    - 1eba61238e5d9cdc
+    - 4885ea3e4f680a1b
+    - 9208107587a92838
+    - 9b82ea44e3bea6cb
+    - fc69885ca7793714
+    - fdf4cab63dbe2d4a
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/react-useprojection-the-fifth-framework-hook-seat:
-  en: 7b536bd8a51cc5dc
-  zh: 1ead63f6358b3799
+  en:
+    - 05b39d4b27d5e9e3
+    - 1386d1f97272c451
+    - ce3fd9c0e2000d0e
+    - f2ba8e0732fc65d5
+  zh:
+    - 2eed8c9a79cadd68
+    - 6ce36c4949398f87
+    - 7c0b809cfad1b2f7
+    - de5afb7d29c9c15c
 /agent-note-session-projections-and-command-lifecycle-logging/proposal/command-lifecycle-in-the-log:
-  en: 41c7f98634d4762f
-  zh: 0f3b85f4c6fa06a3
+  en:
+    - 0987731dfaf7b521
+    - 0b8f2e7208e03daf
+    - 1b97d028b6c4dfe1
+    - 4898dbd39ae1ab91
+    - f49a4b75bf1e6b80
+  zh:
+    - 3ce453cfcfa828af
+    - 3d2992637ea116d1
+    - 70cf2ca940040043
+    - f89342a0b77fb961
+    - f94fa3607eb4487e
 /agent-note-session-projections-and-command-lifecycle-logging/delivery-plan:
-  en: 64ad8d08a8ab44e0
-  zh: fb0a0f7369d0bd23
+  en:
+    - 2d2ed24317c426d3
+    - 2f1ecbfd9e0b5c24
+    - 413f760f6c79ca0b
+    - 5986489de1f942ac
+    - 8e4593f878ddfd86
+    - b6e9840c76c57e7e
+    - df4a10d0cff1cf7f
+  zh:
+    - 01e49bb8f735747a
+    - 0815dea8679732cf
+    - 0a44ef66913a2ea8
+    - 6cc648c87d408241
+    - 7bfe63e94a3072cd
+    - ae8c2d611939ab32
+    - e8a250d725cd13e8
 /agent-note-session-projections-and-command-lifecycle-logging/alternatives-considered:
-  en: 4776bd01e7ec14f0
-  zh: 9b1c2db96e1120f6
+  en:
+    - 1112a9ef65840a4c
+    - 2c0c408d229eaa5d
+    - 514776bb66289505
+    - 5ff7917632f8d306
+    - 6119e2aff3b6be5a
+    - 64bbf5a811760023
+    - 6c953819a0b69377
+    - 72cecc7e55801b32
+    - 8c8944fbf2ed56ba
+    - acc4bc6120751d5a
+    - bc9d9dff095f1710
+    - eedc19d973637acf
+    - f393b0fe51e26525
+    - f5bd77a5e55e08e8
+  zh:
+    - 0052e62a5176159e
+    - 13bac09539ada8d3
+    - 2c5a605245ace1ce
+    - 3b35ffe33b34d2a4
+    - 58b8ae1302572d8b
+    - 5d4d640c0194201e
+    - a1d51dc397976cc6
+    - b9d98e4d1909a8fa
+    - caa661470c40d19e
+    - d04dbffa32f319f9
+    - d404d08d00eff3f7
+    - e01a6c669a9ec6aa
+    - e0276090fa7137f0
+    - fc758a37f79b7a8c
 /agent-note-session-projections-and-command-lifecycle-logging/acceptance-criteria:
-  en: 9dfcca30fffda225
-  zh: 0beddb81d32e0ca7
+  en:
+    - 015dd4043082eff2
+    - 26911898ffeba8be
+    - 2e26f64cdd71899f
+    - 9aa55916214457ed
+    - cc3c8a8692a574b9
+    - eeafaa576261e34d
+    - f9b4e6ee809ce5a2
+  zh:
+    - 10cbdde0edcb6ec7
+    - 18f955dbc673102b
+    - 1ec18e6167e80601
+    - 44cace5208344faa
+    - 73a414216633e98a
+    - cfc2284dfa712455
+    - f8c63d590f5fb286
 /agent-note-session-projections-and-command-lifecycle-logging/risks:
-  en: c3740b6e12eb7295
-  zh: b0b427b83c73dbba
+  en:
+    - 033ce9c0c439d3da
+    - 1fae90643e8d2fe5
+    - 24ea4982211d9f25
+    - 3dbc08d0f95a79a5
+    - 876304e56cac956d
+    - ba5b0e1c67dc3d6f
+    - bb414c75cf07539e
+    - cc4de2ba76801c6f
+  zh:
+    - 074291de3bb64c2d
+    - 25f24aa0c74d0848
+    - 269b89c22c06e988
+    - 911a76045758c678
+    - a5b856a5c7c08ea6
+    - ab8023f0f0ec84d2
+    - d05ee9291b56cf60
+    - d7c0801d4fca06c1

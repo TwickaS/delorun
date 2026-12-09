@@ -1,49 +1,246 @@
 # Bilingual-pair consistency record for trust.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/safety-and-updates/trust.md
 /:
-  en: e22c821328528df9
-  zh: 62965cd0a0b161fd
+  en:
+    - e22c821328528df9
+  zh:
+    - 62965cd0a0b161fd
 /what-you-trust-when-you-use-delorun:
-  en: f4315a5bac9eafb1
-  zh: a80080390e2d48b7
+  en:
+    - 3003d6c2d2dd91cf
+    - b07a7105ae0eea2c
+  zh:
+    - 50b86ab6a08ecbaf
+    - 9aa08b7925a79f8d
+    - c2e11d6344b22928
 /what-you-trust-when-you-use-delorun/summary:
-  en: 1bda10d34fb2cdf2
-  zh: d9440d8b9f15b261
+  en:
+    - 30ac03ff33731529
+    - 69bbc5ce70a9a69d
+    - cc0804bf629b37a2
+  zh:
+    - 6520db3280d127f5
+    - 6637ea720b5141c6
+    - f240e14408fd11cc
 /what-you-trust-when-you-use-delorun/contents:
-  en: 20ff9a02a6ceaf1a
-  zh: f115852e94a5612d
+  en:
+    - 138a6d20c84381c6
+    - 3d85e21e7708ee1e
+    - 58edbeb93b8618d0
+    - 624e5c6774ba967b
+    - 68f20a341d47d6e1
+    - abd27709744c8e13
+    - bf7e9d0066077635
+    - c6b3b6049aa7c651
+    - e3260942b02e7e50
+    - f907b2820538364e
+  zh:
+    - 0d36954fb794dbf6
+    - 0eb0ee2cd79ba4c3
+    - 6d3adb0312693027
+    - 6dc5a03929e97580
+    - 7c8a97536716671a
+    - c858b0f88664f390
+    - d1d651d4939773d9
+    - db2bcf045d222d21
+    - e7ed18deb4d03ba4
+    - f63bcb056f4a166f
+    - fb978e901b574840
 /what-you-trust-when-you-use-delorun/what-runs-on-your-computer:
-  en: a6e9b7fafba970a8
-  zh: c63e657ed1af2a00
+  en:
+    - 1aa3292b39189c6e
+    - 59d0421870f21e9d
+    - 951e00e32ab272ea
+    - a9ad25bf6929d973
+    - d61559c397d3d7fe
+  zh:
+    - 1ccb11fc02dbb557
+    - 2e15daaf9cc14f07
+    - 36c7c2cd8d4089f1
+    - 7e108f0526848342
+    - d677619e3838f0e1
+    - f1c406a39b5d2b43
 /what-you-trust-when-you-use-delorun/what-the-delorun-project-can-and-cannot-do:
-  en: efd81f6ddc7f746b
-  zh: f74dc304de6e9fc8
+  en:
+    - 04ef85afc421bdb9
+    - 1606fdf1f8c88431
+    - 47d0f626f2063234
+    - 5ca8832fcf8f623d
+    - 704f7f5de02451b8
+    - 70c39c62f08ce6e4
+    - 726273c5d9698517
+    - 7d3d97ed41281f79
+    - acc185de90c0d2cd
+    - b697993b0dca2867
+    - c86a8d10ca8d2e9f
+    - cbaa9d088839e4c9
+    - d759a773adf6bf01
+    - d8dc583ce61ca054
+  zh:
+    - 0152d42834ba19bd
+    - 08f735a7ef01823d
+    - 09e715fa3239a302
+    - 205d7f3be5e7468c
+    - 2da22bb15e98fe15
+    - 329c9dc1b5484221
+    - 3a7ed13ce05518a2
+    - 5cf5bba33b5f64af
+    - 68f2f21c745c5ef1
+    - 8d6b0608e936948b
+    - aeb91a1d04995ae8
+    - b036ef9ec2d53541
+    - cd42bc75c3c93bbc
+    - f2eaa0a8972349ca
+    - fea4174eaaecbf89
 /what-you-trust-when-you-use-delorun/how-releases-are-signed-in-the-preview:
-  en: 2d24860a5bfa29a2
-  zh: be3d756dcfe51b32
+  en:
+    - 0b499ad41749ea56
+    - 0e0eaeedd929ca8c
+    - 0f8b220c8c3c13d9
+    - 275f31d0b2593cdd
+    - 38681c991fb412f5
+    - 4eee869a3fc9433b
+    - 529307055dcdd135
+    - 8b34d0368888905a
+    - b03784edfd42a5d1
+    - bb2060e5b46566f6
+    - e383e66b6179043e
+    - ebaca8049b8aee5f
+    - f52138a2f609d474
+  zh:
+    - 0d1e150556f52473
+    - 1d9547e66ee2e05f
+    - 1e9fcef00d13fb60
+    - 2809bf77c764adbc
+    - 2ab72b824596a073
+    - 41bde863a63d0c91
+    - 57726f94a12600ba
+    - 75284842c44bed8f
+    - 86c1861ceb9a6836
+    - 89db6ab7d3c8c631
+    - 91c4f413aa9a3a88
+    - aac2302a4292665b
+    - ca611b7ae6f45e0a
+    - e0bac09b71a1488e
 /what-you-trust-when-you-use-delorun/outside-security-review:
-  en: 63311d6fa2e2be78
-  zh: a2de8be922c46669
+  en:
+    - b33850d20b897581
+    - b3eb2471e2699603
+  zh:
+    - 9ecc51b76ebc4e54
+    - c802ba297600ede8
+    - fb85fcc7b9d80aca
 /what-you-trust-when-you-use-delorun/what-each-reach-option-shows-its-provider:
-  en: 5ff8a038c68670be
-  zh: 90529ff00f0284c8
+  en:
+    - 0080c7dd9c0f7b57
+    - 0d9cd88c783d6199
+    - 57abfa142b9a900f
+    - 5cf6899654c5e0b2
+    - 6365dad3814b4f0c
+    - 7767acde9f641979
+    - 7812eb28561d9d20
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 9aad309f136e9523
+    - b65d07bfed8e74d5
+    - c16a193fdefcd730
+  zh:
+    - 130c8b6606b71682
+    - 1858285b8144121c
+    - 2c342fbd4e7777ff
+    - 6c48a7f32ef45560
+    - 6e2e1913c0efe0c0
+    - 88ac44c1aa8fc3c2
+    - 8d6f59550aa4e8d4
+    - 9223610a51911451
+    - ad7cb0346cf97678
+    - bbb7c577c722f164
+    - c2d43cc12065e217
+    - f538b0b44042f6ed
+    - fb17899044bc0684
 /what-you-trust-when-you-use-delorun/what-leaves-your-machine:
-  en: a6089958da26ed66
-  zh: d80a0461dc19e07b
+  en:
+    - a6089958da26ed66
+  zh:
+    - d80a0461dc19e07b
 /what-you-trust-when-you-use-delorun/what-leaves-your-machine/by-default:
-  en: 92ccc068767c0924
-  zh: ddc8f0065d3ce704
+  en:
+    - 77ed4347d01c52cb
+    - acce25c53f531cfd
+    - bbe47e10a314848f
+    - e5df01623e5261c6
+    - ffe5d26e40eb98d2
+  zh:
+    - 0b771fec08323160
+    - 136256dca99cd4c9
+    - 799be088c79585c6
+    - 837da0d575edc886
+    - f09bb9996d03b9bc
 /what-you-trust-when-you-use-delorun/what-leaves-your-machine/only-when-you-opt-in:
-  en: 24b24834c385288a
-  zh: 688b75297645ec42
+  en:
+    - 091e581a951f9d83
+    - 0af95acfe7a06ff2
+    - 62c1ef327cc5cf30
+    - 83990c0b72ddca09
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a14e80c733e71287
+    - cd7499c1419eb708
+    - d6300c9eddee102a
+    - dfc0f92f17fbee9a
+    - e20d78c08390245f
+  zh:
+    - 0bb95e5b676b2f9a
+    - 57680f3511460ab5
+    - 65c180388a69ffc0
+    - 6c639d757a5151f2
+    - 6d3f32e71b110b12
+    - 825c1c18988cbb46
+    - 8667656b705146f4
+    - 88ac44c1aa8fc3c2
+    - a74ddb77ae5bc3ad
+    - ab943eb261a54674
+    - c075cce849e1e042
+    - c2d43cc12065e217
 /what-you-trust-when-you-use-delorun/checking-it-yourself:
-  en: 39b8f0dee449d4c7
-  zh: b040eaaa2678bf3d
+  en:
+    - 4cc704ec3c894cf4
+    - 5f514ce8bac208ad
+    - 6c11d90692252b04
+    - 7ce005fabddc0d9c
+    - 7e01be146d5d057f
+    - 88ac44c1aa8fc3c2
+    - 984fcf55f458b737
+    - a10df1cc3d8a9253
+    - bd4bbca0fc95cd48
+  zh:
+    - 0397fbb564b9d515
+    - 2793c93c19e9182f
+    - 5294d94a6cfe480b
+    - 5cf7bf91386c6a92
+    - 7d72fbc48fdb71c2
+    - 88ac44c1aa8fc3c2
+    - 991bb9ab9aaa18c1
+    - c719ce3487e68efa
+    - f3a287cc21e8cf20
+    - f61f62740ba5ee67
 /what-you-trust-when-you-use-delorun/reporting-a-problem:
-  en: a870d140fd0bbee4
-  zh: 5a91dd7cb42fa312
+  en:
+    - 28dc353e94680523
+    - 8682adf6381b4130
+    - b2f3fb553dfd4e22
+  zh:
+    - 23d81b8c84dc8ee3
+    - 64ba03e15e0f567e
+    - cabf7805d466a200
+    - db8b83d710b38f99
 /what-you-trust-when-you-use-delorun/for-the-technically-curious:
-  en: cc6a68263a13b02c
-  zh: ce1450ef086532aa
+  en:
+    - 717cfced28477665
+    - 8c3b6e84bec1c848
+  zh:
+    - 019b73fe10836a20
+    - bd6174f1795a9718

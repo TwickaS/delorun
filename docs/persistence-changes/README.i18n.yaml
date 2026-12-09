@@ -1,28 +1,135 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/README.md
 /:
-  en: 10d173d8956e12a0
-  zh: 3c32dcdb66727fed
+  en:
+    - 10d173d8956e12a0
+  zh:
+    - 3c32dcdb66727fed
 /persistence-type-change-records:
-  en: 9054f01380aa9207
-  zh: 10e27fb51600cd08
+  en:
+    - 7249c80b4e8f0128
+    - 7445483b99bd94ae
+  zh:
+    - 209eba8e038b99aa
+    - 57646abe2990e4fe
 /persistence-type-change-records/summary:
-  en: 272d85bc8ddda7b6
-  zh: 01614508fc8f332e
+  en:
+    - 30ac03ff33731529
+    - 3209fc6e62744a1d
+    - 357442138ab001ae
+    - e744723c67495f59
+  zh:
+    - 0e1efc92adefae5a
+    - a166cd4942b3a912
+    - b0647434600d8f9d
+    - e3af3c6b790b789c
 /persistence-type-change-records/table-of-contents:
-  en: 1ba6efaa0b5d6e47
-  zh: 6e216391ad24c541
+  en:
+    - 01d3dfeb8c90bae4
+    - 18943527cab726c7
+    - 6fcb864ea22d1fd8
+    - 73be087e93080f9e
+    - 76c3b3b58e7d5455
+    - 8f69bcfd17f83a13
+    - 96c12fe7bbff649a
+  zh:
+    - 18943527cab726c7
+    - 53d7718a033ef63b
+    - 73be087e93080f9e
+    - 76121122732e078e
+    - cad257c00b70c747
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /persistence-type-change-records/files-and-ownership:
-  en: 1b1a25f81a73992d
-  zh: 3e9c2b110f2e8008
+  en:
+    - 155cfb844f5d7cf1
+    - 1a86456697ec552a
+    - 433f4852765e1bf1
+    - 593ba899105ffebc
+    - 6d7d28021c24bc8f
+    - 7b555236387be72b
+    - 819427d7d05bcb90
+    - 89005f93c9d9d8ea
+    - 97826d2f1203ac87
+    - bb39f195f3b1d192
+    - bb6d9c2458e1382f
+    - c5963080bba3a356
+    - ce7f1846eb014d4b
+  zh:
+    - 048f1da7000c0083
+    - 0e2e084b93abeaf6
+    - 1a86456697ec552a
+    - 202543bd0ee6e6bb
+    - 2a10e5a64b8bda69
+    - 2c78a4e4e9f1a26c
+    - 48c1445741ad06a2
+    - 515ea7a9d29106d0
+    - 6d51ff185e028dfd
+    - 819289d46723525f
+    - 8c258b424ffbb642
+    - ed36b612da498e9a
+    - f2f4f83d3729054c
 /persistence-type-change-records/compatibility-rules:
-  en: 218b28a5096b5e7d
-  zh: 5b987c852e204893
+  en:
+    - 03fa79a484f95f72
+    - 0f4e469f0e32fd89
+    - 2cee79fee35eaf67
+    - 4324fcaad2071692
+    - 5531b523bada89bd
+    - 6ff3d7a66ac4e36c
+    - 72acb03e9877b3b8
+    - 75d61426af92c6e4
+    - 8166aedbd75d5ea3
+    - 824f215b6432cef4
+    - 8983e9d1f9804f94
+    - 9aa6812dc6790783
+    - 9f91618d0c62abfb
+    - da8ddb749e78d524
+    - ef0bfc7e8f76c401
+    - ef701e7b9132994b
+    - ff014dcbe78e7749
+  zh:
+    - 00bf3a19e8fbab85
+    - 129d6412d08e7c49
+    - 1b919f8d0b539076
+    - 3354cbf81ee381ef
+    - 58c17b55ec2dfea0
+    - 5d78e09c749c8276
+    - 63225b39f4b339e1
+    - 7d7526137bf7fb38
+    - 9010bd15e9b7bff3
+    - ad553e76c9720859
+    - b7696629344cc38c
+    - c866cdf520107980
+    - d55e35ca4e008cc3
+    - d583f1b08851fa8a
+    - e1cb6e4931daf3d0
+    - ef701e7b9132994b
+    - f4330a5bc9cad426
 /persistence-type-change-records/history-and-limitations:
-  en: 705a215ce0dd5d82
-  zh: a3b3e46231dae6ce
+  en:
+    - 16021a6bcfb2bb65
+    - 29c3e381c5a93fce
+    - 67ce200d49f5caaa
+    - 6b18f9a2798a4ace
+    - a355c613b9f2b05a
+  zh:
+    - 5bf597cec887cdf9
+    - 67ce200d49f5caaa
+    - 96ce638a2eb37c7a
+    - aa8aa5a2196e0f6b
+    - d052f02974616b84
 /persistence-type-change-records/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

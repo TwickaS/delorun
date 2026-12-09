@@ -1,40 +1,185 @@
 # Bilingual-pair consistency record for 2026-07-23-client-plugin-loading-model.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-23-client-plugin-loading-model.md
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload:
-  en: 44c4ef732c381264
-  zh: ce375eb5efd6ce2d
+  en:
+    - 13a6711f0c6cdafe
+    - 6cd7fa2077f25f72
+    - ba63431764f4924a
+    - c5e98e3240f16d7c
+  zh:
+    - 450875669f92592d
+    - 5f92e89f6af09d92
+    - 9f47cae218765e6a
+    - c5e98e3240f16d7c
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/problem:
-  en: 46c4b208707e024e
-  zh: b6f86a6374b251da
+  en:
+    - 00b6726f9e52dc40
+    - 58180aed9ffc4f7b
+    - 61d634de3ee64004
+    - 6a594128c8634b85
+    - 70a969dce3283824
+    - 89e9e1c50782be92
+    - e9bca0d74cd729f7
+    - ebf085bc1ad5fc58
+  zh:
+    - 163e90dac9d69c82
+    - 3453b4d174ce8fa1
+    - 5aedb1c8f4553062
+    - 64c02dc2e9991ec8
+    - 70a969dce3283824
+    - bd325141a5d7bf12
+    - bf05cb44f7f66875
+    - da88c87b872e46b9
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/package-membership-and-module-requests:
-  en: 6af228b03e5e533f
-  zh: 276a522af6be5d7a
+  en:
+    - 6c08c30c7fff5589
+    - 9b25659d2c1a97b9
+    - acabbf00beef59a1
+  zh:
+    - 732154b277f6ab70
+    - c1a93a55334d3011
+    - f2f9ac6cf3ee6e0e
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/one-module-system-one-plugin-governor:
-  en: 575aad62490f32e9
-  zh: a6c18eb63965fc1e
+  en:
+    - 5cfa48ba7bef9e90
+    - 731e87c151a8376c
+    - 9810006131e81724
+    - edef0e9f5b6c60f6
+  zh:
+    - 0712904387e1db1c
+    - 62052cc8a0351310
+    - 62c3c6329ca9be0a
+    - c7a60ce9ec10f31c
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/combo-external-script-arrival-and-source-maps:
-  en: 0a4240d88cca240a
-  zh: 8f5f1527caf571cd
+  en:
+    - 164755bed2d5ffda
+    - 25faf9d4cf321fde
+    - 41f55d6becf17114
+    - f44dcf05e2a9e27b
+    - ff660d09b55b7f48
+  zh:
+    - 5a041fdf1035a677
+    - 5b16b7499b7c698d
+    - c1c4d365d3c09cf3
+    - f46b91cbbbbe6d1e
+    - f547926e24680c3f
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/the-loading-flow-end-to-end:
-  en: dd05aa1ee608c414
-  zh: 2863ced0086e3122
+  en:
+    - 0425c93473c7372c
+    - 40b7f506359fe7b9
+    - 468172e18c6f0ba9
+    - 672a7029c9ded82d
+    - 8738c99d7726dc0a
+    - 9d4e6f6a88bcbfe4
+    - b88ed03b2f3c5cae
+    - bf27083b00d2a774
+    - c6e7584d32631cc1
+    - cf7ec632c03be78e
+    - d200b32aee23c635
+    - e37d3a9627fdb0d3
+    - faba2a961ce1d7dc
+    - fc29ff3a9d795436
+  zh:
+    - 0d583e2782dc41e6
+    - 26c90d46747165b0
+    - 291405cb8e6ebe9a
+    - 2fec50b884aec6b2
+    - 318e46916eace73c
+    - 33ac4741de1b17ec
+    - 37d69d0b3cea86fc
+    - 37e1c60c506db5f3
+    - 37f2697883040107
+    - b4aaa668130ad501
+    - c821d6dc6ad384ee
+    - d5cffd22976ff2b6
+    - ea2f8cdf875cb853
+    - f9d1fa28eb4d8f4d
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/live-graph-reconciliation:
-  en: 37e2fa1fe5cb2b95
-  zh: 80e513db87709cb4
+  en:
+    - 039301dfebc3b136
+    - cf9e55bbf5590a45
+    - db20d2e0ed2eaa26
+  zh:
+    - 5ddbdfe51736beaa
+    - 601d92b4fa46e2a7
+    - 8b7f7fda05c6b1cf
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/decision/hot-reload-one-driver-plugin-self-watched-bundles:
-  en: c1fdcb3e6f074a7a
-  zh: b08c7b1ff25acb09
+  en:
+    - 029d69bf94748e4e
+    - 0629b65402468ea1
+    - 06e68db4af40c2e3
+    - 1c312dfc467cdfb7
+    - 333eb00c409e62b5
+    - 3b04734ac6532d84
+    - 440ee5bebaff7d4a
+    - 44e0d2aba736383c
+    - 50c3fa45c339238e
+    - 745aab956dfb989d
+    - ba66b29e8b095635
+    - bc2e29f9f172eb88
+    - d958316bb60091df
+  zh:
+    - 076acc4269d30105
+    - 3d7704c3c03868ad
+    - 6810a6a5143a8707
+    - 69793db2bdafbd61
+    - 7a00b1a7a84aa578
+    - 842cc4eb6cf94f63
+    - 97477ac689234bb0
+    - 9e1cf8698753ec5e
+    - a7a5bfdcbfc4dfb6
+    - b003123988fabe88
+    - bf770388ea1d904a
+    - ca4526a370700eaa
+    - eaf33d4cb66dae87
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/package-ownership:
-  en: 94ca0d09e6fd1e3a
-  zh: d5949a2bdec795ba
+  en:
+    - 1757049e2948af5b
+    - e2b99329217d2de5
+  zh:
+    - 364e2f0d409c6c3b
+    - a49e946a63baf454
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/consequences:
-  en: 624efdd136029771
-  zh: 7d60207147e631fe
+  en:
+    - 685f9ca955f813cd
+    - 89452c3c3f042e75
+    - d754c1df111bf864
+    - f4448f530265ace8
+  zh:
+    - 89452c3c3f042e75
+    - a8db6db579308570
+    - ba0b4bac6d5299ea
+    - cf154a49c7e5cbb3
 /agent-note-client-plugin-loading-lazy-factories-cordis-lifecycle-and-hot-reload/alternatives-considered:
-  en: b8f036f50cff7cd8
-  zh: 6d623c4a1f4314b1
+  en:
+    - 039808397865e61d
+    - 1247b56d345a413e
+    - 14c0dc18f8e5f0e7
+    - 323f2d376995f0e3
+    - 6119e2aff3b6be5a
+    - 691ac4e6168d0e12
+    - 723562b3644b11c2
+    - 78626b6ec47294d4
+    - a03b1c15b252a66b
+    - d483216fd9656c8d
+    - ff40a565567aaf97
+  zh:
+    - 02dcbaef84473e75
+    - 108586787b5dd4f2
+    - 1cbd31b31f52089a
+    - 356f22240a047827
+    - 499168d4a95d56e9
+    - 4c43a9ddd70cdeb1
+    - 6119e2aff3b6be5a
+    - 723562b3644b11c2
+    - a434381c29f3f759
+    - b6a42818095f8c55
+    - d83d805a3e91a38a

@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/approval-projection-dependency/guide.md
 /:
-  en: 10a5bce762cfa31b
-  zh: eddf92b54eb31683
+  en:
+    - 10a5bce762cfa31b
+  zh:
+    - eddf92b54eb31683
 /approval-requires-the-projection-registry:
-  en: 89b130eab1f61761
-  zh: f1382f60b6f8612f
+  en:
+    - 27322423c3ac3657
+    - a394770b4741cdbf
+  zh:
+    - 9ea8e035e6426fe1
+    - c084821a150f5e0c
 /approval-requires-the-projection-registry/change:
-  en: a338aa2a5279676c
-  zh: 8744d85c90437bfd
+  en:
+    - 24e007dea03ec83c
+    - 2da283da8bfd9eaf
+    - 9b351a813554381c
+  zh:
+    - 4468ce59b58ab46c
+    - b7d3dd6b8927d934
+    - e682d500e4397641
 /approval-requires-the-projection-registry/migration:
-  en: fd59212cd75f01a2
-  zh: a36f9f6c5101d733
+  en:
+    - 1eb28b2641f1dbd3
+    - 4d751e3bfb2e23be
+    - 653458ceaca8670a
+    - a7b3aa35ccacc6d9
+    - f89eba458109d1a7
+  zh:
+    - 1b32823f6175369b
+    - 6c046f067467e781
+    - 8cd9a60aef90ef9a
+    - ba4923b813856c75
+    - d28a19757106d867

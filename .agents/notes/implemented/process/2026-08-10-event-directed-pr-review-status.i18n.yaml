@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-08-10-event-directed-pr-review-status.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.md
 /agent-note-event-directed-pr-review-status-commands:
-  en: 936b85c184551acf
-  zh: faf32b3209539114
+  en:
+    - 5d6f7af9aad45bdc
+    - aaf3e59f5e20c976
+    - c5e98e3240f16d7c
+  zh:
+    - 22a6478b4ec87e95
+    - c5e98e3240f16d7c
+    - d1c0c61267a8ecaf
 /agent-note-event-directed-pr-review-status-commands/problem:
-  en: 3e00a9cb6c0e53ec
-  zh: 1bd27ceea8a424ce
+  en:
+    - 3bd6fd5b376068c7
+    - 70a969dce3283824
+    - f130567ce61509da
+  zh:
+    - 18c61bf840a6518a
+    - 3116f89be0079a27
+    - fa26649c57cd798c
 /agent-note-event-directed-pr-review-status-commands/decision:
-  en: d60c386f8756ad6e
-  zh: 42b7d5af2a349b3f
+  en:
+    - 3ff309ace2f04b23
+    - 4b7b076cceba998c
+    - a15c7c13f167e5ac
+    - f3b80ffc72e14d25
+    - fcc433e79cbb5459
+  zh:
+    - 4f35116d63ffe540
+    - 63bcc2ef60c2f344
+    - 97d55f27c9b72deb
+    - c297423f2a80492a
+    - f88ae10a412b9476
 /agent-note-event-directed-pr-review-status-commands/verification:
-  en: 55ba81cccc6abf11
-  zh: c2c728f3f3244b37
+  en:
+    - 80937328f4f7b240
+    - ed3903c71b0e2bf3
+  zh:
+    - cdcc28444f85f5db
+    - f88454c968d631e0
 /agent-note-event-directed-pr-review-status-commands/alternatives-considered:
-  en: 8b5ec4d7fc09a9ab
-  zh: d72ebe462bb2e9d2
+  en:
+    - 0366fb785905558e
+    - 5a6cc577cfc8f6a8
+    - 6119e2aff3b6be5a
+    - a029a28fa5bd3d67
+    - ef3255e91835e87f
+  zh:
+    - 3edb9fb9c8bb3c17
+    - 4237c596c10e1ee9
+    - 71adb47c4fdf2b4f
+    - 8b6def9e147bc850
+    - db9cacec5779ed24
 /agent-note-event-directed-pr-review-status-commands/consequences:
-  en: e3d39dca9122531b
-  zh: 262098573f196b93
+  en:
+    - 7bad48aa92ab55d6
+    - 89452c3c3f042e75
+    - ee3a20cc22b49e9c
+  zh:
+    - 5255a046ff90abf4
+    - 9a62f3df112e7c7f
+    - 9bcad00a60c65303

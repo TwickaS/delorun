@@ -1,19 +1,70 @@
 # Bilingual-pair consistency record for 2026-09-14-desktop-installed-update-materials.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-14-desktop-installed-update-materials.md
 /agent-note-isolate-installed-update-materials-from-releases-and-user-data:
-  en: 9cb68e389e43373b
-  zh: c355d3df1f94a1a2
+  en:
+    - 0ad79335cb2bd08e
+    - ba28595164537194
+    - c5e98e3240f16d7c
+  zh:
+    - 6b68456979440ea1
+    - 8191f82c72446c12
+    - c5e98e3240f16d7c
 /agent-note-isolate-installed-update-materials-from-releases-and-user-data/problem:
-  en: 8d63b992ff6d3161
-  zh: 86d333255a5400d3
+  en:
+    - 70a969dce3283824
+    - 7556db236744dda2
+  zh:
+    - 18c61bf840a6518a
+    - d2d3edee0b469fa7
 /agent-note-isolate-installed-update-materials-from-releases-and-user-data/decision:
-  en: 4b2464efa4292cfd
-  zh: 449d6ea0d903d7e7
+  en:
+    - 808e89fd55448562
+    - 9dd480ff4fd270ba
+    - a15c7c13f167e5ac
+    - cb17ab96d57f96a5
+    - d6588c61a529fa68
+  zh:
+    - 17a6d2bcd7740054
+    - 18ae4e191a9fbb93
+    - 3917055657b52158
+    - 63bcc2ef60c2f344
+    - 8b6a2e6fb0f4b923
 /agent-note-isolate-installed-update-materials-from-releases-and-user-data/alternatives-considered:
-  en: c608f186cc94a9d3
-  zh: 39750c8347e8bece
+  en:
+    - 3114cfdecf11be2f
+    - 5d96475706dfb19f
+    - 6119e2aff3b6be5a
+    - 7acef2340fd0865e
+    - d188a9cef5f12255
+  zh:
+    - 1ea65f17a835a7f9
+    - 2d2f5e0fd0dd7e09
+    - 4237c596c10e1ee9
+    - 6c5984bf84637a12
+    - b937b36b7d26df11
 /agent-note-isolate-installed-update-materials-from-releases-and-user-data/consequences:
-  en: e04b056cebbbba29
-  zh: 5868709735abda3e
+  en:
+    - 0560f32ad1f4d49a
+    - 40e651d8cf100c8f
+    - 5c9d25597351441d
+    - 85f2673f31a2cfb6
+    - 89452c3c3f042e75
+    - 8caa147c3d4232ef
+    - c44130dc8bc5df8e
+    - cc95449edb29b382
+    - e10505890abe8638
+    - f870d36cf7b2aac5
+  zh:
+    - 0d0437880ff82bed
+    - 2c51c69a039734f1
+    - 4796bd3cef0eaa97
+    - 4ccbd517944e5214
+    - 52484fd45db03d73
+    - 6aeebef0d26443c1
+    - 828e67616411d793
+    - 99c214acdd55dd3f
+    - b8a4bdeb93394b6f
+    - f72247a51769089c

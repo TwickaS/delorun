@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.0-rc.2/subpath-plugin-display-manifest/guide.md
 /:
-  en: 671d5c0f87811869
-  zh: 442229358c471ea8
+  en:
+    - 671d5c0f87811869
+  zh:
+    - 442229358c471ea8
 /subpath-plugins-read-subpath-icon-instead-of-subpath-package-json:
-  en: 4e7a5119af04d780
-  zh: e70b1fc5f253d6f4
+  en:
+    - 4d8164b6b9e7e626
+    - 9c014ab197c907f2
+  zh:
+    - a299e09725cdec51
+    - a83c6d93cae016f2
 /subpath-plugins-read-subpath-icon-instead-of-subpath-package-json/change:
-  en: 4793cf77e0c3a9ba
-  zh: a4fbe548044af6e6
+  en:
+    - 2da283da8bfd9eaf
+    - 999bee8a4aa8c720
+  zh:
+    - 4468ce59b58ab46c
+    - fe38cbf505e28001
 /subpath-plugins-read-subpath-icon-instead-of-subpath-package-json/migration:
-  en: bd32f99339b4a69e
-  zh: b0d6b46724bc57cc
+  en:
+    - 705b80c409c3c379
+    - 78057b5ac9c132df
+    - a7b3aa35ccacc6d9
+    - b31b93f3b57ea23e
+    - ce044ba7a8a0eab0
+  zh:
+    - 46a1959b7079ecf9
+    - 6c046f067467e781
+    - bcb7be7b71f7ada4
+    - f5abbc91cf812c89
+    - f6ca4bfb41bafe0b

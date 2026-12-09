@@ -1,34 +1,117 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/plugin-market-index/README.md
 /:
-  en: be1a45173d5c1ce7
-  zh: a9a5a976e40e4a8a
+  en:
+    - be1a45173d5c1ce7
+  zh:
+    - a9a5a976e40e4a8a
 /dsh-plugin-market-index:
-  en: 78d8cc75e40d4e48
-  zh: 9db1a93fb07d4ded
+  en:
+    - e5926e75cbea64f5
+    - f044aa40d9db0243
+  zh:
+    - a78374a63abd2566
+    - f044aa40d9db0243
 /dsh-plugin-market-index/summary:
-  en: f68c94d63c1ec0e5
-  zh: 52db4114eef7454d
+  en:
+    - 30ac03ff33731529
+    - 4305875db34aef1c
+  zh:
+    - 2f61fa6867217275
+    - a166cd4942b3a912
 /dsh-plugin-market-index/table-of-contents:
-  en: cd2a60a905c978d6
-  zh: cc71d387d0cbd442
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 60462cc065ba0ed1
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 60462cc065ba0ed1
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /dsh-plugin-market-index/use-this-package:
-  en: e9555c8347aa9e2e
-  zh: ddd410caf24bcf78
+  en:
+    - 38c564374732cbd9
+    - 73be087e93080f9e
+    - 84452ab90f268376
+    - b21f5dded2350762
+    - bbff250eba0f1b89
+    - c7db8701610756df
+    - fa548b7183e09090
+  zh:
+    - 0a618f05cc88ee2b
+    - 19968a727ffe61a2
+    - 38c564374732cbd9
+    - 5149752c7ad03496
+    - 73be087e93080f9e
+    - 88442754fa13c903
+    - f3457d885539ad22
 /dsh-plugin-market-index/api:
-  en: e0e4444616427bf2
-  zh: 3960a7602bb17705
+  en:
+    - 06aa5048c69f435b
+    - 070901d14d98df95
+    - 40caf66c4de56e46
+    - 465410de48074c0c
+    - 548cd43c6167ec27
+    - 94ee511da63bea72
+    - e44ba7e225a2b955
+    - f93e129ccd90c2ed
+  zh:
+    - 070901d14d98df95
+    - 1b9285c9d66223cd
+    - 40caf66c4de56e46
+    - 48301a4b06deb173
+    - b5ca3f9b82ae4b20
+    - e387929989b63311
+    - ef0dbd5fc4080fd4
+    - f11e3c5dca3ceac3
 /dsh-plugin-market-index/model-experience:
-  en: c060b1659cf43243
-  zh: 4a2313822283291e
+  en:
+    - 215e7ba838619b7b
+    - eaa7850df153ab3a
+  zh:
+    - a311da3843709f90
+    - bec7772383cec085
 /dsh-plugin-market-index/model-experience/kv-cache-effect:
-  en: a7a5484352ac021c
-  zh: fe00da8797e85e06
+  en:
+    - 10bcb91eed65f8ad
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a7a6c909045c0305
 /dsh-plugin-market-index/known-limitations-and-deferred-work:
-  en: acfbb04ae4682367
-  zh: 48af36f974976528
+  en:
+    - 255a42f7124eba76
+    - 3387d21105841cd5
+    - 359aa9de88bd74f5
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 993ea43707c743ea
+    - ce738dacbb114914
 /dsh-plugin-market-index/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

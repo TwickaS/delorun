@@ -1,37 +1,126 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/cot-translation-bundle/README.md
 /:
-  en: 48432c317d712e6d
-  zh: 74d79e7df5bc9036
+  en:
+    - 48432c317d712e6d
+  zh:
+    - 74d79e7df5bc9036
 /deepseek-ai-dsh-experimental-cot-translation-bundle:
-  en: 05eca6db27f8c62b
-  zh: 9e5f60e80863d49f
+  en:
+    - 1ec41230a77abe9a
+    - 5d3eb99927aa1edc
+  zh:
+    - 1ec41230a77abe9a
+    - acb34799a3807b6c
 /deepseek-ai-dsh-experimental-cot-translation-bundle/summary:
-  en: b42d79a3fe61d3b2
-  zh: a65aef3e75acf942
+  en:
+    - 30ac03ff33731529
+    - 86fe12d2d183ca48
+  zh:
+    - a166cd4942b3a912
+    - c3535ad25e1d1e77
 /deepseek-ai-dsh-experimental-cot-translation-bundle/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: ce40cab8e7534137
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - 73be087e93080f9e
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-experimental-cot-translation-bundle/use-this-package:
-  en: 62bd702a16fbcbd4
-  zh: 1f57d7e298681c53
+  en:
+    - 368c8c40e1774c29
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9059b9dce88e0045
+    - 96fcb8be713e61d5
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 0ccb77d32ee99a93
+    - 0fcd5c822c9c190b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 91ff7c0e23732eac
 /deepseek-ai-dsh-experimental-cot-translation-bundle/understand-the-implementation:
-  en: df56a846235d004d
-  zh: d7e0a54f6f6985f5
+  en:
+    - 394d12e3bb914124
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8a675864bd178d64
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 11dc456704f2473f
+    - 3eafb1a3d263d7b3
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 95aa110d10d7d1ae
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-experimental-cot-translation-bundle/further-exploration:
-  en: ad216b6f9e0ccaf6
-  zh: 8fee46ca2cfba4a6
+  en:
+    - 070901d14d98df95
+    - 4be795f5c9cf894e
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 92356bbf7ffa75f4
+    - a2e0afc89b993508
 /deepseek-ai-dsh-experimental-cot-translation-bundle/model-experience:
-  en: 3abb215d69a83fa6
-  zh: 5000ed802a0db760
+  en:
+    - 215e7ba838619b7b
+    - eb94999ad5bb102f
+  zh:
+    - a0561f535ecc7f81
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-cot-translation-bundle/model-experience/kv-cache-effect:
-  en: 3bb7e5b07e5bfa13
-  zh: 9af7434457314eb7
+  en:
+    - 50c8492a538bacc5
+    - d3d420496198e5e6
+  zh:
+    - 4f1186eb9e0ac40c
+    - fb0aaaba0d2d454c
 /deepseek-ai-dsh-experimental-cot-translation-bundle/known-limitations-and-deferred-work:
-  en: caafc57396d85a41
-  zh: 9c56f15ff1812139
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - 95dafef97892c091
+    - e435703953d59125
+  zh:
+    - 6094bab43fb0fe17
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - c47d688a83276ef8
+    - f4434624b4e90036
 /deepseek-ai-dsh-experimental-cot-translation-bundle/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

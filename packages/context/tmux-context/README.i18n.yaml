@@ -1,67 +1,210 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/context/tmux-context/README.md
 /:
-  en: d1bef1216dfe10fa
-  zh: aee241b6eed43293
+  en:
+    - d1bef1216dfe10fa
+  zh:
+    - aee241b6eed43293
 /deepseek-ai-dsh-tmux-context:
-  en: 18e42c83b8bc27da
-  zh: 89f0739235511ab1
+  en:
+    - 52aa17a3988b17f7
+    - fb217f214ca1bb7a
+  zh:
+    - 280a1c9796d1793d
+    - fb217f214ca1bb7a
 /deepseek-ai-dsh-tmux-context/summary:
-  en: 4c62923f1912d201
-  zh: 7f2211f9616c0197
+  en:
+    - 30ac03ff33731529
+    - 6bb9e6810d167daa
+  zh:
+    - a166cd4942b3a912
+    - ad6c3214b008bd1c
 /deepseek-ai-dsh-tmux-context/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-tmux-context/use-this-package:
-  en: 872d46d8bbbcda8d
-  zh: 9d14bbdb45851c07
+  en:
+    - 7ecf7c0107ad8eb5
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - f102855efd9f6826
 /deepseek-ai-dsh-tmux-context/use-this-package/what-the-model-gets:
-  en: 8d594d379878de46
-  zh: cfa52a5e0b297a6d
+  en:
+    - 52c28624737d69db
+    - cf4dc2d3ace3c7f3
+  zh:
+    - 55119329eb453c20
+    - 93e8469b69e6604d
 /deepseek-ai-dsh-tmux-context/use-this-package/configuration:
-  en: bdbf74db21f91152
-  zh: 6722e00c4a3e29db
+  en:
+    - 40ddaa134607572d
+    - adb55602a7c39ef4
+    - b3cd77234c0b7c7e
+    - c7dd5c1660d5da11
+    - f7c02dfc289106eb
+  zh:
+    - 2849ec990c383991
+    - 96e908b45307111f
+    - a99f34354fdf1102
+    - be3f50448faf880b
+    - d2b90a0724355e78
 /deepseek-ai-dsh-tmux-context/use-this-package/when-the-location-is-known:
-  en: 360821e2ef8f3d50
-  zh: 691d23a188558e9f
+  en:
+    - 28c36543f13615f2
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a54f00cd23a3f751
+  zh:
+    - 31ca5ff8fed6a9f7
+    - 6d27b25f50edc394
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-tmux-context/understand-the-implementation:
-  en: 2d21fa2aad5a729d
-  zh: cfbfada0eb647435
+  en:
+    - 0e27d62c5dc27fdb
+    - 4e4ca05ae92354a0
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - b638c5df6c12dc62
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-tmux-context/understand-the-implementation/design-concept:
-  en: 1902de51becf7c7d
-  zh: 130e673b471c38c4
+  en:
+    - 8ca8918ba24ef091
+    - 9e7ab80bd9d390ff
+  zh:
+    - 26360afde03f293b
+    - b066d8bcee2afdcc
 /deepseek-ai-dsh-tmux-context/understand-the-implementation/source-map:
-  en: 14bc5e3279f9da27
-  zh: 90953dfbf892033a
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - e0dedc9150a5cd5b
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 730edbc7988e4809
 /deepseek-ai-dsh-tmux-context/understand-the-implementation/main-flow:
-  en: ffe590c1e3c46225
-  zh: 5c0acd97c4bad094
+  en:
+    - 19c901e11f7efeb2
+    - 6ed128ba3e2bbf2b
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - f62a09d88d7ed021
+  zh:
+    - 1e0435516298efcc
+    - 6072a91427a324a7
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d1ead505a102109f
 /deepseek-ai-dsh-tmux-context/further-exploration:
-  en: 08c09f5eb13c30e6
-  zh: 1b34ef9ca42ac9e7
+  en:
+    - 070901d14d98df95
+    - 0b1800a93ac6962b
+    - 3f1a2bfc363ff639
+    - 52148d6ba261271b
+    - 6f6f9e2d278c9163
+    - 73be087e93080f9e
+    - 84c1d075ac49b377
+    - dee472aa289e88dd
+  zh:
+    - 070901d14d98df95
+    - 2954cb195783385b
+    - 3abe90b8aa46bee1
+    - 5ad0d225dc52eaad
+    - 73be087e93080f9e
+    - 75a55b5b2e371218
+    - a420572f54c770f6
+    - d3486131dfc52401
 /deepseek-ai-dsh-tmux-context/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tmux-context/model-experience/preparation-time-tmux-location:
-  en: 9c9825ee622e4b92
-  zh: b9edc0c529612fe6
+  en:
+    - 9c9825ee622e4b92
+  zh:
+    - b9edc0c529612fe6
 /deepseek-ai-dsh-tmux-context/model-experience/preparation-time-tmux-location/what-the-model-sees:
-  en: 8697059219e2ab02
-  zh: d321f11003c93de9
+  en:
+    - 1312b98744781f91
+    - 417273f5e62b56c5
+  zh:
+    - c51d5f93f9bc7aec
+    - ddd1617f340fb279
 /deepseek-ai-dsh-tmux-context/model-experience/preparation-time-tmux-location/what-the-model-sees/changed-turn-reading:
-  en: efdd843a7c1aa9d7
-  zh: 533b6f25b583363e
+  en:
+    - efdd843a7c1aa9d7
+  zh:
+    - 533b6f25b583363e
 /deepseek-ai-dsh-tmux-context/model-experience/preparation-time-tmux-location/token-effect:
-  en: 6a0348385ba38e7e
-  zh: 02af00a2c5aea469
+  en:
+    - 4e71aa7b033b7e13
+    - 9c08249cc7c4b5f9
+  zh:
+    - b7554faa768651cb
+    - efe593160683feea
 /deepseek-ai-dsh-tmux-context/model-experience/preparation-time-tmux-location/kv-cache-effect:
-  en: 2fbf2175168e8244
-  zh: b70653f9cbe2a47b
+  en:
+    - 99fb7a5a629770ae
+    - d3d420496198e5e6
+  zh:
+    - 14a5973b98f32758
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-tmux-context/known-limitations-and-deferred-work:
-  en: af80ce3c69f582ab
-  zh: da5ad546c19d7d56
+  en:
+    - 14c0ea7d8f62f326
+    - 255a42f7124eba76
+    - 2d89413cd02edea1
+    - 4d1c5c02ab5e1545
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c0e19d51a710d37a
+    - c1463813a4383ee2
+    - f422d2d0e3eedcb7
+  zh:
+    - 0648ce26ac325cc0
+    - 29bdcce41650fe66
+    - 38a622b987faca3e
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c6d93ca1b437123f
+    - cac9e74230b6873f
+    - e70f7b59709b55eb
+    - fdf1785a6cb44196
 /deepseek-ai-dsh-tmux-context/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

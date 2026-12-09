@@ -1,37 +1,150 @@
 # Bilingual-pair consistency record for 2026-10-21-floating-window-edge-recovery.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-21-floating-window-edge-recovery.md
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels:
-  en: 73438e22c1bef8d3
-  zh: 5f817eb06259f8ef
+  en:
+    - 4470e9a994df36ae
+    - c5e98e3240f16d7c
+    - f5020c99e93ab204
+  zh:
+    - 8fa2332315e8d123
+    - bcc34a8c51798be4
+    - c5e98e3240f16d7c
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/problem:
-  en: c3b007f5cce80d8b
-  zh: c08b07f7e71eaa5f
+  en:
+    - 0f4e6bf4c1bb6929
+    - 70a969dce3283824
+    - cb87273f6186500b
+    - e61c34ea80ae58f4
+  zh:
+    - 18c61bf840a6518a
+    - a77e88cb8fd24aff
+    - b6f9afb2d84abe08
+    - c2bef9e3bd086247
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision:
-  en: f88f165ca80a57b8
-  zh: 98559f2239b03445
+  en:
+    - 85973ac90a25354a
+    - a15c7c13f167e5ac
+  zh:
+    - ed99f21b465a0928
+    - ff261e3705c47ff0
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision/legal-region-and-displayed-position:
-  en: 6dea90dc406eacf5
-  zh: 6ecae0fdad78c855
+  en:
+    - 4dbf87df31f82c8b
+    - b1c1ce9416947d6f
+    - bcd93130b6ae90a2
+    - ee8a8dbcfdcbfc79
+  zh:
+    - 3b4b524c31445dae
+    - 475705512ee97cd6
+    - 97e7fb54c7a36e4e
+    - fae86e113f282650
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision/drag-with-resistance:
-  en: 5214241925b52bc3
-  zh: bbd66dc72c03f960
+  en:
+    - 14c1da3d957a1eff
+    - 1f5e9c820bbcbf06
+    - 30efe38bc2536ec3
+    - 4b2481b8af555d6b
+    - 8ef4f1b05f865d4b
+    - b210e10f573ca95f
+    - b4d09163f6183328
+    - f85d0cae82b085fe
+  zh:
+    - 14c1da3d957a1eff
+    - 1f5e9c820bbcbf06
+    - 2c3763e1fb50e295
+    - 30efe38bc2536ec3
+    - b210e10f573ca95f
+    - ba730329688c799c
+    - d6ba3054eba1c46c
+    - f984cb88733bdd11
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision/release-and-spring:
-  en: ba2b5a3b4923d585
-  zh: 99544462a464ac50
+  en:
+    - 4266136fc4125ac9
+    - af5de3066bce9bee
+    - cdc178e95d0f426a
+    - d9e97bd8c27219b3
+    - f020babfa9d3464c
+  zh:
+    - 57e104cd5e50b4ff
+    - 7d185bfb17a2a61e
+    - a8380a90fa3f693c
+    - d5e6e9dfcd76cbfc
+    - f75c3495d7680591
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision/reduced-motion:
-  en: 7e29bf1c45b5386d
-  zh: c913a2ce6d1722d1
+  en:
+    - 40b8558798d0e91c
+    - 630d42f1b9de8e86
+  zh:
+    - 2404f4bf7ed8f664
+    - 414eab11d356537a
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/decision/change-scope:
-  en: 6459103379aefe41
-  zh: 501dee08a977b6a0
+  en:
+    - 17f8ece0a186160f
+    - 40a2e086e5b5b723
+    - 44328663c2a1a19a
+    - 84c5aa9ba03ed2e6
+    - 8bd9bbf45172333f
+    - 90165e74d1d2abac
+    - a558d438f2864972
+    - c7ace9b85ed3feef
+    - e3ff4ee628dd0a59
+    - e80be66bc34b9986
+    - f4d6f42019fd298e
+    - f981e1ff8b2e1315
+    - fd18be8d65f7f4a0
+  zh:
+    - 064d87ab6e7f56b1
+    - 1dbb50dcc0c2dad8
+    - 435e6a42708f9d28
+    - 58185b2b8998ca40
+    - 73a7474f8edd295e
+    - 79478358fd6ec289
+    - 7a59d95979c2a658
+    - 7b57973f60689027
+    - 87e1fa8d3c48cb53
+    - 942de335fcc2c537
+    - e88cb2077e478ea5
+    - f667ade9fd67eb4e
+    - f97de5b28d8ef07a
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/testing:
-  en: da3b2b6781aa99f3
-  zh: 37e49fa22f72fb84
+  en:
+    - 1fe78dced2249686
+    - 58c0e45301d54500
+    - 94711119973a7780
+  zh:
+    - 2046456438448f98
+    - 7b9fc215b23c8d37
+    - d7fd84332ad1f741
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/alternatives-considered:
-  en: 3d901f0f5e270e29
-  zh: c1fb89b567ea3c70
+  en:
+    - 27b1a21dbd4e0a5b
+    - 48530d8a331a6e84
+    - 51e0b6094577e612
+    - 6119e2aff3b6be5a
+    - 62396e19813de0f2
+    - 7e5103220224db77
+    - bfc71f04c31e75ff
+    - cde3a77e4f5d88be
+    - f305d9c808152e3c
+  zh:
+    - 3f64c1e6c5419bd1
+    - 4237c596c10e1ee9
+    - 8475695e19518c8b
+    - b45af249b66fa30e
+    - b5fe984d4c7e78fe
+    - c8304127a6ecca63
+    - cb6d45b0628634e5
+    - ed54821774b411f9
+    - f68f8523a84f065e
 /agent-note-spring-based-edge-recovery-for-floating-dock-panels/consequences:
-  en: 360bd69c918f23fe
-  zh: 48642fd59ad3279b
+  en:
+    - 318ad6326ef6055a
+    - 89452c3c3f042e75
+    - b096e5ebcb433b4a
+  zh:
+    - 5014ad98948ab75d
+    - 8c8d9ef6f4b3e9bb
+    - 9bcad00a60c65303

@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/subagent-service-methods/guide.md
 /:
-  en: 6955b11d6f698e4c
-  zh: 8a8d4d6edd5dea0c
+  en:
+    - 6955b11d6f698e4c
+  zh:
+    - 8a8d4d6edd5dea0c
 /subagent-service-method-removal:
-  en: 102f43348f7c8eb0
-  zh: be09ff117c31ada1
+  en:
+    - 4cdefec2f2beebec
+    - 9a89fb1e3af8716b
+  zh:
+    - ba97c9fa48dc668b
+    - eb320fa2c05e6f54
 /subagent-service-method-removal/change:
-  en: 8cd7f93df401c417
-  zh: 27313127c2059e6b
+  en:
+    - 2da283da8bfd9eaf
+    - 966c351a96cb7dc6
+  zh:
+    - 4468ce59b58ab46c
+    - 8d8f0eab32cf84cc
 /subagent-service-method-removal/migration:
-  en: f0f0f921f284efec
-  zh: 8b9e88e9412282c2
+  en:
+    - 446954da5c344584
+    - 6f4ccde71cf36367
+    - a7b3aa35ccacc6d9
+    - d5eedf310a8ff428
+    - ef28574b11f72cc8
+  zh:
+    - 16f9ed86cd8d9861
+    - 1f819e3c12030886
+    - 37a4f20779edf33f
+    - 6c046f067467e781
+    - c5da7cd294483c18

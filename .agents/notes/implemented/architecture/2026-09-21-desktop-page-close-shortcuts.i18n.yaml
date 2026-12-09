@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-21-desktop-page-close-shortcuts.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-21-desktop-page-close-shortcuts.md
 /agent-note-desktop-close-shortcuts-follow-page-focus:
-  en: e6ce0bc9592af8ba
-  zh: b43fa4c48c634e27
+  en:
+    - c5e98e3240f16d7c
+    - cfcb21a76a96a72a
+    - d177c2cfea53f2e7
+  zh:
+    - c5e98e3240f16d7c
+    - c978b49b82fe45e0
+    - e28056beb9b40a9d
 /agent-note-desktop-close-shortcuts-follow-page-focus/problem:
-  en: feb9d491ad4a9016
-  zh: 291f0e6c913b0b19
+  en:
+    - 70a969dce3283824
+    - d0636ae61a6ebcbe
+  zh:
+    - 18c61bf840a6518a
+    - e065418721857ba6
 /agent-note-desktop-close-shortcuts-follow-page-focus/decision:
-  en: f076fb4b2098899d
-  zh: 6f136e9d11714e02
+  en:
+    - 3bb43c6ee2bacf3a
+    - 6c2fb35a1190422a
+    - a15c7c13f167e5ac
+    - a2c15655757258c6
+  zh:
+    - 22aa6abb87096564
+    - 59913891f2d25799
+    - 63bcc2ef60c2f344
+    - b62fbe9462e1da77
 /agent-note-desktop-close-shortcuts-follow-page-focus/alternatives-considered:
-  en: 10c7bb2fc87bdd16
-  zh: 796ecde8bcf09d34
+  en:
+    - 57c3da413232e886
+    - 6119e2aff3b6be5a
+    - b4e6e70d84016359
+  zh:
+    - 276bb4be00b30685
+    - 3120cf327165a3cc
+    - 4237c596c10e1ee9
 /agent-note-desktop-close-shortcuts-follow-page-focus/consequences:
-  en: aea659e749840caa
-  zh: e75d757165055a55
+  en:
+    - 66f138c5e09df6b8
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - b2f444a800e0bfa1

@@ -1,37 +1,146 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/webhook-github/README.md
 /:
-  en: 60db7ae899ed9fd9
-  zh: 4fe10fa8823aa6d1
+  en:
+    - 60db7ae899ed9fd9
+  zh:
+    - 4fe10fa8823aa6d1
 /deepseek-ai-dsh-webhook-github:
-  en: 5d7866a2fc1af1ce
-  zh: dc9c443910df7b07
+  en:
+    - 8391e604c7c3f8e8
+    - fa6685f7e5a47317
+  zh:
+    - 18106f43d9f4e1c8
+    - fa6685f7e5a47317
 /deepseek-ai-dsh-webhook-github/summary:
-  en: 2db19f03dc3daea7
-  zh: 291598d5f67485b9
+  en:
+    - 30ac03ff33731529
+    - fbd9a42cc8db91bc
+  zh:
+    - 6ee04d1c66ce1087
+    - a166cd4942b3a912
 /deepseek-ai-dsh-webhook-github/table-of-contents:
-  en: b946752a1c17cd00
-  zh: cdaaea55e4da6831
+  en:
+    - 01d3dfeb8c90bae4
+    - 08c0d7c6f81844b1
+    - 4963655c72c9e705
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - d1406c3749e598d7
+    - e2ab682d3805834e
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 45d9966c5de22bea
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - 75c4ab644a66cae4
+    - d5e26fe358d1ebb0
+    - e2ab682d3805834e
+    - e7ed18deb4d03ba4
+    - fabf6bd445b4ba33
 /deepseek-ai-dsh-webhook-github/configuration:
-  en: a32a5195a6ae6a61
-  zh: a135089e86948290
+  en:
+    - 37f210b46aa90130
+    - 3b4d0f64cba38f55
+    - 53a44edc0cc4436d
+    - ae64a8adb3be54e2
+    - b992f5d7d8f31164
+    - ce1c4256de3a9b7a
+    - cf4ea631c2854f82
+    - da26514e69f54128
+  zh:
+    - 15893d50a4cfb9cb
+    - 2d7d5609a9ed3cc3
+    - 37dadf9d4ece28f2
+    - 5e2433af7e6c3ad9
+    - a07cebf8d43f0696
+    - aa7a918b18811181
+    - b992f5d7d8f31164
+    - e1bd5e597e8a3676
 /deepseek-ai-dsh-webhook-github/http-contract:
-  en: 2d8b5cb8d44bef8e
-  zh: a98ec470d9d6bc2d
+  en:
+    - 0dbf3b54d1b1b299
+    - 13f513db823eafe6
+    - 1a525b711b3e755b
+    - 434bd94a47fe4d87
+    - 490b3b10dff82405
+    - 675062e1ae19d4bf
+    - 847dbbff10223930
+    - 9208af0b53993ee9
+    - b23b727c51232bb3
+    - cc298d979b19064f
+    - d080a2e46c0a5784
+    - ffe88d6861e4f9f9
+  zh:
+    - 15023da2020600eb
+    - 1d0db10054bd8d7b
+    - 335628711ddf26c2
+    - 35300983b0a91ef1
+    - 519fa15f8711aa2f
+    - 6a116d697e931d82
+    - 83dc355182efae29
+    - 943ca7d1caf91e09
+    - d37d7ebe299ae262
+    - d705152c0cdb8e5f
+    - eec6cee9ea19c234
+    - ffe88d6861e4f9f9
 /deepseek-ai-dsh-webhook-github/dedicated-listener-composition:
-  en: a3f54e237a8cbd3d
-  zh: ce530fabb2036388
+  en:
+    - 070901d14d98df95
+    - 48bdc0b59dca5c7c
+    - 749ea95e830c67dc
+    - 75226204b11c392f
+  zh:
+    - 070901d14d98df95
+    - 200317b4262b29c2
+    - 41adc207d966a2a0
+    - 6caa5bbc7e7e3fb2
 /deepseek-ai-dsh-webhook-github/model-experience:
-  en: 17c5ff7cc39c5a2e
-  zh: f6fe32ae981dc4b6
+  en:
+    - 215e7ba838619b7b
+    - eef128d7493bbc8a
+  zh:
+    - 93cf691ee3a2852c
+    - a311da3843709f90
 /deepseek-ai-dsh-webhook-github/model-experience/kv-cache-effect:
-  en: a7c54f451f61179e
-  zh: aaf25d0781ad4d6b
+  en:
+    - d3d420496198e5e6
+    - dc80490b62fc5f24
+  zh:
+    - 4c4f9b9338471834
+    - 9c6d0d4449a2c2d3
 /deepseek-ai-dsh-webhook-github/known-limitations-and-deferred-work:
-  en: a0f0850aadab3321
-  zh: d7b41b9fb0c995eb
+  en:
+    - 0fd61a167eefeea2
+    - 255a42f7124eba76
+    - 56b17cf8f0261846
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c59dcaf6f515ad1e
+    - cf2ffa4b4362ce47
+    - f9f26c16e51f5113
+  zh:
+    - 0648ce26ac325cc0
+    - 19ea030be3479c6c
+    - 21c40821d58686db
+    - 236c8f18ab7da4d1
+    - 4c225d5f67949fd1
+    - 526dd96a1e727a91
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-webhook-github/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

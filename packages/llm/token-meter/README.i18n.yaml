@@ -1,64 +1,241 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/token-meter/README.md
 /:
-  en: 6eda56ef696001df
-  zh: 13f961071e8609a7
+  en:
+    - 6eda56ef696001df
+  zh:
+    - 13f961071e8609a7
 /deepseek-ai-dsh-token-meter:
-  en: e51cc1114d193318
-  zh: f45cbb692bc8de69
+  en:
+    - 7fa6e20ed17ca413
+    - bea147253cac8e9c
+  zh:
+    - 7fa6e20ed17ca413
+    - dcaf05c1668ae631
 /deepseek-ai-dsh-token-meter/summary:
-  en: 7f5142b836b0338a
-  zh: 2735005241e2aae2
+  en:
+    - 30ac03ff33731529
+    - 611adbe970bdbf6b
+  zh:
+    - 2ba6186b3b2c726f
+    - a166cd4942b3a912
 /deepseek-ai-dsh-token-meter/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-token-meter/use-this-package:
-  en: 5907ef1472773a47
-  zh: 06f1e988290a32c6
+  en:
+    - bbff250eba0f1b89
+    - d8284f2b858207c0
+  zh:
+    - 0a618f05cc88ee2b
+    - 4da80a4d0362245f
 /deepseek-ai-dsh-token-meter/use-this-package/when-to-choose-it:
-  en: e8c4cd1e945f86ba
-  zh: 133c1f1a85179d30
+  en:
+    - 3997d65a5ba93693
+    - 8b3c648957dc0c34
+  zh:
+    - 26eb7ebb9451c12f
+    - 4a5b1d8ef14d8041
 /deepseek-ai-dsh-token-meter/use-this-package/measuring-pressure:
-  en: 58de3b364ab5af6b
-  zh: c5440af43d321e56
+  en:
+    - 1c9e066861cd88b9
+    - 40270744000f8895
+    - 9fc579136285bb2f
+    - dbee5876e4b07bf0
+  zh:
+    - 24fa0f55c7041bcc
+    - 31fb2929159fb453
+    - 45f839679fe22bb0
+    - a329f714c7c863c5
 /deepseek-ai-dsh-token-meter/use-this-package/session-projections:
-  en: 880f4fde933fb526
-  zh: 7990c753d756eb46
+  en:
+    - 3eaeb1199fe7d36e
+    - 5bc0eb5635edda1d
+    - 638fda750008ef1b
+    - 7cc8d05409410000
+    - 9cfef517a2fa151f
+  zh:
+    - 2b742edc5714dd05
+    - 502a75cf9166ea08
+    - 5139d0cf4b5f2714
+    - 779c3a71bb5f62a5
+    - a668f99285424bb7
 /deepseek-ai-dsh-token-meter/use-this-package/composition:
-  en: 1a0b7f49e01cba08
-  zh: 666213a1024767c5
+  en:
+    - 1ff253c3946b4ebe
+    - 7c30df11565ebdd0
+  zh:
+    - 103f66630a01e5f8
+    - 1f0fa6f5cd64271d
 /deepseek-ai-dsh-token-meter/use-this-package/reading-the-numbers:
-  en: 7950203e0c146123
-  zh: 4fe421b2268f12a9
+  en:
+    - 1dc640a5b274e1e4
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - b2493f8607d5c90b
+  zh:
+    - 0106bae63cde37fb
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8dcf885e69c8b815
 /deepseek-ai-dsh-token-meter/understand-the-implementation:
-  en: 9630d7e26193a512
-  zh: 94222c2a487c4b8c
+  en:
+    - 0e27d62c5dc27fdb
+    - 95e71cd9fa04956d
+    - ee4615a04fa6503d
+  zh:
+    - 10ee59a65e645e38
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-token-meter/understand-the-implementation/design-philosophy:
-  en: 6b046d9d3bce7483
-  zh: 5d3a62f785757842
+  en:
+    - 148a6424f916bb2a
+    - a1bad7d655a5f001
+    - dfa06550c76df30d
+  zh:
+    - 26360afde03f293b
+    - 4575b9679f5e867a
+    - 950994832f95630d
 /deepseek-ai-dsh-token-meter/understand-the-implementation/source-map:
-  en: aac2e9f658341c2f
-  zh: 98c5da95d1b55115
+  en:
+    - 070d8f07dc887f3b
+    - 2b5e78a054651211
+    - 34a02478f863214e
+    - 42443ececda41b6b
+    - 54c1dc3972fab4e2
+    - 554ac78ddc816913
+    - 62b5e08bb3a67c74
+    - 76cb6c441b6a38ee
+    - c7b4bf565c196143
+    - e43b50fca9a0a08b
+    - f81d983a5ad3e75d
+  zh:
+    - 0114e10b3bb0982a
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 433bc72f35e0d629
+    - 4498306d9a7564d8
+    - 5870e53e94c36f1d
+    - 70fa439eeffaccac
+    - 76cea345eb3bcdad
+    - 85617ee7bb8426ff
+    - ad19b626eee7d921
+    - ff8b0edbf389f490
 /deepseek-ai-dsh-token-meter/understand-the-implementation/fold-flow:
-  en: c97959d84cf8a1a4
-  zh: f17570caa42a1a8e
+  en:
+    - 427dcbb57a91373b
+    - e3d3772f93c2c896
+  zh:
+    - c31498d9d8806f60
+    - fb7aadde02a511f9
 /deepseek-ai-dsh-token-meter/understand-the-implementation/projection-semantics:
-  en: d862c68a79e9eba1
-  zh: 3a592a7a885cb6b2
+  en:
+    - 55ec221ed1639a66
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a6aa3f27e41aa555
+    - b4d8f7b38eed89e8
+    - d0ff63b3280e2767
+  zh:
+    - 251fecadaf5ee725
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b2f586190259618c
+    - d0ff63b3280e2767
+    - e891b64d577154d8
 /deepseek-ai-dsh-token-meter/further-exploration:
-  en: 32cf70f8c66ca097
-  zh: a7daf5e0732f31c3
+  en:
+    - 070901d14d98df95
+    - 19ef3111e22403f5
+    - 3de4298476ff20c5
+    - 52148d6ba261271b
+    - 62ab7ddb8d28d960
+    - 73be087e93080f9e
+    - 89264a463d96fa0b
+    - eb70a78307240a84
+    - f2412101c523e848
+  zh:
+    - 070901d14d98df95
+    - 419e97a2a300a166
+    - 5a905bdf1c5d3110
+    - 73be087e93080f9e
+    - 89f61aa0a86743c4
+    - bdf6004e2548bbcd
+    - cbe1b7cf38e0069c
+    - d3486131dfc52401
+    - e3569e59ae9ebe13
 /deepseek-ai-dsh-token-meter/model-experience:
-  en: 8aae37ff5ed5fc76
-  zh: 5773d20de3acfb4f
+  en:
+    - 215e7ba838619b7b
+    - 54fde99f14a0c14f
+  zh:
+    - 111cff7f5ddc42eb
+    - a311da3843709f90
 /deepseek-ai-dsh-token-meter/model-experience/kv-cache-effect:
-  en: 40294c1c31b74824
-  zh: c2284876b56d2dbc
+  en:
+    - 666c3137acad6732
+    - d3d420496198e5e6
+  zh:
+    - 487d163d7e31fabe
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-token-meter/known-limitations-and-deferred-work:
-  en: 4866aeeed470fc89
-  zh: cbbd4b641a979d4d
+  en:
+    - 255a42f7124eba76
+    - 2f042ae70637429e
+    - 3ae2322bc09bd71d
+    - 3ce6e32e28b16bd6
+    - 49ffb0becb683b45
+    - 574a87f7cfc638a3
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 91a848a53c421c83
+    - ce653f0e2a256e42
+  zh:
+    - 0648ce26ac325cc0
+    - 624ca6c2e99401a1
+    - 67ce200d49f5caaa
+    - 766227b13c0be069
+    - 8364a1003b7a0510
+    - 920e9544c42b2fc9
+    - c6e3c4df7eb3c1b8
+    - e0251c6a651e14d6
+    - e4df45c0f652a994
+    - e66c62be42250251
 /deepseek-ai-dsh-token-meter/known-limitations-and-deferred-work/dev-note:
-  en: 50b57427bfda172e
-  zh: 48d666dcc8c7290f
+  en:
+    - 210c08e50183530c
+    - 2af8f84797bd97a0
+    - 37fd1583ff8cab26
+    - 3d53a97e4184a0f7
+    - 3dbcb1c1e8dab91f
+    - 88ac44c1aa8fc3c2
+    - c792dc6df02ba659
+  zh:
+    - 0196970b3551bf78
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 2a2df8c54c2984f2
+    - 88ac44c1aa8fc3c2
+    - 966a6b2c1dd6eb07
+    - ffd6d020b0aa43e8

@@ -1,34 +1,130 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/performance/README.md
 /:
-  en: fe2a5af4db10a060
-  zh: 2b4ac71d9dfed7ff
+  en:
+    - fe2a5af4db10a060
+  zh:
+    - 2b4ac71d9dfed7ff
 /performance:
-  en: 791f78bb4867c41d
-  zh: 8a34922e416db043
+  en:
+    - 31665b1d2550a65f
+    - 4082cacc29058c84
+  zh:
+    - 00d99d7eb1659e1a
+    - 26eb7a4b3ded953c
+    - 8461a22568f50b3e
 /performance/summary:
-  en: eebc5b5667fcdcec
-  zh: 51d7c31773a2a809
+  en:
+    - 30ac03ff33731529
+    - a0b0d49f3fc06af6
+  zh:
+    - 83904017e2d47d79
+    - f240e14408fd11cc
 /performance/contents:
-  en: 5f77a194e94201e9
-  zh: b0d5e89ec9da3953
+  en:
+    - 20b403700e7271a2
+    - 3d6c2c1ec51fb32e
+    - 624e5c6774ba967b
+    - 699368e0b897942b
+    - 6ff583a63aa99cc8
+    - 9d5266d7d15abb27
+    - aebdda59080f3e64
+  zh:
+    - 07136be10dffa60b
+    - 0d7fca1da5d7edd4
+    - 3f4372ce18579451
+    - 63b5664f157a4664
+    - cb79f7eda4b94a3b
+    - dc1c7b38d09604a1
+    - e7ed18deb4d03ba4
+    - fc64427c682c2ec9
 /performance/suites:
-  en: cc4be85153144801
-  zh: 2745ee52ea67b4d6
+  en:
+    - 3a580f315447f8d5
+    - 3f58e1c1d0337800
+    - 3faa9259ec2a5ed4
+    - 499edb9d02fc0b74
+    - 4ad352632fb08b38
+    - 7d2633ba07c6d04e
+    - 7ea68cd6427acdab
+    - a71741bf092c8ebe
+    - c5c4635aea766687
+    - d0f45daeb7189a2a
+    - e34584ec192349d9
+    - edaee360a3cf3b9b
+    - ef4a0c43621ccca0
+  zh:
+    - 0cadfd2e3fc1ef76
+    - 4f4e52508addbf25
+    - 4fa4133511cae882
+    - 572936f3a2cdbb86
+    - 6ab8b4de28fcc34c
+    - 73b0dad21d6f41b8
+    - 8e197d555024b18c
+    - 92a2435d7cbca2e3
+    - a35e8484dc7399bd
+    - c3536d402d8c338f
+    - c5db5fa5e6652dc7
+    - d2685a05286133d5
+    - e5a3cd1dabf31151
+    - fab0bb69a9e972c3
 /performance/running-the-benchmarks:
-  en: 77f0e8f61501cfa9
-  zh: 57bb6b4fdf73e47f
+  en:
+    - 40b288ced488debf
+    - 4cf14e939a3a395a
+    - 58ce5467177ff22a
+    - c13d464d366a7ab5
+    - d2f9a3912cdcb978
+    - d7bc3a4e7ad129f6
+  zh:
+    - 055027e5fce2ed2d
+    - 3907241ae7f9e9ec
+    - 408ee2fa0abd88c6
+    - 52e5b0250b0d1ffb
+    - 53fb8139e1ed5ab9
+    - 55064c301af6ca8b
+    - f2e453c4d8af631a
 /performance/what-a-run-does:
-  en: 7b152e0994ae9f7b
-  zh: 185cc1b7da6108dc
+  en:
+    - 0c7c7eb46dc41320
+    - 51e76d2b5a7a5c42
+    - 6d0583fe203403e0
+    - ce1fdbead6ca7994
+    - d5bfbf094e7de0a2
+    - d836be6f68b388fe
+  zh:
+    - 1a3e5ddf572166c8
+    - 3291265d1fc4a25e
+    - 5d4d5dbfd2b87571
+    - 70045cd253de7102
+    - a7a1af17c9de0b20
+    - baae8682abdf9f3a
+    - d228fa2d18f897ff
 /performance/reading-a-result:
-  en: 3b31ebd517f8355a
-  zh: ebb0eb15f98e14b7
+  en:
+    - 2d2bc2dc7f93dcfb
+    - 3cfa6f929b4769d9
+    - cd5b2e7e15bc0e52
+  zh:
+    - 55ee13da0bffa9e1
+    - a3450b62fbea4e11
+    - c136137462e0a81d
+    - dcd46865bc2eaebc
 /performance/budgets:
-  en: a7d022a61e59208e
-  zh: 527403f3d004a9dd
+  en:
+    - 92e10cd100d051a6
+    - bd36ae4357f655a8
+  zh:
+    - 98bc8ea5093fcf33
+    - c776d63eb5559727
+    - e7ebbc4cd1482941
 /performance/adding-a-suite:
-  en: ee4680fc57d1c15d
-  zh: c52e83706a0da95c
+  en:
+    - 671c4f5823cdbe16
+    - cd0af68f46ce3cdf
+  zh:
+    - 1bab4cbc6fc50296
+    - 6b61c54e5283e185

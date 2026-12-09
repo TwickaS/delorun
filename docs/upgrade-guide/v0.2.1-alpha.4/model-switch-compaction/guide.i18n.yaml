@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/model-switch-compaction/guide.md
 /:
-  en: 830f003296555f6f
-  zh: a83508af05b217ff
+  en:
+    - 830f003296555f6f
+  zh:
+    - a83508af05b217ff
 /model-switches-check-destination-context-pressure:
-  en: 7d11a333984b08b7
-  zh: 93f0d5f2c309253d
+  en:
+    - b851b1817dac5348
+    - f04ea6135857784d
+  zh:
+    - 361fdba25b52290f
+    - 4c669064320bc7ed
 /model-switches-check-destination-context-pressure/change:
-  en: 613c81a294809de3
-  zh: 6a8747f2f326c390
+  en:
+    - 2da283da8bfd9eaf
+    - e44cfa1afa7d2225
+  zh:
+    - 4468ce59b58ab46c
+    - b678439bf3f1ff3f
 /model-switches-check-destination-context-pressure/migration:
-  en: c17dc3c452145b02
-  zh: 9a905067e047e275
+  en:
+    - 01cfb50165ea2a73
+    - 1c4c250db1ca2db7
+    - 4e7cfedcec3babe2
+    - a7b3aa35ccacc6d9
+  zh:
+    - 566067ce30341d6f
+    - 6c046f067467e781
+    - c086aa3a864aaa8d
+    - dd0a4948f3884865

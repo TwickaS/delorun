@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/signing-concurrency/README.md
 /:
-  en: cde5fda2a2f4b53f
-  zh: 19dbeb4af20f26fa
+  en:
+    - cde5fda2a2f4b53f
+  zh:
+    - 19dbeb4af20f26fa
 /windows-signing-concurrency-qualification:
-  en: bd245a9d93c44d46
-  zh: eb74f3edc9bb1f97
+  en:
+    - 47b2efe8f2c80a64
+    - b95379e64dadfd64
+  zh:
+    - 14ca07a27c5926a2
+    - 823c19cc4b5a8f06
 /windows-signing-concurrency-qualification/summary:
-  en: 0d910efcaf9434da
-  zh: 0e6e179620e82713
+  en:
+    - 30ac03ff33731529
+    - 41554300f1dffe46
+  zh:
+    - 6da4562539aa29f2
+    - f240e14408fd11cc
 /windows-signing-concurrency-qualification/table-of-contents:
-  en: 498f69e40952088d
-  zh: 506c81b0f6879e9a
+  en:
+    - 2fcfdc310fe104b0
+    - 3eeb905793200b22
+    - 8f69bcfd17f83a13
+    - a322394367965b9f
+  zh:
+    - 3eeb905793200b22
+    - 41cd4a38596304d9
+    - 9d3b9a528bd013ca
+    - e7ed18deb4d03ba4
 /windows-signing-concurrency-qualification/retest-on-another-machine:
-  en: b90878b9b5756cc9
-  zh: e69d017153c10660
+  en:
+    - 0ee7157c89e8c001
+    - 1e8460c42fe7b717
+    - 2b28eeee20c03122
+    - 3fba8c3453b0c8e0
+    - c31e86f60d3adb65
+  zh:
+    - 001736628f3fda09
+    - 3fba8c3453b0c8e0
+    - 74f17b2019096166
+    - 854ed88dd0550590
+    - f97f035aa9726a3f
 /windows-signing-concurrency-qualification/measured-reference:
-  en: c2d5b47db6ce1e20
-  zh: ca1182b064d63081
+  en:
+    - 1db7dea1e390edb3
+    - 1e0e48e5d39c8748
+    - 22b3a115b8d3d936
+    - 4313df83d18258d8
+    - 67b9dfcb7cfde44a
+    - 6bd1b0cc69cd3e96
+    - 75d66a230645f71f
+    - 7c6608f1b0e88a6a
+    - abded3f5220d0b51
+    - b33f0a42d99add44
+  zh:
+    - 40f82964bb3f75d8
+    - 4313df83d18258d8
+    - 466f46a8341f9c5f
+    - 469d716cd8a95743
+    - 6bd1b0cc69cd3e96
+    - 8e4597e8beedc078
+    - a956b2ac5c1c30ee
+    - b33f0a42d99add44
+    - ca2d7f0f23628fb5
+    - deeb2d791e75fe7f
 /windows-signing-concurrency-qualification/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

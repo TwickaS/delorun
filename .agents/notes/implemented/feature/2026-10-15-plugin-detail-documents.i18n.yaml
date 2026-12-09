@@ -1,19 +1,76 @@
 # Bilingual-pair consistency record for 2026-10-15-plugin-detail-documents.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-15-plugin-detail-documents.md
 /agent-note-plugin-detail-documents:
-  en: 2cca350bb3d00987
-  zh: 02689ad1893d30fe
+  en:
+    - 0135ef937fd1cb44
+    - 8bf1cdea2714885a
+    - c5e98e3240f16d7c
+  zh:
+    - 0971a1a8f6e29716
+    - 1514c06c3348a189
+    - c5e98e3240f16d7c
 /agent-note-plugin-detail-documents/problem:
-  en: 018296714f6bba40
-  zh: 5926db9dca265dd7
+  en:
+    - 70a969dce3283824
+    - 9159edc9afdb810d
+    - cbc66b50d632273d
+  zh:
+    - 18c61bf840a6518a
+    - 546366349d0adfad
+    - 682ac0134e694e3d
 /agent-note-plugin-detail-documents/decision:
-  en: 638ccade77cb14db
-  zh: c70a83e2ed0e72f7
+  en:
+    - 23136da74f38bf96
+    - a15c7c13f167e5ac
+    - b168600a23df6b19
+    - b9bfd39cc279304e
+    - bb7c7aa23a34671c
+    - c424d5643d04c42e
+    - e2172e0a017882a8
+  zh:
+    - 1a99bb20f0a63a59
+    - 1bc34d6b2baca2b3
+    - 3b12375d5933eace
+    - 63bcc2ef60c2f344
+    - 64ac526e50b0ef33
+    - afb8587c9ff417d5
+    - b1289a767ec1b1ac
 /agent-note-plugin-detail-documents/alternatives-considered:
-  en: 791b7839125f9f99
-  zh: f75e3abeb9777494
+  en:
+    - 0b74a24f9c88ab9a
+    - 210d642fcbfa107e
+    - 4518a980e1cd3e09
+    - 6119e2aff3b6be5a
+    - 71b7eb29bd4d2e05
+    - a5e27706c9995239
+    - a6cd84dcde0e912b
+    - fd99df14a8b32746
+  zh:
+    - 4237c596c10e1ee9
+    - 64c34fa9c5c8235f
+    - 7f2efb44370bf1ed
+    - 81d7646696074cd5
+    - 9ada367b7870232c
+    - 9f46addc173c8b17
+    - b5667056763699fc
+    - f21e74baee22babd
 /agent-note-plugin-detail-documents/consequences:
-  en: 0a37ee01fc43ff26
-  zh: 156571e1d3181015
+  en:
+    - 1d24637f125be246
+    - 73e60f3fb716336a
+    - 89452c3c3f042e75
+    - b3cca47cbe9080a5
+    - b42bd77dc680bd8b
+    - be9ee7e44c2f747a
+    - e56b9e389e1033be
+  zh:
+    - 507a0688562ce646
+    - 5a7367b5e45bce8f
+    - 9bcad00a60c65303
+    - afc503c9ba1f2f06
+    - b4d631b87c9a3255
+    - b72bc9377288e6ad
+    - ff87f0db0bc03ce2

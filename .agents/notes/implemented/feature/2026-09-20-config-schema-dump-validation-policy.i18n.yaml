@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-20-config-schema-dump-validation-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-20-config-schema-dump-validation-policy.md
 /agent-note-config-schema-dump-validation-policy:
-  en: 3934f170891561da
-  zh: 3f54f8a830b766ee
+  en:
+    - 2d556ee0b1f92638
+    - 6bea123ee9e35c68
+    - c5e98e3240f16d7c
+  zh:
+    - 3e545e64ae46922c
+    - c5e98e3240f16d7c
+    - deca19a148763b10
 /agent-note-config-schema-dump-validation-policy/problem:
-  en: c0baf581702ed4e8
-  zh: eb9ab134045c2e18
+  en:
+    - 70a969dce3283824
+    - f217fc68f3f05776
+  zh:
+    - 70a969dce3283824
+    - cc65956efbdfa024
 /agent-note-config-schema-dump-validation-policy/decision:
-  en: 047d67040b39f999
-  zh: f7eccdb59e9e72bd
+  en:
+    - 7eb7a004bbb597e6
+    - 85144803653b55df
+    - a10b7987dd57f8bc
+    - a15c7c13f167e5ac
+    - a88be6cdb2bcdb37
+  zh:
+    - 845c0560c4f68225
+    - a15c7c13f167e5ac
+    - d0ffb74bfba41ab6
+    - d4d2968c4bbe6939
+    - fb2b924c3aa83e37
 /agent-note-config-schema-dump-validation-policy/alternatives-considered:
-  en: be0e67675b0a6bf3
-  zh: 361c7fd4eb482f3a
+  en:
+    - 6119e2aff3b6be5a
+    - 6db6ba202327ebdb
+    - 8dafbd276e7c3c7a
+    - ccc55c5705eba37d
+    - e36394bf7ee1c993
+  zh:
+    - 25921b47c06089d1
+    - 6119e2aff3b6be5a
+    - a0839e5bc6b7f561
+    - a2e6d2dc43be0f1c
+    - bc8399643c8e8671
 /agent-note-config-schema-dump-validation-policy/consequences:
-  en: 5df3531b64f09edd
-  zh: 03e1a9f15248b171
+  en:
+    - 545580dc96ae39e1
+    - 89452c3c3f042e75
+  zh:
+    - 0c39331864814d34
+    - 89452c3c3f042e75

@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/retained-ptc-timeout/guide.md
 /:
-  en: 81282ebd9fb3522f
-  zh: a10b0dd429c1e527
+  en:
+    - 81282ebd9fb3522f
+  zh:
+    - a10b0dd429c1e527
 /retained-ptc-timeout-recovery:
-  en: 077a655f2f967e61
-  zh: 2c3458dc17023b75
+  en:
+    - 25421d64e45a17df
+    - 7eb39dc0a248417b
+  zh:
+    - 3b83547bdebfd698
+    - ca363f64268e4534
 /retained-ptc-timeout-recovery/change:
-  en: f3ebfde587b16d65
-  zh: b48f8fdc91d84ccb
+  en:
+    - 2da283da8bfd9eaf
+    - 3af09294af03bd58
+    - 4d2e4c98bb376fc8
+  zh:
+    - 4468ce59b58ab46c
+    - a72c46648d3f2083
+    - fceb73ad67d239a2
 /retained-ptc-timeout-recovery/migration:
-  en: 969be7aa004c1c83
-  zh: a8dfde8f75efaa9a
+  en:
+    - 0567ac8a6e23e51a
+    - 07ea32a88c43b904
+    - a7b3aa35ccacc6d9
+    - af055d258c928baf
+    - ba564a082782b195
+  zh:
+    - 28cc0df9dc3d774b
+    - 6c046f067467e781
+    - 9544ce2622954bcb
+    - d528df3e3c976b6e
+    - fda25076f0faceaf

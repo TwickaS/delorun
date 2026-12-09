@@ -1,19 +1,72 @@
 # Bilingual-pair consistency record for 2026-09-01-parent-owned-subagent-catalog.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-01-parent-owned-subagent-catalog.md
 /agent-note-parent-owned-subagent-catalog-events:
-  en: 3fc04c5406fdcf8a
-  zh: a103082ae858dff3
+  en:
+    - 0f7bc47184ed88e7
+    - c5e98e3240f16d7c
+    - f8d5f6122c8d872b
+  zh:
+    - 4400b3592e32e11f
+    - c5e98e3240f16d7c
+    - d1aa655d37614c29
 /agent-note-parent-owned-subagent-catalog-events/problem:
-  en: 5a991fec31578cea
-  zh: 13b75aa36eb22907
+  en:
+    - 048aa9768164dc1f
+    - 70a969dce3283824
+    - da2215f32f212dc0
+  zh:
+    - 18c61bf840a6518a
+    - d2773e761983327b
+    - d9aa46f1f08f5d60
 /agent-note-parent-owned-subagent-catalog-events/decision:
-  en: d2290d8e70d42054
-  zh: 64a2d1d0915f6c3e
+  en:
+    - 193281549f2ad8cc
+    - 1b4a6946dfb67aed
+    - 583684fc2b867bd3
+    - a15c7c13f167e5ac
+    - a23004aef78c862f
+    - a9f155b6b2910355
+    - b1bed1feffa1f655
+    - b9a2ee28f72c927d
+    - cc5aa178b4f6e7d8
+    - eb45ebe70b425bc7
+    - fe167988ac569578
+  zh:
+    - 0286830d96e89d5d
+    - 1c2d9f31d11f14a9
+    - 20ed9162cae5887a
+    - 3394003ea942cc5d
+    - 5440d0e2b4e0a5a0
+    - 63bcc2ef60c2f344
+    - ac7300c1488909a7
+    - ad8312adb5e72210
+    - db03d0d133492c87
+    - e16f094b4699aa8b
+    - ec812474ccf6ca3a
 /agent-note-parent-owned-subagent-catalog-events/alternatives-considered:
-  en: 7a3d4b9f69c243d8
-  zh: 82b03d16ccc94dd2
+  en:
+    - 1de3bdc7d64477c6
+    - 2147e85d367aecad
+    - 543ec2cfc14f84c8
+    - 6119e2aff3b6be5a
+    - 79c6351afe2459ff
+    - b1d128a580225050
+  zh:
+    - 087b4fd2ab827033
+    - 19e6813b4fecf46f
+    - 208206173da5a2a2
+    - 21541d08277c38e3
+    - 4237c596c10e1ee9
+    - c0e37748c1b62442
 /agent-note-parent-owned-subagent-catalog-events/consequences:
-  en: 6ce20d3b92041805
-  zh: 53e35b50c5e8d62a
+  en:
+    - 89452c3c3f042e75
+    - 8ef6b4a22dbf9069
+    - 92b25c8df8961422
+  zh:
+    - 111a4aa03835c8e4
+    - 9bcad00a60c65303
+    - fec85adf5a147e6f

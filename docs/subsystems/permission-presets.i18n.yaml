@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for permission-presets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/permission-presets.md
 /permission-presets:
-  en: 936f306097ae3bcc
-  zh: 600da49564920881
+  en:
+    - 619953058be355bb
+    - 6aaaa6f92a72e3f3
+    - 75527647a598db92
+    - 80232cdf111ae1ec
+  zh:
+    - 4a4461dfe630004a
+    - 5e9fe88929a42401
+    - a93b2c95b9d6032f
+    - fc5b8c434a609e7d
 /permission-presets/the-preset-table:
-  en: a89ee42910e0c4c9
-  zh: 5207c0de66e6e358
+  en:
+    - 76c955066ffe2eb6
+    - acfe685726c1391b
+    - cde47a1294e085fb
+  zh:
+    - 652b03eb2714b01d
+    - 6fe796b8d3de6402
+    - bf879876257fa1fd
 /permission-presets/fixed-current-session-auto-registration:
-  en: c51707eb55b7ee05
-  zh: e62fea09c3c2324b
+  en:
+    - 2d3476fedee033c1
+    - 744e0e2d1d1edeb1
+    - d1530eed76621255
+  zh:
+    - 765d0ee5a2c6257f
+    - a0b3830c99a97fa5
+    - fe4c5e7a53113154
 /permission-presets/current-preset-and-the-derived-custom:
-  en: 43a7b661b747091f
-  zh: ee6b4f1ddb8cf6f2
+  en:
+    - 6be8c535cb73a31f
+    - 807c3d9207f0b25d
+    - df0aea46ccfcb9b2
+  zh:
+    - 7ad8b3ceac55b247
+    - c3af5b929587e362
+    - da643c610819fcad
 /permission-presets/switching-and-the-permission-preset-event:
-  en: 71924a3f5f717704
-  zh: 0a7ecbbf8d801a32
+  en:
+    - 20898ca478eb4397
+    - 50c39d14ec3cef5a
+    - c98332c24bef5d7d
+  zh:
+    - 5eb74412b6a36066
+    - d6f466e2c90326b2
+    - dce9c7d62c941e5e

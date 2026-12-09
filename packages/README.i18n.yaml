@@ -1,31 +1,208 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/README.md
 /:
-  en: b2be0c61aa2780eb
-  zh: c308e935e481f211
+  en:
+    - b2be0c61aa2780eb
+  zh:
+    - c308e935e481f211
 /packages:
-  en: 9f8cdc7bf95bed2b
-  zh: 9e25684a309f580a
+  en:
+    - 29a89dede3a5a2f1
+    - b99bfa5381d38395
+  zh:
+    - 15bd537d31bba544
+    - 916ffc3aa440c68f
 /packages/summary:
-  en: 299fb58abec76411
-  zh: e9fdd53d39b755de
+  en:
+    - 30ac03ff33731529
+    - c77562c41d4226e7
+  zh:
+    - 554d6ed2bc7d7d62
+    - a166cd4942b3a912
 /packages/table-of-contents:
-  en: ffc55792d6e922e1
-  zh: 83bd759638857e2d
+  en:
+    - 01d3dfeb8c90bae4
+    - 12d393f35ca8c0f1
+    - 1304cd1ce8f9e1ab
+    - 47447c289dfc024f
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 93fc5112796b63cd
+    - b60e7a4f044ff951
+  zh:
+    - 12d393f35ca8c0f1
+    - 2c1966aba432fb3f
+    - 41d0708c50ea8bed
+    - 73be087e93080f9e
+    - 95846162fe733ea9
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - e7f9f335ccd4d9cb
 /packages/package-groups:
-  en: 704e948001e25580
-  zh: dcfbb1b483d2a95a
+  en:
+    - 065a3f4c97ca15fb
+    - 08215fd4cba942f8
+    - 08ee1e1b91e2a5a0
+    - 0a9a92ea8b784f56
+    - 183f60858b27ff16
+    - 214354812d4c2659
+    - 22cc72f585ac4e48
+    - 23d86878517c1a8b
+    - 2496323aa585aeba
+    - 337a77df6e22aced
+    - 35af1c3dd247f492
+    - 3721b44fa01ba9ce
+    - 388c085aeec1b6cb
+    - 3ea9f744458e13e6
+    - 44bfa67a7915d42e
+    - 4afa4d17393d33b5
+    - 4d9e9a65f2cc62fc
+    - 514693a194497b5b
+    - 51be4cc465d7eb63
+    - 53d33ae7959e15ed
+    - 5d56d4342586f17d
+    - 60636d2d99a956b7
+    - 6085a2462d3cd089
+    - 663ee9001b9b1b9c
+    - 71b1c5d7f0406190
+    - 7290e8a7cca260b6
+    - 73ad88111c235c0c
+    - 73be087e93080f9e
+    - 746077d8ee0be01c
+    - 7932ee53a394075d
+    - 7bd2c413b55dc605
+    - 847cc75b79d4b534
+    - 88d69336d32b316f
+    - 9255aed668278069
+    - 99a8966f4a49d97f
+    - 9bb2da84953b7f0a
+    - a20d7c352d85256a
+    - b057e9813a9ceace
+    - b34bc4e3320f6df6
+    - b6b88efb20076c65
+    - ba8bcd246e149b67
+    - bbd774e9cc050325
+    - bbde693cc741fa0d
+    - c071bca46a25f1ab
+    - cbbee367e3c7c09f
+    - cd55be1b64986453
+    - d05aed5fe7745fc2
+    - d2694166c21077b4
+    - d31ca53ad87f937b
+    - d8f4ffc419c98cbf
+    - dfcdc45201c1b5dd
+    - e1e322519315dbf4
+    - e4f2f61da1d2a080
+    - e788d463f210b795
+    - ed12ed64a29ff910
+    - f3ade78d5ac496de
+    - f743d81bbfaca5e8
+    - fadc04de9745d535
+  zh:
+    - 016449e1167b1cdc
+    - 032009f03e6f8b33
+    - 122bacb0c527c9cb
+    - 1f087ecdc900723d
+    - 23977ba1f92a295c
+    - 24b0c56ca9cb72df
+    - 2586671c3a577786
+    - 31e8496d332906b1
+    - 388c085aeec1b6cb
+    - 3f69da2dc5bcdf07
+    - 48d438659a74e286
+    - 49770d327dabc327
+    - 4a004bafbe02cf7b
+    - 4a6269d6b8627b04
+    - 4ae62a4f9ae0def0
+    - 4c85051ea411b49c
+    - 5600610886563800
+    - 62592048cf45ad6a
+    - 678ed3d64148f626
+    - 69b13e721742415f
+    - 737baf035597f135
+    - 73be087e93080f9e
+    - 777fe57715a54ec4
+    - 77f2ec1aa593c287
+    - 7820dfa7b9ca87ba
+    - 7c799763bd163ed5
+    - 84bb30b08a6e7737
+    - 945d6fd821ef97a5
+    - 975bc10aaeb75e9b
+    - 9a1951be6cc6c7c5
+    - 9a62dc2be65f1bf5
+    - a4ed3c8f911fe237
+    - ab2b40376eb673e9
+    - ab5d0df6a2430796
+    - abddff9ef1725c45
+    - abdf064dfafd1107
+    - ae6b11e8293233b5
+    - aeb4d6906e5adbfb
+    - b09eeaec8b808d97
+    - b641fb2eecd6168c
+    - b706ed22dc22ae4b
+    - b73766d952cb71be
+    - b76e224dbdeccfc4
+    - ba6bf7bf2c0deb07
+    - bcc68b5c6435b3a1
+    - c0eb856b963fcfbe
+    - c3f2041e4206dea9
+    - ce35ee1e6d03f9aa
+    - d5738d19e4b0e377
+    - d71d7cfe1fc731a6
+    - d73f8262bbae1356
+    - d7f1a3438e01a3fb
+    - dc359aeba670e227
+    - e310b42de6b10c36
+    - e6c4534ce3a9582f
+    - ee951af0f08ad77c
+    - f8896ceb8b844d1d
+    - fa3e070a812e20a9
 /packages/release-expectations:
-  en: 236081c1659b25ab
-  zh: 809110adf003802e
+  en:
+    - 55fb306912a7306e
+    - 73be087e93080f9e
+    - aa3a5db25784732a
+    - bfc11a924d3ae55b
+  zh:
+    - 5109e51ef6bebe52
+    - 73be087e93080f9e
+    - b7286a1d8596d1cb
+    - bfc11a924d3ae55b
 /packages/dependencies:
-  en: 9576e7c486bf123f
-  zh: fedd18da3e27ad00
+  en:
+    - 73be087e93080f9e
+    - 944afd913992a314
+    - d461ba473854420e
+    - f07ed8a1bae2842f
+    - f45a22011869f73c
+  zh:
+    - 6b1ae0b7f0f211b6
+    - 73be087e93080f9e
+    - bb8ed3334de316c9
+    - f45a22011869f73c
+    - f80fe8d7e669d996
 /packages/package-readme-contracts:
-  en: 9f35ef77d1b4c388
-  zh: 39cdc988e87a96c2
+  en:
+    - 03e15ec80de68d7c
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - c906356f0834e3d9
+  zh:
+    - 67ce200d49f5caaa
+    - 716956d3f03bef2c
+    - 73be087e93080f9e
+    - b2b541bb0ce2d7bf
 /packages/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

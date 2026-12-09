@@ -1,16 +1,93 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/pi-ai-model-catalog/guide.md
 /:
-  en: 95f84e4861e282ee
-  zh: ee2bf9db07fcc61e
+  en:
+    - 95f84e4861e282ee
+  zh:
+    - ee2bf9db07fcc61e
 /pi-ai-1-3-0-model-catalog-changes:
-  en: 201fd0e2296a9792
-  zh: a95449587c9e7e5c
+  en:
+    - b0bbe975bc6289d8
+    - d0de3111174264d9
+  zh:
+    - 7f01ed757f471116
+    - b84fe4b9121db0ca
 /pi-ai-1-3-0-model-catalog-changes/change:
-  en: 4e1d3521fd5f9dec
-  zh: 9978497665279e28
+  en:
+    - 0185b2e25b544e37
+    - 0f03642d1edca4b9
+    - 10faf2ebd22ee0a6
+    - 15f48dfa65ae0e58
+    - 24acd117e8364a12
+    - 2d6663dff8a7265a
+    - 2da283da8bfd9eaf
+    - 32b6b64a3036f696
+    - 34e1b97ca7e7c639
+    - 38056529ae027c5e
+    - 391860517c3ed5fc
+    - 40cfaee337390499
+    - 47b33576fcca3ac4
+    - 5496c2a53a81a439
+    - 598de79699b9f357
+    - 5e0abdf63f9dbc88
+    - 5e790c07ef3d4dff
+    - 6246cbcea7e0d403
+    - 6c77d958d2d44ba2
+    - 6cd3b423e0d19e1f
+    - 7b4bbbfbad109f46
+    - 7e5054ad280d2ef3
+    - 8d794994f5dbc929
+    - 918ab60a50402911
+    - 9b07caeda0b04f80
+    - 9b3ef0bd93bb08a4
+    - a00213ea600591d3
+    - a1580ebc15b150ef
+    - bd6a7617e05339c8
+    - d61434c3b496be0c
+    - e39e5c261e7f0575
+  zh:
+    - 0185b2e25b544e37
+    - 0f03642d1edca4b9
+    - 10faf2ebd22ee0a6
+    - 15f48dfa65ae0e58
+    - 24acd117e8364a12
+    - 2d6663dff8a7265a
+    - 2e90c31a25c50415
+    - 32b6b64a3036f696
+    - 34e1b97ca7e7c639
+    - 38056529ae027c5e
+    - 391860517c3ed5fc
+    - 40cfaee337390499
+    - 4468ce59b58ab46c
+    - 47b33576fcca3ac4
+    - 5496c2a53a81a439
+    - 5e790c07ef3d4dff
+    - 6246cbcea7e0d403
+    - 654f3502a0510007
+    - 6c77d958d2d44ba2
+    - 6cd3b423e0d19e1f
+    - 7b4bbbfbad109f46
+    - 8d794994f5dbc929
+    - 918ab60a50402911
+    - 93aee100f090bc9e
+    - 9b07caeda0b04f80
+    - 9b3ef0bd93bb08a4
+    - a00213ea600591d3
+    - a1580ebc15b150ef
+    - c22cab10f0e07d4b
+    - c887d03b92aa44df
+    - d61434c3b496be0c
 /pi-ai-1-3-0-model-catalog-changes/migration:
-  en: 6f1313d45d05c97d
-  zh: a5d396d5c9316031
+  en:
+    - 1055cd104d06e4aa
+    - a7b3aa35ccacc6d9
+    - d97704307b203f1b
+    - f5a739a88513fcdd
+  zh:
+    - 182e88b57ffb928c
+    - 4bc3b76690c4ba46
+    - 6c046f067467e781
+    - 96335e000863a007

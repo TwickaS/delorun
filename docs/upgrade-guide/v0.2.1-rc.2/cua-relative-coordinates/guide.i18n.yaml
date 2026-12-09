@@ -1,16 +1,33 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/cua-relative-coordinates/guide.md
 /:
-  en: ffbf3ccb8ac486ea
-  zh: 1712a76e8e3a664a
+  en:
+    - ffbf3ccb8ac486ea
+  zh:
+    - 1712a76e8e3a664a
 /cua-relative-coordinates-use-0-999:
-  en: 1952d155be13e0d1
-  zh: 01b2f9f27499f033
+  en:
+    - 53275bb4230f06ce
+    - 632cce0b0bb017b5
+  zh:
+    - 31ad90f70057bc04
+    - 3cc0834c004955c7
 /cua-relative-coordinates-use-0-999/change:
-  en: 311311c2056c8e93
-  zh: 63f4dc87c9d22f99
+  en:
+    - 17660c1b727098fd
+    - 2da283da8bfd9eaf
+  zh:
+    - 4468ce59b58ab46c
+    - b1a2ff78eb9164b5
 /cua-relative-coordinates-use-0-999/migration:
-  en: de5b600f1d9ae83c
-  zh: e2de8ebd5c7ca2bb
+  en:
+    - 518ce8effb2b221d
+    - 6888ecc1a77106d9
+    - a7b3aa35ccacc6d9
+  zh:
+    - 5fa39e89cdc446ff
+    - 6c046f067467e781
+    - dd6d04937e4c5760

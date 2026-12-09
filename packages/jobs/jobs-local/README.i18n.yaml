@@ -1,70 +1,247 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/jobs/jobs-local/README.md
 /:
-  en: 0abe764a4bc3e3db
-  zh: 280ff3a1c1a8bc5c
+  en:
+    - 0abe764a4bc3e3db
+  zh:
+    - 280ff3a1c1a8bc5c
 /deepseek-ai-dsh-jobs-local:
-  en: 20bc108b32378c74
-  zh: 8d1121f0a70f454a
+  en:
+    - b802cc8076b7dcf2
+    - ce7317a8f2589a46
+  zh:
+    - 05275311d1e2a675
+    - ce7317a8f2589a46
 /deepseek-ai-dsh-jobs-local/summary:
-  en: b76227a7ed290b11
-  zh: 866fd04f48303a89
+  en:
+    - 30ac03ff33731529
+    - 6538073e044b9c91
+  zh:
+    - 0d25a154f50ac597
+    - a166cd4942b3a912
 /deepseek-ai-dsh-jobs-local/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-jobs-local/use-this-package:
-  en: e0e242161dda0c28
-  zh: 30c058b5a3d1cc56
+  en:
+    - bbff250eba0f1b89
+    - e4f48446e5a82084
+  zh:
+    - 0a618f05cc88ee2b
+    - 1a9a99be15135fa9
 /deepseek-ai-dsh-jobs-local/use-this-package/when-to-choose-it:
-  en: 17479310883edc0a
-  zh: f1cea41c704dabe2
+  en:
+    - 1fd4742c234335e7
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - 88267f6a7ebad6e2
 /deepseek-ai-dsh-jobs-local/use-this-package/minimal-configuration:
-  en: 5861bb20182aef3b
-  zh: 23d595dad299b6c8
+  en:
+    - 252c980dcec556aa
+    - 36c9ecf2290c8966
+    - 566ba934aa7e75bd
+    - 7e32fdf2571d190c
+    - 99b7d20fc6e477f8
+    - ac215394644078b8
+    - b3cd77234c0b7c7e
+    - c45620b2d575de23
+  zh:
+    - 0660cbeebf9b9e59
+    - 0e14b8c3b29a8617
+    - 2eb8437cdc2db774
+    - 412295f326612553
+    - 605551df7f7b7704
+    - 61c7386d688e82e6
+    - a99f34354fdf1102
+    - c2ce4c5ea6547249
 /deepseek-ai-dsh-jobs-local/use-this-package/what-each-owner-gets:
-  en: 9ab66aa770694092
-  zh: 38de930bcfbc132c
+  en:
+    - 36640005f266724f
+    - 9e53607bc95f7e00
+  zh:
+    - 2ebccd1afd58a868
+    - b0f380911fc346d3
 /deepseek-ai-dsh-jobs-local/use-this-package/lifecycle:
-  en: 91dd372f742dcdb8
-  zh: 58eeee0254d33cd1
+  en:
+    - 1dfa1b64900dbda8
+    - 6f498606d14e05ca
+  zh:
+    - 9731ecd7f365f5fe
+    - d26153a16411049c
 /deepseek-ai-dsh-jobs-local/use-this-package/session-timing-records:
-  en: ae926795d8aaa88f
-  zh: 0e6ec0265eefccf7
+  en:
+    - 01b235b0410dbeb9
+    - 5a59c40e3f9de416
+    - 6004e68e66d3c276
+  zh:
+    - 4c26dd3efd4987c0
+    - f018b75e5e056b15
+    - fe571c9891157184
 /deepseek-ai-dsh-jobs-local/use-this-package/what-can-go-wrong:
-  en: 5600eb21a76970ee
-  zh: 66bf8fab3f380115
+  en:
+    - 41d27e03f8754923
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 5365730d00441525
+    - 73be087e93080f9e
+    - 7d2705afb7df5d59
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-jobs-local/understand-the-implementation:
-  en: f782557ca8da3138
-  zh: e8f0082b9692cacc
+  en:
+    - 0e27d62c5dc27fdb
+    - 40bd8d86a8ce837d
+    - ee4615a04fa6503d
+  zh:
+    - 178036937cfa73e0
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-jobs-local/understand-the-implementation/design-philosophy:
-  en: b92e6e5415553e2e
-  zh: c3e0be579af4c7fb
+  en:
+    - 08e9b64a9a45c584
+    - 2a50d138a9d481ad
+    - 3472a5b9db4acc62
+    - 4f3aa3b36f562cb7
+    - 5fdbc98a4603d07b
+    - 96f882997d84f4b0
+    - a1bad7d655a5f001
+  zh:
+    - 0a7c7b5afb66ddf4
+    - 26360afde03f293b
+    - 38faa352e474e12f
+    - 9f73cf52988a5704
+    - a5740704a7fe9fd7
+    - bf6f80dcac9922e8
+    - dedbc55f271a39ee
 /deepseek-ai-dsh-jobs-local/understand-the-implementation/source-map:
-  en: cf99103141ed9f13
-  zh: 3a650aa8c4019156
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - daf2f9b5cf6d1de3
+    - ecb705a9d7527f03
+    - ed44cbab82630280
+    - f289ba78cdfa796e
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - a1c6361bc6a58f77
+    - aca1b6c2ccb68b45
+    - dbf2701429def871
+    - ff43cb5fcf454466
 /deepseek-ai-dsh-jobs-local/understand-the-implementation/scope-layers:
-  en: 2c53e11a60965985
-  zh: 63adc1628c71e62e
+  en:
+    - 07d7ad4d2c834b85
+    - 606942f86a5b6b0e
+  zh:
+    - 535691d77517ce7c
+    - a9809c02c532cada
 /deepseek-ai-dsh-jobs-local/understand-the-implementation/admission-and-settlement:
-  en: b9634939c81b46cb
-  zh: a18f90caf7c61e87
+  en:
+    - 3a41b9b582f1959e
+    - db084b6bf2f3cce0
+  zh:
+    - 0394f494037e1835
+    - b5983e0aab434718
 /deepseek-ai-dsh-jobs-local/understand-the-implementation/teardown:
-  en: 49e8bd5e2c1f6ffd
-  zh: ad3e1aa712fd59b3
+  en:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9009de0624f40bff
+    - d0ff63b3280e2767
+    - ebfcf2a0490c54dc
+  zh:
+    - 01a96fb77451d9bf
+    - 499b8dba4c18396e
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-jobs-local/further-exploration:
-  en: bb0334d20bfb0b5f
-  zh: 1b02ec08f9618bef
+  en:
+    - 070901d14d98df95
+    - 4cda689f99d1939c
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 797c8273a94cacab
+    - 8c2b110975036a9e
+    - 97eb56de005013b7
+    - 9a9aaf3fa0fa28fa
+    - a0579dd776f08d2f
+    - a4899fbc0f60b21e
+    - f1f1810e9a53c9b5
+  zh:
+    - 070901d14d98df95
+    - 5697742247e1ab3d
+    - 5a6c9d16ed420a4a
+    - 69ab25393228fc7d
+    - 73be087e93080f9e
+    - 8e9cb6199ea2ad3a
+    - 9a6bab9fdcfcdb04
+    - b6db2eebfffab5e6
+    - b7a723c1937f011e
+    - d3486131dfc52401
+    - f161342b6da70498
 /deepseek-ai-dsh-jobs-local/model-experience:
-  en: 873ef364fc8d6f2f
-  zh: 4d0bb38a9c9639c0
+  en:
+    - 16013cd0c828befb
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
+    - cd78020664d92672
 /deepseek-ai-dsh-jobs-local/model-experience/kv-cache-effect:
-  en: e290ccc9b3c92c08
-  zh: d75d48f485447a74
+  en:
+    - c955db966d8106a0
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ccee7175678c6bde
 /deepseek-ai-dsh-jobs-local/known-limitations-and-deferred-work:
-  en: 8b3e2d5505caf2cd
-  zh: 46435d6a6b3c9aff
+  en:
+    - 032be5fca152ea1f
+    - 255a42f7124eba76
+    - 2ad885fe0e2bda74
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a9057b4b477e6c33
+    - d75508563a95e23f
+  zh:
+    - 0648ce26ac325cc0
+    - 141d137a30364757
+    - 2196a898b2448935
+    - 23b36cffda51b7e7
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9ab2f0a904f3f807
 /deepseek-ai-dsh-jobs-local/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

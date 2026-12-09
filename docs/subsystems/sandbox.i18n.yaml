@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for sandbox.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/sandbox.md
 /process-sandbox:
-  en: e0d4876306b192c3
-  zh: 63baaa0c79e87deb
+  en:
+    - 7cf1dc2d6b076464
+    - 86df199c6996dc40
+    - b957334fa174a2bf
+    - c59d268f414e19c3
+  zh:
+    - 27dea117c6f60d8d
+    - 2e717cafb84880ee
+    - 8a81233f89234b1c
+    - ad9a6d0ab21bed23
 /process-sandbox/modes-and-enforcement:
-  en: 3e518b62c9bbcd6e
-  zh: d59d4a3830ce7cf6
+  en:
+    - 06a190b7546faa82
+    - 0814d63b89d60bc8
+    - b1edacddfdd384cb
+    - e17dc07c1091de4c
+  zh:
+    - 0d08054d2ad77f57
+    - df0df5751299d7cc
+    - e79ee1a62542aaa3
+    - f20d723e0c2e0d57
 /process-sandbox/per-call-policy:
-  en: bbe5b45b95f1fe98
-  zh: b072892457df9078
+  en:
+    - 4a685c091c4c43f1
+    - ae3c9571c3372954
+    - bee650e5aae3b831
+    - c7186afc49ee416e
+    - dfc2eaa307de24da
+  zh:
+    - 1734ac1f69eff017
+    - 4a685c091c4c43f1
+    - 63cb6270f44153b5
+    - a381a2bb84bff6cb
+    - ee46e8d2263172a8
 /process-sandbox/network:
-  en: f09bde5859ade0ac
-  zh: 5663c89ebf3d52ec
+  en:
+    - 0b3cc0596c0f242f
+    - 0b59682c7f8ee807
+    - c07947d99df127d7
+  zh:
+    - 0b59682c7f8ee807
+    - 43e7180ca48e78d9
+    - fe684f4287ae16eb
 /process-sandbox/wrapped-argv-and-classification-dialects:
-  en: 29c001b767e376ad
-  zh: c0798af1daa3b19f
+  en:
+    - 73c94e2706dee4a8
+    - 782ac28c9cbaecfe
+    - 98762118eb735fbf
+    - ebbefbfe78d9b359
+  zh:
+    - 2e4967f495fa0c40
+    - 754759fa639eaf62
+    - e29695c4c9f1fcfa
+    - e29d6bc30f16a1ad
 /process-sandbox/provider-and-fail-closed-errors:
-  en: a1f9649b3cde0aca
-  zh: 6708348a70eb2451
+  en:
+    - 074900a511b43b80
+    - 9611e7735d2289c1
+    - ea9ae0c5ce47a24a
+  zh:
+    - a6298c10b6c76d4c
+    - b034155ebe6d2454
+    - b7adc4c79ae7fccc

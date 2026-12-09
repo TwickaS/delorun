@@ -1,31 +1,136 @@
 # Bilingual-pair consistency record for 2026-09-28-session-corpus-performance.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-28-session-corpus-performance.md
 /agent-note-performance-baselines-for-large-session-corpora:
-  en: e84801a4e9d16b7a
-  zh: 2fb8bc57ed14ea0d
+  en:
+    - 5a06da3ff560ff06
+    - c5e98e3240f16d7c
+    - cabc489d77e8783f
+  zh:
+    - 3ff612596e1aaaf3
+    - 7bc60e59723f7ddc
+    - c5e98e3240f16d7c
 /agent-note-performance-baselines-for-large-session-corpora/problem:
-  en: d2a5a514f5c0aec3
-  zh: becf99e4e8ae7b8f
+  en:
+    - 3f7053c1ec79a81b
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - f18a36b88dfee6eb
 /agent-note-performance-baselines-for-large-session-corpora/decision:
-  en: f8d67782422a1f40
-  zh: 296d52c006d41661
+  en:
+    - 1e524ef6b64b494c
+    - a15c7c13f167e5ac
+  zh:
+    - 423010dabb33b895
+    - ff261e3705c47ff0
 /agent-note-performance-baselines-for-large-session-corpora/decision/workload:
-  en: ae4682fdb06d3192
-  zh: 6a48d412f15bedfa
+  en:
+    - 17016f651f140664
+    - 2eb0439e32996c54
+    - 37f7b11b2d56de46
+    - 45f03992057b8c5f
+    - 79d3dc97929dc245
+    - 93f62006fb6043ad
+    - c6abcccc2f5b506a
+    - d6a954b87c07e471
+    - d94cac8dabe581e6
+  zh:
+    - 2f510822c1c3ec06
+    - 37f7b11b2d56de46
+    - 3ea5b1424532c02c
+    - 431015476f782489
+    - 79d3dc97929dc245
+    - 93f62006fb6043ad
+    - cccfc22bb5670d44
+    - d94cac8dabe581e6
+    - eee35add6fa30a86
 /agent-note-performance-baselines-for-large-session-corpora/decision/corpus-construction:
-  en: 1310a89c351e5bfe
-  zh: e6386ae10b893c2d
+  en:
+    - 497202eb8a925e6d
+    - 8116830f7ca7c736
+    - 8fe6e9affe4dbb55
+  zh:
+    - 19c625ce1e3ca54e
+    - 5b84b61c88fbc6cb
+    - 9a9e1b35dbed7694
 /agent-note-performance-baselines-for-large-session-corpora/decision/measured-endpoints:
-  en: add81088ce51033f
-  zh: c7065dc3052648fa
+  en:
+    - 086450dd141edcbd
+    - 0e6c1daec5435df3
+    - 2513980cbc46ef6b
+    - 3c951fa56b7ac333
+    - 76556684a92ac541
+    - 9600dcc54659e701
+    - aab9bc4073734346
+    - ad9fcce364764605
+    - f8654f013d6f6771
+  zh:
+    - 33b379c5d7fc4f80
+    - 3a32eb5b7f00064b
+    - 4cc8a30b8be38ad0
+    - 6d14514b1923ac14
+    - 816f2645511efc0a
+    - 8fa13f4da26a4aaa
+    - bb96a185a475a0e1
+    - bc9d61dee801ec26
+    - d0b9b22cf1a0f256
 /agent-note-performance-baselines-for-large-session-corpora/calibration-evidence:
-  en: adb815c213373d8e
-  zh: 44d4c6752a4df51f
+  en:
+    - 01b692d73f53a839
+    - 12800fb3deeebb4e
+    - 1c265b4a1d8a91e1
+    - 3494453cde78b0fb
+    - 3efcdf464c1efef5
+    - 5482308ea953ea7f
+    - 56f6bd1eaf185bf4
+    - 5a64de4e66ad90c6
+    - 78d4a76a7b3e4ce8
+    - 9c0d1ca08cc644a3
+    - ad7209d6a5fc1e92
+    - c42ef7df65b1c2da
+    - ee1aa8e06e2eab61
+    - f56800cbd1274f32
+    - fb30be768621ce55
+  zh:
+    - 001afa7c04c93edb
+    - 3a687f7ae1a143e4
+    - 3a6c20f7def63147
+    - 4b469e7cdc80a40c
+    - 4f120ef7ca1ab400
+    - 5006a88d0d6e3634
+    - 544e12689a576770
+    - 5d5c579137db6b7e
+    - 95fb0170f23f92d1
+    - cb70dffe06eab3c9
+    - ce471bfd4e226875
+    - d4dd0ef0c6477acd
+    - e2c07195113f0d27
+    - f6e67f3d1d98f1c0
+    - f7361830ba8b2cd9
 /agent-note-performance-baselines-for-large-session-corpora/alternatives-considered:
-  en: 4eaa4666262a1aee
-  zh: 7e2eb44b94bad05d
+  en:
+    - 170a1fdf2de8f2a7
+    - 4ae932ca6226ab2b
+    - 4e84c321679b1062
+    - 6119e2aff3b6be5a
+    - 74fc76a837676c48
+    - a96cac865b0da7e1
+  zh:
+    - 2b16b8d901cc7c88
+    - 4237c596c10e1ee9
+    - 4433974673cb4d85
+    - 51c86a968c82b033
+    - 59b37aa9aee44b0c
+    - eb3f2fad61ccbb2a
 /agent-note-performance-baselines-for-large-session-corpora/consequences:
-  en: f68218a31c17e0e6
-  zh: 2ffd8943e41774bf
+  en:
+    - 7b6e0e8adf12e1c6
+    - 89452c3c3f042e75
+    - c78dd03feaea5316
+  zh:
+    - 539ca0273b20dfc9
+    - 7069e90e1b2d7edb
+    - 9bcad00a60c65303

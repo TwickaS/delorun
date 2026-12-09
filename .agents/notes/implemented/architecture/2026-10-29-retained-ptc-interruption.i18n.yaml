@@ -1,19 +1,44 @@
 # Bilingual-pair consistency record for 2026-10-29-retained-ptc-interruption.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-retained-ptc-interruption.md
 /agent-note-retained-ptc-interruption:
-  en: 482adc6f938bc494
-  zh: 2bcc4856df4fb39e
+  en:
+    - c5e98e3240f16d7c
+    - cf25e6439e4019c6
+    - da190ca9582f90a1
+  zh:
+    - 05f0dc2603676a79
+    - 4fba9f4bf40c19e7
+    - c5e98e3240f16d7c
 /agent-note-retained-ptc-interruption/problem:
-  en: 1d2ac1280f14aa80
-  zh: c5875c914cf23d73
+  en:
+    - 2e46000cb878db6d
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 8405686ed4571528
 /agent-note-retained-ptc-interruption/decision:
-  en: 77f44a7ce832934c
-  zh: 4744934c60ca6f3d
+  en:
+    - 6ebb393ad8ba6f5c
+    - 8ab39ae8a529d6b9
+    - a15c7c13f167e5ac
+  zh:
+    - 1379c4dc2359dc5d
+    - 16efb2172d38b0bf
+    - 63bcc2ef60c2f344
 /agent-note-retained-ptc-interruption/alternatives-considered:
-  en: 8c57872ffaf660b2
-  zh: 4765cbf561ea5dc9
+  en:
+    - 6119e2aff3b6be5a
+    - eacaba5e7e3b495a
+  zh:
+    - 22fc555209eee555
+    - 4237c596c10e1ee9
 /agent-note-retained-ptc-interruption/consequences:
-  en: f679322d48a740e9
-  zh: 4a255df6e019a32c
+  en:
+    - 6b137f856adbbd85
+    - 89452c3c3f042e75
+  zh:
+    - 10fd4b0f25c1a9aa
+    - 5ae387cd46f6599f

@@ -1,52 +1,213 @@
 # Bilingual-pair consistency record for 2026-09-05-read-only-session-migration-preparation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-read-only-session-migration-preparation.md
 /agent-note-historical-session-reads-prepare-before-write-publication:
-  en: 9b0c300b8c4ea348
-  zh: fb248e39c7c82d21
+  en:
+    - 04125af36894cb64
+    - c37e40c87be5c70b
+    - c5e98e3240f16d7c
+  zh:
+    - 9b2cf27734a5701a
+    - bff8c782f6dc021c
+    - c5e98e3240f16d7c
 /agent-note-historical-session-reads-prepare-before-write-publication/problem:
-  en: 1064c02bdd0829f6
-  zh: b8804a72c487d7f6
+  en:
+    - 70a969dce3283824
+    - acd9e6394af46ea3
+  zh:
+    - 08d9324657f17d50
+    - 18c61bf840a6518a
 /agent-note-historical-session-reads-prepare-before-write-publication/problem/serial-readiness-cost:
-  en: d1a38e3967176a41
-  zh: 746d22a7b65bbacf
+  en:
+    - 3368d71b72bfddf2
+    - 40c135168460054e
+    - 4f4b3ad08191b641
+    - 5314fc9382b6e9c9
+    - 726e94b67423c250
+    - e088d3a040efb4c5
+  zh:
+    - 2df83b744f453b4f
+    - 543e95a2a7049b12
+    - c2d8649d5ad35d0c
+    - cf63b1715fd3ba90
+    - d5c9933ca00aa51f
+    - f6210980c2a0b51b
 /agent-note-historical-session-reads-prepare-before-write-publication/problem/a-naive-split-would-break-lifecycle-guarantees:
-  en: b6c28b36e59cff21
-  zh: 7c52d50d332204ad
+  en:
+    - 3024e780f04896da
+    - 6a824e83538f58f9
+    - 7d7814ccde56afc8
+    - 8cbc5d199e15ed0e
+    - c3712e2355663d58
+    - d6e72a10cc684001
+  zh:
+    - 18914bcef49b8a17
+    - 30eb7bca29a54418
+    - 6c4e26b4b8669506
+    - 7f6e0ce797a44c7e
+    - a763bc20d5fe7e97
+    - e43e3c6c24c50c05
 /agent-note-historical-session-reads-prepare-before-write-publication/decision:
-  en: b1c9289331cc1b1c
-  zh: cddc6fba651201b3
+  en:
+    - 0b2ec0753b746b97
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - c6cf6302ec84a5c7
 /agent-note-historical-session-reads-prepare-before-write-publication/decision/prepared-generation-api:
-  en: 70013314a5ab75c2
-  zh: dc83dc7254554951
+  en:
+    - 2370f450298bfb14
+    - 2406aa723590b76a
+    - 2cac4fbc55676aa5
+    - deec45f83cb3e7fa
+  zh:
+    - 029978069d8cf535
+    - 2cac4fbc55676aa5
+    - 2fdbdb6b6d4a4298
+    - f26ccc0938ae7a87
 /agent-note-historical-session-reads-prepare-before-write-publication/decision/preparation-ownership-and-cancellation:
-  en: 1e0583523a341ec1
-  zh: a78b8cac656559e9
+  en:
+    - 3897857f2ebdd8df
+    - 4b75fa47735c64d6
+    - 8107250bbe7eb9e7
+    - c4765cafb704a915
+    - c83dba1adbb093ca
+    - e5a992e84751c8bb
+  zh:
+    - 34f2181d82cb0788
+    - 557d2dcc9615096d
+    - 86196217d69a901e
+    - a08d3e8dc07902c8
+    - b81e4400cd5d849d
+    - d53ae895c133a17d
 /agent-note-historical-session-reads-prepare-before-write-publication/decision/read-handle-transition:
-  en: a74f92b2e6224c7e
-  zh: 0190d524f8c84770
+  en:
+    - 21aa469b4d0cd0b4
+    - 8034e46d77c60078
+    - a9398acaf018c49a
+  zh:
+    - 362d06f755183365
+    - 625eefedb961e1bc
+    - e658ae703daf9023
 /agent-note-historical-session-reads-prepare-before-write-publication/decision/write-open-publication:
-  en: 9d2d50cb76754b74
-  zh: 9ceed3652475f18d
+  en:
+    - 92e737d05327d224
+    - a93a2ab995dbca36
+    - be96f020616494e2
+  zh:
+    - 1795ebdc3d7a3462
+    - a93a2ab995dbca36
+    - bbd130cd1b3efbe0
 /agent-note-historical-session-reads-prepare-before-write-publication/decision/follow-and-agent-promotion:
-  en: 46da45b9b63e7298
-  zh: 3d55099479a80bd9
+  en:
+    - 4722a5c2be4c6b58
+    - e65089ac9bc9cba1
+  zh:
+    - cf75faf260fa8bf0
+    - d7c87779ca9e8818
 /agent-note-historical-session-reads-prepare-before-write-publication/problem-to-solution-mapping:
-  en: e067e187cd4d0a8c
-  zh: b0c79b635a637296
+  en:
+    - 1181fbeab0e97153
+    - 1a5bbcc4024c57d7
+    - 1dba3880b34ea785
+    - 4e76b3eeda1583fb
+    - 5fd2d790565fbe97
+    - 6d66957260faccb0
+    - 8e84ff01aaa52abc
+    - c62ea9a6edd3114b
+    - c6aaac897721e884
+    - cb949cd4adb1d1dc
+    - cddef3b261e1dea0
+  zh:
+    - 269dfdebd52e5340
+    - 2d3b8dcb06cf77fa
+    - 2d4f2fdaa3ad6518
+    - 3f6f95477240c8f0
+    - 82b3bb840424e5b3
+    - 843939c25e913eb0
+    - 8c572d5cd5069e1b
+    - ac4d37aad136f8cf
+    - bd7adba0f54adaeb
+    - f44929e75c4e3ae8
+    - f5d9adc5b4464990
 /agent-note-historical-session-reads-prepare-before-write-publication/verification:
-  en: b2b07b60141996ac
-  zh: 5280ee3455b8c953
+  en:
+    - 80937328f4f7b240
+    - 828c28175dade4a5
+  zh:
+    - d8ca79f67c2f2e9e
+    - f88454c968d631e0
 /agent-note-historical-session-reads-prepare-before-write-publication/verification/first-opening-of-historical-data:
-  en: 048ea8684231ac22
-  zh: 83591137f214478b
+  en:
+    - 344a6c4380ca189d
+    - 5f95b581ea17b0bf
+    - 6b3d068cd05d39b3
+    - 7b35dad60e48289c
+    - 82a54591a64d3c25
+    - a7189e0916dd2d01
+    - db36c4126ebb5818
+  zh:
+    - 16f27ded545dce57
+    - 19fc0dbbb6d5ea26
+    - 888196ddd8fc305a
+    - c2ab852f8db5f477
+    - c5980918d2631ccb
+    - cbef09fd4c5dfdee
+    - dfa39f9e21edb383
 /agent-note-historical-session-reads-prepare-before-write-publication/verification/scheduling-observation-points:
-  en: a91766778611df3b
-  zh: 2a38f5a865dcd413
+  en:
+    - 1ef3d906dee16f00
+    - 44aa515ef4cf7ea7
+    - 44ea61df6c8f444c
+    - 454b297a2adb3fcc
+    - 496d6edf6103ab5c
+    - 6bb1b0f577c342bb
+    - 8c267eb3c10daa61
+    - 9990c59ee29a40af
+    - be42c9e7b4234cb6
+    - d0ad1a0b0400d4a6
+  zh:
+    - 0f84f2324d01c683
+    - 1a090543e3e725a6
+    - 2d79180fd8e19db7
+    - 496d6edf6103ab5c
+    - 6a77d22a004b8179
+    - 6bb1b0f577c342bb
+    - 95b2d19b742297b0
+    - a54c77b0c372b83b
+    - ba8627941ebce508
+    - d72631664147a1fc
 /agent-note-historical-session-reads-prepare-before-write-publication/consequences:
-  en: 4482da434feb62a0
-  zh: 38bf9bbb99d3e246
+  en:
+    - 12ca0828d3bd20af
+    - 24bb1396f7cf679b
+    - 6528a592ada5a9ba
+    - 77632e31b7460baa
+    - 89452c3c3f042e75
+  zh:
+    - 656e067982bc2dc3
+    - 67b0c14d6ebee67d
+    - 67c545c1e87fbd8c
+    - 9bcad00a60c65303
+    - 9fbc48544776f5ef
 /agent-note-historical-session-reads-prepare-before-write-publication/alternatives-considered:
-  en: c11bc9a1ad9a8568
-  zh: 717da2fad77cff17
+  en:
+    - 040f21124de54c8d
+    - 22e8cfb30c1b9152
+    - 6119e2aff3b6be5a
+    - 7a1853054f460d51
+    - 7f61de1b6c709abb
+    - 8fe41012a3814980
+    - c5426c5579676b0e
+    - f669fe8b7b74f740
+  zh:
+    - 06df3a3784672787
+    - 412c12a20368bfa6
+    - 4237c596c10e1ee9
+    - 8464e54eae0a1094
+    - 929a2c73db533454
+    - bc252dea7b9d2e71
+    - be569b548abd91ed
+    - d6dcdafccf20932e

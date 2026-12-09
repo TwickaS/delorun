@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for adding-an-llm-adapter.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-an-llm-adapter.md
 /cookbook-adding-an-llm-adapter:
-  en: 27a78fc5fb65725b
-  zh: c40c4f5848ef0f92
+  en:
+    - 2f21c7ef9718e873
+    - 42f79561052b3d41
+    - 7fb9654443232e00
+  zh:
+    - 869e76040d222670
+    - f63976257d91ec33
+    - fa0b99602ff57846
 /cookbook-adding-an-llm-adapter/the-shape:
-  en: 52a0bbb65eaadf28
-  zh: 106021dc36e12533
+  en:
+    - 1e6d5ae285b69abb
+    - 54e0c6b83616265c
+  zh:
+    - 7e17804f0eb867b1
+    - b559d8415e03a37d
 /cookbook-adding-an-llm-adapter/protocol-obligations-the-contract-two-implementations-verified:
-  en: 2702a60f5670dd27
-  zh: 5ac992d0a8a61818
+  en:
+    - 1d55e05cdcc82c9c
+    - 42ac0e0db52bce96
+    - 5441bcdd8238f711
+    - 573676fc4d9f55af
+    - 6ec1e505b49fc22c
+    - 6f7b6ba1d4f894d4
+    - 7eaa85857dfd30dc
+    - c36055f11aabcb10
+    - d00e96c64dc98d40
+  zh:
+    - 09774d1ded90ab45
+    - 227d7905b7dfe5c4
+    - 2a1a0609f7d630e3
+    - 9330ebda7686292e
+    - b2de135323b364d2
+    - bf8027ba2ddc9dd0
+    - c23ebbfe0096308c
+    - d0c6c033d24a3dbd
+    - fe8cba55fc13fa01
 /cookbook-adding-an-llm-adapter/implementation-structure:
-  en: 00c0560e1cef749b
-  zh: 86af574891125d83
+  en:
+    - d774f7902829f8af
+    - e55100dc5d8addb6
+  zh:
+    - 7748ee8174f18eb9
+    - b7f19b2a1ad7f5da
 /cookbook-adding-an-llm-adapter/verification:
-  en: 104cc3ad431dc19d
-  zh: cfa5cb6ef7152912
+  en:
+    - 80937328f4f7b240
+    - aa5ffae7c72547c3
+  zh:
+    - 278234c873ed3223
+    - f88454c968d631e0

@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for 2026-08-08-semantic-composer-chain-phases.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-08-08-semantic-composer-chain-phases.md
 /agent-note-semantic-phases-for-composer-chain-election:
-  en: b083187ad8ead004
-  zh: b22a0dd83c37c557
+  en:
+    - 2376500560e36b02
+    - 8d086d5b4f510ce0
+    - f3fc11d72f858476
+  zh:
+    - 6db250a90ecfcb2c
+    - 86567fc44399e990
+    - f3fc11d72f858476
 /agent-note-semantic-phases-for-composer-chain-election/problem:
-  en: 45193c3a6f3d29bf
-  zh: 7f508649dbe65db5
+  en:
+    - 0a9d53c07424dc21
+    - 70a969dce3283824
+    - ad3ba5ee5ed348ce
+  zh:
+    - 18c61bf840a6518a
+    - 9f5e7f3f1e3dd400
+    - ae30d52482ec0852
 /agent-note-semantic-phases-for-composer-chain-election/proposal:
-  en: 2c71821b085dd337
-  zh: 4da440bdbb0b12ab
+  en:
+    - 12ee080171d97b4b
+    - 2036c81986a86b38
+    - 986dd8097aac4d3d
+    - c965d7a0525cc4df
+    - dd9f4b99694ecfdb
+  zh:
+    - 155d4fb85a2272f2
+    - 2c89af85628555c5
+    - 570cea3f83789e8f
+    - 833d7fadaa0f94b7
+    - eb9185f0e82af9d0
 /agent-note-semantic-phases-for-composer-chain-election/alternatives-considered:
-  en: 966a5082d8c2fe35
-  zh: 6a384edcdec8495e
+  en:
+    - 0d9e36ceb61f505b
+    - 14b2175d9f98dbe0
+    - 50306d0bce302fc6
+    - 6119e2aff3b6be5a
+    - ad10e061371545c5
+  zh:
+    - 1b77acbadf9f6259
+    - 740f0e639a0ec4a6
+    - a513ad380a0c9d90
+    - bb60908ffd6a3ba4
+    - e01a6c669a9ec6aa
 /agent-note-semantic-phases-for-composer-chain-election/acceptance-criteria:
-  en: 7ecfc42bcf0be41a
-  zh: 4efae40db6e6768b
+  en:
+    - 02facf96859acaa4
+    - 141ca9ca154df379
+    - 26911898ffeba8be
+    - 43b3e11cf18b23e3
+    - 8b74b135ca2402a3
+    - c79b953a340f3190
+    - e87b74a0ccda5e76
+  zh:
+    - 237d5d24d476a79d
+    - 567f3ea9b5ac8291
+    - 5a44aab5cb69d93c
+    - 76ccc61cc58d9f7b
+    - a5696d76277d3057
+    - d2c8e0a1a3392992
+    - f8c63d590f5fb286
 /agent-note-semantic-phases-for-composer-chain-election/risks:
-  en: 06969296bb3bd8d6
-  zh: f90e5cc35d52c53a
+  en:
+    - 1fae90643e8d2fe5
+    - 5a0461c7bd5e6335
+    - 81eb70ed479468e3
+  zh:
+    - 074291de3bb64c2d
+    - 99c4b53de32a021c
+    - f1d36dca3065da34

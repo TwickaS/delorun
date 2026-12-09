@@ -1,19 +1,68 @@
 # Bilingual-pair consistency record for 2026-10-31-native-office-tool.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-31-native-office-tool.md
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation:
-  en: ac1af3d918f27b6f
-  zh: 5822ce52c384fca3
+  en:
+    - 1d9f8132e2f1f02b
+    - 32fa92745260bd21
+    - c5e98e3240f16d7c
+  zh:
+    - 9cd35518c5557a83
+    - c5e98e3240f16d7c
+    - d359c656f29d473f
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/problem:
-  en: 5b23962ecc835664
-  zh: c96ea8720ebc9419
+  en:
+    - 3ee2c3be856c1f91
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 861d71aeeefc1933
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/decision:
-  en: 25ffb4e0d42e9435
-  zh: f9cd42a1807a48ca
+  en:
+    - 05e2904140005621
+    - 3d5d3f9688b7b520
+    - 64d18076aaef5d0f
+    - 7db39ce5215f755e
+    - 825004a9e488834f
+    - a15c7c13f167e5ac
+  zh:
+    - 1ba3a631231a391f
+    - 59682d97d08917a0
+    - 63bcc2ef60c2f344
+    - 9d35ab0d9839c234
+    - c84e013d1acd65b4
+    - f1e612e80a31402c
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/alternatives-considered:
-  en: f36e8534958e5a46
-  zh: 96a3876a26a9d9ac
+  en:
+    - 0fbbd50cc19b4041
+    - 5eb4fdeb9d7e1e0d
+    - 6119e2aff3b6be5a
+    - 6c9125d39e5f1c75
+    - 6e4708c681f6ba70
+    - b261db2e3146afeb
+    - c1638031dc978d64
+    - da86829d6b8dda16
+    - e8647c0358e4d278
+  zh:
+    - 16a97a235f8abdbd
+    - 201df2f09014d9ea
+    - 2974195abccc085f
+    - 4237c596c10e1ee9
+    - 69767a850a7a2df1
+    - 70c982436b26d941
+    - 76b722b7d6d3a34c
+    - 80ff987b4600bb39
+    - 93b72eef47f165d0
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/consequences:
-  en: 8ea5f5c493dfae3d
-  zh: 29d7160bd3f98512
+  en:
+    - 4a76b2793cfeda3d
+    - 645be6bfbde5b3c3
+    - 7a6954a9908d96c8
+    - 89452c3c3f042e75
+  zh:
+    - 56d52cdaea06919f
+    - 5ae387cd46f6599f
+    - 7a7a834a6065b65e
+    - ee4b10439c747aab

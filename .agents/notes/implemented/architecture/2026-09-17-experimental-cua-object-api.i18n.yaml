@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-09-17-experimental-cua-object-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-experimental-cua-object-api.md
 /agent-note-native-cua-objects-independent-of-evaluator-ownership:
-  en: 1ea218552c24946e
-  zh: 83524cf60abec6c8
+  en:
+    - 4cc7f99383b30d3e
+    - 6448549f4fea375e
+    - c5e98e3240f16d7c
+  zh:
+    - 5473dc76b4e3be77
+    - 86f0b680291dc78e
+    - c5e98e3240f16d7c
 /agent-note-native-cua-objects-independent-of-evaluator-ownership/problem:
-  en: a22ddcfb339e503d
-  zh: a1f4fadb46fce1e7
+  en:
+    - 70a969dce3283824
+    - df7a279d7f8839db
+  zh:
+    - 18c61bf840a6518a
+    - 8c1315758e17d3a3
 /agent-note-native-cua-objects-independent-of-evaluator-ownership/decision:
-  en: 176a9c2f6040f2a1
-  zh: 2617ec13d25de998
+  en:
+    - 1da80d71abc0d803
+    - 2a97e4435eaecd21
+    - 33be29edd280e3de
+    - 59c790b38833a751
+    - 7c293435e8394e78
+    - 7c3b3c2f869a4c30
+    - a15c7c13f167e5ac
+    - dbb86e08edb96de8
+  zh:
+    - 223a51423953e6ea
+    - 29706d8982b19c79
+    - 3bb0d8e4b70e3d3b
+    - 43335baa1b1b8d41
+    - 63bcc2ef60c2f344
+    - 7d1ecee2e6aee5b8
+    - befdc55b1da1da5f
+    - efa71e12198b9118
 /agent-note-native-cua-objects-independent-of-evaluator-ownership/alternatives-considered:
-  en: 3d0bc77e3c432cb9
-  zh: 50a20eda1811f16c
+  en:
+    - 0aaf285037a34cd6
+    - 4bad39a51a45efdf
+    - 6119e2aff3b6be5a
+    - 6c2039ad554e99d4
+    - 82d6454509645506
+    - 9809bbd7bd024a66
+  zh:
+    - 0b77f9434aa1f22e
+    - 4237c596c10e1ee9
+    - 951f5daf48de18ce
+    - b8665ef7b01e6ef4
+    - c88ae8358b97a180
+    - fa935dc2656690c9
 /agent-note-native-cua-objects-independent-of-evaluator-ownership/consequences:
-  en: 528c644d5810e60b
-  zh: 9649dfc3b1172a6d
+  en:
+    - 349ce722ccda982e
+    - 68f984870229ec37
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - d2917c4bf5db7608
+    - f4c252c905ab8dc5

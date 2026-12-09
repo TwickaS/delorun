@@ -1,19 +1,72 @@
 # Bilingual-pair consistency record for 2026-08-19-session-projection-mandatory-seam.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-19-session-projection-mandatory-seam.md
 /agent-note-session-projections-as-a-required-reader-seam:
-  en: 41f30d473ff53ce2
-  zh: 6851c4414f5331c1
+  en:
+    - 216df61717dbe371
+    - 25e96e32a15b34f6
+    - c5e98e3240f16d7c
+  zh:
+    - 5abc43f1670ea86b
+    - c5e98e3240f16d7c
+    - c687c3176f1b1297
 /agent-note-session-projections-as-a-required-reader-seam/problem:
-  en: fca00eeb7a8d9abd
-  zh: d7a9766f5322dff9
+  en:
+    - 70a969dce3283824
+    - 7fbb46a864f6a2ca
+  zh:
+    - 18c61bf840a6518a
+    - 3a3ae49f64940d03
 /agent-note-session-projections-as-a-required-reader-seam/decision:
-  en: ed3ee779d31afdba
-  zh: 2ffad21003be59c5
+  en:
+    - 07e3dbe8a1da76e6
+    - 190da89243618351
+    - 628f28b0ee0713ab
+    - a15c7c13f167e5ac
+    - a7bcbda5fefd080a
+    - f73b577c64a7a506
+  zh:
+    - 15724621882f5aff
+    - 57ca85a412838ec1
+    - 63bcc2ef60c2f344
+    - 9f6f50af602510d3
+    - ab3daad3de345c66
+    - b05b48869b5d160a
 /agent-note-session-projections-as-a-required-reader-seam/alternatives-considered:
-  en: 778e12e73a9a6900
-  zh: 5d4f313e4ea87372
+  en:
+    - 153d7df7627e8d2b
+    - 245118337e4aece3
+    - 2a9b8c2473d9e7cc
+    - 314f64446318def3
+    - 52e276b8bfba4e0c
+    - 6119e2aff3b6be5a
+    - 76d63c0132857659
+    - 7956857e0a53812c
+    - bf14c0fe8d69545b
+    - d62e5844fff1f729
+  zh:
+    - 06025de158a56f83
+    - 2695d25a340e3068
+    - 2ae7567ae5588a6f
+    - 4237c596c10e1ee9
+    - 52a879de842ed4b7
+    - 6c1b8609dcf97d53
+    - 748ed933ca5558ba
+    - b67b6a5b2cdedab3
+    - ef5147cfc9857898
+    - f89f3764764febcc
 /agent-note-session-projections-as-a-required-reader-seam/consequences:
-  en: b1935fb4cc8d9cc6
-  zh: 0611d7033f5702a3
+  en:
+    - 1ff4d8b32659078d
+    - 5bfcbb66dc9f4bfd
+    - 73ab74ba18e1429b
+    - 89452c3c3f042e75
+    - c05ae56b6c52cf42
+  zh:
+    - 24cb7b6251e82afd
+    - 9bcad00a60c65303
+    - c865bbd928eb0acb
+    - e44dee2d59b44775
+    - f7c550ca7b7436a4

@@ -1,25 +1,94 @@
 # Bilingual-pair consistency record for 2026-09-08-desktop-bundled-runtime-and-external-plugins.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-08-desktop-bundled-runtime-and-external-plugins.md
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins:
-  en: 6a87387a952b6d28
-  zh: 5fd41d2dd5545637
+  en:
+    - 4030a5bae7c44cce
+    - 5cf04bd354fd743a
+    - 965f7990d029f7b1
+    - bc682dddf121e7c8
+    - c5e98e3240f16d7c
+  zh:
+    - 3be4e82d9ebbab4b
+    - c4001fcd86efb78c
+    - c5e98e3240f16d7c
+    - cd05e653d92581f5
+    - cf91c8452a060790
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/problem:
-  en: fe97fe6ba33cb23a
-  zh: c83a1f023c4e352d
+  en:
+    - 68179f426c8c4ab7
+    - 6e941813ef4faa92
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 3fd0abbe33459cda
+    - 5fdae6770367bf2d
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/decision:
-  en: e01df5ba880c2972
-  zh: e62074a6a9ba5685
+  en:
+    - a15c7c13f167e5ac
+    - acb96bae1e68c620
+    - e37fbfec060d428d
+  zh:
+    - 5e9818c56f46947f
+    - 63bcc2ef60c2f344
+    - ab53e0bf49932d18
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/package-ownership:
-  en: f683605bf4655db8
-  zh: de09d610ee1d4193
+  en:
+    - 0a6c0dbeb6683dad
+    - 0b7318abe5f338f5
+    - 1757049e2948af5b
+    - 9010fc01ea6b409b
+    - 90a5327e84f97b43
+    - a8dbb3ca3a66b68d
+    - a99f685b4c252d1a
+  zh:
+    - 16275b42a57749d2
+    - 1853581105e056aa
+    - 5f2ea54dac8be364
+    - 75bc1c7a6b0f465f
+    - 7a96b0340d679092
+    - a49e946a63baf454
+    - ca56fdaf0f66bef8
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/transactions-and-upgrades:
-  en: 53d48f71fcc1c52e
-  zh: 7d61923484dbec1c
+  en:
+    - 0d8c7de482c5096f
+    - 1155ef122b5f727d
+    - 304a5317675c1624
+    - 3f1a83b816b4b582
+    - 86174a6f4793d43a
+    - df7ee309b12696c1
+  zh:
+    - 04b57f423e7a2810
+    - 38bd54a5c4d9f7f5
+    - 55301ee62f874699
+    - 87e42fc2c9af8ab5
+    - b24233d65793a1b7
+    - c06bfdd4bce9456f
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/alternatives-considered:
-  en: 67b3ba2b37e92f88
-  zh: 785083e5de098af8
+  en:
+    - 2f2a7c09abfd3f70
+    - 4e59d19d68166bf8
+    - 6119e2aff3b6be5a
+    - b66c3dcdbc04e524
+    - c3e376530890fd80
+    - c83a84bb3e15e90f
+    - f5939c186955c438
+  zh:
+    - 26725cb05e47afdc
+    - 3311fb812e136615
+    - 4237c596c10e1ee9
+    - 7af33c788d1e626e
+    - 873c6cf6a5c711b5
+    - d6274edf9cdee4a9
+    - e42e24a78b48db04
 /agent-note-bundle-the-desktop-runtime-and-retain-external-plugins/consequences:
-  en: 6dfa581ec6879c5b
-  zh: f6c735ad6a00b2b3
+  en:
+    - 89452c3c3f042e75
+    - c35d934b08e176e3
+    - df06e4d3aa00b752
+  zh:
+    - 1c23cead68b6ab8b
+    - 5ae387cd46f6599f
+    - e99b241120ce5c27

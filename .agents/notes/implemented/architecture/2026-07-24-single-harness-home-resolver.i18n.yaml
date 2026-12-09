@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-07-24-single-harness-home-resolver.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-24-single-harness-home-resolver.md
 /agent-note-one-harness-home-resolver:
-  en: 4177acbdd51411da
-  zh: 53f10d4c54b431b2
+  en:
+    - 036cc43d42d04cc7
+    - 2834729a2ff080e4
+    - c5e98e3240f16d7c
+  zh:
+    - 4092b17de546bbaa
+    - c5e98e3240f16d7c
+    - e2e954db5ffe1dec
 /agent-note-one-harness-home-resolver/problem:
-  en: fa4d3622fb18dd58
-  zh: 2b98640594c8344b
+  en:
+    - 3bc2bf7d7c7d01b6
+    - 5084f898f07dba87
+    - 70a969dce3283824
+    - 96f84d8b35b56d0b
+    - e14e8e9d00e99d31
+  zh:
+    - 18c61bf840a6518a
+    - 6db87e8d1a0e891e
+    - 76ec3b9f8569569b
+    - 7c6107f42f2eb33f
+    - 951a45800884932c
 /agent-note-one-harness-home-resolver/decision:
-  en: 816e5109718bc4ae
-  zh: af3f08f07c3cb761
+  en:
+    - 0289388518b73df7
+    - 3e95fdf97cbbdce6
+    - 4be7380b5dbc4095
+    - 583ee0f2472260d5
+    - 6755459aff674314
+    - a15c7c13f167e5ac
+  zh:
+    - 0041fb5324adccc9
+    - 63bcc2ef60c2f344
+    - 8aa1e417556111e5
+    - bd34bad8de63e9de
+    - cd231e0cd699426f
+    - f724fc655bfb61a0
 /agent-note-one-harness-home-resolver/alternatives-considered:
-  en: b1c9535540171d47
-  zh: 7df816d42945db94
+  en:
+    - 350355ef98b7e72b
+    - 6119e2aff3b6be5a
+    - a5e8509ca04b9338
+  zh:
+    - b88ac8cc8f068891
+    - e01a6c669a9ec6aa
+    - ef3009a7c63fc74b
 /agent-note-one-harness-home-resolver/consequences:
-  en: 7d0f569b98feadf5
-  zh: 5c84624e7cc8d1d4
+  en:
+    - 89452c3c3f042e75
+    - c60a98b480ce1fae
+  zh:
+    - 5ae387cd46f6599f
+    - 9ff9e4f8871a59be

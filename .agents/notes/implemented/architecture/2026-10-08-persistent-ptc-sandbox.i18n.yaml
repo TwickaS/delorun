@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-08-persistent-ptc-sandbox.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-08-persistent-ptc-sandbox.md
 /agent-note-retained-ptc-processes-follow-file-policy:
-  en: ef07a82c85e490e1
-  zh: b1662d1970d2b83b
+  en:
+    - 5ddcdac421b6975b
+    - c5e98e3240f16d7c
+    - e872adc3009b60ea
+  zh:
+    - a243871bf67694d5
+    - c5e98e3240f16d7c
+    - ec85051954859cd2
 /agent-note-retained-ptc-processes-follow-file-policy/problem:
-  en: b8cb574032d4e6e4
-  zh: 6a1a25dec5f96086
+  en:
+    - 6f40fa5180b63ab0
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6b9ffa2f207abc71
 /agent-note-retained-ptc-processes-follow-file-policy/decision:
-  en: 5109a4bb5be39867
-  zh: 2dcc602aba9eae61
+  en:
+    - 11930590d51b9b86
+    - 2db733404d2c9a1d
+    - 97b23bc215d7fbe6
+    - a15c7c13f167e5ac
+  zh:
+    - 2216d9075e054868
+    - 49f757830e08220d
+    - 63bcc2ef60c2f344
+    - e95016f6926abfa5
 /agent-note-retained-ptc-processes-follow-file-policy/alternatives-considered:
-  en: 10bebc7f982cf7f4
-  zh: 9247a2ba57921a11
+  en:
+    - 504050ab2236ee45
+    - 57e9d51a9dc741a9
+    - 5a72070ce5961ad8
+    - 6119e2aff3b6be5a
+    - 7b66491a3a06b32e
+  zh:
+    - 08a802e3237291b4
+    - 4237c596c10e1ee9
+    - 7ecbe4351dda8f5f
+    - ad6a2e368815e8b3
+    - fc94aea2fbc6f2f4
 /agent-note-retained-ptc-processes-follow-file-policy/consequences:
-  en: 1f94ca28e0cb7564
-  zh: d8a918c0c5dfc6d8
+  en:
+    - 1de8d6d09e6f7e2b
+    - 89452c3c3f042e75
+  zh:
+    - 391dbabdd972f4fa
+    - 5ae387cd46f6599f

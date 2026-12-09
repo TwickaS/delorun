@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-10-16-steering-batch-start-in-definition-state.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-steering-batch-start-in-definition-state.md
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state:
-  en: 6f27c4f6133966ba
-  zh: 36b1e3bf1b809f09
+  en:
+    - 96d6266f9c8571ca
+    - c5e98e3240f16d7c
+    - c72a605ca4b85fb5
+  zh:
+    - 686408d343326a63
+    - 82619a510758e2d9
+    - c5e98e3240f16d7c
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/problem:
-  en: 6901df0549909883
-  zh: 3e7f9698a26fe568
+  en:
+    - 70a969dce3283824
+    - 835aa85ff0ca63cf
+  zh:
+    - 18c61bf840a6518a
+    - 77f3e1320d6c14b4
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/decision:
-  en: 581f8768c22fda63
-  zh: 1db7d743dbe65e96
+  en:
+    - 073f8f7ac91f59c4
+    - 0cc5147795adf1f6
+    - 1b974874bdfc97bd
+    - 234593034cf39f9d
+    - 60f8f07bbe2068b2
+    - a15c7c13f167e5ac
+    - bdfaa959d9eebc69
+  zh:
+    - 1fc1b63528b238ee
+    - 3d560b9665e50870
+    - 3daac084af0ea400
+    - 44e9f3cc411b2832
+    - 63bcc2ef60c2f344
+    - 9eef23855136a9e4
+    - cf44de2f50477c16
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/alternatives-considered:
-  en: 479dc0bcce2c7674
-  zh: a9fa5ed6eaa40919
+  en:
+    - 068577668e9ad06f
+    - 335b0903acc81f15
+    - 545dc3a74c520c5d
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 5760a5511d84994c
+    - 8517b9b84cf5f459
+    - ee0b585bb32dd4dd
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/consequences:
-  en: 66b21a77e1fa35f1
-  zh: 8a3e13e94a27a3bf
+  en:
+    - 0c2cbcee276f1f14
+    - 89452c3c3f042e75
+  zh:
+    - 8758fc1ed9f4f39d
+    - 9bcad00a60c65303
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/testing:
-  en: 4b0da9e7eeb3906a
-  zh: 35ea5569f39939d6
+  en:
+    - 360930c9782117a4
+    - 58c0e45301d54500
+    - 8100bc904e27a42a
+  zh:
+    - 7b9fc215b23c8d37
+    - a316801fdaf18488
+    - fa1bbc84d1240a73

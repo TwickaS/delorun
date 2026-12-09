@@ -1,34 +1,109 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/api/job-controller/README.md
 /:
-  en: f93b976ffb43210a
-  zh: a2959c2d0cee4154
+  en:
+    - f93b976ffb43210a
+  zh:
+    - a2959c2d0cee4154
 /job-controller:
-  en: a647945219b3ea55
-  zh: 75a87645d584c0b2
+  en:
+    - 1ac5306221c27fbf
+    - dfeed99a2aca3512
+  zh:
+    - dfeed99a2aca3512
+    - ec9454ad851fc35d
 /job-controller/summary:
-  en: 54fd4daff976b0ee
-  zh: 1c12e12e265e8304
+  en:
+    - 01b8366b0702cdd8
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - dd957b801b0bde7a
 /job-controller/table-of-contents:
-  en: 4e53164159b5ce41
-  zh: 89582dc0294d0776
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /job-controller/use-this-package:
-  en: 11192d7e3d26b0d2
-  zh: bdff631b0ae45ba0
+  en:
+    - 3d0a063621ed1487
+    - 47bfe7ecf2fb3498
+    - bbff250eba0f1b89
+    - e12e79adff58d37c
+  zh:
+    - 0605083aaed9ee8e
+    - 0a618f05cc88ee2b
+    - 1b2f3febddb31b18
+    - 47d02429e5a619e8
 /job-controller/use-this-package/config:
-  en: e9099f7e4b35e24c
-  zh: e4069155f10b3b66
+  en:
+    - 070901d14d98df95
+    - 2e58afccb7bbbb59
+    - 3fd0afd17fca0589
+    - 73be087e93080f9e
+    - 8f9a6c0097245547
+    - 9191a598a1873fe0
+    - b3cd77234c0b7c7e
+  zh:
+    - 070901d14d98df95
+    - 1370ea03f4c5fa76
+    - 73be087e93080f9e
+    - 94860b171041fe2a
+    - 96e908b45307111f
+    - a26ffc752ea23800
+    - a99f34354fdf1102
 /job-controller/model-experience:
-  en: 45162a45bf535f11
-  zh: 3eeae8c7a02bbef5
+  en:
+    - 215e7ba838619b7b
+    - 48399f6a56d4d8bf
+  zh:
+    - 7a9890881a40a2d5
+    - a311da3843709f90
 /job-controller/model-experience/kv-cache-effect:
-  en: e71bac9439326121
-  zh: 9f1a50f452658818
+  en:
+    - 0a0e3fd04c163852
+    - d3d420496198e5e6
+  zh:
+    - 67b92a68fee197a2
+    - dee9648068bab49d
 /job-controller/known-limitations-and-deferred-work:
-  en: c0f98753f7ba6b9b
-  zh: 4022148512051bfe
+  en:
+    - 255a42f7124eba76
+    - 42051e0302773033
+    - 549d27478974db5a
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b19bde234b06b63c
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9a91b2eb0d06dd74
+    - a3cf6f05ccf7b301
+    - c8e9f00f9f6ee87c
 /job-controller/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

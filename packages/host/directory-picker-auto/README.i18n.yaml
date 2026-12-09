@@ -1,58 +1,199 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/host/directory-picker-auto/README.md
 /:
-  en: 347a16b9a8de1f7c
-  zh: 5fb4c04b69c2f947
+  en:
+    - 347a16b9a8de1f7c
+  zh:
+    - 5fb4c04b69c2f947
 /deepseek-ai-dsh-host-directory-picker-auto:
-  en: 919d44a5781ac8be
-  zh: 0e7a812a5af49125
+  en:
+    - ea0a08c61ad48a90
+    - fd342084decbdcc2
+  zh:
+    - 8bbbff95588c9853
+    - ea0a08c61ad48a90
 /deepseek-ai-dsh-host-directory-picker-auto/summary:
-  en: 3ff3bda883cccfc0
-  zh: a01af7bac5580514
+  en:
+    - 30ac03ff33731529
+    - d2824a344542a2ee
+  zh:
+    - a166cd4942b3a912
+    - ee90ae1906ee4241
 /deepseek-ai-dsh-host-directory-picker-auto/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-host-directory-picker-auto/use-this-package:
-  en: 9ed11c3e0a03da01
-  zh: ffa5e373dfc99bb8
+  en:
+    - 27782ed931f05075
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - db430a808ef7b365
 /deepseek-ai-dsh-host-directory-picker-auto/use-this-package/how-the-choice-is-made:
-  en: 8489d65845345ada
-  zh: d0b1f92cfa6aba9b
+  en:
+    - 14947af43c56230e
+    - 6afbadf1e7c82cfc
+  zh:
+    - bc07f9384b656f55
+    - fdf4be9ab8cf9bdf
 /deepseek-ai-dsh-host-directory-picker-auto/use-this-package/what-you-get:
-  en: 6571c17daecc1e29
-  zh: d70089d67e41a32e
+  en:
+    - 0ffb89f3bad4a969
+    - f1117bcdb5e773a1
+  zh:
+    - 82905fb9e17198d7
+    - a0e9fd100fb326c6
 /deepseek-ai-dsh-host-directory-picker-auto/use-this-package/pinning-an-interaction:
-  en: a7e61292ef261aa8
-  zh: ae8bb5a1ada21d21
+  en:
+    - 36e1725d350e6ee6
+    - 58899de0149d5125
+  zh:
+    - d5c1cef9fee5a591
+    - d821afc7ff838929
 /deepseek-ai-dsh-host-directory-picker-auto/use-this-package/observable-failures:
-  en: 764e80ffbfd4d19e
-  zh: dd2f61b462023031
+  en:
+    - 7064c4e297f8dd38
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8eee371f6e1868b3
+  zh:
+    - 6fc822e94bd85ce2
+    - 73be087e93080f9e
+    - 7d4b41e7494d1f18
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: 4ed0861911abaf5d
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation/design-concept:
-  en: 232e9be2165fae9e
-  zh: 6305799128399971
+  en:
+    - 8ca8918ba24ef091
+    - d07e68bdef8c0bbf
+  zh:
+    - 26360afde03f293b
+    - db407620d1ada8a5
 /deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation/the-resolution-table:
-  en: 0edb097d5df327e8
-  zh: e9b59fc2070dfc42
+  en:
+    - 136b8350a5b6f7a9
+    - 4a2c6646f1ec3205
+    - 4a4344a640d1461b
+    - b273407eac99b388
+    - be124a3cb24f9dcb
+    - c91563e53753d3d7
+    - d29deae6cd9a0cfc
+    - e133ed72fd61550f
+  zh:
+    - 4e67a3634ba18fd1
+    - 670fe3d13b5a346d
+    - 976dfa8f71fc16a9
+    - 9b0438a3148b7264
+    - cdd62f1122655b20
+    - d3f2d6b411beaf6e
+    - e342c7ca9c8252c4
+    - f96728c7e6f74292
 /deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation/source-map:
-  en: 43a0268a54380a72
-  zh: a8f8cd0c3f502e6b
+  en:
+    - 09af9510f35cb1a9
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - dacb1bd14392d3bc
+    - de53332180f33b7b
+  zh:
+    - 19576d960b11e4cb
+    - 2865f4d5fe11d52b
+    - 2c78a4e4e9f1a26c
+    - 3bb94ca2896790b0
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - cd86b122e0bb8f41
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-host-directory-picker-auto/further-exploration:
-  en: 5c8908d5c957548a
-  zh: f3671fbb2f2490d9
+  en:
+    - 070901d14d98df95
+    - 1e63c7bc14a874d3
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 7c09c3ed589e9908
+    - aa83d3851ab823d1
+    - bb75452cdc5312e4
+    - c4497cc7f8d5063d
+  zh:
+    - 070901d14d98df95
+    - 5f238bb925b0a7ac
+    - 69b206fa38086e63
+    - 73be087e93080f9e
+    - 94d59f7c38973d95
+    - acea3987fe1c5a3b
+    - ca2632aba33ce6b1
+    - d3486131dfc52401
 /deepseek-ai-dsh-host-directory-picker-auto/model-experience:
-  en: 4cf1e8312ed3f5e6
-  zh: 5410cb77865fca9e
+  en:
+    - 215e7ba838619b7b
+    - 8007642c8e1f4abd
+  zh:
+    - 16d182de8aa8dd3c
+    - a311da3843709f90
 /deepseek-ai-dsh-host-directory-picker-auto/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: de54f3467ef3b9be
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 70914bb1b8b0ad60
 /deepseek-ai-dsh-host-directory-picker-auto/known-limitations-and-deferred-work:
-  en: 77982e87798474a3
-  zh: b60a3ec8b4ce49e8
+  en:
+    - 255a42f7124eba76
+    - 513c731338c87756
+    - 67ce200d49f5caaa
+    - 8172c17baf2d9c35
+    - 8364a1003b7a0510
+    - bb115c24e3500ca4
+    - c10efd65abd28ffa
+    - c692e46e626feb7d
+  zh:
+    - 0648ce26ac325cc0
+    - 20e0a815f229a861
+    - 27463fe5ab1be134
+    - 51daa7cf93713636
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 84453000c7f5d163
+    - e8154419720eca1e
 /deepseek-ai-dsh-host-directory-picker-auto/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

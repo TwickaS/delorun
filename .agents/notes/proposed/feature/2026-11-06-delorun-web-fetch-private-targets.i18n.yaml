@@ -1,25 +1,76 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-web-fetch-private-targets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-delorun-web-fetch-private-targets.md
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets:
-  en: a58a315db69130ab
-  zh: fb392ac158aed2da
+  en:
+    - 644abd513e06fa4f
+    - e4d4728813d86cbf
+    - f3fc11d72f858476
+  zh:
+    - 5b0c3d690827fcfe
+    - c9c739c7e23827cd
+    - f3fc11d72f858476
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/problem:
-  en: 74470c1ea73aacc1
-  zh: 9d872c7c389266cc
+  en:
+    - 159838aef0a01365
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - c99c9539cd1daebe
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/proposal:
-  en: 66c7a20c5aa4fd35
-  zh: ba2c49c6e7d86a42
+  en:
+    - 3db9d96c51dafe48
+    - 986dd8097aac4d3d
+    - bcb53ed947a381ad
+  zh:
+    - 2c89af85628555c5
+    - 7f9ac773b8f55a90
+    - 9ead63d279d31fda
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/related:
-  en: ae76611b130448e0
-  zh: 2215268da759fa61
+  en:
+    - 04fee996b137481e
+    - 630a5d69a7093105
+    - 79aec6b14b49ea59
+    - 808573a39822acf5
+    - b62b63ac1736eff6
+  zh:
+    - 21df4ece678fa73c
+    - 5b317a703f652555
+    - 60bde68feef8ba46
+    - b6b719a230bc8780
+    - e8839735858ddc50
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/alternatives-considered:
-  en: e748e822aec29768
-  zh: ab68f9e1118ac1df
+  en:
+    - 6119e2aff3b6be5a
+    - be47d9579b0627d0
+    - c69c610cc1e7924e
+  zh:
+    - 04235f8c79223670
+    - 1e0ab3bb9b31c98a
+    - 4237c596c10e1ee9
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/acceptance-criteria:
-  en: ed2e95890a3b7e63
-  zh: 483389f292318403
+  en:
+    - 066c395366a2497c
+    - 1b558bbbadddd6ab
+    - 26911898ffeba8be
+    - 6580866d2293e75c
+    - b4f6f1af5469e62a
+  zh:
+    - 4ee90507ea494376
+    - 61d4f422bd43a3fb
+    - 64fad034223a680b
+    - dc9bdbd15af2db05
+    - f8c63d590f5fb286
 /agent-note-web-fetch-refuses-loopback-link-local-and-private-network-targets/risks:
-  en: 387f8a65b433d211
-  zh: ceb29c7e59826341
+  en:
+    - 1fae90643e8d2fe5
+    - 2804fdeee201885b
+    - 52d82db150306995
+    - fa3a819ca7251bf1
+  zh:
+    - 074291de3bb64c2d
+    - 5f768cd3f282a0e4
+    - 60b84901015f72ff
+    - e2d3b3ea8ceed764

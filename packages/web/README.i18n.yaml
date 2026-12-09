@@ -1,25 +1,86 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/web/README.md
 /:
-  en: 7dfc084b2dd79648
-  zh: b11c557d53877e9b
+  en:
+    - 7dfc084b2dd79648
+  zh:
+    - b11c557d53877e9b
 /web-web-access-capability-family:
-  en: 5709ff524bf366c8
-  zh: b2114dc15899b7ae
+  en:
+    - a12bf052e70a650f
+    - e193c9251a3a170c
+  zh:
+    - 1c7607c8c9a3c2c9
+    - 3440025549b44427
 /web-web-access-capability-family/summary:
-  en: 03ec479416c2f8c7
-  zh: 80bc997dc8d71d27
+  en:
+    - 30ac03ff33731529
+    - a0f1aefdf4702768
+  zh:
+    - a166cd4942b3a912
+    - a79cbc3d3550b5c6
 /web-web-access-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /web-web-access-capability-family/packages:
-  en: 7006eab9b1b78e82
-  zh: 5961f81ec1f370a3
+  en:
+    - 151e14b03b26ee8c
+    - 6c8cd3209e565767
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d8d9627d03716a01
+    - d9b0ea3e1e4439bd
+    - e2dc75872cbb9a48
+    - e8fe0779129dec23
+    - fb9f9664aa02550e
+  zh:
+    - 377d0968c5090731
+    - 412f2bc0003673c8
+    - 73be087e93080f9e
+    - c01472b9ccc50f2b
+    - c63e8a9f25a0a420
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - dd8a9a0bfad09967
+    - e87937ed93400bdd
+    - ec52d3982595cff4
 /web-web-access-capability-family/related-documentation:
-  en: 38eff8a93331b70b
-  zh: d60ad34847eb2e29
+  en:
+    - 469777d2c27949c7
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - abcdc2be03c81211
+    - fb03f35c31a60d78
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 8ba46134f88fa939
+    - 981545838bd935f8
+    - f9e885084010a722
 /web-web-access-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

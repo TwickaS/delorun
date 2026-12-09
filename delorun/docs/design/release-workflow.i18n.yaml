@@ -1,31 +1,120 @@
 # Bilingual-pair consistency record for release-workflow.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/release-workflow.md
 /:
-  en: 846053317e58d0d7
-  zh: 1b022d24792172d1
+  en:
+    - 846053317e58d0d7
+  zh:
+    - 1b022d24792172d1
 /the-release-workflow:
-  en: 923da8dd24c0602d
-  zh: 14caeb557fe8b457
+  en:
+    - 647f7f9c170b46c9
+    - 6cfd30fd927522e0
+  zh:
+    - 00d99d7eb1659e1a
+    - 7c496a79657d6c3b
+    - af8e04b1342a072c
 /the-release-workflow/summary:
-  en: f0068a8003704ef2
-  zh: df532b9d4552099f
+  en:
+    - 2dc7ad4e7fb6e19b
+    - 30ac03ff33731529
+  zh:
+    - ce10943b9b10e055
+    - f240e14408fd11cc
 /the-release-workflow/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-release-workflow/what-exists-today:
-  en: c31e1efd025fca70
-  zh: 9186be2ca2873acc
+  en:
+    - 07774313f8f05562
+    - 10fa2f256555390a
+    - 4860cfae21f8d463
+    - 73affa697e0edde2
+    - a1c243eaaff347ab
+    - b01cfe837364d4d1
+    - c40813ffe0198b49
+    - da0b537ee1eb20c7
+  zh:
+    - 14de67903e757a05
+    - 364bcd3c1618281a
+    - 3f98f73f3236e3ea
+    - 7fdc2c0bf9f5a10b
+    - 8dc0dcb8f9231786
+    - 8f56284265a245b5
+    - c574d199ec3932fc
+    - c5b8c115ae415e2b
+    - f5e3c21afac575a2
 /the-release-workflow/the-rules:
-  en: 3bac0798b8caed28
-  zh: a6b42d4b3313bbdb
+  en:
+    - 54f6a4fd3922c6bb
+    - 69ac054b668fcc66
+    - 924b0e611d209c2a
+    - a60c55437ad3e321
+    - d55a4304e19adfba
+    - dd44e85db5febfbb
+    - de9e978d3b3b12e1
+    - e093beba477d1942
+  zh:
+    - 06d5d23d77ade134
+    - 0c664b44e899fae8
+    - 0dc9e35ca4f0bdb9
+    - 1177d8b8828815c7
+    - 29639973aa092753
+    - 52c4920067c6a473
+    - 6babcbc7d2eb0072
+    - be9454bd35582018
+    - c2d8c96929088ec2
 /the-release-workflow/what-this-does-not-protect-against:
-  en: ff88c727a6ccbe99
-  zh: 91c9aa0af41b3058
+  en:
+    - 2d9c7b07355a521e
+    - 481f43d5f4376aae
+    - 4f3b9fce74a98e21
+    - 64b729efeb9be9d1
+    - fa41dc17362ba3f9
+  zh:
+    - 0f418e3967cf10f0
+    - 162cc87db1d758ca
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - d4bb8c93e527b8b6
+    - d5c1606b2d1e33e0
 /the-release-workflow/denial-tests:
-  en: a0a66df6e26c218e
-  zh: 3bc20bbee4c16e90
+  en:
+    - 039e55224a20bdde
+    - 37378ef4ac0cf4c4
+    - 5a89d7925739b72e
+    - ad62ad32afc134f9
+    - ce59d3c48ba936a4
+    - f1e743a44b971208
+    - f708323a67db788c
+  zh:
+    - 08deb78f0847e3e9
+    - 4d0335893ef11e34
+    - 6df735c9602ff3c9
+    - a92d004481b08440
+    - aa7451ceb9524988
+    - bfbf6d51f88cf5c2
+    - df958909200f82ec
+    - f2449771c9a7d335
 /the-release-workflow/implementation-status:
-  en: f5052507e7be3b75
-  zh: 11f6e0e28ad491fe
+  en:
+    - 1dfe92221f062f66
+    - 2472fd6b979684d5
+  zh:
+    - 0ee26dce21aa9a52
+    - e28f33332729c401

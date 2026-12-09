@@ -1,37 +1,174 @@
 # Bilingual-pair consistency record for 2026-10-14-plugin-entry-customization.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-14-plugin-entry-customization.md
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus:
-  en: 2fdf5b95d5603955
-  zh: bfdc61e7db5f5f5b
+  en:
+    - 393f7926f00b4af4
+    - c5e98e3240f16d7c
+    - fd2332ddf3d2f7df
+  zh:
+    - 04c3e5b8e1aef57d
+    - 3c9f56cb92f7e462
+    - c5e98e3240f16d7c
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/problem:
-  en: 896876f139383cba
-  zh: 42a4aae7e5885780
+  en:
+    - 70a969dce3283824
+    - c857f7094450e07c
+    - f26a32fadafeaa46
+  zh:
+    - 18c61bf840a6518a
+    - 82e9607839bc91df
+    - de46192e1ec09dd9
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision:
-  en: a6cfc29cb9caa83c
-  zh: 21bbeb6a7ab20018
+  en:
+    - 42d7c534b06cf0e2
+    - a15c7c13f167e5ac
+  zh:
+    - 49808c05ef909088
+    - 63bcc2ef60c2f344
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision/user-visible-behavior:
-  en: f1456281aa937626
-  zh: 6fef46b8d72ddd2b
+  en:
+    - 146dfc90a0199c1c
+    - 588192163e7c09bf
+    - 623f76e892e7c53a
+    - 685f800a020e7b5e
+    - 70dc17cc0160b11f
+    - 904767edd5e72f53
+    - d0546cdbf2bc5e47
+    - ecf004e521838e68
+  zh:
+    - 6d1a021806bd1d35
+    - 8c994591375cca46
+    - a2db1843773a256b
+    - c58a291e32f287e0
+    - cda66eafd05a43a7
+    - d9dad9c5ea414c8b
+    - e01118aa0d5cab5a
+    - ec818b062decaf43
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision/structure-and-ownership:
-  en: d6a2816ca55b1c38
-  zh: 53217016f1595755
+  en:
+    - b2aff87921d7ef11
+    - dd1204906f5871c1
+  zh:
+    - c3b348f7ea572c21
+    - de1bbb2ea5c21e79
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision/package-changes-relative-to-release-dsh-0-2-1:
-  en: 18ed81fee1ca7d41
-  zh: fc298457e54b6488
+  en:
+    - 1cdc8ccb58c8c1a4
+    - 28d9b145960ac286
+    - 5e7cb7e98c2ab85c
+    - 678179ce62064091
+    - 8e8205812bac4aa3
+    - 8f8dabe471af54fb
+    - a80c9cc4e0c9dbd3
+    - b879d60ac1af3562
+    - e7f36a37211ba112
+  zh:
+    - 1cc832560a5607a1
+    - 399719805bb54495
+    - 6c59ede54473d5bc
+    - 8c9222035b4bf086
+    - 9e51066020c4afb2
+    - b1a00eb740722966
+    - d50d23a3ef4e73dc
+    - dcb00406e585a4d7
+    - e0d0cdb1e20f32e7
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision/actions-slots-and-menu-content:
-  en: c87e2fdd911714b5
-  zh: 074426fdc7abafa9
+  en:
+    - 245588ad860268cd
+    - 8d9fb45310cfb41f
+    - bb4ddb7a10dca3ea
+    - bbe7efa5e9d45184
+  zh:
+    - 2149e5edcadcf472
+    - b3419b0068f7642a
+    - c4a6a90fca41aa28
+    - ca22f6534cdef6a3
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/decision/the-three-regions:
-  en: 770c6150e84742ba
-  zh: 1d619388c8f38646
+  en:
+    - 1ffba9fd20c5c430
+    - 2f36fd260b2c7291
+    - 4ad2dd4076822fd4
+    - 4d2ddb58dd4314d5
+    - 4ef12a16c0c961c3
+    - 53df56a033edc146
+    - 7325742c98491286
+    - 7b888c3da18780a0
+    - 893c67121d405bff
+    - ac3feec413d81174
+    - b0db3b38fe4dea9a
+    - b1ba9fd491114e35
+  zh:
+    - 2474ee1bbc215dfa
+    - 3ab6201785d77350
+    - 621ef10a6b8f3224
+    - 7615849954884e3e
+    - 785c0671c3a4e0ae
+    - 87fefe56200ac522
+    - afd468522eec8351
+    - b0e18cb9dc21b929
+    - b460e1af940f05b9
+    - bf1867f29812360c
+    - c636681d636f149f
+    - e9fb899195ec133b
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/alternatives-considered:
-  en: 79355028387c4094
-  zh: 5b518166e4803ebe
+  en:
+    - 1173a8a89d1a3f04
+    - 2ab3138a980de600
+    - 300fc252e03d8cdc
+    - 3c8cfe2e9db540ab
+    - 57100a3d2cbf6c5d
+    - 5e6728325acfba2c
+    - 6119e2aff3b6be5a
+    - 6b8bf7d69b5e8cf4
+    - 77c7a1aec6ea25dc
+    - 9b0c05335dbdcd9f
+    - b3741fb05e7c64dd
+    - cbc92fc7d16c8813
+  zh:
+    - 3d3a6fd024cd1360
+    - 4237c596c10e1ee9
+    - 4bce008fdc9fde85
+    - 62bed42dfe8a7253
+    - 744937fca42fb8b9
+    - 7a7fd191421c1476
+    - 945f415a741ca2e0
+    - bc15c1991907aab8
+    - be1458ee4b13a024
+    - cc0c6f16f256afd5
+    - ecb20c12931b6550
+    - f09900f5a7fb000c
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/verification:
-  en: 9c6a9ec155bbbfaa
-  zh: 8bd6e7afc8c43d21
+  en:
+    - 09a4d20369a6673e
+    - 46b7c11b99cb6512
+    - 5c70cd3b72fa6075
+    - 6f7d26b32422b490
+    - 80937328f4f7b240
+  zh:
+    - 1598e9028b689aeb
+    - 855aa42a301d027a
+    - a0104f311356ce02
+    - d19cd6b1e2d20c5f
+    - f88454c968d631e0
 /agent-note-plugin-entry-customization-region-owned-pins-and-more-menus/consequences:
-  en: a2459a3316f3ee60
-  zh: 713b51329995fe46
+  en:
+    - 40a907d8490dcdd8
+    - 89452c3c3f042e75
+    - 8f9fe2a8652f80fc
+    - a4670a1f52c88d41
+    - a9a546a2b1d3674a
+    - b4a00ae968a16ed9
+    - fb28f0afae338eab
+    - fdba474baff8b5ca
+  zh:
+    - 10c8731f6c486551
+    - 1576ed61745fdf71
+    - 22c56f5acb2a63fb
+    - 421754a6eabdb716
+    - 49ab23695a5f31bf
+    - 794b6e99ae0fede3
+    - 9bcad00a60c65303
+    - baf93640c23ad8d7

@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-12-headless-environment-auth.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-12-headless-environment-auth.md
 /agent-note-headless-jobs-omit-the-interactive-credential-store:
-  en: c768db5a7e821bf0
-  zh: 423b3e423d071ddc
+  en:
+    - 00fc5064a1d6be38
+    - b755875d4cb39d9d
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - c77ed09867c9f8de
+    - ea472bea3414a92f
 /agent-note-headless-jobs-omit-the-interactive-credential-store/problem:
-  en: 829df36d87975148
-  zh: 171d29ef2f2e5079
+  en:
+    - 3db8c276f157ea03
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a44797cb0ad810aa
 /agent-note-headless-jobs-omit-the-interactive-credential-store/decision:
-  en: af275ffea713f76b
-  zh: 12a3bacfcb147df7
+  en:
+    - 0e4b1f6211fe19d3
+    - 3252490610c4c155
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 79c552bc0d289dcf
+    - 893e0f25cf9ee1d7
 /agent-note-headless-jobs-omit-the-interactive-credential-store/alternatives-considered:
-  en: f6f8dfde4789adc8
-  zh: ced62f3d1ec402e6
+  en:
+    - 2386197ce9ff9b10
+    - 6119e2aff3b6be5a
+    - 9306a8f6c80165b5
+    - c87cafedc9d2b2d8
+  zh:
+    - 15a31181c3d6f140
+    - 4237c596c10e1ee9
+    - bac4b1971a46153d
+    - d8efa38e94921e4c
 /agent-note-headless-jobs-omit-the-interactive-credential-store/consequences:
-  en: 1c1a699dc9f5681f
-  zh: 4a72b09d24f9a005
+  en:
+    - 3d1782ac84322835
+    - 3eca9b576caac787
+    - 46be494525846743
+    - 89452c3c3f042e75
+    - f8be5367894a77a2
+  zh:
+    - 1c1320448617e78a
+    - 57cfc4e95b907497
+    - 9bcad00a60c65303
+    - b5bbcc20b1389e2d
+    - b9454e77b25877e4

@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-07-26-frozen-agent-note-archive.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-26-frozen-agent-note-archive.md
 /agent-note-freeze-low-future-value-agent-notes-outside-the-active-corpus:
-  en: f6883e4627411644
-  zh: e034e9b350dfd622
+  en:
+    - c5e98e3240f16d7c
+    - f2b20df4903523d4
+    - f6cb4121ed44e69a
+  zh:
+    - 6319266a453d4e68
+    - 9b8ba1ffc0849b96
+    - c5e98e3240f16d7c
 /agent-note-freeze-low-future-value-agent-notes-outside-the-active-corpus/problem:
-  en: cef0f05fd8dfd6a1
-  zh: 228107eb6c00a91a
+  en:
+    - 70a969dce3283824
+    - 854487d1d5f66122
+  zh:
+    - 18c61bf840a6518a
+    - 678bfb2047b4f9c0
 /agent-note-freeze-low-future-value-agent-notes-outside-the-active-corpus/decision:
-  en: eafce4021aae10e7
-  zh: a9bbcc579d0a6d77
+  en:
+    - 1980a08570706e75
+    - 307c8afae3c41e49
+    - 33d9a3a2e872d279
+    - 502bd8d4d7af074f
+    - 6c78eb168b3868f4
+    - a15c7c13f167e5ac
+    - b0d1b942c62642da
+    - c44e88313f17f4d5
+  zh:
+    - 4c000789de61d5dd
+    - 53a1cb70e3667cec
+    - 63bcc2ef60c2f344
+    - 6b84dc24117e3b04
+    - 82d371436cf7aa38
+    - 9117be97fce132b5
+    - ce95091cd6e8035e
+    - dfcb8f0bdc7ec22c
 /agent-note-freeze-low-future-value-agent-notes-outside-the-active-corpus/alternatives-considered:
-  en: 7637deef67f3ec14
-  zh: 7f43606e487fab67
+  en:
+    - 03e049c949c5e22c
+    - 173110914444d57b
+    - 56cd57b6d5192373
+    - 6119e2aff3b6be5a
+    - 6db7b5ec86df71f3
+    - 908094913f24df17
+    - d9d54002e730bd18
+    - df67bb189789d48c
+  zh:
+    - 3ec688993fe564bd
+    - 57b4d838c874cb4c
+    - 66fb785869a6082a
+    - 76136ef5249c23eb
+    - baf6fdd5b9081950
+    - c23cf0a008562c9c
+    - d609ab9af7d1e0cf
+    - eedc34a0d50a33b8
 /agent-note-freeze-low-future-value-agent-notes-outside-the-active-corpus/consequences:
-  en: 679af41e64d0dd15
-  zh: ebbead84f8b8e1df
+  en:
+    - 89452c3c3f042e75
+    - c36f0fe45a967f4b
+  zh:
+    - 69038a82f9616928
+    - 9bcad00a60c65303

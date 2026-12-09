@@ -1,52 +1,271 @@
 # Bilingual-pair consistency record for 2026-07-28-continuable-subagent-conversations.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-28-continuable-subagent-conversations.md
 /agent-note-continuable-subagents:
-  en: 110c0660aacfa3e4
-  zh: cf405fad1c5834f7
+  en:
+    - 0a2081957a5959e7
+    - 17f2513f2d91ea4c
+    - a4aa5facbd40d8cc
+    - c5e98e3240f16d7c
+  zh:
+    - 09b13caf40e9b96b
+    - 787cb08599dd64ce
+    - c5e98e3240f16d7c
+    - c8a112676d7daba2
 /agent-note-continuable-subagents/problem:
-  en: a72071eeedb77402
-  zh: 818d16ce429fd610
+  en:
+    - 0a1bbe5d27df6c9e
+    - 63afde8d124f11c4
+    - 70a969dce3283824
+    - b5d22ea991173ebe
+    - cf26d712ef14a035
+  zh:
+    - 18c61bf840a6518a
+    - 56a935f631d430c8
+    - e1e59f7820993f90
+    - fbda4794d513272d
+    - fd86aeef783aa32f
 /agent-note-continuable-subagents/decision:
-  en: 6ba1bf6184794aa8
-  zh: 71b4e41556dafb93
+  en:
+    - 206282383c4ebdad
+    - 4da44851f824cfe9
+    - 85b496f9e18de514
+    - a15c7c13f167e5ac
+    - cc5aa178b4f6e7d8
+    - ee02bcb1dda18b0e
+  zh:
+    - 20ed9162cae5887a
+    - 2cd744bfc83537d6
+    - 63bcc2ef60c2f344
+    - a321bff3fc0a5846
+    - c6fab571e983e1e8
+    - ccf039b8dedad2c8
 /agent-note-continuable-subagents/decision/materialization-and-public-operations:
-  en: c3a83ff748a02143
-  zh: 468bf62c8ddabf70
+  en:
+    - 0aadef8bba8a5689
+    - 2ea2d67f393e62b1
+    - 4a971ed9bd346c82
+    - 6ba3cfc0a9088e0d
+    - 850c837a9ff80716
+    - a9851528949850d1
+    - c63311a525c7e483
+    - dabfa6cc42018922
+  zh:
+    - 47f655bff74385d6
+    - 56348f25a13420af
+    - 5da1ff543034d3dd
+    - 6253e65b9bb60173
+    - 82a3f313d2882bec
+    - c6dd35093a83ce5c
+    - cb1e57564afd161a
+    - e0c73bc19c4974c9
 /agent-note-continuable-subagents/decision/durable-session-and-live-activation:
-  en: 5c96c0343564c64a
-  zh: 85686e022d870cc7
+  en:
+    - 022a3fb1de77013b
+    - a905f2ed9a7541d1
+    - d2ac2cfb9ea1c302
+    - e99d867c6250fa56
+  zh:
+    - 47afe7911ae0c857
+    - 50f9745dabb453dc
+    - 6eecd58574b8e5e4
+    - 8a6b5beaa5824b6a
 /agent-note-continuable-subagents/decision/activation-lifecycle:
-  en: 5b84e6825247850c
-  zh: 18d43381aa3e8b05
+  en:
+    - 42843abef3a566b0
+    - 5ca6ccdf4f70f5bb
+    - 6b847b5faca178e3
+    - a4cbba4ffd79cc30
+    - d81c31ee67378989
+  zh:
+    - 1996a05da330c7a2
+    - 32a639215349d3da
+    - 55344a7f0459009c
+    - bab4022858f59ec4
+    - e8142848334123b3
 /agent-note-continuable-subagents/decision/one-inbox-and-follow-up-delivery:
-  en: 388934f4c4e50f65
-  zh: 545a66157a4c46c4
+  en:
+    - 11a406be606f4a33
+    - 3f3f10042f8314a4
+    - 7ddc5f63565b74a2
+    - 9e2004a63fdd223e
+    - b0a5299555e523c6
+    - b4205b0f4f84f331
+    - c8bde351f35209ff
+    - e1fc233d5a47927c
+  zh:
+    - 0c92ecb86edce3e3
+    - 2633094824aa08b1
+    - 4716fdea7d6aa6f4
+    - 72954f0847c36d1a
+    - 94bdbf41b375c674
+    - 972fa9ad897f9430
+    - c0c1d6db6ffdda5d
+    - eb31869705ffd070
 /agent-note-continuable-subagents/decision/child-ownership:
-  en: b6b62a4c083562b6
-  zh: 86d02714e997942d
+  en:
+    - 533b049be29f3e6a
+    - 60c7b06271a4a98a
+    - 860ab5a907479697
+    - 8b59f30a200e6b1b
+    - b1bc5c1cc051a477
+    - ba5e08d27047b9e9
+    - f85527791ace4466
+  zh:
+    - 2bc6b1fbd1c132fa
+    - 4ff4387a594fd7a5
+    - 672a75d8815bf189
+    - 9a5e58863fbf8371
+    - a50c6a4febf16a16
+    - d5f8e6b3fee37d13
+    - dc2ed572bbccc1d9
 /agent-note-continuable-subagents/decision/adjacent-agent-messaging:
-  en: a6899f5a82d5dceb
-  zh: 0671b89b2dca9c4e
+  en:
+    - 39395b3f6f7358d3
+    - 754d3fb06ee302ca
+  zh:
+    - bbad5031427b95a8
+    - e73ff20dae92b5d6
 /agent-note-continuable-subagents/decision/agent-and-human-scheduling:
-  en: 8c861f3846fef1b5
-  zh: 8cc3d668d73c7748
+  en:
+    - 47988623f81b321a
+    - c111b675ed55957c
+  zh:
+    - 11a5b74b67c76ab7
+    - cdfd1af6abcfcac0
 /agent-note-continuable-subagents/decision/authority-and-recorded-sender-identity:
-  en: f5ba7e9c5339ceef
-  zh: 31ae1b2f57e44463
+  en:
+    - 0d9351bc8cd73e90
+    - 24f164cb5c60f9b3
+    - ded03549a7221aff
+    - ff45ff98f31f752f
+  zh:
+    - 13467cddcd75a78b
+    - 4a749c8327e1fd48
+    - da564b1f1e1cf393
+    - db0aa913d295d502
 /agent-note-continuable-subagents/decision/durability-disposal-and-recovery:
-  en: 0bbc18843aa04ad3
-  zh: d56fab1d12a28a96
+  en:
+    - 17a2e8539e6686f9
+    - 236296904d26109d
+    - 52a17b654a2bcc44
+    - 9778752a8be91231
+    - df698d16f549dcac
+    - e5fc86c051de611d
+  zh:
+    - 7e3c75382e142d19
+    - a3960a774f8df416
+    - add49c29fd9ecdab
+    - aed01167e180fd55
+    - e0ff9c572ee590da
+    - f73fe13006b80611
 /agent-note-continuable-subagents/decision/scope:
-  en: bb3e8b2f8054e075
-  zh: 15c126d51031fcb3
+  en:
+    - 17dfc9beb3fbe30d
+    - 2ce4659dc0ac4d88
+    - 346391ef15fd4fb7
+  zh:
+    - 1ccc970679fa1705
+    - db0c3fef31e49af7
+    - e6c451ed0d12df3b
 /agent-note-continuable-subagents/alternatives-considered:
-  en: d786fd413fabe0f5
-  zh: c5d66f5b880d9758
+  en:
+    - 3760cf948ed71405
+    - 54f7e9d355438442
+    - 6119e2aff3b6be5a
+    - 64b3819df3156703
+    - 65f62a42a95a4295
+    - 65fde64abe2d5564
+    - 8169d1f27cf5daa3
+    - 8484a1f7d53e41d4
+    - 8c0210161a699cd6
+    - 9e8de1724704c1be
+    - b5db878cef937d3e
+    - c991c35246d43da5
+    - ea2cc9c20b58e7ba
+  zh:
+    - 127d3c84ad1d91b8
+    - 1fe6e4dd42539a8c
+    - 278e0d655702f74e
+    - 27a759a45df5e135
+    - 33f31c18e9f9c0ba
+    - 43f8a60af660aa82
+    - 46a54f7d9f2ccb67
+    - 76136ef5249c23eb
+    - 8b19ebf1347bb662
+    - 9af4690e4ba2fe48
+    - a50c8da960d66399
+    - b59a1a43eb39a2a6
+    - e1a56660c9cab87e
 /agent-note-continuable-subagents/consequences:
-  en: d7ba8e86c3f14eaa
-  zh: b31ba49dee6aa85d
+  en:
+    - 05e35fa94e253983
+    - 0d77a14965c8c481
+    - 19155a5f557d4bd4
+    - 1e82a9b7a1d59230
+    - 2f2585b3b0248126
+    - 356f85f37dc31055
+    - 3bef6833e523cbf2
+    - 570096addb412f5f
+    - 71cbe14536289357
+    - 7b5b96db7513b37b
+    - 7d8d4691e4c38a10
+    - 80d97b3b2b76e556
+    - 89452c3c3f042e75
+    - 95c7ac51ae3bbeaf
+    - a504f76b386886a6
+    - a83d4c9b752dd309
+    - ad873e7dc225e1a3
+    - d137f71dbf33d127
+    - d43a4f57a5b86704
+    - d6f1a8bced7da526
+    - e5b3369dbe597d8f
+    - f42b78d54fd07a22
+    - f47b597f7e7d965f
+    - fdd30ad9b84d48a9
+    - fe77e081025ee63f
+  zh:
+    - 224cb1973017c729
+    - 232fc8abf9f46322
+    - 2d9c8e465c9957c8
+    - 31d18b70f0f2ed79
+    - 44703e6d8604a046
+    - 53d23401ecbe2ff1
+    - 59dcb94ead2c2966
+    - 5ae387cd46f6599f
+    - 6a568d6137c78fa2
+    - 6b1f2e01625e28d2
+    - 7802d1e76b604392
+    - 78359714a35ca59d
+    - 7f28e207142747be
+    - 88cf83c529f80fb0
+    - 93a14850977e3c48
+    - 9a3a1281f6906864
+    - ab18560b4a0c0d5c
+    - b62e915ab9984278
+    - bb82058ea78b15e7
+    - d324ffa1477c7031
+    - d36a6f9c4349510f
+    - e72588373ddaef02
+    - e9ab6cb1f2d5f40b
+    - f9b573d859fae736
+    - fd41c9587e15d929
 /agent-note-continuable-subagents/consequences/accepted-costs:
-  en: 95199dfb2adab107
-  zh: e7644bcb70169368
+  en:
+    - 0622bbe9048c485f
+    - 3151cccb3273d366
+    - 4fe459788ef3c744
+    - 4ff61ace35601abf
+    - 8944f5e65b24dc02
+    - 9fe7ba75370ef255
+    - f8abd8c938946053
+  zh:
+    - 0d4d8512eb52da8a
+    - 1c2227cc393c152c
+    - 7a87319cea0955b4
+    - 9ce76dcaee2aa9a1
+    - a5b5c7e5d292d335
+    - b977b1699d17d560
+    - e02913d1851affee

@@ -1,31 +1,108 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-schedule-consent/README.md
 /:
-  en: 2c4fffeeef1899ee
-  zh: c7ad860402f92874
+  en:
+    - 2c4fffeeef1899ee
+  zh:
+    - c7ad860402f92874
 /delorun-plugin-schedule-consent:
-  en: a5b73699919a55e4
-  zh: 06b261f4dc9b7d64
+  en:
+    - 5e495858d4366fd9
+    - 8fb2f123f50f4b82
+  zh:
+    - 00d99d7eb1659e1a
+    - 8d8759fb24cd8711
+    - 8fb2f123f50f4b82
 /delorun-plugin-schedule-consent/summary:
-  en: d6c1499ec6f78b16
-  zh: 1114ee26debbf90b
+  en:
+    - 30ac03ff33731529
+    - a0e5d9652171b54d
+  zh:
+    - 135dbfc46aa1309a
+    - f240e14408fd11cc
 /delorun-plugin-schedule-consent/contents:
-  en: 73a8b921c70b4cb6
-  zh: 03d8dbbafebdd50b
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-schedule-consent/contract:
-  en: 6cde9f635501b7c7
-  zh: fb31e25ef1fbc7f5
+  en:
+    - 2360091351114a33
+    - 23c806800e940d1a
+    - 3a83e81305e86d17
+    - 435f2fc152a44170
+    - 61ea7decb2909c37
+    - 993c1a52f27c4b23
+    - a6a679b6345a7aff
+    - af712b6a1ea8c79f
+    - c842bcf3c944aae4
+    - d89046b798583283
+  zh:
+    - 4280b04ea7308bde
+    - 442d40e5dbc3d580
+    - 928201be096d5acc
+    - 9cd17127ad0156f1
+    - a9bc9866bc949a64
+    - b33c38e173019e6a
+    - c07b6fb2eab66ea6
+    - db15a2c908d5b297
+    - e06b9eed79e9ff1d
+    - e2ab682d3805834e
+    - f3d73533a2512b97
 /delorun-plugin-schedule-consent/configuration:
-  en: d0380131993b3c72
-  zh: b17aa1cc688a672c
+  en:
+    - 37f210b46aa90130
+    - b3cd77234c0b7c7e
+    - ba98496d91e6c3c2
+  zh:
+    - 15b565177c6aedb5
+    - 2d7d5609a9ed3cc3
+    - 42b9ced4b4157a46
+    - 9329f2587c3d3d0d
 /delorun-plugin-schedule-consent/known-limitations:
-  en: 8422e380b98d9c5a
-  zh: 84ffd8da846e78f4
+  en:
+    - 136cb5c13d0b45e0
+    - 4f7478f343c8217e
+    - 80ea5b3ac36fe1db
+    - aab38d606e164af7
+    - d25812422dce53e7
+    - e0ecc19c93e52b11
+    - eb283cf8d5f6a783
+  zh:
+    - 00cc24a0df156854
+    - 2b7b84c0c28abaf9
+    - 5552cf8b22facf5d
+    - 6db68ea721fb4d7b
+    - 81e70d0bd84be0af
+    - d2dd7936f2cc264f
+    - e0e79f3caacb05c4
+    - f659863089f66b2e
 /delorun-plugin-schedule-consent/tests:
-  en: 357bbdf1a6fbdcfc
-  zh: bf5c5f2aadc7ab7e
+  en:
+    - 3c606bdd7607ba65
+    - 8b1a2bca483ccee0
+  zh:
+    - 2c1ff335a37675b7
+    - 7b9fc215b23c8d37
+    - a687913ca003bc45
 /delorun-plugin-schedule-consent/when-the-service-fails:
-  en: 60388d4e6573699c
-  zh: 9393f791ca747395
+  en:
+    - 56625e148cea5d63
+    - 990117d74577f924
+    - a53c60bd491712b7
+  zh:
+    - 32b904246fef8edb
+    - 67cc598821fbcfd9
+    - a97dbd5d4dea856a

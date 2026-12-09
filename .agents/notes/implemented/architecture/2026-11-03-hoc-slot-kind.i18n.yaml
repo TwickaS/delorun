@@ -1,25 +1,128 @@
 # Bilingual-pair consistency record for 2026-11-03-hoc-slot-kind.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-03-hoc-slot-kind.md
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers:
-  en: 8292b8f9884b8802
-  zh: 3a4f34ca79313c9d
+  en:
+    - 3bfdd7a5b57f1b56
+    - b0ccaaa2b138b9e7
+    - c5e98e3240f16d7c
+  zh:
+    - 673f34ffc27c29d4
+    - 8eed7d682610b22c
+    - c5e98e3240f16d7c
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/problem:
-  en: d16c3bfef49e16be
-  zh: 6714da1c9c984fe9
+  en:
+    - 4fc5eeca77e5c243
+    - 70a969dce3283824
+    - 7220ff31f6e7a87c
+    - 72431d4d97383846
+    - 753abfbc70a6d280
+    - 77d774a3f3e5aaa5
+    - 77da09d80927cde0
+    - 7e0982a8cafa53bf
+  zh:
+    - 18c61bf840a6518a
+    - 21b101d827fb8822
+    - 5eb1d5986f4e4ff3
+    - 7006749793ea5030
+    - 7d5e32eece6802a3
+    - 88335c0c8ae13e6e
+    - a7419ca8397a4468
+    - e8ba9d95387efc38
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/decision:
-  en: d23bc3c8c3b20ac9
-  zh: 874c7a4dda283e89
+  en:
+    - 09200ed38018137c
+    - 1271d723f61850a3
+    - 16b1c92e9a43c3ce
+    - 27b4276221eee24b
+    - 2d0cba234a64173c
+    - 43cf5d98b7476a3c
+    - 4998e16751e2868c
+    - 59528ae20c7ab703
+    - 5d5a6fc87b7749a5
+    - 63653158f908a1d2
+    - 9d4c5cd792ed6cce
+    - a15c7c13f167e5ac
+    - ca0d70accfd7ba73
+    - ea822b44f97c40f0
+  zh:
+    - 130e0b059a27604e
+    - 232f3414ac0a11f7
+    - 293643b3d9aaa82b
+    - 2e5ca23367b0bf76
+    - 6b1b55cb600cc8b5
+    - 7e4f74398bccff62
+    - 8361d74ac08c77fc
+    - a15c7c13f167e5ac
+    - a29075beaf10fb21
+    - aa3bbe9cce99ad36
+    - c1a2de90a9f1ca15
+    - c912e4f6b1ec716e
+    - dd4d3964432929ee
+    - ee8e740392087706
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/decision/implementation:
-  en: 02ec3c2bfad692af
-  zh: 229a3ae12eac49a6
+  en:
+    - 15e0769cd550fdb4
+    - 31f9d2e5fd8c65d1
+    - 869d223f9a997bb6
+    - e6f87b82d6db04e6
+    - fc6aa13db3a7c000
+  zh:
+    - 0212c8fad425e37b
+    - 05ec3bf696969612
+    - ae6a955e52dfa612
+    - b7bc2e25c8a0fd14
+    - e3a6b2861ca7ef0c
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/decision/first-consumer:
-  en: 1afdf4ceeef7a3b3
-  zh: be01cf39850db0ca
+  en:
+    - 336d386e3a139a74
+    - 52f202c32839681e
+    - a58bc13283fe6850
+    - b961dad5de81d6d1
+  zh:
+    - 60daa2f93027a5b4
+    - 7a358fc3c72a6540
+    - ece21d6d91a954bd
+    - f8b60de30a8022ab
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/alternatives-considered:
-  en: b4824619c502b422
-  zh: 610364f2dc8cb2b7
+  en:
+    - 2502b9ffdfa006fc
+    - 42f6698985e77d2e
+    - 4c473ceabf38f89a
+    - 5db7575c7398f565
+    - 6119e2aff3b6be5a
+    - 94143ce4e470b277
+    - c494975b9ba2c2bb
+  zh:
+    - 313da3790edf713b
+    - 4bb3b6807816eeee
+    - 58fe48f4e8e4da37
+    - 6119e2aff3b6be5a
+    - 86eecebc928f3520
+    - 9a4c3d45ae891e5b
+    - e884311d0289b957
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/consequences:
-  en: 6d350e8f9df1d33a
-  zh: 5411b39fc4cc14ce
+  en:
+    - 014ff637083d290a
+    - 2f87ff67d9c1abe0
+    - 45eecddb4dfcb1f0
+    - 5b6a1cae8b542e01
+    - 89452c3c3f042e75
+    - 8c1ba2190796560b
+    - a3091ae8cdaeeb2b
+    - a3ed9d48640096a5
+    - bc0b99490ab14062
+    - cfa7442434b489d6
+  zh:
+    - 0e66f11cad1d5098
+    - 16a7a87f15112f08
+    - 280c91bd974e9af1
+    - 3c136691d42b9f23
+    - 76b9ca853ef33e77
+    - 7900055c224c5a3a
+    - 89452c3c3f042e75
+    - ad0d452bb6ab2e22
+    - ebc2a8eb8b31bd2b
+    - f3b26df6a74de444

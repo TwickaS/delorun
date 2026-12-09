@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-05-ptc-operation-metadata.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-05-ptc-operation-metadata.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-05-ptc-operation-metadata:
-  en: 1dead83b6553cd1a
-  zh: 9b6177c2b132640f
+  en:
+    - 9539e14e49008ea9
+    - d670f949f056f10d
+  zh:
+    - 539eedde7fe5d9e4
+    - d670f949f056f10d
 /2026-10-05-ptc-operation-metadata/summary:
-  en: 515119ce4f93c34d
-  zh: 36f42e64c69945cf
+  en:
+    - 30ac03ff33731529
+    - f027d94054166f9d
+  zh:
+    - 0af42b25dea0f5f7
+    - a166cd4942b3a912
 /2026-10-05-ptc-operation-metadata/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-05-ptc-operation-metadata/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-05-ptc-operation-metadata/compatibility:
-  en: e9737c6c28ee0ab0
-  zh: 468a046ccd51d95b
+  en:
+    - 49866641ccdb8314
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+  zh:
+    - 16ea385fb1b52ea2
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
 /2026-10-05-ptc-operation-metadata/verification:
-  en: a6d2fb4553a4f895
-  zh: bb2367ad270ee0bc
+  en:
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+    - 9516f50620631466
+  zh:
+    - 432b69fef514ce89
+    - 67ce200d49f5caaa
+    - f88454c968d631e0
 /2026-10-05-ptc-operation-metadata/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

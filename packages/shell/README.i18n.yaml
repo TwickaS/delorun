@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/shell/README.md
 /:
-  en: d6cefb5c7640e7e6
-  zh: 55d41fa2f53300e6
+  en:
+    - d6cefb5c7640e7e6
+  zh:
+    - 55d41fa2f53300e6
 /shell-bash-capability-family:
-  en: 712a3d4fac6a470d
-  zh: bd628a49105b1532
+  en:
+    - 26b06bb53b0e97e1
+    - bdb8a2b248f33e82
+  zh:
+    - 6a9ef11d8c45a925
+    - 9925a0e1f7a13f23
 /shell-bash-capability-family/summary:
-  en: d1a8ea04bb48ab49
-  zh: 14e06126bf109289
+  en:
+    - 06a1902ea98afb04
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - b36513aded31dab8
 /shell-bash-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /shell-bash-capability-family/packages:
-  en: e37d8906d04f2bc5
-  zh: e6a672011f17fe73
+  en:
+    - 08d11d15c4079bdf
+    - 13c661b0dafbfd8a
+    - 3205ea210690b303
+    - 4ccdca189f930e8d
+    - 6bb8f194de5d5cdd
+    - 73be087e93080f9e
+    - 88db4348dd3c5731
+    - 898b233b3d2ddfc3
+    - 8b78543399bbb82c
+    - 98efdae2b4310735
+    - a7622bd7782ba7f4
+    - b2cf902c428a7301
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+    - fbbdfd7ba03e819d
+  zh:
+    - 05ec80582590e5ff
+    - 0a6d89782e7176d6
+    - 16d5ed93097fb956
+    - 1e15b86bc6de04c0
+    - 1faaf2811e951142
+    - 2ed7ce9bfcc3c84e
+    - 38dfbb4d19b9cb2d
+    - 3eb09edcdb70239f
+    - 73be087e93080f9e
+    - a473806eb290b8a1
+    - ad5c410783bc623c
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d3525fd571e2e1d2
+    - ee42893c8b776d85
 /shell-bash-capability-family/related-documentation:
-  en: afe5d0c108398796
-  zh: 07912a7804b7d19f
+  en:
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - acb07ff313cf2118
+    - b196172808af5a27
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 7fca50f3fb1332db
+    - a564f44725dcf4bc
 /shell-bash-capability-family/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

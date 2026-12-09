@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-19-team-task-board-inbox.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-team-task-board-inbox.md
 /agent-note-team-task-boards-share-ordinary-subagent-waits:
-  en: 7f19734715f5d50f
-  zh: 95af09c9d855d1af
+  en:
+    - 36e1f3e9f1904562
+    - a3f251fafbb7952d
+    - c5e98e3240f16d7c
+  zh:
+    - 1979f042674a26cd
+    - c5e98e3240f16d7c
+    - e3e301448d572bc8
 /agent-note-team-task-boards-share-ordinary-subagent-waits/problem:
-  en: 6fdc766a348d8659
-  zh: 8a84748e147deed5
+  en:
+    - 49c09f2abb3f6a66
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - f73422a59c221db9
 /agent-note-team-task-boards-share-ordinary-subagent-waits/decision:
-  en: 154da8a8a5146c89
-  zh: 76a7c921153d238d
+  en:
+    - 4113b1d96a8acb00
+    - 8b3aeae53413f355
+    - a15c7c13f167e5ac
+    - a3492b1d406cf2da
+  zh:
+    - 291702f433d6306b
+    - 63bcc2ef60c2f344
+    - a902cfc190a37d90
+    - b1979e97bea04755
 /agent-note-team-task-boards-share-ordinary-subagent-waits/alternatives-considered:
-  en: eed6f6d4fa0ccd7b
-  zh: 61271057d6e5d019
+  en:
+    - 427caae2275018ef
+    - 6119e2aff3b6be5a
+    - 79ccbeb3d8da05af
+    - fd4c488b942dd009
+  zh:
+    - 070358f2aae4d40e
+    - 3c3df2d3470358a5
+    - 4237c596c10e1ee9
+    - d597e50bf3440ef1
 /agent-note-team-task-boards-share-ordinary-subagent-waits/consequences:
-  en: cc250eb21dbb45a1
-  zh: 9d03d1eb53075fb6
+  en:
+    - 223d760884f9b70e
+    - 89452c3c3f042e75
+    - ad820cf2697d5dd4
+  zh:
+    - 5eb20bec0a75a122
+    - 9bcad00a60c65303
+    - e8c181764ef113c7

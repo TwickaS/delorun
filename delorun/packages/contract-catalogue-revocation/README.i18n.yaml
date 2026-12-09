@@ -1,22 +1,50 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-catalogue-revocation/README.md
 /:
-  en: f04187d3053757a2
-  zh: 8d2fad2bd8eb2975
+  en:
+    - f04187d3053757a2
+  zh:
+    - 8d2fad2bd8eb2975
 /delorun-contract-catalogue-revocation:
-  en: 77a75a3832baab93
-  zh: 4670bc40971b1c26
+  en:
+    - 52e1dc740be42af4
+    - a61cb3100342a065
+  zh:
+    - 00d99d7eb1659e1a
+    - 52e1dc740be42af4
+    - a9bf523622fb1275
 /delorun-contract-catalogue-revocation/summary:
-  en: 27f3b045d46bea57
-  zh: fda627d01e8e4e24
+  en:
+    - 30ac03ff33731529
+    - 73c141a866825bb1
+  zh:
+    - 365326eca1b11643
+    - f240e14408fd11cc
 /delorun-contract-catalogue-revocation/contents:
-  en: b67c52f41a4f6214
-  zh: 143d16412c2a79d8
+  en:
+    - 214f45e242d66460
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+  zh:
+    - 1255da2476ab2a4d
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-contract-catalogue-revocation/use-this-package:
-  en: fada2eda5dd2eca3
-  zh: fdf13397d39aa8fe
+  en:
+    - 851bbb097b6b1a82
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 42b9ced4b4157a46
+    - e3e54a20e2ab271b
 /delorun-contract-catalogue-revocation/known-limitations:
-  en: e5793b4dec9eac17
-  zh: d12b423fd0e5e72d
+  en:
+    - 187355b96d618c33
+    - aab38d606e164af7
+  zh:
+    - 2b7b84c0c28abaf9
+    - 6450f2529482a641

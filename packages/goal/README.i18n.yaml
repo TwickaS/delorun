@@ -1,25 +1,86 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/goal/README.md
 /:
-  en: 89547de69bcfd60f
-  zh: 8d930c7bc079e0a2
+  en:
+    - 89547de69bcfd60f
+  zh:
+    - 8d930c7bc079e0a2
 /packages-goal:
-  en: 1c3bdfb1cdf16c74
-  zh: 3c812378caa30139
+  en:
+    - 1ec4470457d28232
+    - bb0d988114ba9ec0
+  zh:
+    - 1ec4470457d28232
+    - 9f7c0789bba5c0a7
 /packages-goal/summary:
-  en: 42ea5f764a242297
-  zh: 35633b85b815358d
+  en:
+    - 30ac03ff33731529
+    - f6d9df3eb9d32aa3
+  zh:
+    - a166cd4942b3a912
+    - a1b0c58851c95da0
 /packages-goal/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-goal/packages:
-  en: d756143c1fa4561c
-  zh: 0cf8936ab640f44e
+  en:
+    - 183fc5e9f67b02fe
+    - 31ee1281df83861b
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 9d31707ddc440bc0
+    - b85509d8612ed38e
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 2237b4131f4b87c5
+    - 2964c98608ee2236
+    - 37290f21203984e7
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d275fbc7b8e2d4ef
+    - ec52d3982595cff4
 /packages-goal/related-documentation:
-  en: 851e50036f2cbbe4
-  zh: d18d1e0acba66118
+  en:
+    - 3984b7103ba4c063
+    - 3d1141864fb732f6
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - f5258e0aaf6cfe28
+    - fb45996ec878332d
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 2c0fd05f29b56ee8
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - d67cd8748d5d076b
+    - dfa0ea1699d14397
+    - ed4be120c21ff4c5
 /packages-goal/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,31 +1,92 @@
 # Bilingual-pair consistency record for 2026-10-09-operator-scoped-connect-handshake.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-operator-scoped-connect-handshake.md
 /agent-note-peer-scoped-connect-handshake:
-  en: 90137ec146d1a60e
-  zh: 3dbb0c96426beb36
+  en:
+    - 884005e03300b6c1
+    - 9e2043c012bd66e9
+    - c5e98e3240f16d7c
+  zh:
+    - 0f3d606167e9adbf
+    - 9db4661b9ba34fc1
+    - c5e98e3240f16d7c
 /agent-note-peer-scoped-connect-handshake/problem:
-  en: 3658160e034e0e58
-  zh: 980d922aded8713b
+  en:
+    - 70a969dce3283824
+    - 90d3b71dd6d60235
+  zh:
+    - 18c61bf840a6518a
+    - b20d9275553521d9
 /agent-note-peer-scoped-connect-handshake/decision:
-  en: 414dfe949a53c4d9
-  zh: 7e6efdd57f2eb240
+  en:
+    - 39f9754c64ea038c
+    - a15c7c13f167e5ac
+  zh:
+    - 125c76e98476be9e
+    - 63bcc2ef60c2f344
 /agent-note-peer-scoped-connect-handshake/decision/admission-and-ownership:
-  en: 95ad4c8c433fdc9b
-  zh: 379ccd5e077d7dee
+  en:
+    - 3eb5d5d40ba82192
+    - 8ffc2ef8758c85d2
+    - 9664d2c137e1f38a
+    - 9af43286939a7a57
+    - c08d188439500b1c
+    - d411204a731cd510
+  zh:
+    - 41a87507e2e4ee42
+    - 8801fb83335a520f
+    - 8872ecf70541d435
+    - 97b4a2580b5a2b5a
+    - a4eab92e66d32458
+    - c952925cfbb5be15
 /agent-note-peer-scoped-connect-handshake/decision/accepted-retention:
-  en: f58c1b39855740da
-  zh: 99343095a357fa3f
+  en:
+    - 560b3978426975ef
+    - ea4daadecbb64fea
+  zh:
+    - 009e5ba3f979b105
+    - 7ecdf101da29726a
 /agent-note-peer-scoped-connect-handshake/decision/events-and-client-scope:
-  en: e0bdf2f82d79d2a8
-  zh: 5df84ee473916161
+  en:
+    - 53447844de43691f
+    - 5e9c8f4c4e97550d
+    - b7de52b006655ada
+  zh:
+    - 6ed2cefb2a226794
+    - a4265c404f51c954
+    - ed33bb51d1da74f1
 /agent-note-peer-scoped-connect-handshake/alternatives-considered:
-  en: bcc97e06d4565be1
-  zh: d11e9e9680b26c03
+  en:
+    - 30e3512f9c97a33a
+    - 4468ccee1aeb1e51
+    - 5dafa56f87651302
+    - 6119e2aff3b6be5a
+    - 858daedf371ea8ea
+    - b28c26b97862e145
+  zh:
+    - 66103d1bbe5b41c2
+    - 81b6e9d41e8cd6c3
+    - 844e78bdefa83fae
+    - c4dc35ae322d9c9a
+    - e01a6c669a9ec6aa
+    - fee3df8f94b8e243
 /agent-note-peer-scoped-connect-handshake/verification:
-  en: 81ce03ab4e1fd0d4
-  zh: c2729e7e2db56f67
+  en:
+    - 80937328f4f7b240
+    - a63001b16442629d
+    - e63a08cff67ddaa7
+  zh:
+    - 1f243b65c3d0c7aa
+    - f88454c968d631e0
+    - fe7efa291e77054d
 /agent-note-peer-scoped-connect-handshake/consequences:
-  en: 91f5f80f733c174c
-  zh: 76cbb31b0d2e8764
+  en:
+    - 4603265cbdece2ab
+    - 89452c3c3f042e75
+    - d065c7ab28fe67e1
+  zh:
+    - 9bcad00a60c65303
+    - e691837388e21c34
+    - f5b89b979d854296

@@ -1,28 +1,85 @@
 # Bilingual-pair consistency record for 0002-js-expression-disabled-filesystem-tools.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/postmortem/0002-js-expression-disabled-filesystem-tools.md
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled:
-  en: 02d6d2adb8360fc7
-  zh: ec94ad79d29fb636
+  en:
+    - 5768eaa683009f57
+    - a0c754c44c355aab
+    - f7b87e3fb8b7ae81
+  zh:
+    - 084c62387149e28e
+    - 78fbc2fa36dc1d2c
+    - a91ad89164599590
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/executive-summary:
-  en: 65cd31a6519707a8
-  zh: 6bbe0d8f25c52ab7
+  en:
+    - 090718cd5b8a7eec
+    - 104469bf23d3304e
+  zh:
+    - 8d22d5eb7ddc7a6a
+    - f240e14408fd11cc
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/summary:
-  en: 5d5d691d5aeb19a0
-  zh: 95103a9c44256c0d
+  en:
+    - 30ac03ff33731529
+    - 43bfc302ed20153d
+    - 802361943a5fe26d
+  zh:
+    - 5abeede974297d14
+    - a166cd4942b3a912
+    - ef186329089e0951
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/impact:
-  en: 94b56ca57f1f5df8
-  zh: 301a312868bb7845
+  en:
+    - 48a466350eef1b23
+    - 72bcd24651f14651
+    - 972f13ca4da556f3
+  zh:
+    - 5ae387cd46f6599f
+    - 6db58123f90a3cdd
+    - fb61d0e9cb257b59
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/timeline:
-  en: 87721ebe7ffd51b1
-  zh: c0a1116cccf96b2e
+  en:
+    - 0100c78f2acb704b
+    - 1505c32076931360
+    - 545236c401533f0a
+    - 57a899037230c693
+    - ee0f2373575cc223
+  zh:
+    - 72084820651a2e87
+    - 9fd94c674688e1c8
+    - a94b5a1e5884fe91
+    - b88fc38a50633807
+    - c7e6d1d32ae7d516
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/root-cause:
-  en: 6bc8392c0b578c99
-  zh: 96cba7b750571fd1
+  en:
+    - 14ca4c24e7023bb9
+    - 24ea92f73e1cfe8a
+    - 483ffd562525b9a8
+  zh:
+    - 61f7783bafb068dc
+    - 7b414ee42d773326
+    - 94b344cf4d1a5f57
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/guardrails-added:
-  en: dfe6ddbe59258210
-  zh: 20c1652004ad258a
+  en:
+    - 15cc9ba088dc9856
+    - 3f0266bb671b239c
+    - 630d1463bd6b3268
+    - bcaa77faba26fa8a
+    - fcc91ed454fcc7b3
+  zh:
+    - 00a22e43969102bd
+    - 22b43d483765f416
+    - 4d7a4e64222c8cd1
+    - bea46d49d9c66eaa
+    - d4d85d0b96bfc298
 /post-mortem-0002-filesystem-snapshot-tools-were-permanently-disabled/lessons:
-  en: 375a29a336c99be9
-  zh: ee64c6abe3f923ff
+  en:
+    - 37af33c76edf51e6
+    - 478995680eb17c38
+    - 4c899a87896fd422
+    - c15903e6f71b7e65
+  zh:
+    - 0149f72877d17529
+    - 7308de73b0fc812e
+    - 78a8d5840414d519
+    - 97718b9522adf150

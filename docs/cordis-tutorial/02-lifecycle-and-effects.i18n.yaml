@@ -1,16 +1,73 @@
 # Bilingual-pair consistency record for 02-lifecycle-and-effects.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/02-lifecycle-and-effects.md
 /2-lifecycle-and-effects:
-  en: d8936e9239303f91
-  zh: ee5a15bead15f7fa
+  en:
+    - 091f8849de7deb31
+    - 4098a4cd77d8b808
+    - 6bc75b5200ccc6b0
+  zh:
+    - 536d5d149755773c
+    - 69d5114cede3bfe8
+    - 9656332b4ac613a5
 /2-lifecycle-and-effects/effects:
-  en: 2405133f23696f0e
-  zh: 30bcd69cba560176
+  en:
+    - 07cd9de6e9b30657
+    - 22ec1fb239683d8b
+    - 28f34c93a849f094
+    - 33615227933f9c43
+    - 4c1777247aa7612c
+    - 4c800de3c104fa37
+    - 561805dbe3ff20fe
+    - ce032e7fa9374846
+    - d48d374df40583ed
+  zh:
+    - 2ad7b046941bde07
+    - 4449bbc775a070b0
+    - 877fa54b4d575619
+    - c6e5f85a0ccdb462
+    - c8bba2d8aa66469e
+    - d9a6201a75668f41
+    - d9b6e9a9fb7160ed
+    - ebe65820f23ca6fb
+    - fbac5685162f6ff8
 /2-lifecycle-and-effects/the-fiber-state-machine:
-  en: fe65d99ee289a273
-  zh: ee5cc95f67a2bc4c
+  en:
+    - 01ea950d3b2651e0
+    - 219dddc7e82675d1
+    - 5d38ef4e3aef5620
+    - 5e67f4163ff9892b
+    - 6645af959d4d5f8f
+    - 69371e6503a9e328
+    - 83b6485f74e975b6
+  zh:
+    - 218ee2aafd16bfa0
+    - 61e8953b86247913
+    - 8730e77119edc3b1
+    - a635214f6c6d134b
+    - a776206ea6be09f1
+    - b28ade9579983a03
+    - c936aaad715dfbe9
 /2-lifecycle-and-effects/what-is-already-an-effect:
-  en: e986a639aac5eaff
-  zh: 8f907581f5725119
+  en:
+    - 2ef569adedddf514
+    - 36ac5fc43909bb31
+    - 3b18b37943f1d269
+    - 4330b2b976bf5103
+    - 527102bbf9ce04c3
+    - 849e373189c72242
+    - c17b91f57903d1ce
+    - c4504041c8a3f8c5
+    - f88e34db3ecfb164
+  zh:
+    - 4330b2b976bf5103
+    - 576a228d49c15e2c
+    - 6518b0823c4f6c07
+    - a6ce47a7f8b50f4c
+    - a8b8c6bc83e98d12
+    - bda018c02db31260
+    - e6c021649ae4db0b
+    - e92e3611f291ebbb
+    - f706216bab55d1ec

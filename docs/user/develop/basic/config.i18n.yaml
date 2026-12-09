@@ -1,28 +1,73 @@
 # Bilingual-pair consistency record for config.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/config.md
 /plugin-configuration:
-  en: f605e6e8021b82ba
-  zh: 3f33c4b0afb3f249
+  en:
+    - 7204c3cf7d86f4ad
+    - 7a931a52f86ff025
+    - e294be7ac0997427
+  zh:
+    - 4aec1acca2c3db71
+    - 5b7fe7147dcef25d
+    - c28b485312feaeca
 /plugin-configuration/define-the-config-type:
-  en: a351a086d890f148
-  zh: 385803dd9d671391
+  en:
+    - 38c96f1bd5d1e300
+    - 3d134c919cb142ca
+    - 3d849d86dfb9f0fe
+    - e67327334a88f85e
+  zh:
+    - 1f659b8f629bfc61
+    - 4ecff4e5de61d22c
+    - ef070008d2118e34
+    - fc5cb5e8df5e3285
 /plugin-configuration/schema-validation:
-  en: 6a20f3351a1c3e47
-  zh: b5ae56917fcbca2c
+  en:
+    - 109ea841eeb686aa
+    - 73acb59947378bb6
+    - c21803156b489299
+  zh:
+    - 1e40b2af1359eb01
+    - 81d8302eb8edbfb2
+    - 96aeaa0c0a33d214
 /plugin-configuration/design-principles:
-  en: 79717ddc9d714ad9
-  zh: 67240f8382bbe783
+  en:
+    - 79717ddc9d714ad9
+  zh:
+    - 67240f8382bbe783
 /plugin-configuration/design-principles/do-not-hardcode-tunable-values:
-  en: da67063750a52b55
-  zh: bd2c5978e10b6f79
+  en:
+    - 10e505c84d4ae856
+    - cefe7fcca0d4d05a
+    - dc31b7d58dff4911
+  zh:
+    - 4adca9f4e025a7da
+    - c97406fb31d7722a
+    - fd974185931574da
 /plugin-configuration/design-principles/fail-loudly-on-invalid-configuration:
-  en: 98a4ff7d959783bd
-  zh: cb1410360b03b7a7
+  en:
+    - 4e4888ac90d3620b
+    - 78093563e063d655
+  zh:
+    - 0a5bbdf9a9a1e27c
+    - 0a77312bff128b86
 /plugin-configuration/work-with-hmr:
-  en: 939f750af6fefbd5
-  zh: 94fbb3a0d761f098
+  en:
+    - 2d74d62683f37a83
+    - aa47a431ebf58983
+  zh:
+    - 3dc8212695b90ecd
+    - 96738724c31a5a77
 /plugin-configuration/next-steps:
-  en: 1151bb8b59577519
-  zh: 47a95340df47d273
+  en:
+    - 3a5d9cbc49e6e5f0
+    - 757cc539940f576c
+    - 9c4a4de89eae7072
+    - fc5e925bb12e49aa
+  zh:
+    - 450e11ef3cb3c6a4
+    - 51fc989bba91f5a4
+    - 87f05435d69c0368
+    - b5f8ab9baa521d36

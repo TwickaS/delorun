@@ -1,43 +1,178 @@
 # Bilingual-pair consistency record for 2026-09-08-desktop-mandatory-update-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-09-08-desktop-mandatory-update-api.md
 /agent-note-desktop-mandatory-update-api:
-  en: c0ea3f7826d8e253
-  zh: 89feec8209a54f26
+  en:
+    - 3af6f4aff4e3d0d9
+    - 88c3e3091de55f8b
+    - f3fc11d72f858476
+  zh:
+    - 3131ca8609e9bd82
+    - 44b1930d182c33f0
+    - f3fc11d72f858476
 /agent-note-desktop-mandatory-update-api/problem:
-  en: cc14e499c0f87586
-  zh: 4cf849710b782d4b
+  en:
+    - 0769da9c82c64c08
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 357e69e33ed9ac23
 /agent-note-desktop-mandatory-update-api/proposal:
-  en: 264c54ffe91f3193
-  zh: 005512e1c498ccc1
+  en:
+    - 1ed8e08cdeac4feb
+    - 986dd8097aac4d3d
+  zh:
+    - 049bbbdc01af155d
+    - 2c89af85628555c5
 /agent-note-desktop-mandatory-update-api/proposal/endpoint-and-access:
-  en: c9f53773a42e779e
-  zh: a50a6e98eb92c479
+  en:
+    - 4d9ed659cc42c089
+    - 5519e3b564418959
+    - 643c6393d791d8d0
+  zh:
+    - 267844c5f1fc3267
+    - 5cc2f20d252452cd
+    - e97b65f27eb50be6
 /agent-note-desktop-mandatory-update-api/proposal/request:
-  en: fb66b137a600f3a6
-  zh: 83f5c74a1716d57c
+  en:
+    - 08957193c68f7283
+    - 1426144b18dfd6e5
+    - 15289112aaadde9d
+    - 371b13e731640e30
+    - 44e9aff15b60aa3e
+    - 5fa1191264c07930
+    - 60b05bc44033918e
+    - 60b6091036f1f218
+    - 68e00640fab680ac
+    - 6eaa348e066ffb16
+    - 7b44797facd19d04
+    - abb6003a5a308ad2
+    - acb8f489ba9d9d74
+    - ea8b7a21f97848a2
+    - f28412cf949baddc
+  zh:
+    - 09842c8e4d9d66e8
+    - 2245a5990e0ad6c5
+    - 391d170ef50ef9db
+    - 4811099afd4c76cf
+    - 4cf7e84007a16d8b
+    - 5301cbe6ad0705d9
+    - 54920185ebe83605
+    - 56cda7e6198fb83b
+    - 5e49a3f0a503c184
+    - 60f172f3cf1cc9b1
+    - 71783a6a5a71ca17
+    - a2003d160f367e6d
+    - e6fc506da4dafbe9
+    - f9b2e137479ed70c
+    - ffa7ac08271e56d6
 /agent-note-desktop-mandatory-update-api/proposal/no-mandatory-update:
-  en: 4814b1bd7002d6ed
-  zh: 3f0d77beb046e2fc
+  en:
+    - 46d193ea3adedf97
+    - 9a7c2861faa0ee1b
+  zh:
+    - 3757af029eb14440
+    - e67f1cb80bf3812d
 /agent-note-desktop-mandatory-update-api/proposal/mandatory-update:
-  en: d3ae240665143695
-  zh: 486115cd2fdf35ed
+  en:
+    - 2156336ee8b67c3f
+    - 61d84d416c91e15d
+    - 786eca1a7f8c5bfe
+    - 831ecb016cc3ff38
+    - 896d7661ef23e0bd
+    - addd811cb58e9cc2
+    - b114a9d39d3d2b0a
+    - c36aea4cc55afd64
+    - f1b9da08253c8dcc
+  zh:
+    - 186ebc916ee9495c
+    - 202804c6c9eae496
+    - 4d10fb5561e8ae47
+    - 5a054701deaba3ce
+    - 65dada017e2a226f
+    - 9fc2fae6ffc474d7
+    - a4333aaf60f3e0ff
+    - d2c2d49f254eb8ef
+    - e212ee9e5f200a84
 /agent-note-desktop-mandatory-update-api/proposal/errors-and-policy-matching:
-  en: ce7ab9adf3cbc840
-  zh: d6f9734ab54b8f33
+  en:
+    - 25a50d2aaccd6257
+    - 79bde3b994a6a105
+    - bfed4f8c7d3cf7ed
+  zh:
+    - 2a998c1aebc510b6
+    - 74a15fe16f8ba6f7
+    - ddf40183d6b18a15
 /agent-note-desktop-mandatory-update-api/proposal/policy-publication-and-current-decisions:
-  en: d4d70e1541b2c2d1
-  zh: a1b6e62a05b239be
+  en:
+    - 06624e5777239e15
+    - 0a2a6c150c30b92a
+    - 34775d83855d76bd
+    - 79965da7aa57f953
+    - 9476dd814b96f4cf
+    - b51ce6785e7b88de
+    - d7afb60b73618cc1
+  zh:
+    - 1bfad6ffbb9ec9e8
+    - 2770b25af5bfbbd3
+    - 34dc84122865e9c2
+    - 73f9ff281c0f2240
+    - 7468efe3fc6c327c
+    - a01181fb386310d4
+    - e85e16e71a1b34f3
 /agent-note-desktop-mandatory-update-api/proposal/capacity-and-caching:
-  en: d176fc8d0eb355db
-  zh: b9f60de3e4f0a3fc
+  en:
+    - 07d1d0c358ae12a3
+    - 0a40f41259cc433b
+  zh:
+    - 35b9b6eb2349e206
+    - 9dc651c236544c4b
 /agent-note-desktop-mandatory-update-api/alternatives-considered:
-  en: 1b69fd084869fb38
-  zh: 90efcd2484f5a175
+  en:
+    - 26c4f6e1f0f83dff
+    - 6119e2aff3b6be5a
+    - 9b61b18c9a0d62ac
+    - ff801979a60a90b7
+  zh:
+    - 4237c596c10e1ee9
+    - 7f12872a1c364256
+    - 89b15b65aa348fd7
+    - ba5dd342537530aa
 /agent-note-desktop-mandatory-update-api/acceptance-criteria:
-  en: 6708b52f0c474ca7
-  zh: 0ce9c9d3aa2e82c7
+  en:
+    - 02887fc1a03e1ca5
+    - 0f988eebb670b548
+    - 1053df06a7cd9a82
+    - 265472362add2e9d
+    - 26911898ffeba8be
+    - 2a49444c19fc0e49
+    - 37f43af54f0410e9
+    - 52db82148fa6c937
+    - b3f2b7899c00e19b
+    - bb457281b3d07007
+    - e585176053e60fe9
+    - e7fe5fcbda8ebf02
+    - ea53da6a6f1f7291
+  zh:
+    - 01faa9d85e3d1cf0
+    - 01fe6e385d99cc01
+    - 2c41036901b33629
+    - 63e427db9368d463
+    - 86b30fbbfa6225a1
+    - 90809ad5889fd476
+    - c08f5701996b18de
+    - cadeee179cb4823a
+    - cf01f6cf332b2cc2
+    - d24778732ac987fb
+    - d66d71f831eb92f7
+    - e530a9875991e988
+    - f8c63d590f5fb286
 /agent-note-desktop-mandatory-update-api/risks:
-  en: a5689674032b188e
-  zh: 06b83a878fba55b3
+  en:
+    - 1fae90643e8d2fe5
+    - aba2645c5ba9f167
+  zh:
+    - 074291de3bb64c2d
+    - 64ec88c97e0edc5e

@@ -1,25 +1,70 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/team/README.md
 /:
-  en: 32c4d7fb4c878835
-  zh: bebbc0258e073de5
+  en:
+    - 32c4d7fb4c878835
+  zh:
+    - bebbc0258e073de5
 /team-shared-task-coordination:
-  en: c6f107e7f0a4e608
-  zh: 50e050f544d40a68
+  en:
+    - 328a006d97ef2e21
+    - 7097bbfc60bb1524
+  zh:
+    - 1a1cb8cfe4aa62d9
+    - 67668a22047e3cdd
 /team-shared-task-coordination/summary:
-  en: 1a0df7b4a75c6ca9
-  zh: 4358837e2480dd2c
+  en:
+    - 0702a43c7cc7073a
+    - 30ac03ff33731529
+  zh:
+    - 2c5b8d36722dd5ef
+    - b4c6fce72b814f96
 /team-shared-task-coordination/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: 15dd54378ffc28a3
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 69f4a43fa671cc72
+    - 73be087e93080f9e
+    - 75fbb728efc7dd92
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - e7ed18deb4d03ba4
 /team-shared-task-coordination/packages:
-  en: a876290766595a19
-  zh: a195bfdea51815dc
+  en:
+    - 8b78543399bbb82c
+    - b5beb47effaa40a6
+    - bda43363418c1061
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 4bc67b18c4f8dc37
+    - 6f66e0607eef0bd5
+    - cefad97102406061
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /team-shared-task-coordination/related-documentation:
-  en: fc27299b984fb355
-  zh: c471718c8c3892cc
+  en:
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - 9da1d8a33bd528df
+    - be071202c13d817d
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 30be9e922bdeade6
+    - 67ce200d49f5caaa
+    - 95def7f64bf2ff0f
 /team-shared-task-coordination/dev-note:
-  en: b75c8458928b72b9
-  zh: 60657cd9f013ebb4
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 3099ceabd80da4fb
+    - 969e7bb7bf0a7e1d

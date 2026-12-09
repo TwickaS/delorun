@@ -1,79 +1,230 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subagent/subagent-spawn-in-process/README.md
 /:
-  en: d510765ec1bebc28
-  zh: 35efb9f71f05f326
+  en:
+    - d510765ec1bebc28
+  zh:
+    - 35efb9f71f05f326
 /deepseek-ai-dsh-subagent-spawn-in-process:
-  en: c949befcfe1e376c
-  zh: 13c78d0fbbd323ae
+  en:
+    - 407a5c754e2dac9a
+    - d0bac22c9ef81b57
+  zh:
+    - 3728f5f7b91c0408
+    - d0bac22c9ef81b57
 /deepseek-ai-dsh-subagent-spawn-in-process/summary:
-  en: 36ecbffd1d9ac412
-  zh: 609a2d30499785fc
+  en:
+    - 2040f62b92bb818c
+    - 30ac03ff33731529
+  zh:
+    - 60057b449332e29e
+    - a166cd4942b3a912
 /deepseek-ai-dsh-subagent-spawn-in-process/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-subagent-spawn-in-process/use-this-package:
-  en: ca895c3af2ec6371
-  zh: 51dbe9e2fa79de30
+  en:
+    - bbff250eba0f1b89
+    - fb9c7281de2341ae
+  zh:
+    - 0a618f05cc88ee2b
+    - 7eacb45f50bf5a22
 /deepseek-ai-dsh-subagent-spawn-in-process/use-this-package/when-to-choose-it:
-  en: 5f14443940e59bb5
-  zh: 3e8610aec21c55e8
+  en:
+    - 8b3c648957dc0c34
+    - 9f0a79cfdd546e7f
+  zh:
+    - 4a5b1d8ef14d8041
+    - 6c71b95617b74f19
 /deepseek-ai-dsh-subagent-spawn-in-process/use-this-package/minimal-configuration:
-  en: 3f53b0d5f4037171
-  zh: e0f2ac931cfbef95
+  en:
+    - 22fd4d4dcb157238
+    - 64c73b3cc8534463
+    - 7e32fdf2571d190c
+    - b3cd77234c0b7c7e
+    - ead0a003fd16b695
+  zh:
+    - 0e14b8c3b29a8617
+    - 1a330500f6f82434
+    - 8e44037efae4792d
+    - a99f34354fdf1102
+    - ed81641c810bbe48
 /deepseek-ai-dsh-subagent-spawn-in-process/use-this-package/what-a-delegation-does:
-  en: 3990b19cb5c58c39
-  zh: 3c974311a437a84f
+  en:
+    - 73be087e93080f9e
+    - 7c4ece63f51dba92
+    - 80193b8885dbfd62
+    - 8ba7cbaed052d636
+    - e9b14a4cd6bd3051
+  zh:
+    - 43207ae99c13d342
+    - 73be087e93080f9e
+    - 765a1700ecb978ba
+    - 8ba7cbaed052d636
+    - 9544667f2afa8754
 /deepseek-ai-dsh-subagent-spawn-in-process/understand-the-implementation:
-  en: 7f34637751939818
-  zh: 2937553168e1aee5
+  en:
+    - 0e27d62c5dc27fdb
+    - c04e613801585dc6
+    - ee4615a04fa6503d
+  zh:
+    - 57cede7aab3b9e64
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-subagent-spawn-in-process/understand-the-implementation/design-concept:
-  en: a5b418fb260e2b9f
-  zh: 06dd949e350e9585
+  en:
+    - 8ca8918ba24ef091
+    - feefe79a64884fe8
+  zh:
+    - 26360afde03f293b
+    - 6743478c15276dd6
 /deepseek-ai-dsh-subagent-spawn-in-process/understand-the-implementation/source-map:
-  en: b7c55a4bff3ae1f0
-  zh: 9d0f514f433250c6
+  en:
+    - 15f1340e2370a88f
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - a817ee64964be203
 /deepseek-ai-dsh-subagent-spawn-in-process/understand-the-implementation/run-flow:
-  en: 5f07f1044bf7c370
-  zh: d31a485a3e333500
+  en:
+    - 515f8ab0be21ae0d
+    - 9684e35d4dbb32a3
+  zh:
+    - 2aef2c551ab352fd
+    - ca451c194834ec88
 /deepseek-ai-dsh-subagent-spawn-in-process/understand-the-implementation/ownership-and-scope:
-  en: 1288272d1eabfdc1
-  zh: 6efde7517f434179
+  en:
+    - 4ed4adf87c82a464
+    - 7278ab2d676b3630
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - c9b8a03f0b146660
+    - cb8a6dc30fd32e2d
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-subagent-spawn-in-process/further-exploration:
-  en: c247efa590d8b78a
-  zh: 999f8281df521384
+  en:
+    - 021fe0f1f825e1d1
+    - 03d0b40c00300e4e
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 5f1a38010e242e5a
+    - 73be087e93080f9e
+    - 988c6f57733c5e93
+    - e647281809ea76e4
+  zh:
+    - 070901d14d98df95
+    - 200b2c07953a59ac
+    - 34a5723e0573bb4b
+    - 4cec313c5c3a9cf9
+    - 73be087e93080f9e
+    - d2b693e101edbec7
+    - d3486131dfc52401
+    - dc1f267d1c4b9472
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/child-agent-request:
-  en: 05e6180f1498fdf9
-  zh: 2b05d2b97bfa67da
+  en:
+    - 05e6180f1498fdf9
+  zh:
+    - 2b05d2b97bfa67da
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/child-agent-request/what-the-model-sees:
-  en: c9dfab9a4d363fed
-  zh: 6cb3b0914ccb73e2
+  en:
+    - 1312b98744781f91
+    - a4eca681ee503afe
+  zh:
+    - 3d1680782be9c2f3
+    - dce981b4ef456b44
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/child-agent-request/token-effect:
-  en: eb373a4b35a4b548
-  zh: 9537d0e466e8bcd9
+  en:
+    - 2ef00ed56b9123fd
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - e1f2906f3cad8445
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/child-agent-request/kv-cache-effect:
-  en: 6da85bad412c741e
-  zh: c9af9fd1b4e7eed2
+  en:
+    - d3d420496198e5e6
+    - d5f601cb50f53349
+  zh:
+    - 4c4f9b9338471834
+    - a7ca3ddecd29cf6c
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/parent-tool-result-indirectly:
-  en: 75d061c2151624a7
-  zh: 71e58e020b60ff90
+  en:
+    - 75d061c2151624a7
+  zh:
+    - 71e58e020b60ff90
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/parent-tool-result-indirectly/what-the-model-sees:
-  en: b540f44830cec85f
-  zh: 7a02564ac5fbc9cf
+  en:
+    - 1312b98744781f91
+    - 943428d8abe08855
+  zh:
+    - a011a8ad4631f688
+    - dce981b4ef456b44
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/parent-tool-result-indirectly/token-effect:
-  en: ff8045aa0f466c2a
-  zh: e38fc5c6af2ce076
+  en:
+    - 4e71aa7b033b7e13
+    - f904ff3089b3dca5
+  zh:
+    - 9e387313297dbf17
+    - b7554faa768651cb
 /deepseek-ai-dsh-subagent-spawn-in-process/model-experience/parent-tool-result-indirectly/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: 3d6bc05b9eadfbc2
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 0ccdc86b16fabb1f
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-subagent-spawn-in-process/known-limitations-and-deferred-work:
-  en: 0c0b19dc1ccec027
-  zh: a7799c516dc3b034
+  en:
+    - 255a42f7124eba76
+    - 55ce6fef5777c096
+    - 67ce200d49f5caaa
+    - 7a9afb74f1bd19f2
+    - 8364a1003b7a0510
+  zh:
+    - 0367bb9b4a6baa1f
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a2f46952a8ee488f
 /deepseek-ai-dsh-subagent-spawn-in-process/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

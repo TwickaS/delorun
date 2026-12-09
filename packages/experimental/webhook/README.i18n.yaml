@@ -1,46 +1,143 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/webhook/README.md
 /:
-  en: e4ac1bc2fef159c0
-  zh: a2d724d2cffb6608
+  en:
+    - e4ac1bc2fef159c0
+  zh:
+    - a2d724d2cffb6608
 /deepseek-ai-dsh-webhook:
-  en: 342876b9abe16093
-  zh: 48f48c97e57847a6
+  en:
+    - a956dfb137ce61fe
+    - e3810e4f6579c263
+  zh:
+    - 5847f724e0230f4a
+    - a956dfb137ce61fe
 /deepseek-ai-dsh-webhook/summary:
-  en: 406c9bffd5078cb3
-  zh: c7e732b80df254a8
+  en:
+    - 30ac03ff33731529
+    - 8a0236285d08eff8
+  zh:
+    - 274ddee72879e516
+    - a166cd4942b3a912
 /deepseek-ai-dsh-webhook/table-of-contents:
-  en: 2c6f2175556251ee
-  zh: 753d216d980e1735
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c6c066674bc61e45
+    - cf08b7155657d150
+    - ee7497936acd2579
+    - fc8e1830a0daedef
+    - fd21c4674475e4ce
+  zh:
+    - 01173e59fb9450d0
+    - 435f0e2e69a39e46
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - 919402bd2e63b95e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ee7497936acd2579
+    - f3221da7fbb4fdd6
 /deepseek-ai-dsh-webhook/rule-interface:
-  en: d9674188535399ab
-  zh: c52fe9b7ebe8fe79
+  en:
+    - 04a1ad80a45a2d5f
+    - 6a17f0a3901ad1fb
+    - a50640c1cffc0c6f
+    - e189bef7fd39fe1c
+    - f15b6aef8eddcacc
+  zh:
+    - a2381aff114d5ba2
+    - a50640c1cffc0c6f
+    - c394e672e3e48596
+    - f7664dce108c0846
+    - ff1351dd953f33b1
 /deepseek-ai-dsh-webhook/session-request:
-  en: 61e5fd0df92f6467
-  zh: 39be823dd906b01a
+  en:
+    - 2c5ea1e2b7283eee
+    - 36e7b28b83d551c9
+    - c7b47ac32e502703
+    - e7ceeada25f1e77d
+    - f1ba7695896134d1
+  zh:
+    - 16e644f4d12d8c0d
+    - 2c5ea1e2b7283eee
+    - 5cc927d7184ed26b
+    - 9e3eb44c73a16901
+    - e1dfd5c4a509528c
 /deepseek-ai-dsh-webhook/composition:
-  en: 6a19f22997772945
-  zh: b92bec411e0406bc
+  en:
+    - 070901d14d98df95
+    - 9b13b4b0ae2092fb
+    - b8b14225ce363c50
+    - eb4432fc97b4797d
+  zh:
+    - 00f221668156e6a9
+    - 070901d14d98df95
+    - 85044872dfb38f89
+    - dccae72d11ab7c0b
 /deepseek-ai-dsh-webhook/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-webhook/model-experience/rule-authored-initial-prompt:
-  en: d9d6f7525ae75c28
-  zh: 981d9ea68b9e884b
+  en:
+    - d9d6f7525ae75c28
+  zh:
+    - 981d9ea68b9e884b
 /deepseek-ai-dsh-webhook/model-experience/rule-authored-initial-prompt/what-the-model-sees:
-  en: 44859d5d877a1484
-  zh: 0f6c96ff6435167b
+  en:
+    - 02d573d930ebff80
+    - 1312b98744781f91
+  zh:
+    - 984cb8cb523c759d
+    - ddd1617f340fb279
 /deepseek-ai-dsh-webhook/model-experience/rule-authored-initial-prompt/token-effect:
-  en: 13937f95014a6bea
-  zh: c61031459298c4ab
+  en:
+    - 1e51398b1a0c8483
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - fe3b1782f1249d44
 /deepseek-ai-dsh-webhook/model-experience/rule-authored-initial-prompt/kv-cache-effect:
-  en: 88b78de3ce71698f
-  zh: d13964bad7485d4e
+  en:
+    - 4d0ba3af2b7c9c11
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 57fcefd537714914
 /deepseek-ai-dsh-webhook/known-limitations-and-deferred-work:
-  en: 49d9bd7c7c327cc0
-  zh: ab94de11bbda1936
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9b129692bac04805
+    - b6bf31ff6b13061d
+    - c409638b52c859cb
+    - d9a4250833b27052
+    - de2ce70c3a55ccad
+  zh:
+    - 0648ce26ac325cc0
+    - 503bd284b210cf53
+    - 67ce200d49f5caaa
+    - 829e31cbde5d4cef
+    - 8364a1003b7a0510
+    - a3d0a4d470eb1566
+    - cb98ffcb23cad69d
+    - fa918f23809e6587
 /deepseek-ai-dsh-webhook/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

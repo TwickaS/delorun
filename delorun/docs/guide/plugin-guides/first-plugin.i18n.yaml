@@ -1,37 +1,128 @@
 # Bilingual-pair consistency record for first-plugin.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/plugin-guides/first-plugin.md
 /:
-  en: 64deff82052b23c6
-  zh: 3e5e8ef813cf0307
+  en:
+    - 64deff82052b23c6
+  zh:
+    - 3e5e8ef813cf0307
 /your-first-plugin:
-  en: cf799c1e6dbc0f85
-  zh: f3a2087016ce9552
+  en:
+    - cd989f30f9627400
+    - e0fe3a444d487226
+  zh:
+    - 00d99d7eb1659e1a
+    - 339c75bb5df39c1e
+    - def38fd95b0ca827
 /your-first-plugin/summary:
-  en: cfa7ffa8ff7b0ea0
-  zh: 5ced21046576d9ea
+  en:
+    - 30ac03ff33731529
+    - 4fd1ce0328da5706
+  zh:
+    - f03670b529784d16
+    - f240e14408fd11cc
 /your-first-plugin/contents:
-  en: d8200d9f43c6b063
-  zh: 2b441f94fa36a838
+  en:
+    - 5f8baab855e3c1f1
+    - 624e5c6774ba967b
+    - 71a21a97885b88a4
+    - 936d1a1229545ef7
+    - a0191150582c10b0
+    - c1d0075606f16193
+    - da337d563a25ef8e
+    - e2b5f25268339f7c
+  zh:
+    - 441dd0e694b92361
+    - 48b7799f14ba1eaa
+    - 55d9742105f9f5bf
+    - 5613c0f336bcd5a7
+    - 84a4c48ef9d797f1
+    - 8800d05ecccdf100
+    - acce2ff0136fa81b
+    - acfafc751332a606
+    - e7ed18deb4d03ba4
 /your-first-plugin/what-you-need:
-  en: 8fbd63ad588d7a10
-  zh: 27b6fe3a91400ff9
+  en:
+    - 2505e6276fd19897
+    - 2f274b06ac0ce437
+    - 458f3f5fd62d63ba
+    - 909d777040673870
+    - 9d942056df4599bb
+  zh:
+    - 040c69a0e79fd353
+    - 4f7cba85b830be54
+    - 519fef3b2cb51690
+    - 7faace8c570cb4b1
+    - a6cfd8a07adb5b1a
+    - a7ed90506d5b49bf
 /your-first-plugin/make-the-plugin:
-  en: a4858857cf660d45
-  zh: 699be5e7638e4b93
+  en:
+    - 09d21f980f2f44e6
+    - 4736554d383f9e65
+    - 96f9e80710b0b500
+    - 98e4748117862c77
+    - b502a628acf51711
+  zh:
+    - 2bc96701c4dc8192
+    - af343632d5570567
+    - b8da1c9fa3171ff3
+    - c1dc64f12dd12acc
+    - ddffbdf11f95566f
+    - f87fc94022788d35
 /your-first-plugin/load-it:
-  en: 59a63aaf8033605d
-  zh: e5206479df27bda7
+  en:
+    - 2a3a8327f7b3f22e
+    - 2b1a2099b0967ad0
+    - 41ad36c3395ab783
+    - fdaa987818c0545f
+  zh:
+    - 7849021e44d1c34f
+    - bd53b1f6a14670a7
+    - d7efd5163ced2611
+    - e68cd82b26f95753
+    - f355d2a953759506
 /your-first-plugin/see-it-in-the-studio:
-  en: 0c02e9b8afc14d02
-  zh: 5feb50d99987d35f
+  en:
+    - 5b45a420fc1139e2
+    - 5ff8670cf1d47811
+    - 7db3f49371d44402
+  zh:
+    - 55a1e3ad359c75a1
+    - c8fe87c26924ca87
+    - d438784d8bc1bc7d
+    - e686c85bc068621c
 /your-first-plugin/change-it-while-it-runs:
-  en: e7cdc1d9c28c5f51
-  zh: 64124f7ad709a436
+  en:
+    - 794d05f4211d3832
+    - 9a60e6669c933c2f
+    - fba284d86b5d0be4
+  zh:
+    - 08d1afe7c3bd9385
+    - 2b79f149bfb1af78
+    - d97b41fa0425f390
+    - ff95a05156e931f4
 /your-first-plugin/remove-it:
-  en: d6fe950cd103f692
-  zh: 8f63de459551d005
+  en:
+    - 009a2707c6b9a669
+    - 4e3b2b559428cbc4
+    - 7b0bef0a2c3b3910
+    - a03b395e93520942
+  zh:
+    - 08c83a71a195e8a3
+    - 7f12aa16d86c4a61
+    - ca1a1d92eaf8ce1a
+    - ea385ad2ddf939fb
+    - f19fe697b221fd33
 /your-first-plugin/go-further:
-  en: ab5a3fb1493ee0f8
-  zh: cfd43fce71df464f
+  en:
+    - 7f45bfdf8e7a70dd
+    - a3c94581397acd36
+    - b590d6e985a86aa6
+    - e1057cfbd5a0fc6d
+  zh:
+    - 17c7ffb1585f1c36
+    - 460f520aff7e8358
+    - 611f02ef0096d4e6
+    - a96e78ce14cc0451

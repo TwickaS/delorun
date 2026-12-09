@@ -1,34 +1,192 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/parity-with-deepseek-harness/divergence/README.md
 /:
-  en: 36758bbc2d59f24d
-  zh: 6cd3a9fcfd6b9545
+  en:
+    - 36758bbc2d59f24d
+  zh:
+    - 6cd3a9fcfd6b9545
 /divergence-index:
-  en: 81bcc8170e96ce9d
-  zh: 89c9738b3a881290
+  en:
+    - 7d524ad48ac67ffa
+    - af4668ff02b57c91
+    - b6f3b907096d23ac
+  zh:
+    - 00d99d7eb1659e1a
+    - 2a34a674fca47035
+    - e1a82177c08d4652
+    - e695a9a3eccd1936
 /divergence-index/contents:
-  en: e49567ee6e2cf256
-  zh: 690a7049d70d6889
+  en:
+    - 624e5c6774ba967b
+    - a2529e59b7b0eac8
+    - c5881058637014ad
+    - e1dec763639fe5f7
+    - ed42b25f232833fd
+    - ee651699dadb6b01
+    - ef2126404d009fb4
+  zh:
+    - 084f3a82f6efaaf9
+    - 633a46de94e789cc
+    - 7bd180fbccd7d583
+    - 8968e4d3ef973a2a
+    - c28492bdd5240293
+    - c83c13f861d5538c
+    - c9b27cf7840de5b3
+    - e7ed18deb4d03ba4
 /divergence-index/the-ledger:
-  en: b1d08504a4cd2496
-  zh: 917e2a4cf67084eb
+  en:
+    - 32931d9fc99f4fba
+    - 3de3433f19d07142
+    - 60764ab9c0d76d69
+    - 657906cdb83670fd
+    - 663de5c7112b6c4a
+    - 7d0a626cffb47382
+    - a28f5d029d5bfd12
+    - f9c6cff75a0f214d
+  zh:
+    - 0d8b8a2b82339fba
+    - 318b443a05119273
+    - 603d7ffb845a819b
+    - 7c9aca7a9755503a
+    - 979891c8f1ce68c4
+    - ae53008feb43dae8
+    - c0dcb6f6e0604340
+    - cd4ee958af3cbb61
+    - f8e26e9fc5ff3fe1
 /divergence-index/classes:
-  en: 39dab957a74c45d0
-  zh: 1121a6881ee6042f
+  en:
+    - 006891e78c657a8c
+    - 094d953684239c4f
+    - 096859b286c8bb7f
+    - 0cd04d9f9d4e63bb
+    - 10bc3cfbcb5decc1
+    - 165d5ad0b000d3e5
+    - 319c3c659d43ea2c
+    - 3bb8d5dc9d531ee2
+    - 4a43a728ebe65b00
+    - 4ca591f764833ebb
+    - 4fec567a6ed1049b
+    - 55ca9232f3c0dbdd
+    - 5bf0bf312086eb31
+    - 5c3a085494e4c8d5
+    - 66d8fc66a6f1841c
+    - 69bb8fb5ca9f1afb
+    - 6b07f73bcde8a01d
+    - 6ebfc76400105491
+    - 7282724dcc43a40c
+    - 90d9dfbe412db2bf
+    - 928013e5a85382be
+    - 9b9ee45386b7da43
+    - 9c23bb0924c30149
+    - a4ef85928165ad55
+    - b0ab8ef574bbb174
+    - c672aee9e61b9c3f
+    - d61ff817a7b5d783
+    - d76ee57438c8ca56
+    - d81e9d1349d10027
+    - e968971d9384692c
+    - ece71ce5b366f387
+    - efa29eb99c91bff1
+    - f0e72e8c0cd47750
+    - f5dfefc80ed5c800
+    - f6a09fb11ce15d7b
+    - fa98c3554ff5e20a
+  zh:
+    - 0adac21911b08e43
+    - 14e84a841a5eb347
+    - 206642707a5b9215
+    - 22da0e0d49e7ad10
+    - 23549b607299f60d
+    - 26634a237df0f917
+    - 31ccab1173dcd3c5
+    - 3add2363cab66ca7
+    - 3b1a22e70f6f7240
+    - 3b1a6c3efe21f94b
+    - 543746fe2d5eb4f6
+    - 5d4c9d5c65e1a8ba
+    - 637e23f10264aace
+    - 7027116367ee0898
+    - 77cbacc627490e26
+    - 85d4371eaf3bca12
+    - 879e36e5d9114d23
+    - 8c8afcbc0a6db350
+    - 959a16228abc9011
+    - 98a70a1d4552b28e
+    - 9c620bff9636860b
+    - a4bb8da187c2a28c
+    - a4bf681f515d465a
+    - a4eaaaeae521731a
+    - a6098c0cfa882830
+    - a7828b5167e12295
+    - a9efc16b875960f4
+    - aa75928c12c14100
+    - bff8fa9fe37da5e7
+    - cc18ce8d6dc05abf
+    - d095203c2eca9878
+    - d6f23e4cea678d77
+    - e4917001763ca763
+    - e5c632c3f57f9c58
+    - f69d9754ca28d50c
+    - fad07aca99c8d90b
+    - ffe0606e4d1297d8
 /divergence-index/reading-the-ledger:
-  en: 2cb7ea7aa9740ea0
-  zh: 0e5bebbf51a3a48a
+  en:
+    - 0897552ca182229a
+    - 4cdf95688a3a9e65
+    - 54071cb5fb6aba84
+    - 6455415df8d5ceda
+    - 7cfabe1861cc4e14
+    - f11a2de64de953d3
+  zh:
+    - 1164cbd944a3a529
+    - 3308fadc616b354b
+    - 374719d9f1998be6
+    - 6e14c0e8ec609a69
+    - 7d7ec9c90f0cb53c
+    - 9befe195ae06494a
+    - fc993656ccc1820f
 /divergence-index/measuring-the-ledger:
-  en: a1f17cf253a0847a
-  zh: 56f31171328ec50c
+  en:
+    - 34faff7bf5c9a343
+    - 44d315f8ecee5bd2
+  zh:
+    - 3b47360805e34530
+    - 8f24fc710c88023d
+    - c3ecef571cc4916d
 /divergence-index/divergence-budget:
-  en: 1f5b18f26ef63aab
-  zh: 4c6f245498b1e4c0
+  en:
+    - 1bcf20d47e48b892
+    - 55d2f57af79c548b
+    - 6255b8dafaa811b4
+    - 79108d3f03e7eb1a
+    - a9c837354cc03da8
+    - b6d8318d1e5da3c9
+    - bb90116fb4421f97
+    - dec6dfc93a983c30
+  zh:
+    - 0ce02d33a10852d5
+    - 1a94668d0d6d642b
+    - 4142afc0cb84ecdd
+    - 484ba80eff027756
+    - 8ec7be8efee1fa98
+    - a6e3ebc45787feb3
+    - b4f36aeeacb14af3
+    - e9bb3f94b4220179
+    - f0f3c3cb2e63d1ed
 /divergence-index/divergence-records:
-  en: e6b1018cfe2bd517
-  zh: 28de5c02e2b41e2f
+  en:
+    - 5dcf98cc9b8045d0
+    - c225eda77d0f268e
+  zh:
+    - 1b87edc821b87115
+    - ac5f3aeb518356ea
 /divergence-index/where-to-go-next:
-  en: 89d2a3bc60afd8c6
-  zh: 3b0ff0ad20b6bec0
+  en:
+    - 10cbb99dfbbf22f1
+    - 2f169370e2707b02
+  zh:
+    - 87f05435d69c0368
+    - aa7e63b0f667081a

@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/llm-request-purpose-declarations/guide.md
 /:
-  en: 0a5cfa851101f3e9
-  zh: 1c8e0e437718d4e2
+  en:
+    - 0a5cfa851101f3e9
+  zh:
+    - 1c8e0e437718d4e2
 /declare-auxiliary-llm-request-purposes:
-  en: 5d5e1b6cb5b9c95e
-  zh: 11cf31babb07da28
+  en:
+    - 35b24d7ad2c2d37b
+    - 9d7f7fe3e2cf97f3
+  zh:
+    - 34acb9307c5a23f5
+    - 92b584abee5467ec
 /declare-auxiliary-llm-request-purposes/change:
-  en: 0682a43eb52792fd
-  zh: 954b186cc66fdb08
+  en:
+    - 2da283da8bfd9eaf
+    - 34c4444810659347
+  zh:
+    - 4468ce59b58ab46c
+    - 9c9b5305c36c0375
 /declare-auxiliary-llm-request-purposes/migration:
-  en: eae671d1e185ecbf
-  zh: c042a276a1a7ad17
+  en:
+    - 3321ccb5a133f229
+    - 59029240a8017ba7
+    - 5f9dbddb2f49d022
+    - a7b3aa35ccacc6d9
+  zh:
+    - 484dc1257203b177
+    - 6c046f067467e781
+    - b648bcc40bfe54db
+    - d5ec9b7fc55f5578

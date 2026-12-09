@@ -1,85 +1,278 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/compaction/compaction/README.md
 /:
-  en: 5c47c9629036f119
-  zh: 7730d7468a38b38d
+  en:
+    - 5c47c9629036f119
+  zh:
+    - 7730d7468a38b38d
 /deepseek-ai-dsh-compaction:
-  en: bc4cc254f61e84cb
-  zh: d08be13940dd3779
+  en:
+    - 3c3887b4a9460b4c
+    - db3729d026163329
+  zh:
+    - 3c3887b4a9460b4c
+    - 4a9aedaaffb4df48
 /deepseek-ai-dsh-compaction/summary:
-  en: 8cde722f68374b24
-  zh: 11f5aff0d0ecd573
+  en:
+    - 30ac03ff33731529
+    - c364a4204e1d0fdb
+  zh:
+    - 587db1def66fa698
+    - a166cd4942b3a912
 /deepseek-ai-dsh-compaction/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-compaction/use-this-package:
-  en: 7d1dad97626dbd2e
-  zh: 075fef4e1844ad12
+  en:
+    - 927f4702cb646f05
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 733cc3909c6d0dac
 /deepseek-ai-dsh-compaction/use-this-package/when-to-choose-it:
-  en: 19c39a458294769b
-  zh: fd7534068f49e2af
+  en:
+    - 42efce1365275d2c
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - 660110e4fba98885
 /deepseek-ai-dsh-compaction/use-this-package/what-condensation-looks-like:
-  en: 0abbee3a3b929a90
-  zh: 334736dffe93488d
+  en:
+    - 06ac50f53caae4de
+    - 39477df5e3134037
+  zh:
+    - 553ed08ae7a548e2
+    - 7e5f28f0f02d5a55
 /deepseek-ai-dsh-compaction/use-this-package/turning-condensation-on:
-  en: 8213b79c776f1a75
-  zh: 481c0dffd342426a
+  en:
+    - 4db26d053ff41b30
+    - a3cb64b0851ee292
+    - d6a985beb131e076
+  zh:
+    - 31b7ffe97b429c4a
+    - a031428fc38b6565
+    - e90373ef3ba0bb5d
 /deepseek-ai-dsh-compaction/use-this-package/implementing-a-backend:
-  en: 280b5fda4c9b9c8b
-  zh: 764ca79fccf98279
+  en:
+    - dfb1077c418303f9
+    - e5e1b7d74fa4d20d
+  zh:
+    - 0ffc22238acc0247
+    - 1f60ff2dd4cf4d24
 /deepseek-ai-dsh-compaction/use-this-package/recognizing-condensed-history:
-  en: 35502487f2850f05
-  zh: 333d2b86cc1d6eb0
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a8f526ad3f1ed479
+    - bca432f22b3b3736
+  zh:
+    - 0de4a71fcedb58ea
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ad7df565dc81bb64
 /deepseek-ai-dsh-compaction/understand-the-implementation:
-  en: 321c3dc665ea03ff
-  zh: f0fa408cde7b0454
+  en:
+    - 0e27d62c5dc27fdb
+    - 4704d55bfa8d1ddc
+    - ee4615a04fa6503d
+  zh:
+    - 44cfa77fca37418a
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-compaction/understand-the-implementation/design-philosophy:
-  en: 226e05fde1f7ad54
-  zh: 4b0f671d68aee872
+  en:
+    - 443882f893b7bd0f
+    - 6b12b725ffb6609c
+    - 6e6ebe8e18e34b0c
+    - a1bad7d655a5f001
+    - ba1633035b9b0b42
+    - c1ef0c96e1fc26d9
+  zh:
+    - 1aa7e712108989cf
+    - 2403cd5c39012bbb
+    - 26360afde03f293b
+    - 4d16d3c6bf2b1b8a
+    - 6cdd2c0f68f7c9cc
+    - 958a0f64786f6cf9
 /deepseek-ai-dsh-compaction/understand-the-implementation/service-api:
-  en: d742d41c7eb5d406
-  zh: 6ff26c23eba5dd59
+  en:
+    - 5571c8bff37f1bf2
+    - 83466c043ffc1e5e
+    - b8b68c15b6d9bce1
+  zh:
+    - 36448ca4c8955468
+    - 4317dcbe38454ae2
+    - 9650b36da3bbc2a4
 /deepseek-ai-dsh-compaction/understand-the-implementation/manual-failure-taxonomy:
-  en: 81449c88ba52f445
-  zh: 2cdcce236bfbf284
+  en:
+    - 287b28e821dcbf6e
+    - 513acada1e542bdb
+    - a819467bafeebe8f
+    - e46d4336ea4e7594
+  zh:
+    - 373b0757535c4735
+    - 513acada1e542bdb
+    - 7d2681a2d0a9f76c
+    - 99baab0549c844c8
 /deepseek-ai-dsh-compaction/understand-the-implementation/tool-pairing-boundaries:
-  en: 15dad68a04d6c86b
-  zh: 3b95acf1b7e503bf
+  en:
+    - 95096523a3d11f8d
+    - b223b7f75a258eb8
+  zh:
+    - 1b1dce77e89b3de0
+    - 6bd34f5fac148554
 /deepseek-ai-dsh-compaction/understand-the-implementation/the-surface-contract:
-  en: 28980d8259e59700
-  zh: c452e0bb4b778824
+  en:
+    - 1e8d97a6220b43a3
+    - 43c19aa0b7a40ce0
+    - cfeb0a59097728bd
+  zh:
+    - 61264f00918e8c31
+    - 79e8cb8b472c14e5
+    - ef8c432a94de760a
 /deepseek-ai-dsh-compaction/understand-the-implementation/source-map:
-  en: 076448ecc9911baf
-  zh: 1b671f96fb217d5e
+  en:
+    - 0cd682f53a4fc567
+    - 554ac78ddc816913
+    - 57976c8b28b10926
+    - 75666dba4310c9a0
+    - 76cb6c441b6a38ee
+    - 932f4265cf91ce55
+    - d67de7d7bd8ca17e
+  zh:
+    - 13bbfe321b24d59e
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 57bc2c132aa1e047
+    - d0c04ce1d3412382
+    - f01ba1d7a820b971
+    - ff2904b43b883ac3
 /deepseek-ai-dsh-compaction/understand-the-implementation/locking-and-serialization:
-  en: 68caa51bed28bada
-  zh: 3f8261f9dcba95ed
+  en:
+    - c577d5e1185e34d6
+    - daa19c30a08ba5b8
+  zh:
+    - 2f724e6c42be3a11
+    - c424f17f56e01316
 /deepseek-ai-dsh-compaction/understand-the-implementation/events:
-  en: dc5faf71b27cc340
-  zh: 065f8339009c1a3a
+  en:
+    - 30c6d6381886419f
+    - 72199396868f2696
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 73be087e93080f9e
+    - 7dee91f8c2d86563
+    - 88ac44c1aa8fc3c2
+    - a67620addde1b1b6
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-compaction/further-exploration:
-  en: b12341c6424d7960
-  zh: 09fe5b30a599146f
+  en:
+    - 070901d14d98df95
+    - 0a4df383cfd3dc5a
+    - 52148d6ba261271b
+    - 5bfcceff01723659
+    - 73be087e93080f9e
+    - 929ffdd61a5ac78b
+    - b167b5f7c1f0af38
+    - c6e12e9872ef6f56
+    - e4e34791e782dc79
+    - f53b3259a906ba9e
+  zh:
+    - 070901d14d98df95
+    - 119b00266d3a1aaf
+    - 3753b25745d16dd9
+    - 3ad88eb994ca4103
+    - 6e11441e9754cc95
+    - 73be087e93080f9e
+    - 986ae4d999d9fb38
+    - 9a8c2236ea6a4601
+    - d3486131dfc52401
+    - f7c09a38c1be46d5
 /deepseek-ai-dsh-compaction/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked:
-  en: 94de97ed1e85db85
-  zh: c8e37d8050609e63
+  en:
+    - 94de97ed1e85db85
+  zh:
+    - c8e37d8050609e63
 /deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/what-the-model-sees:
-  en: 3c4875a13da17814
-  zh: 9b257950a9e2c7c1
+  en:
+    - 1312b98744781f91
+    - 9d0d0a174f6e1d03
+  zh:
+    - c3577170d4bc8e4b
+    - ddd1617f340fb279
 /deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/token-effect:
-  en: be91f4a4bbb9338b
-  zh: 2b5de31d4d7caff1
+  en:
+    - 3c36c15b22da2cca
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - d3a39095033c60b7
 /deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/kv-cache-effect:
-  en: 40ba838a2309c44a
-  zh: c609fc1587a0d666
+  en:
+    - 216b4a1d07dfd42c
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ddacb4649e56772f
 /deepseek-ai-dsh-compaction/known-limitations-and-deferred-work:
-  en: fee9ba06d3e5f35c
-  zh: 2bb5241e2447d15d
+  en:
+    - 255a42f7124eba76
+    - 269a51a3d116ea4c
+    - 386f5622d6a3293d
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - f01e2cde79fd49e8
+    - fe9bcddb7d84c351
+  zh:
+    - 0648ce26ac325cc0
+    - 224dade2de854675
+    - 2e36738b33ffb2ad
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b56f99ed46f9e7ba
+    - d62975e03c743c82
 /deepseek-ai-dsh-compaction/known-limitations-and-deferred-work/dev-note:
-  en: 270e23ae6414aff0
-  zh: c6d219b8a547dbca
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 43e3b61395f5f6aa
+    - 88ac44c1aa8fc3c2
+    - a1a45046017cc9ff
+    - a9f3d2ed3147be53
+    - e1d10da114349e21
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 9bb219600f7ee2ce
+    - a5b18cefcaaa3356
+    - d3eb38cc33edc6f0
+    - da2fe238965e9730

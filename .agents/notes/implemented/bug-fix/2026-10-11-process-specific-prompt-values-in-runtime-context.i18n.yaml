@@ -1,31 +1,146 @@
 # Bilingual-pair consistency record for 2026-10-11-process-specific-prompt-values-in-runtime-context.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-11-process-specific-prompt-values-in-runtime-context.md
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context:
-  en: 711ce3e3afb1f905
-  zh: 2d4e4aea44043c4a
+  en:
+    - c5e98e3240f16d7c
+    - c7cc67eeb8acf1ee
+    - c9a72a954769c6ff
+  zh:
+    - 0073c6a9e50b33a1
+    - 157d17b7823980da
+    - c5e98e3240f16d7c
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/problem:
-  en: f4e050c7dbf645da
-  zh: 722bcdc409d09bec
+  en:
+    - 01900469d06aecb1
+    - 050c1906820c27fd
+    - 1dfc3c4d15c5a183
+    - 2f691602f441ba78
+    - 70a969dce3283824
+    - 83a368d0212c0f6e
+    - 95462a451bc63789
+  zh:
+    - 18c61bf840a6518a
+    - 372428f2a4bae91d
+    - 59d21c2776949fb2
+    - 6fd6db201cfd1bf4
+    - c9dae399467714cf
+    - d62072e8bfeef05d
+    - e1a5e40841fce9a3
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/decision:
-  en: 5222f00fd05d3801
-  zh: fcfa430a0fa5588c
+  en:
+    - 33a876e3ba157587
+    - a15c7c13f167e5ac
+  zh:
+    - ff261e3705c47ff0
+    - ff38419ef5127675
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/decision/ownership:
-  en: c23d5c27f1f160f0
-  zh: 5c2464666f1e6c29
+  en:
+    - 01fcc8395b461bdc
+    - 2c3af01141e35882
+    - 305058b424a829d1
+    - 7fc6f73b8ee23786
+    - 8b3f1eeda45ab780
+    - b536327d5895c857
+    - c8c6bb7fe8549385
+  zh:
+    - 161d1ad5a976e644
+    - 21f243edc35ca7dc
+    - 4600e20f84867cbd
+    - ad7e2e63de51d536
+    - af9e4f17638afc34
+    - aff01f4f4faa57ea
+    - d791ddc7a48a60b7
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/decision/new-sessions:
-  en: 1ee144c39905bb89
-  zh: a6669d7ad394e41c
+  en:
+    - 06af5b1680312a32
+    - 3774e85dfdc3892b
+    - 4f9d06faf9d9d1ee
+    - 6783a97dde44a6de
+    - 6e76e9817e25363f
+    - 7cdc98c373ec9652
+    - cf8b5cc8411fc868
+  zh:
+    - 10cb4403db17f35a
+    - 133e10a8ad846d37
+    - 54148273cef4dc18
+    - 8d65d538afe927aa
+    - bc19f452de71bcb7
+    - de3b1754d309fd5c
+    - ea580a362e182106
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/decision/earlier-format-sessions:
-  en: 27c11e7ced286898
-  zh: 944d051494b1498d
+  en:
+    - 18b16260ffabbddc
+    - 1d5d7fb42a7b3d2a
+    - 20ad4cf0d1a49bcb
+    - 2f6fb41c26e0ee89
+    - 54ee984ab6173191
+    - 59020d104d347cc9
+    - 6651a25d0d2859bf
+    - 8020912c44e44a71
+    - 869b1cc236d18dec
+    - d1d9cd0e2981059c
+    - ef4ab1e67aa26cf3
+  zh:
+    - 13f72f7c932bc839
+    - 171b7de41f830a27
+    - 2cf71f51c1ae3a75
+    - 5ab6ad936788cd1a
+    - 6642ee87c1f0ae13
+    - 82ba3ca5fa040a97
+    - 9f106486b2e28ace
+    - a39669babfccaa38
+    - e151ff6c31591dc6
+    - e583441a78c38e2c
+    - f6027a817a8d7f4a
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/alternatives-considered:
-  en: c324412be4034c40
-  zh: 923ad612fc884be1
+  en:
+    - 58fcc343e374b6ea
+    - 6119e2aff3b6be5a
+    - bf0bcfa8c425f815
+    - bfaa0a2f67a856a5
+    - c12287c86ee5ed3a
+    - c44b551ba5dec0c2
+    - c992b62bbc38cacd
+    - daec06b0a7af5227
+  zh:
+    - 1318bcf2bb79baf2
+    - 25f5e6d7bbb65b6f
+    - 5cc1c7c861787e1c
+    - 87678dbd1b72049c
+    - b0b6c16cdb465639
+    - d86c77fecc195116
+    - e01a6c669a9ec6aa
+    - e8e16f535c99d256
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/consequences:
-  en: 8aa41ff08b848916
-  zh: bc1c1647ca0eb86a
+  en:
+    - 11919c86d942a86c
+    - 49e9f6641498a8b4
+    - 89452c3c3f042e75
+    - a6116872c553e56e
+    - c25bfb4f0aea6f2f
+    - d180676ba5ef04c5
+    - ec3b2aac6f00c49b
+  zh:
+    - 12539e518cc82bfe
+    - 49a40b31fe5422bc
+    - 99a0d78e7c154be7
+    - 9bcad00a60c65303
+    - b334fbea265b9c4d
+    - b38e27781f89d9b7
+    - bc61c556cebe6952
 /agent-note-process-specific-checkout-path-and-web-url-move-to-runtime-context/testing:
-  en: 9667d1749bdf1547
-  zh: 598dc39120c91228
+  en:
+    - 2ef9740216a8d98c
+    - 58c0e45301d54500
+    - 78f69aab13d49ba9
+    - aaef799f03a91395
+    - f7db09e31ca6454d
+  zh:
+    - 0e99bb477de1332d
+    - 0ee91c4c0adc972b
+    - 4e32fa5345e1f417
+    - 757f0e449e442926
+    - 7b9fc215b23c8d37

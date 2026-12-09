@@ -1,22 +1,55 @@
 # Bilingual-pair consistency record for ssh.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/ssh.md
 /ssh:
-  en: 847a37e7a77c8a3f
-  zh: 33f4de7837ec2faa
+  en:
+    - 6b65a3ceda054db1
+    - 7a09b6537775c398
+    - e93a289f9046c385
+  zh:
+    - 7a9ce7a1bbd1c22a
+    - e93a289f9046c385
+    - efa9100b6ddec4a0
 /ssh/execution-coordinates:
-  en: 6dca62a58ecbc1ff
-  zh: 1ebb7dbe79927701
+  en:
+    - 1808efbaac964dcc
+    - dee498b57cfe4019
+    - ece6fe24fdacfd60
+  zh:
+    - 12e022a9611c9290
+    - bdcee93bff12ba28
+    - df783b5abb0b2443
 /ssh/transport-and-trust:
-  en: e807ecd0222acb80
-  zh: b2077393b549a7fe
+  en:
+    - 062abcc9a94b85e6
+    - bab700cab0385a5a
+    - cca74ade10626e51
+  zh:
+    - 02da4a8795d2f0ef
+    - d84f8c984408f4d8
+    - fcd725b9358d68d3
 /ssh/process-lifetime-and-cancellation:
-  en: 3e29eb0f47ca4d21
-  zh: 9d880e082d39577e
+  en:
+    - 16fdf5dc340e9c77
+    - 99aad16580fc42bb
+    - ad53e206438cabfb
+  zh:
+    - 015c45d589764a00
+    - 603642ca1d899c83
+    - 9e66e7910ac30c94
 /ssh/composition-scope:
-  en: 13a012fde5c31dae
-  zh: 52ee73d3be07cec8
+  en:
+    - 5671fe0fa62c93fe
+    - 7e60cf44cfaa6f26
+    - ece9440b4e762f9b
+  zh:
+    - a00abdfe829e5094
+    - c586ba54b4a3d040
+    - ffa6a693f7b6405f
 /ssh/connection-api:
-  en: eae91ed9211f563b
-  zh: 78bebc76c4a82306
+  en:
+    - eae91ed9211f563b
+  zh:
+    - 78bebc76c4a82306

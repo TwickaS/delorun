@@ -1,52 +1,284 @@
 # Bilingual-pair consistency record for reach.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/reach.md
 /:
-  en: 048de7d1660a1d03
-  zh: ff419bb32bd1a404
+  en:
+    - 048de7d1660a1d03
+  zh:
+    - ff419bb32bd1a404
 /reach-on-your-own-tailnet:
-  en: 47fc226491cea807
-  zh: 33ac9bffb1734bf3
+  en:
+    - 746b3a83797629c3
+    - bcf436b2c3b147b7
+  zh:
+    - 00d99d7eb1659e1a
+    - 2a0b75a45ca48527
+    - 65b8cc1d2e3aa593
 /reach-on-your-own-tailnet/summary:
-  en: c798f2d8fcf0807a
-  zh: 09211063185fdd20
+  en:
+    - 30ac03ff33731529
+    - f9cd00e63a094386
+  zh:
+    - ceb21568a289bc07
+    - f240e14408fd11cc
 /reach-on-your-own-tailnet/contents:
-  en: b114f0a637b214c2
-  zh: 23b6b5989e916797
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - 93a9cf7e84c1bd6d
+    - cdc2fa96686061c8
+    - e9312038e330af52
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 3be61edab963c5e8
+    - 615f09f7d2d2e7a7
+    - 9bf581503a77b4fa
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /reach-on-your-own-tailnet/what-exists-today:
-  en: ae692f6a35c10157
-  zh: 1dddd81a23f6db5d
+  en:
+    - 07774313f8f05562
+    - 0fd283553079bde2
+    - 56603b4a02b381fd
+    - 6c35a8f5f7f9c2ec
+    - 75119961acdb37cd
+    - 9bad4780782b3502
+    - c646e0676f815796
+    - cb5672d80aeaf4c2
+    - d499c3788253dea1
+  zh:
+    - 0dfa684b4386da3e
+    - 14bbf2807e337cb1
+    - 4767861b29c98c10
+    - 56f1628fe0e4cb0e
+    - 8f56284265a245b5
+    - c532ce7c3f05f07a
+    - dc23c246343a8ff3
+    - dc60fbbd5c73362c
+    - e77c9983c3165585
+    - f94cf54dc658929f
 /reach-on-your-own-tailnet/exact-fetch-routes-a-device-meets:
-  en: de38ec124ec4ff07
-  zh: 68e2031d11987f9e
+  en:
+    - 0f443f99d7f3c340
+    - 146317d62d736d20
+    - 14930a81824001d3
+    - 1b24083f99902b4e
+    - 2599c88f39cf8854
+    - 37b1aaaedcca1855
+    - 39587c2fe2b83133
+    - 47cd5e171c92aa93
+    - 4f29359e8e46c600
+    - 58cd72554a14632b
+    - 63d950ed9947049f
+    - 89ebe4dcc78cedcb
+    - 927fe98d707bf0bb
+    - 962444d60bfc2bd5
+    - 9e9290b82256f484
+    - aa2f2c21eaae54f4
+    - eb7183f139cb7f8a
+    - fd3a58ac1073b082
+  zh:
+    - 14de67903e757a05
+    - 1e5462d189111f89
+    - 2e92b81e285c3add
+    - 3f2d3df2ff4e1894
+    - 49d17b4effcea319
+    - 6a8d669b663bb42c
+    - 738f085e3ee573ed
+    - a0aa3b0c52e13e35
+    - c9b19f1c8cd703c4
+    - cc8f684ed4cca21d
+    - ce404fbb76455b71
+    - dac802bb2c752afe
+    - df9e9098bd117bff
+    - e24c80290498c8f0
+    - e6eb75e874272780
+    - ea57484084855990
+    - f191ba884457d67d
+    - f55d5d778d99e1d5
+    - f625dcbd8bdc1963
 /reach-on-your-own-tailnet/the-rules:
-  en: 69ac054b668fcc66
-  zh: be9454bd35582018
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - be9454bd35582018
 /reach-on-your-own-tailnet/the-rules/the-route:
-  en: 70613fff54912a64
-  zh: b92aa39824dcf048
+  en:
+    - 02743aaea348b6b3
+    - 2d2547c57261e09e
+    - cc6ea74a71c187a0
+    - f04c2086e5c8ca28
+  zh:
+    - 3fcc856c55540b31
+    - 925d1a5b492085dd
+    - b6d918309e041400
+    - e812d18bb7ff239e
 /reach-on-your-own-tailnet/the-rules/sign-in-and-approval:
-  en: d5e3c89068d66973
-  zh: 075cb83bbc274cc9
+  en:
+    - 162f4dc20a61da26
+    - 8cb63433ed598667
+    - b9992b34f7f358b1
+    - dd93875fd56fab22
+  zh:
+    - 35a7ddbc0df7eed0
+    - 7e4985c3c953375e
+    - bcbb8f1e4bbed594
+    - e57f7cecf1ebfe6c
 /reach-on-your-own-tailnet/the-rules/what-a-remote-session-may-do:
-  en: 9aa628f09a9e77fd
-  zh: 198be50c7e48b058
+  en:
+    - 25a508ef5582ccaa
+    - 75c6e73e3e0a333c
+    - ba38f2482ea203d6
+    - d5c2ea42b45fa732
+  zh:
+    - 16b8836c27449746
+    - 17848d26b4a9883c
+    - 217934b3716f4852
+    - 376eeedfe9e0e6f1
+    - 59e61b90aaa60a5d
 /reach-on-your-own-tailnet/the-rules/loopback-credentials:
-  en: 7046de41a26213ae
-  zh: 39731b330b27448e
+  en:
+    - 059fc70d89fc7c2a
+    - 0f57c2f1ea215bf8
+    - 4ee17903a14dc4cd
+    - 5be87da35c87a415
+    - 82a070561943d75d
+  zh:
+    - 3e24feb122137fa7
+    - 9e2a96d5ca44d646
+    - bf4e1ee771a14042
+    - d166f3c3dfa4cedc
+    - e5dd7c068ee64a95
 /reach-on-your-own-tailnet/the-rules/commands:
-  en: 200a394118d8d7b8
-  zh: 4d015ee936218408
+  en:
+    - 008513ff808ca58f
+    - 1caddc9de957df30
+    - 2b3c92eca46ce45e
+    - 594b59d0a9ee840f
+    - 6e06bb3475cfbd0f
+    - a23cc7689bc18eae
+    - a5df4c207b919221
+    - a79f95861ee670c4
+    - c6c899865b6a020e
+    - d5b6d6332100ec2d
+    - e1b8c41a367b469c
+  zh:
+    - 0891a0602fce393a
+    - 0e6d282222c73fb8
+    - 125a99f7ace5ae35
+    - 29639973aa092753
+    - 5c1804f22ed7af1c
+    - 5c4cebde8f0a7780
+    - 794c6894b971644f
+    - b8c7fdcaf2f330bf
+    - c50a29395a9161de
+    - c51abbe44dfb69d1
+    - e448835eb4ded2d2
+    - ef084f03d79a99b9
 /reach-on-your-own-tailnet/what-this-does-not-protect-against:
-  en: b5150b0f477060ec
-  zh: 1424d63000385dfa
+  en:
+    - 0c46cfae1063d03d
+    - 1248d4a28d419a36
+    - 453489f005fd50f9
+    - 6c0057e345811c36
+    - 8930bdf57525d306
+    - b73a47cc9b7b35e5
+    - bf333ee03e05ce6d
+    - fa41dc17362ba3f9
+  zh:
+    - 2ee0508648a524c0
+    - 87f4d4088e88813b
+    - 9ac76c2c0740647d
+    - a35b159135da4ddf
+    - bdbc3f6b2abc0a70
+    - c92ae60fdf9f4a3f
+    - cbeaadf17f8ba536
+    - cd038ff329f2b437
+    - e6e9e4f73ee5f14a
 /reach-on-your-own-tailnet/denial-tests:
-  en: d70adcb71b768636
-  zh: 27895d605d965434
+  en:
+    - 1826c9f97e262412
+    - 30c4dc1e45b2226e
+    - 3472b206c87ae221
+    - 4bbff8cce9dacaea
+    - 6270ad0b6885c358
+    - 66a8f40bb262b69d
+    - 8de3432aa7f2848d
+    - 99a59e47e3e172d1
+    - a16668397fd028e7
+    - b87b86b44cfe37f1
+    - d5ac7a0e8ec4f7db
+    - e16dceca4c5748aa
+    - ea37c28b8c0b228e
+    - f00324dceb727074
+    - f708323a67db788c
+  zh:
+    - 1826c9f97e262412
+    - 30c4dc1e45b2226e
+    - 3472b206c87ae221
+    - 45a59b2e3ede8b45
+    - 4bbff8cce9dacaea
+    - 5bd7badb70b9c333
+    - 6270ad0b6885c358
+    - a16668397fd028e7
+    - b40ebda3c82e65bd
+    - b87b86b44cfe37f1
+    - d5ac7a0e8ec4f7db
+    - df958909200f82ec
+    - e16dceca4c5748aa
+    - ea37c28b8c0b228e
+    - f00324dceb727074
+    - fc791c63ae8af91d
 /reach-on-your-own-tailnet/never-run-on-a-real-tailnet-or-phone:
-  en: 840e56337eb9c15d
-  zh: cad2205d40ba302a
+  en:
+    - 07491f296819b6d2
+    - 15431e842fcd6e74
+    - 3bedd8250666832a
+    - 4544628d066e06ce
+    - 4bd4a0fb3b0e3832
+    - 4c1a3efd72ac8c36
+    - 59c28ef3401527d6
+    - 628e46fd5a76f2ed
+    - 67b2125dae94d61e
+    - b88732e11ade45ec
+    - bc8b9c71e362bf8b
+    - df9d88e1444bc3c6
+    - faf6c1f7046b44af
+  zh:
+    - 00c18a4b20fc692c
+    - 2d6e944108dcbba7
+    - 35c32b45b58e8519
+    - 4fb0bdd2d3f723b7
+    - 6f2d89901f65c10b
+    - 8bb0c466eb6996a2
+    - 8c92a95d9fc645b1
+    - 9035f89acc554352
+    - 986305b04b4c6f89
+    - 9b9cff275496715e
+    - b8b645ff948fa127
+    - cec36181159536d5
+    - f2449771c9a7d335
+    - f71619dbe9bd9c15
 /reach-on-your-own-tailnet/implementation-status:
-  en: e35faa5397de1c42
-  zh: 6e634a858ad178fd
+  en:
+    - 09d866e24eb9ebc9
+    - 2472fd6b979684d5
+    - 4a04181aacee8092
+    - 51a884e2869dce43
+    - 6a0db106cbf5aa22
+    - 97223d651aef0b5a
+  zh:
+    - 0ee26dce21aa9a52
+    - 3bf5d1281180bba8
+    - 4e48c2fb21b5766d
+    - 532f651c219733bf
+    - 5ee00757d34bf33a
+    - c1acace74caf6a17

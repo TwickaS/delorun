@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/subagent-activations/guide.md
 /:
-  en: 9ae9e5682ed3cd7e
-  zh: 7423fcb7aed1938a
+  en:
+    - 9ae9e5682ed3cd7e
+  zh:
+    - 7423fcb7aed1938a
 /migrate-delegation-to-managed-subagent-activations:
-  en: fcf5f06084f989d9
-  zh: 5e3e6a05786390dd
+  en:
+    - 576089734d61edde
+    - c8d5057152f8abd5
+  zh:
+    - 355e30e9f04209e0
+    - c7146d951faa0ffe
 /migrate-delegation-to-managed-subagent-activations/change:
-  en: 17add29d9f80674e
-  zh: 4d4050e99f019cca
+  en:
+    - 1a704392f7d80de1
+    - 2da283da8bfd9eaf
+    - 318719664174f7ef
+  zh:
+    - 4468ce59b58ab46c
+    - 4d227517f98ceaab
+    - c339033d2082a1bb
 /migrate-delegation-to-managed-subagent-activations/migration:
-  en: d4269b2c58484a3d
-  zh: 0ae39476ecd330e6
+  en:
+    - 0e8d16b0912a3670
+    - 65b96eed8ccf2eb0
+    - a7b3aa35ccacc6d9
+    - cf511bc8af9caed0
+    - d96188f696d6ebac
+    - db72e7861a575d9d
+  zh:
+    - 0b1cdab3f4d8a91e
+    - 33c610e68d03f7ce
+    - 4294a30913438626
+    - 6c046f067467e781
+    - 8a9a3b13e9e9a476
+    - c49bd19a935918aa

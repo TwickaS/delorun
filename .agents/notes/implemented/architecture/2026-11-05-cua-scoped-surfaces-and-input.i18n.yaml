@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-11-05-cua-scoped-surfaces-and-input.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-cua-scoped-surfaces-and-input.md
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities:
-  en: a0a2e9d0651e212f
-  zh: b7a2ab4092c2595b
+  en:
+    - c5e98e3240f16d7c
+    - f149753c69f44e5e
+    - f5160075a60ad065
+  zh:
+    - 1f87b95dad4abdbf
+    - 37cb9bdbfb52d6c7
+    - c5e98e3240f16d7c
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities/problem:
-  en: f72db0b79aa02fb5
-  zh: b91c1f177dc93ab4
+  en:
+    - 556088bc9a2bbecf
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - f65625fca3911a48
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities/decision:
-  en: 41fd533d5be7642b
-  zh: c6fcbabec22bdbb7
+  en:
+    - 0bf34c905d3cdc7d
+    - 3d229a110f9f142b
+    - 4607f62139e30289
+    - a15c7c13f167e5ac
+    - c49d5427cefc47cc
+  zh:
+    - 14cfe458961b309f
+    - 63392590a5af757a
+    - 63bcc2ef60c2f344
+    - b078a74113263d1a
+    - b11979be6ca59c16
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities/alternatives-considered:
-  en: 32c970ae153e0f6c
-  zh: 8431be0a10ffed15
+  en:
+    - 026dd22bf3ad9605
+    - 03b09568e037305c
+    - 1425d1db4be2fe72
+    - 6119e2aff3b6be5a
+    - 6473fbc50ba3063c
+    - f573591d0f6c6476
+  zh:
+    - 415b741f98380688
+    - 4237c596c10e1ee9
+    - 753bc38a08653ba4
+    - 770a9ecc95f728b2
+    - e41e53664ea76928
+    - f5a9f8eeb27848e0
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities/consequences:
-  en: c4b12ca80865e670
-  zh: 396426fad0105eaa
+  en:
+    - 41f1593cd8d8eacf
+    - 6b2f789e781de938
+    - 89452c3c3f042e75
+    - b8a143258d664111
+  zh:
+    - 5ae387cd46f6599f
+    - 6669f01d311bedfa
+    - 756311358a4da7d4
+    - cf758a8ac1825435

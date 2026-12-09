@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-20-ptc-script-evaluation-and-retention.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-ptc-script-evaluation-and-retention.md
 /agent-note-ptc-script-evaluation-and-state-retention:
-  en: e222c8cda4cee561
-  zh: 9e624e5643ad2984
+  en:
+    - 00aab25cfb08227b
+    - 3f825e0ef6097d13
+    - c5e98e3240f16d7c
+  zh:
+    - b6fa33236eb2260f
+    - c064265e1af97c28
+    - c5e98e3240f16d7c
 /agent-note-ptc-script-evaluation-and-state-retention/problem:
-  en: 2da844a2a4e1903b
-  zh: 3b74ba7c1bcdae89
+  en:
+    - 0b1367302c15a805
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - ea90c6f99fb2cc25
 /agent-note-ptc-script-evaluation-and-state-retention/decision:
-  en: 4beff8714f1d1555
-  zh: a22019a90989eb66
+  en:
+    - 74d289456a937373
+    - 7a6eb08eefa674b9
+    - a087e57c7ee18129
+    - a15c7c13f167e5ac
+  zh:
+    - 12196d31230912a7
+    - 63bcc2ef60c2f344
+    - 68599832df0db81c
+    - c2a093c28cb90b05
 /agent-note-ptc-script-evaluation-and-state-retention/alternatives-considered:
-  en: 8ee3f3c7e04b4f25
-  zh: ac604fa8debcfebf
+  en:
+    - 059041b571e417a6
+    - 1813b730f4074414
+    - 3f205d1a8a39572e
+    - 6119e2aff3b6be5a
+    - 97a06667cae2cc46
+  zh:
+    - 0c4efe87e4dcdfe3
+    - 27c3faab3137413c
+    - 34d1c6543ebcd4c4
+    - 4237c596c10e1ee9
+    - 7502fa59b0cb88b9
 /agent-note-ptc-script-evaluation-and-state-retention/consequences:
-  en: 64b7d3a5d247d82b
-  zh: 6f94d6b37f1ea4c1
+  en:
+    - 4f83450bc44d62b6
+    - 89452c3c3f042e75
+    - e24f2a1e9d8f8859
+  zh:
+    - 5ae387cd46f6599f
+    - 8bfe18e43d8f050c
+    - e7d9f6ca040cfd68

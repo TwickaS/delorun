@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for 2026-10-21-subagent-end-turn-guidance.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-21-subagent-end-turn-guidance.md
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph:
-  en: bfafb6d348cf2d21
-  zh: 191bedbfa12b6329
+  en:
+    - 2114ce423b2d478e
+    - afe49fd2cdb44359
+    - c5e98e3240f16d7c
+  zh:
+    - 4791f64b2801c4c5
+    - c5e98e3240f16d7c
+    - d749087eff426661
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph/problem:
-  en: 36ff1fff46915956
-  zh: 198c8ca7efaeb5b6
+  en:
+    - 1145cdeeff789e86
+    - 3960d978d6720c52
+    - 3aa5b23616bedf94
+    - 70a969dce3283824
+    - 826da3afc68c9b2c
+    - cb3a51bcd55971f0
+    - f08ecdbbbf9d78cf
+  zh:
+    - 18c61bf840a6518a
+    - 2c54d193c99ceb47
+    - 4d5bf165e5e3a146
+    - 5882708e538eda02
+    - a56a028ba4a7d2d6
+    - b96432b04f6aa254
+    - ede36c9f333aa8fb
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph/decision:
-  en: 47b44ed9313c2ccf
-  zh: 7ad254f8ef88351d
+  en:
+    - a15c7c13f167e5ac
+    - a5f85ac9cff8a118
+    - a69b6bde04094fef
+  zh:
+    - 501a30f87aa8064f
+    - 63bcc2ef60c2f344
+    - e59010aa325d67ed
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph/alternatives-considered:
-  en: 3153c1e7563a3357
-  zh: 9841db2b0156075b
+  en:
+    - 6119e2aff3b6be5a
+    - 775ad3de76bbc92e
+    - 87a639837e1bf297
+    - 956c591d340928fc
+  zh:
+    - 4237c596c10e1ee9
+    - 7fcf714740f91df2
+    - 9e647d893cf8647f
+    - f8bb5038a8bdab91
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph/verification:
-  en: be076216381ea64d
-  zh: 2da8d9819c20e2fe
+  en:
+    - 6efd5f7587d51615
+    - 80937328f4f7b240
+    - 96f5f605ea6ea0fc
+    - d54693d63dae8637
+  zh:
+    - 061068c30a7f5359
+    - 791faea128f15092
+    - dc922e291fbc6d00
+    - f88454c968d631e0
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph/consequences:
-  en: d7c144cbe750a873
-  zh: 602c06d08572481c
+  en:
+    - 06d6da3edb8c43b1
+    - 28f9a77c6821f660
+    - 89452c3c3f042e75
+    - a6f0d6278610f671
+  zh:
+    - 4c685671137a2a8c
+    - 5ae387cd46f6599f
+    - 8d4e572cc3134bad
+    - ce39d3bbcea12fb2

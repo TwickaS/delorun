@@ -1,46 +1,223 @@
 # Bilingual-pair consistency record for 2026-10-03-pi-plugins-compatibility.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-03-pi-plugins-compatibility.md
 /agent-note-pi-plugins-compatibility-levels-of-support:
-  en: 68e63fd54584ecbc
-  zh: e1cedbf64975bc53
+  en:
+    - 4d732f404e4b5733
+    - 8a984d2e0e8ff331
+    - f3fc11d72f858476
+  zh:
+    - 00b5219605324094
+    - f3fc11d72f858476
+    - f567d24f2a5bbdb9
 /agent-note-pi-plugins-compatibility-levels-of-support/problem:
-  en: f98ddabdc0ea831b
-  zh: e695439507286576
+  en:
+    - 3683c6f8feb3e5b4
+    - 64065e7875bd0f4d
+    - 70a969dce3283824
+    - 8e3eb7925754c129
+    - 973a6d7cba2c92ce
+    - 9a1d9d0461b0849b
+  zh:
+    - 18c61bf840a6518a
+    - 1e7b64e2b604de54
+    - 42b8d429233ad58e
+    - a2668cef8c34c8f4
+    - cb6bdb2515fd24aa
+    - f50dfbd5e1bbc2c0
 /agent-note-pi-plugins-compatibility-levels-of-support/proposal:
-  en: 37a27883d679bb6a
-  zh: 62c60e0cd06bf8fb
+  en:
+    - 229879f72e9e1113
+    - 49fd7398c6798604
+    - 6132e6609692b48f
+    - 8d8051bdfaf41dd1
+    - 986dd8097aac4d3d
+    - 9b746fa7cc873f17
+    - c006f4236a794152
+    - c7ccf88003ecbb86
+    - d5e1975366c7e7ab
+  zh:
+    - 0b34be27a6ae14e6
+    - 1bf94ce365dec657
+    - 2433caea198e20eb
+    - 2a8c6df72f3f255e
+    - 2c89af85628555c5
+    - 3d94cdba5cb6d884
+    - 44f8eef0ad0f51ef
+    - 58abff915c0f1567
+    - d8efdb6868158c70
 /agent-note-pi-plugins-compatibility-levels-of-support/what-a-pi-plugin-is:
-  en: fd37c3aa5d6c092b
-  zh: e39a84ef9aabaa48
+  en:
+    - 1024fa12738a767d
+    - 2ea9f7484262cbcc
+    - 301fb96607f83f55
+    - 330e4db15bb60170
+    - 5280b43772ebff95
+    - 5888ee2a79907db9
+    - 5a3fb4b2103e0ca4
+    - b13f83ecef268778
+    - b1db6225eeea59b2
+    - b9c8a8ba4abdb6c3
+    - ba99f2b0dc8a9449
+    - c0c545d649573278
+    - c9ca6d7992831031
+    - d16eb76a01df1591
+  zh:
+    - 1021bbb31abfb555
+    - 20aea9b8f2ce7da9
+    - 2efa2c2dc022c3f9
+    - 3a1cfad01ef76c23
+    - 4e5a7a2970d17403
+    - 4f2ba5e354a89b31
+    - 5280b43772ebff95
+    - 5b2cc616b7e6a1eb
+    - 626d444e182faf6e
+    - 698e9a3b6e862734
+    - 75d6721d73280982
+    - 89b9b4ca53984b10
+    - cfe2d4ffbd60dffe
+    - d923400a1be474d7
 /agent-note-pi-plugins-compatibility-levels-of-support/level-1-session-facets:
-  en: 5e08e808af0a741a
-  zh: eae79e9c8f1fc301
+  en:
+    - 0033c5d094b6a739
+    - 2b346d20a4adb7ae
+    - 3390ee819640667d
+    - 389c3b8ea5bdd049
+    - 41922ac675b2e57f
+    - 515e9fd22bd37644
+    - 7a83daebcfc38ebd
+    - 7f19200fc12471f3
+    - 7fde11380c2ec9c1
+    - d75074243837944a
+    - d8772a1c83bb83b6
+    - d8f65797a4692a52
+    - ddb6b153c51ae11c
+    - e755004a3c86ed80
+  zh:
+    - 02fd3da6e7ababde
+    - 4beea66d8c5ea422
+    - 4cd5ca4b287f4b34
+    - 5741fe6262d04a27
+    - 6bb634dfb252e238
+    - 7706729d9c96adf0
+    - 8129e596e830d052
+    - 8cd0ce9c55e8f5c6
+    - bd186704c68427f9
+    - c3d56e70b04ba3de
+    - c913baab29ac8061
+    - cf5e8011721b640d
+    - d005022a539648fe
+    - d2a9ef3f136ee3d1
 /agent-note-pi-plugins-compatibility-levels-of-support/level-2-presentation-facets-on-the-host:
-  en: 6a4b96426808d653
-  zh: c341dd2ba594ed45
+  en:
+    - a101a23b7c16c780
+    - a4928cf26b29ea14
+    - ef5b491a90b9bb35
+  zh:
+    - aa8427cc200d748f
+    - b89d78270986b795
+    - f3cbeb1a766b4930
 /agent-note-pi-plugins-compatibility-levels-of-support/level-3-transcript-and-stored-selection:
-  en: defc273e0759bb9f
-  zh: 59a4cf0dd0b46faa
+  en:
+    - 1c96e1aaeafc089b
+    - 93d86c99c6ffd381
+    - a6825d2f8d9d8b7b
+  zh:
+    - 40e93c4fda8a858e
+    - cd9aede3763c581a
+    - de38fe57f804eaad
 /agent-note-pi-plugins-compatibility-levels-of-support/level-4-presentation-facets-in-the-browser:
-  en: 5b2fcfdb38eb6121
-  zh: 1d583d9a6486d2dd
+  en:
+    - 95b4fe30d451cb39
+    - f90fa230ea4be660
+  zh:
+    - 02970c62866eaf84
+    - 888cb7dd2487ae65
 /agent-note-pi-plugins-compatibility-levels-of-support/level-5-parity:
-  en: 657aa240a06f663f
-  zh: 74ca5260a5a3d215
+  en:
+    - af79487f9984e1c1
+    - c40485774be5e14e
+  zh:
+    - 10cfcbf039bef293
+    - 962dac97ba67f2bb
 /agent-note-pi-plugins-compatibility-levels-of-support/runtime-differences-the-plugin-model-exposes:
-  en: 114b54fae1ff94cd
-  zh: 0d0dde9f0563b27b
+  en:
+    - 2745ed8df34598bb
+    - 3926072a19fa703f
+    - 510aa8c0a9d5cfea
+    - a53e73aabbef4777
+    - a837df73131d4893
+    - a86593b1458b1263
+    - c087e71778ee8b16
+  zh:
+    - 126ff8e04f2e5bdf
+    - 164009a542ab5b85
+    - 97aeae6c6a661140
+    - 99de30b2121a832d
+    - c9f4ec8037c1fb42
+    - d833810ab142b2c1
+    - dfa072f5cf5c15c3
 /agent-note-pi-plugins-compatibility-levels-of-support/chord-mechanisms-to-evaluate-for-dsh:
-  en: e44ed4dcd7fc9eb9
-  zh: 825a41daa69931f9
+  en:
+    - 0ca14f7dff64eed3
+    - 2a9ca0a03485ea26
+    - 9b1bacbe88555656
+    - b00eae130d7b5587
+    - c17cc5cd645c103d
+    - f447a80bb72f5c43
+  zh:
+    - 1edc03b63a4475b0
+    - 2388668e80d90a31
+    - 66904883f6599830
+    - 80e8bbc170e76e9f
+    - 94d0b864ecc426ea
+    - da18a4be12f85f4f
 /agent-note-pi-plugins-compatibility-levels-of-support/alternatives-considered:
-  en: 390883362b220cfb
-  zh: 1c072dd19744a92e
+  en:
+    - 02f118d062e26134
+    - 17358aef83640d81
+    - 4f5bde1d7362ebf4
+    - 6119e2aff3b6be5a
+    - b3556765cbc69b88
+    - f1ddb1dd041af234
+  zh:
+    - 159230f405497b6b
+    - 1bb59cf277194630
+    - 211799630eeb3233
+    - 4237c596c10e1ee9
+    - 55cafba8453376f0
+    - a318bbb411b25660
 /agent-note-pi-plugins-compatibility-levels-of-support/acceptance-criteria:
-  en: 386ae81c30ec7cfc
-  zh: 6f8bc4257fa8898c
+  en:
+    - 26911898ffeba8be
+    - 3867c6d49c2f9b60
+    - 6077929eae246f2c
+    - a2942c59361f7283
+    - af3644f16943d8e9
+    - bceba84e26df4fe5
+    - f010674fe360a2de
+  zh:
+    - 4062bbde189fadbf
+    - 8cbb6fb7e8b509a5
+    - 9455fa6ae260c376
+    - a2638991e2bd6d71
+    - f111604584dd28e7
+    - f63d9338cff99d38
+    - f8c63d590f5fb286
 /agent-note-pi-plugins-compatibility-levels-of-support/risks:
-  en: b6410c36a55acc47
-  zh: e7de4e26be7a3c58
+  en:
+    - 1fae90643e8d2fe5
+    - 28616cc0dbf75187
+    - a0cb9fa5a3977777
+    - c29b3b9e0a9290ca
+    - c3cc3fd19900a431
+    - e7398aa70b54634f
+  zh:
+    - 074291de3bb64c2d
+    - 6cd40929f0c63766
+    - ad0c36e4b99f115d
+    - adb6ed62898c8cb7
+    - b10fd1acfa4292e7
+    - c43f0b9b7fceaa9b

@@ -1,19 +1,81 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/README.md
 /:
-  en: 158a935f83680c6c
-  zh: b449e1010698a7c7
+  en:
+    - 158a935f83680c6c
+  zh:
+    - b449e1010698a7c7
 /delorun-contracts:
-  en: 46ded971e42fc133
-  zh: c1ff76446f6518df
+  en:
+    - 080d3bb691f83a44
+    - 0eaae0c2b65f1b20
+  zh:
+    - 00d99d7eb1659e1a
+    - 094befb91d9b9048
+    - 6a4c85c3659cdf3b
 /delorun-contracts/summary:
-  en: 175e0948cc378188
-  zh: 9eabd9ed0b37ed44
+  en:
+    - 2be13c1458f4007c
+    - 30ac03ff33731529
+  zh:
+    - 90230b68a41f0ae8
+    - f240e14408fd11cc
 /delorun-contracts/the-contracts:
-  en: 800f9e97d48ac35f
-  zh: 33635267786715f4
+  en:
+    - 03dcf5f2ee802c72
+    - 0f75321eb45a6eae
+    - 12b2a4c00dd9a7fb
+    - 1eb33fa8b295fd05
+    - 20aa1815382c6771
+    - 439ee52b1be61132
+    - 48084fba7ee72f32
+    - 5ca3479ab11d4197
+    - 6266707057a23269
+    - 631a3d2a955e93a3
+    - 668d94e060bd89b5
+    - 76cca70239956e0d
+    - 775679d4eb03c0bc
+    - c368f621bd159d29
+    - ca96020aeb37adb3
+    - e1bdb1e348a3f2cc
+    - e29cb797b75eff56
+    - e805246cd87c0b44
+    - f2d0184158549de9
+    - f3353e60bb5dcce2
+    - f44498744b50654c
+    - f59efdcb1d9f688a
+    - f7ef8b4dbc88c142
+  zh:
+    - 022f4b36ae1e1007
+    - 032e5ea537c7554b
+    - 11e7c826ca1a6dba
+    - 18b0aff7f473cb6d
+    - 1c142d2940a417af
+    - 299d9dc6545b9f8b
+    - 33c43df45237c90e
+    - 4e6117f892fa9733
+    - 4f81ee08484b0459
+    - 4fc9fc4c95df11ab
+    - 61cb17d721bb9236
+    - 660014144aeec053
+    - 6f599eefd82707e1
+    - 856e225fea1bb752
+    - 961d06b2591f3967
+    - 9cd17127ad0156f1
+    - ab4f582b33c24a28
+    - bc8489022ddf8a7e
+    - c40b25fd3be90eaf
+    - c8a0eeecd3d8c098
+    - e2dcc682d1c58fb9
+    - f1dd4f7a2eabfbcd
+    - fe87f775e7c9b00d
 /delorun-contracts/changing-a-contract:
-  en: 8d65de4be0066451
-  zh: ed3e78e9f742f35f
+  en:
+    - 8b89de5a572b8e07
+    - 91ac37ba0965958a
+  zh:
+    - 173dd6932cb3d943
+    - f829abdafb3ca0a4

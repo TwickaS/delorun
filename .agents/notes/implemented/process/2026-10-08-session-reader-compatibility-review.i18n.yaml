@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-10-08-session-reader-compatibility-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-08-session-reader-compatibility-review.md
 /agent-note-session-versions-follow-reader-compatibility:
-  en: b27e6ad9824a02e4
-  zh: 034a5dc50838db3d
+  en:
+    - 40d49ec0af6df8b4
+    - b60d3fcda38f658f
+    - c5e98e3240f16d7c
+  zh:
+    - 498cc4110baacfa2
+    - ba196378d6dcb637
+    - c5e98e3240f16d7c
 /agent-note-session-versions-follow-reader-compatibility/problem:
-  en: fa4f3e56f3b22e07
-  zh: a8010ab822474c2c
+  en:
+    - 03d2001056780824
+    - 70a969dce3283824
+  zh:
+    - 018a1459962a02f9
+    - 18c61bf840a6518a
 /agent-note-session-versions-follow-reader-compatibility/decision:
-  en: ab45f42c587793e8
-  zh: b1c2eab9e8642824
+  en:
+    - 1588663af8e56dd4
+    - 4c6887445e8a91ea
+    - a15c7c13f167e5ac
+    - c87b6d2e4bb22f47
+    - edbd2a4fb57e354c
+    - f6c887b1c1299d2f
+  zh:
+    - 1517c1bf0da440bb
+    - 234015a72673da3a
+    - 2e755de2bdbb2162
+    - 3d043f6b15f706af
+    - 63bcc2ef60c2f344
+    - e76bd605efcedcc9
 /agent-note-session-versions-follow-reader-compatibility/migration-obligations:
-  en: b218b28f19c41f33
-  zh: 7e99314983707984
+  en:
+    - bc669469f31b737f
+    - c4ac48ce67f063b4
+  zh:
+    - 7eb23cd3397dc86a
+    - dd247d88236adb8c
 /agent-note-session-versions-follow-reader-compatibility/alternatives-considered:
-  en: be63c3e727b18cd3
-  zh: 91b4e2ffaa42bdb9
+  en:
+    - 6119e2aff3b6be5a
+    - 6b7ed76432b5636e
+    - c9e8930abf85216a
+    - cac97230df94facc
+    - d2a985c921b1f335
+  zh:
+    - 077a52492d18c2ee
+    - 4237c596c10e1ee9
+    - 4aaf5697e9be6dab
+    - d8c95e7a4c6bd773
+    - fc6756cbaf898932
 /agent-note-session-versions-follow-reader-compatibility/consequences:
-  en: 0ee67db581e8e03d
-  zh: ece4f775c8008f8a
+  en:
+    - 89452c3c3f042e75
+    - e7f4259aff739892
+  zh:
+    - 5ae387cd46f6599f
+    - 5faaedbdf769c08d

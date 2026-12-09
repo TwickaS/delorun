@@ -1,19 +1,82 @@
 # Bilingual-pair consistency record for 2026-09-14-unattended-browser-terminal-reclamation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-14-unattended-browser-terminal-reclamation.md
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals:
-  en: 7d9283383e551b42
-  zh: c9d9ed029a0afcf2
+  en:
+    - 0c184b0eec8cbc83
+    - c5e98e3240f16d7c
+    - ce2dd6f49f0715f0
+  zh:
+    - 0c184b0eec8cbc83
+    - 1b834896181ae2f8
+    - c5e98e3240f16d7c
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/problem:
-  en: bd5cfc222df1a98c
-  zh: b58a3570a98298ee
+  en:
+    - 0a11c6d6791db1af
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - d9f0639e35f548f2
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/decision:
-  en: b5ba6ad815f8255f
-  zh: 5da86fa7f2f26840
+  en:
+    - 0fd52d0225b5f804
+    - 1ec2bbeea9c87bbd
+    - 2f8d81507c7c363f
+    - 3913b02e0b8951af
+    - 41ca46e312ae1dda
+    - 5cc331d1c677e0da
+    - 75b6254167be8832
+    - 7ab52e7656eb07b3
+    - 7abdbaee086d875d
+    - 7b7381db90a55c50
+    - 8757d5089a8ab30a
+    - 9409a926e7c29462
+    - a15c7c13f167e5ac
+    - dffb0a42e253d53b
+    - e801e42700e05f85
+    - fe71e41a57b04996
+  zh:
+    - 13be3071db27f043
+    - 2b5dd0788f47d6fb
+    - 2b994c0148dcd9ae
+    - 49b3515c0779d7f9
+    - 545bc0eaaf8acedf
+    - 566e84fcdb2bc412
+    - 63bcc2ef60c2f344
+    - 9a43ded8a34d7cf8
+    - a73351e747ef1796
+    - b0f1c4685a4c8e42
+    - bad82780bab1cf84
+    - bd870cfffea34538
+    - cdb1ca966ba99878
+    - d0ed60b55cb7f6fa
+    - ee11587640da8c63
+    - f931b1f3f412e797
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/alternatives-considered:
-  en: 165fedee22bdb52e
-  zh: 6b9b7054ddb2a3a9
+  en:
+    - 6119e2aff3b6be5a
+    - 73c26cb4ed89c32e
+    - ac805c8601d6f6c1
+    - efb58600778abc90
+    - f36bb013339b7bd9
+  zh:
+    - 4237c596c10e1ee9
+    - 63fb7aec1d972a00
+    - b8dde27be2b575bb
+    - d8a52313b9cd9c39
+    - f7142a4cbca7ab5c
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/consequences:
-  en: ded45621bb710e52
-  zh: f5f9624fa5f608e8
+  en:
+    - 0082647e097e95de
+    - 520f857052b8ad07
+    - 89452c3c3f042e75
+    - 9fd365b4f5ae7e55
+    - acdeaf601550c5f0
+  zh:
+    - 1e5a47e812581161
+    - 247d824bf8eaf770
+    - 798173a5a65d512b
+    - efb616b39ba22466
+    - f853bc88cfe4169b

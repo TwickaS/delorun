@@ -1,70 +1,231 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/storage/storage-domain/README.md
 /:
-  en: 6aefa593f50b7b9a
-  zh: 013e3bd1d843e39b
+  en:
+    - 6aefa593f50b7b9a
+  zh:
+    - 013e3bd1d843e39b
 /deepseek-ai-dsh-storage-domain:
-  en: 854dd576e7d6a08d
-  zh: 4d19e9bde70ec0d7
+  en:
+    - 75bd0a9e361338e5
+    - b8958ca9a3b0a53c
+  zh:
+    - 0a4a4b58bbb40958
+    - 75bd0a9e361338e5
 /deepseek-ai-dsh-storage-domain/summary:
-  en: 2b76bd793d7b8f28
-  zh: 3fe5c99abf1bd05e
+  en:
+    - 0e926de09998a73e
+    - 30ac03ff33731529
+  zh:
+    - 54ce472bb1d67ee2
+    - a166cd4942b3a912
 /deepseek-ai-dsh-storage-domain/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-storage-domain/use-this-package:
-  en: 371260c7041be164
-  zh: d933049beb28ef40
+  en:
+    - 8f5959e8b3a7155c
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - ee4fcb0aa7746ffe
 /deepseek-ai-dsh-storage-domain/use-this-package/when-to-use-it:
-  en: a96040b95821b5a9
-  zh: 33bcd8ea7e3fa037
+  en:
+    - 45dbe444d25cb291
+    - ee0b7392688d89be
+  zh:
+    - 7e1f8c9f0314834f
+    - 8e4f8d0bd8900399
 /deepseek-ai-dsh-storage-domain/use-this-package/declaring-a-domain:
-  en: 3c9626dcbc42c9d0
-  zh: e29ba23ab0c58e17
+  en:
+    - 0db8900041a1361a
+    - 30ef4ba038e14a8d
+  zh:
+    - 0dae9d91187ab788
+    - b2291e8a0dfb27c4
 /deepseek-ai-dsh-storage-domain/use-this-package/opening-and-using-a-domain:
-  en: 7355f5a286c30697
-  zh: 15eaca07fc5f6d05
+  en:
+    - 919f84b262127918
+    - 9ae968bbab44cb23
+    - fe57f112b3fce3f5
+  zh:
+    - 85ee633832e0d9b9
+    - ad5ca8e246995dac
+    - ea225696880c50a8
 /deepseek-ai-dsh-storage-domain/use-this-package/routing-domains-to-backends:
-  en: d64e0107381688b3
-  zh: 7cb43a30677f5be6
+  en:
+    - 1aa21b339bb550d0
+    - 2f1e265e291c2438
+    - 63100bd510cde763
+    - 9d5539bdfb30f127
+    - b3cd77234c0b7c7e
+    - f438f74888cd9170
+  zh:
+    - 531f4ecf945f66fd
+    - 82d0fb51f898a2ac
+    - 8450274a231089a5
+    - 99325583b7486709
+    - a6210411f13fbeb3
+    - a99f34354fdf1102
 /deepseek-ai-dsh-storage-domain/use-this-package/observable-behavior-and-failures:
-  en: ed4b40d0c10ce081
-  zh: 554e490deaaa6b33
+  en:
+    - 1b4e0b8fddfd5e24
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ad6faf26ca688fbe
+  zh:
+    - 6c537e683fbae008
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - adfaa02ee4b62841
 /deepseek-ai-dsh-storage-domain/understand-the-implementation:
-  en: 1cc8b33834457c38
-  zh: c549afc7c4960e9e
+  en:
+    - 0e27d62c5dc27fdb
+    - ad9508b8e1d56d75
+    - ee4615a04fa6503d
+  zh:
+    - 45beef461aee001d
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-storage-domain/understand-the-implementation/design-concept:
-  en: c1d0f46c6cd3ffb2
-  zh: e111921534389435
+  en:
+    - 11bcd1c1070f9757
+    - 4d564e83bc76c24e
+    - 8ca8918ba24ef091
+    - d87660148672ba95
+    - dfac9d9cd2b7f616
+  zh:
+    - 26360afde03f293b
+    - 7c697429d6decc57
+    - 8b4180ff0c5ae6b2
+    - afdf84dce15d0ce5
+    - edf504fe30ec5618
 /deepseek-ai-dsh-storage-domain/understand-the-implementation/open-sequence:
-  en: 052da5d6c45205ca
-  zh: 724c875e3c431fee
+  en:
+    - 83fb4ff21a95d4c2
+    - b7b44f8ad34cc81a
+  zh:
+    - 3b50bfe25c81de6f
+    - 902d0acac768b0b7
 /deepseek-ai-dsh-storage-domain/understand-the-implementation/source-map:
-  en: d00abad122fbeed3
-  zh: bfdcb479fa78242b
+  en:
+    - 4d54abb50a718e5d
+    - 554ac78ddc816913
+    - 6a9cfc2da9078aa9
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 801583ca2c483ff9
+    - 88ac44c1aa8fc3c2
+    - 903f7693fc8d5844
+    - a5cb9bf239eb701e
+    - d0ff63b3280e2767
+  zh:
+    - 03a06f74cb0565b2
+    - 0d0aa9700e7154c6
+    - 19576d960b11e4cb
+    - 20bfff6ff821eb1d
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 880244495e72b6fb
+    - 88ac44c1aa8fc3c2
+    - 8c2f681b8ef75746
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-storage-domain/further-exploration:
-  en: 45403f2aa04996cf
-  zh: d9abd75cee7d413f
+  en:
+    - 070901d14d98df95
+    - 19a9f9974da1e6e3
+    - 3f938239389dcec5
+    - 52148d6ba261271b
+    - 6c315c7563afd77e
+    - 73be087e93080f9e
+    - c89ae909ba2c4d66
+    - d2888e984972ce1b
+  zh:
+    - 070901d14d98df95
+    - 525f4fdba0c20eee
+    - 73be087e93080f9e
+    - 800073c0cdb78a64
+    - 89c0e97a5f4f5e4e
+    - aa438b5f8fce3fe1
+    - d3486131dfc52401
+    - ebb0fd86b71988f2
 /deepseek-ai-dsh-storage-domain/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-storage-domain/model-experience/durable-domain-state:
-  en: 57b8c561d80ab712
-  zh: 3246a498fe289ad8
+  en:
+    - 57b8c561d80ab712
+  zh:
+    - 3246a498fe289ad8
 /deepseek-ai-dsh-storage-domain/model-experience/durable-domain-state/what-the-model-sees:
-  en: d265b549d349bb70
-  zh: 8c8293c21e9aa8b1
+  en:
+    - 1312b98744781f91
+    - c879f713c3551cb1
+  zh:
+    - dce981b4ef456b44
+    - fb3ea136ba35d908
 /deepseek-ai-dsh-storage-domain/model-experience/durable-domain-state/token-effect:
-  en: 2d6ab1c549d3f683
-  zh: c0f264de06587598
+  en:
+    - 00cbf7c1cba8d5e7
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - fd27e903ff6f07ba
 /deepseek-ai-dsh-storage-domain/model-experience/durable-domain-state/kv-cache-effect:
-  en: 0e7d1c06d17c542f
-  zh: ead94d355f161be1
+  en:
+    - d3d420496198e5e6
+    - e698a837f59555f5
+  zh:
+    - 1c3fdc71d90c6557
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-storage-domain/known-limitations-and-deferred-work:
-  en: fc50f5990ce953c9
-  zh: b30fdc41199a9702
+  en:
+    - 255a42f7124eba76
+    - 35774157588382ca
+    - 6118f9417cae3454
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e470644dfc9db7b0
+    - fd9a4a729085177a
+  zh:
+    - 0648ce26ac325cc0
+    - 2cbbd9d80d5478d7
+    - 55c3d6c098563a9a
+    - 59fc3feecc736dcb
+    - 5cc42360017e137f
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-storage-domain/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

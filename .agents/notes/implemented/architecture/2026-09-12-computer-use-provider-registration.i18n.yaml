@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-12-computer-use-provider-registration.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-12-computer-use-provider-registration.md
 /agent-note-computer-use-provider-registration:
-  en: 7179585d8663cf3c
-  zh: e0ac002425dfd40b
+  en:
+    - c5e98e3240f16d7c
+    - cc538b876caf2555
+    - ece35691410d4186
+  zh:
+    - 085f9e2cb99f0ed7
+    - c5e98e3240f16d7c
+    - cc538b876caf2555
 /agent-note-computer-use-provider-registration/problem:
-  en: 915ca3edbd83a8fd
-  zh: 98fe85c63c6b2135
+  en:
+    - 1f77fcecf144df15
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 80a5487c423f4496
 /agent-note-computer-use-provider-registration/decision:
-  en: 7166d067e8955c9b
-  zh: 719263b97c5874e8
+  en:
+    - 3b6eca62c1a84a14
+    - 6ebc0bb4cdcf19dc
+    - 973057fc9f064e21
+    - a15c7c13f167e5ac
+    - ef680c9c68b1f8ee
+  zh:
+    - 52bf4232bb6c585e
+    - 7108e5a250cdf22c
+    - 7ae26db6fc9a68d8
+    - 837fd0f6b28fb96e
+    - a15c7c13f167e5ac
 /agent-note-computer-use-provider-registration/alternatives-considered:
-  en: 12913da00ffb6aa6
-  zh: cbb08d075d1b91c0
+  en:
+    - 1cc02858ad4cbab3
+    - 21fdcde7d17c5afd
+    - 6119e2aff3b6be5a
+    - 778cc3f7d0b4a61c
+    - e965fc9d2ef27f0c
+  zh:
+    - 07c27e605484328b
+    - 31be2d33891d7c73
+    - 6119e2aff3b6be5a
+    - c7518d93e814ddc2
+    - ce15203f1051b0de
 /agent-note-computer-use-provider-registration/consequences:
-  en: eed0c10237bf13b1
-  zh: e077a9b42e2d9e71
+  en:
+    - 89452c3c3f042e75
+    - 96c9122304b161fe
+    - f30efa5d3f7a748e
+  zh:
+    - 4d61541374764c99
+    - 89452c3c3f042e75
+    - bb026b90c97de812

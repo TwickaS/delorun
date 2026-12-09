@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-10-05-pr-artifact-typechecks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-05-pr-artifact-typechecks.md
 /agent-note-pr-artifact-builds-and-aggregate-typescript-checks:
-  en: a25e7cdcad03934f
-  zh: 48e31429730e0885
+  en:
+    - 2df41a3451b8e361
+    - 95503bd18c8dde30
+    - c5e98e3240f16d7c
+  zh:
+    - 62728ec508606532
+    - bf199fa072a971ed
+    - c5e98e3240f16d7c
 /agent-note-pr-artifact-builds-and-aggregate-typescript-checks/problem:
-  en: e5c984fa32cc5e69
-  zh: 25d5742b2106d830
+  en:
+    - 19a78f46ada5471c
+    - 70a969dce3283824
+  zh:
+    - 2a1046b44f057a8f
+    - 70a969dce3283824
 /agent-note-pr-artifact-builds-and-aggregate-typescript-checks/decision:
-  en: 2b047b7d8ffaaeb9
-  zh: 035e1a99cb0ffe84
+  en:
+    - 160f4738e925d5db
+    - 1e0ecc95b022dfed
+    - 4d88c2bacfa592d1
+    - 85bb39f9b3a04ae9
+    - a15c7c13f167e5ac
+    - d0601007a2ce4251
+    - dd4fa42533d31e2f
+    - f12a5e623b7868cb
+  zh:
+    - 327d0a89b195fabc
+    - 3943a6dbe3f12d19
+    - 5dfacb15679ffc6e
+    - 6cc9feb7786c25a0
+    - a15c7c13f167e5ac
+    - d8073e1ece717e04
+    - ee52fa5865651976
+    - f24a0361f03682a3
 /agent-note-pr-artifact-builds-and-aggregate-typescript-checks/alternatives-considered:
-  en: f61da066f9ddcd62
-  zh: 816fd6e0063017cd
+  en:
+    - 25d237f6d07bb20d
+    - 6119e2aff3b6be5a
+    - ad50f2371d892c0b
+    - d709f449a72b1df3
+  zh:
+    - 6119e2aff3b6be5a
+    - 62842d61c90d2c57
+    - 72490432d624a9ab
+    - ea124dc4c47caad0
 /agent-note-pr-artifact-builds-and-aggregate-typescript-checks/consequences:
-  en: 46c247ab91126d52
-  zh: f1be7561ff402bcc
+  en:
+    - 2a614e5241dcfb5e
+    - 703428c19a752225
+    - 89452c3c3f042e75
+    - aa33d0c47f2b1960
+    - e423beecd8b6a3c0
+    - e85f41f1f689557b
+  zh:
+    - 03256f3e4dedc83b
+    - 3bf60ddf0ac43747
+    - 475e3c8a1a948d15
+    - 89452c3c3f042e75
+    - ce4938bcd0fc3e57
+    - febba0b69fd4c7d5

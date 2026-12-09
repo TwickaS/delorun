@@ -1,25 +1,96 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/fs/README.md
 /:
-  en: 8dc77e3367b5280a
-  zh: 83474ca14682aaf2
+  en:
+    - 8dc77e3367b5280a
+  zh:
+    - 83474ca14682aaf2
 /packages-fs:
-  en: 659c4654ba00d846
-  zh: 7107fd3d4d0e6f7c
+  en:
+    - eaf05c24fcadc5b7
+    - ec91c3811b42acde
+  zh:
+    - 479d5e76a9c605d1
+    - eaf05c24fcadc5b7
 /packages-fs/summary:
-  en: 299547766ee190b1
-  zh: 76623f9678521fb9
+  en:
+    - 30ac03ff33731529
+    - 46bcd2003ae80001
+  zh:
+    - a166cd4942b3a912
+    - b3ff3402431b5c2d
 /packages-fs/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-fs/packages:
-  en: f6aedc7d3f84419d
-  zh: 387565b9ec6fe73c
+  en:
+    - 4ea0748f60b4509d
+    - 6bb3f6d107b8d84c
+    - 73be087e93080f9e
+    - 80d67c593349c835
+    - 8b78543399bbb82c
+    - 9e70e1bc814d74ee
+    - b2aed93f4462fb63
+    - c47fa5ed380d6cd6
+    - d0787f610ebdd00c
+    - d53eb27eac78b09a
+    - d54ae7202b50067d
+    - e1a83d5647c50d66
+    - faca4d30711c38d3
+    - fb9f9664aa02550e
+  zh:
+    - 19b81d1b92258b7e
+    - 3d8c77b30862407c
+    - 431266634dc051e5
+    - 44efa7419241b7ab
+    - 47c161df606d90ce
+    - 6db9748369f731e5
+    - 727e9b7d0444d3b3
+    - 73be087e93080f9e
+    - a158e56f8942ed10
+    - b4909eef051b046a
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ebef2983a0b3c226
+    - ec52d3982595cff4
 /packages-fs/related-documentation:
-  en: 2682ce38d0a99122
-  zh: 6e794fcfd13c3ef3
+  en:
+    - 3daebf89452f9c05
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - 9be3eb937cd795db
+    - d03417d6cc99f924
+    - fcb990cd1badf46c
+  zh:
+    - 1b7b5e26d95660ee
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 88aca5ecd0035eec
+    - 8dbe8bd30a2f1e6d
+    - c6426fea97014cc0
 /packages-fs/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

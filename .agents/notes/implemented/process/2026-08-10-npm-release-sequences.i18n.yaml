@@ -1,49 +1,268 @@
 # Bilingual-pair consistency record for 2026-08-10-npm-release-sequences.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-10-npm-release-sequences.md
 /agent-note-private-npm-publication-as-three-independent-sequences:
-  en: 176f873a6b094838
-  zh: 9baeba69cbaea9cf
+  en:
+    - 6fced6550e4f4a6e
+    - c5e98e3240f16d7c
+    - d1b0418ea345a55f
+  zh:
+    - 16b9a5cd0afeac33
+    - 9b1ed6a8478a4ee4
+    - c5e98e3240f16d7c
 /agent-note-private-npm-publication-as-three-independent-sequences/problem:
-  en: b94462e04e350571
-  zh: 07cef78e4cf7a9ac
+  en:
+    - 47d5316464f6dbb2
+    - 70a969dce3283824
+    - af42c237c6240ced
+    - e9e807b420dce0fe
+    - fe3bbde79bc2211c
+  zh:
+    - 18c61bf840a6518a
+    - 4b9b39a2f7b134ff
+    - bc89763166485743
+    - e57198d1e8143fae
+    - ec197d7973a43c46
 /agent-note-private-npm-publication-as-three-independent-sequences/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/three-independent-sequences:
-  en: c1d7c618fa93ab10
-  zh: 887ad2a37ed18035
+  en:
+    - 01038d5a5ecd30cc
+    - 029049db1fab8611
+    - 3236e30f4c66e6a4
+    - 39924eb39534f379
+    - 6ff907b26b6345e3
+    - 85445efc6e547e63
+    - e37ed84bd133f8a6
+  zh:
+    - 0cecb53c5c9c6cb3
+    - 15c67745566b12de
+    - 4ba553de2eb2c9aa
+    - 5c7260a788b3fc5f
+    - 80e4483f9bf6c504
+    - 87565b2e7b1b9ff3
+    - c9fc5ef7f7edcf7f
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/versions-land-in-the-repository-from-a-local-command-ci-only-checks-and-uploads:
-  en: 71d4cda384013bfb
-  zh: 909d853c18496925
+  en:
+    - 4425f7b1b581ef51
+    - 4e99e4c9be4259ff
+    - 9cd58c522d5974cf
+    - b62a5008c135d4ef
+  zh:
+    - 34ed0544a29b66b3
+    - 65b690fd1fc60c67
+    - 9852399e096b4e02
+    - e5c2acdd2661de34
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/vendor-advance-the-complete-family-with-per-package-tags:
-  en: 321f48c7e4afac24
-  zh: 974a7fa1a75c810d
+  en:
+    - 0ca6603f3a9850f4
+    - 3d45aca9acc37dc8
+    - 482a14d2f27e8bdc
+    - 561cc5f2bca65e79
+    - 57fb0ab1cf9a19a8
+    - 60b858d5c6c98888
+    - 63b40854e6ba7ed3
+    - 8c1cfd0fbeeafbde
+    - 8c7e65bb436b5e5d
+    - 8cf42e72f3277d20
+    - 99ed42ec52b0791a
+    - 9a53aabed1552169
+    - 9f9ff18c26d01ef4
+    - d0030ccc3c9af068
+    - ea11fd01f61549b3
+    - ef4ad86c55dbd2bb
+  zh:
+    - 2f4514f8ea2dc4c7
+    - 3d45aca9acc37dc8
+    - 482a14d2f27e8bdc
+    - 4e08a408ae0691f9
+    - 60b858d5c6c98888
+    - 73a70a8f1433d90f
+    - 7adee284979e4ba1
+    - 8c7e65bb436b5e5d
+    - 99ed42ec52b0791a
+    - 9a53aabed1552169
+    - 9f9ff18c26d01ef4
+    - badcfa85a1eb7d47
+    - d0030ccc3c9af068
+    - d60b0b9018001108
+    - e5c5a2442a4b7ebe
+    - ef4ad86c55dbd2bb
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/publication-runs-only-on-github-and-the-registry-decides-what-goes-out:
-  en: 8c8cd90e6eabe07d
-  zh: 7035b71a6eeeb379
+  en:
+    - 040851e39d356cff
+    - 0ed0ca8fa595a0ce
+    - 5402e817c0573fa7
+    - 5f860170d16b33d5
+    - 77dea8c11eea6f27
+    - 8c61e699c75c28f2
+    - 8f5e34a3e85231d6
+    - c7a38b2127b6f3de
+    - d201484456c5d762
+    - de70856f7d6281b3
+    - f02367c20b6dfb8e
+  zh:
+    - 0195890769f31b04
+    - 4de39cb6afd30cfa
+    - 4f5027ca6b0ca3dc
+    - 5b5d7ce53fc82be6
+    - 8505ea81822fa043
+    - 8a25b1d3f9af7ac8
+    - 915754b13aba46cf
+    - b2d99ee254f3dba9
+    - ca08b53648aa9ea6
+    - db1136a0bb79bfef
+    - e5575d2629ff1a1e
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workspace-internal-references-use-the-workspace-protocol:
-  en: 82a7925d449fc283
-  zh: 653358a1ffbad80a
+  en:
+    - 7b50cd609883e26d
+    - 9affc5fa3ed6e936
+    - e3e1dc858b87bcbc
+  zh:
+    - 19225adf6a2337f0
+    - 76e620c799064b82
+    - f15ca4d0146cfb21
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/published-dependency-faces-use-an-explicit-policy:
-  en: 30a64e0e919a27c0
-  zh: 19729d7ebee35439
+  en:
+    - 600a85fca54e704a
+    - a13e3ba890fa0f2e
+    - e0c0c53599b21efe
+  zh:
+    - 635dcadb8b19d2e4
+    - ca818aa4751270da
+    - eb0382ffd668672a
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/an-optional-dependency-is-never-loaded-at-module-scope:
-  en: d83f6cf38529c5b5
-  zh: 4df5659b2154d3b7
+  en:
+    - 347a65ccaa68df8f
+    - 8da0c3494a97b912
+    - 9a7ec804488fba4c
+    - c9b713f6c50bb130
+    - dec2e5e7cd604b96
+  zh:
+    - 02ebe93c4601e52f
+    - 7c9edffede3a0d1f
+    - 7f4cf859e781957f
+    - a27d03c20b51ef02
+    - c0ac6e312379acda
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/release-family-objects:
-  en: e0cdaa5aaa1f7d25
-  zh: 645f0a0e43a37ddd
+  en:
+    - 0bcadb5fe99a9656
+    - 378091cfa6be8ecd
+    - 39fd22a352244141
+    - 3a3556349f2da7d4
+    - 61d9c9f2dab71375
+    - 7228010a765ffdd0
+    - 726555ae6d98e4c7
+    - c99ceac7ea24fa61
+    - ca380cc3eb13d781
+    - e6c43cd89ea12557
+    - f178825a7e3cb168
+    - f99ab33abf61a835
+  zh:
+    - 0ed75ec624b3174d
+    - 13182481fedc5b3c
+    - 2099b2b25a4272ab
+    - 416dd36f5e9dca94
+    - 4d324ff0a4c9e8f2
+    - 61d857b723f502fd
+    - 8485b4ef3a453e82
+    - 9aeb472650aab0fa
+    - b3a614d3d3af7725
+    - b5d1a2e567f2c17f
+    - c46a9880e5734f39
+    - d4cbffb0a99c6be6
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workflow-shape-pack-on-pr-push-publish-from-a-manual-dispatch-workflow:
-  en: ea0acc6409da4d5c
-  zh: ac0bd2fe41f4fe67
+  en:
+    - 03f550fe27311b1e
+    - 30439e6177756653
+    - 815204d038559366
+    - a5d8f2792030d867
+    - c7e626898400fff0
+    - decb1b9c0b1c454a
+  zh:
+    - 043c27614d169c64
+    - 129b1bd77748f5c9
+    - 5f994c1585f2cf61
+    - 63710a5a51b47db2
+    - b2b1988eb2b57b0d
+    - f0dfc8644eba6bc9
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/repository-changes-this-carried:
-  en: c505237cad2c4128
-  zh: 55364ba462536680
+  en:
+    - 01f0b908a3dde790
+    - 14b13519d9d4e60b
+    - 32951c7b6ab9edad
+    - 71f3fb3d917f0ade
+    - 75f79d30da91aa77
+    - a1ae17fc1a1a92c9
+    - a90aa6f9f109c4c7
+    - cbca9fac7846c5e6
+  zh:
+    - 067416c1aa46b41b
+    - 14b6a86aeb04b085
+    - 1c95d28e9cc8c02d
+    - 230a014280040ace
+    - 32791f9aadc4ba24
+    - 5ffc78576dac29f7
+    - 67a0e2e95e52f50a
+    - c3e09f9f6d4095ff
 /agent-note-private-npm-publication-as-three-independent-sequences/alternatives-considered:
-  en: ed22fa8a47b5c4b6
-  zh: 7b367971a51a67ff
+  en:
+    - 182d93980e46fca6
+    - 50985abe2c8f2c0d
+    - 6119e2aff3b6be5a
+    - 68dccad6a4e752f5
+    - 78f4f4fecbbad287
+    - 8b1c05d322a6169e
+    - 8f6d06c0c3c7ede9
+    - a6a44b7b79e5d64f
+    - bf64428a81cc57a1
+    - ced46e00fd3ef293
+    - d6aaff2da956b753
+    - dd0f9a8464864d49
+    - e41582b0a6d7f664
+  zh:
+    - 01fee8226fe0e03e
+    - 03b8663cf171cae0
+    - 3c79328b9d58e36b
+    - 4a23d28dad2a88cf
+    - 4b0949a658a1fe7f
+    - 594578ae904d0a49
+    - 760f76e96bcd9e25
+    - 76136ef5249c23eb
+    - 7c395f535e35c7fe
+    - a8ff45868ffb2d19
+    - b125210ee6dccd36
+    - c290d3632ef73af0
+    - d6304d0b60ac7409
 /agent-note-private-npm-publication-as-three-independent-sequences/consequences:
-  en: 46f82110175ea3f7
-  zh: 1cdd1c99bfb88440
+  en:
+    - 0e7c07d9d0110563
+    - 221b24852c4ed63d
+    - 266ff1f6c00f67df
+    - 268460633a4f284a
+    - 6090580ea041f4a2
+    - 62935ff2f5f0519e
+    - 89452c3c3f042e75
+    - 955e93ddbd81323d
+    - 9a9d9321302a9ac9
+    - aff47e8d91c9f053
+    - c13ca413b4cec025
+    - e47f330a7098879a
+  zh:
+    - 4414541ecabca48a
+    - 5610d8ee4d147a83
+    - 767f4f1e71a5496f
+    - 9bcad00a60c65303
+    - a24050fb9357f38c
+    - c5ad2fe45097dbbd
+    - ca9b02b51e0c2a20
+    - d092ef4118f1d0bd
+    - d443ae6443539377
+    - f808a0eb96f6bbb9
+    - fc679365792eb054
+    - fc85865c6b7df90a

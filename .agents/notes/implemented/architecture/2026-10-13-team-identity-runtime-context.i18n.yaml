@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-13-team-identity-runtime-context.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-13-team-identity-runtime-context.md
 /agent-note-subagent-identity-in-required-runtime-context:
-  en: 3da6e33c5dc2c917
-  zh: 9c8d4542cda63fc4
+  en:
+    - 2e563ee8d9a2b33f
+    - 786dad0a8ca1a9fb
+    - c5e98e3240f16d7c
+    - e86390cb9b058116
+  zh:
+    - 1d137fcda88d0cea
+    - 9ec05443ca8001cf
+    - c5e98e3240f16d7c
+    - ff68143ada120f8c
 /agent-note-subagent-identity-in-required-runtime-context/problem:
-  en: f944254565541454
-  zh: 27fa9f67c671dec7
+  en:
+    - 0322d0c9636c131d
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - fe4dca2ade82293c
 /agent-note-subagent-identity-in-required-runtime-context/decision:
-  en: 85100936f97a139c
-  zh: 614081943944e28b
+  en:
+    - 351415af62ea9439
+    - 5be0093df4a4b4ef
+    - a15c7c13f167e5ac
+    - c059618e0b5dd8c2
+  zh:
+    - 6739a5702dc2efc2
+    - 9e2d2833a0394d75
+    - a15c7c13f167e5ac
+    - c344c1877a10c8dc
 /agent-note-subagent-identity-in-required-runtime-context/alternatives-considered:
-  en: 774566ffbf9e9db8
-  zh: ea761d876af462f2
+  en:
+    - 5d18b18ceef66a8d
+    - 6119e2aff3b6be5a
+    - 87ffaee2b4963ed9
+    - d528c5d12c9d6fb5
+  zh:
+    - 17bcea2bfcebecb9
+    - 6119e2aff3b6be5a
+    - cbd9b217ac4660fc
+    - ddc2209cbbc5f5d9
 /agent-note-subagent-identity-in-required-runtime-context/consequences:
-  en: 2c01a24cd8cc4556
-  zh: 37b5d1ca1173318a
+  en:
+    - 23be1b462cf2f791
+    - 89452c3c3f042e75
+    - e550df7965ea2095
+  zh:
+    - 89452c3c3f042e75
+    - a90f15be6eb5111d
+    - b82af96b3d38b49f

@@ -1,31 +1,110 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/bundle-studio/README.md
 /:
-  en: 518c258ab1511ed0
-  zh: 543cecf02d6a22c6
+  en:
+    - 518c258ab1511ed0
+  zh:
+    - 543cecf02d6a22c6
 /delorun-bundle-studio:
-  en: aaf974864cbe0c0b
-  zh: 688a0a20aeb3a644
+  en:
+    - 621b30f6f9c0cb10
+    - eab69bfcd65fd847
+  zh:
+    - 00d99d7eb1659e1a
+    - 621b30f6f9c0cb10
+    - f2ddf47e54a3e21b
 /delorun-bundle-studio/summary:
-  en: 10d3d99a2f41938c
-  zh: 99700dc5be5f1d7b
+  en:
+    - 30ac03ff33731529
+    - acbc2a70dfeac571
+  zh:
+    - 996cd5c9807f6e33
+    - f240e14408fd11cc
 /delorun-bundle-studio/contents:
-  en: 8187c043789df827
-  zh: 02d96749bf8fdac5
+  en:
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 86ffeb77f68a5019
+    - a7fbd5e8405172e5
+    - ddbb65c27a7e4445
+    - ed6f8a45d965f2f7
+  zh:
+    - 357502ec22134c48
+    - 377f17884a361641
+    - 54335033042c5867
+    - 646a90ff09722044
+    - 9b3e06c224c4103e
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-bundle-studio/use-this-bundle:
-  en: cc943e3f5ceaac17
-  zh: e527ff037999a271
+  en:
+    - 0eb2340bfd533c4d
+    - 341df9f51122da66
+    - 5957d76207ab92d2
+    - de59d92dc3e734c5
+    - ebe58b6d430e5e3b
+    - f0f1c0592e618667
+  zh:
+    - 050bae6d5292a525
+    - 1b156c8f51822550
+    - 68e19883152630b7
+    - 6d6005d8741689ff
+    - 85bd5242c205ba4e
+    - d8c7d94ff9dcff72
+    - e94d9dc5bfdaf1ec
 /delorun-bundle-studio/rows:
-  en: 230203514b207bc4
-  zh: 5afac85752fa74bc
+  en:
+    - 4bc46da6bbbb3a9e
+    - 4cfeee3987d2d2a6
+    - 886d70d85af1bb45
+    - 95607e2166c82173
+    - ab717c78a1cec7cd
+    - af74c3bc6a6db24b
+    - c1ef18c454718eeb
+    - dd2bf153a9c3ef7d
+    - f9452dc3aadb5fd1
+    - fed8e38578bc6e17
+  zh:
+    - 112c9f056eef802a
+    - 5600c692a895e9c8
+    - 6952961ece9217b9
+    - 8607442d2e02b8b4
+    - 8867ce72f19d13c5
+    - 88922e257e53a5ad
+    - a21532b0e1156d38
+    - a3d56bfe5f8f328f
+    - e0be1b5b3cda2d7a
+    - e10a8fe8b41ec3b9
+    - e59b078931bd4124
 /delorun-bundle-studio/the-first-run-key-dialog:
-  en: 89a91bbedc587e55
-  zh: b29bcb09197f1f18
+  en:
+    - e9c53a595d09c4ce
+    - f3ea816765411d56
+  zh:
+    - 97758c721496d8bf
+    - c81a58d6f01f9254
+    - e5637382e3144c46
 /delorun-bundle-studio/the-stock-look:
-  en: b79369b0bf866254
-  zh: 9c958c4c36a8bff4
+  en:
+    - 79b669b237d45336
+    - 8439d60e39348424
+    - b1f2ab7e2ceb5df5
+    - b6feabc3655b7686
+    - b9915f483ca11923
+  zh:
+    - 0e6eb414181edee6
+    - 1d992a7aa0e2784e
+    - 5b876bf2d4802501
+    - 6db68ea721fb4d7b
+    - a47a3ecb69095ba0
+    - cb7bb6c4ee18b184
 /delorun-bundle-studio/tests:
-  en: 0d51206e041dbb43
-  zh: 4fcbddb32a4e6577
+  en:
+    - 461f8f5bb84e3461
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - b1eec3d99db6a42e

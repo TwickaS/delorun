@@ -1,67 +1,248 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/skill/skill-filesystem/README.md
 /:
-  en: ef9fab89ad1a57aa
-  zh: 6d434e8a3dae16ca
+  en:
+    - ef9fab89ad1a57aa
+  zh:
+    - 6d434e8a3dae16ca
 /deepseek-ai-dsh-skill-filesystem:
-  en: e0af59069c89278b
-  zh: 913d0088b2a7296d
+  en:
+    - 445203d9518f0d07
+    - 90e593a7aee0915b
+  zh:
+    - 90e593a7aee0915b
+    - d3d19f19d416f320
 /deepseek-ai-dsh-skill-filesystem/summary:
-  en: ef659bb1fd748f41
-  zh: 9d40999be52526f5
+  en:
+    - 30ac03ff33731529
+    - d4aca4cb0086fcaa
+  zh:
+    - a166cd4942b3a912
+    - c2a6af733aff4fc7
 /deepseek-ai-dsh-skill-filesystem/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-skill-filesystem/use-this-package:
-  en: 2fcfbaea3c62a766
-  zh: 27c917ba822329e5
+  en:
+    - 6cf2e905d6cfad52
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 474ee50e75cab0ac
 /deepseek-ai-dsh-skill-filesystem/use-this-package/when-to-choose-it:
-  en: 012a123601c7d8f2
-  zh: 0e13f5e0d2e4ea7a
+  en:
+    - 5eade8df115fab13
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - b6197bcf911aaf21
 /deepseek-ai-dsh-skill-filesystem/use-this-package/skill-format:
-  en: 78ac4e731c6a24c1
-  zh: e8c33db4aa0cc527
+  en:
+    - 07cf8ce3f6ff25a4
+    - 87a99be9331d1540
+    - 9c2519ec19fdf847
+    - b3993d333b3caf86
+    - f74524cfe62ba710
+  zh:
+    - 1f031c1dba670cd1
+    - 427dfbcf36c2fd47
+    - 5e636eceaf59ef86
+    - 6cb6806daa0d54dc
+    - df37e736074f1dce
 /deepseek-ai-dsh-skill-filesystem/use-this-package/roots-and-priority:
-  en: 265594f30ba5d848
-  zh: 5de6a94864cab8d6
+  en:
+    - 520327b33f397cf0
+    - 6b9bf5f0d8adacf0
+    - 8b3915dda93eb121
+    - 90e7e7ca8514dc15
+    - 9e885aa345a75c47
+    - d570b1352a3d1e06
+    - d9adb9692eb9df1c
+    - e91cfe0369c3479e
+    - f7803406bd01655a
+  zh:
+    - 520327b33f397cf0
+    - 586da0c25549ee14
+    - 74e0cafdead65428
+    - 8b3915dda93eb121
+    - 90e7e7ca8514dc15
+    - 947eb08249234f73
+    - 9e885aa345a75c47
+    - d570b1352a3d1e06
+    - fcf74b39f95b15e6
 /deepseek-ai-dsh-skill-filesystem/use-this-package/mount-and-configure:
-  en: 5e7a4ff37f33f8a5
-  zh: 2f6dd45e696cb92b
+  en:
+    - 05e5bd3c5da87881
+    - 24c60efc8083f1f9
+    - 2695e02bcdb84eb3
+    - 3714b11106c02a1a
+    - 47c5fc0abc4e3e6f
+    - 700c055d4b33905c
+    - 99e850f22090b539
+    - ac5f1673c8f400b2
+    - b3cd77234c0b7c7e
+    - eb4887e04618575b
+    - f07fd14cdc6f0ebe
+  zh:
+    - 401547059f884169
+    - 4ee0271fa73c592d
+    - 53d26e4ced767299
+    - 54790ec3036c47e6
+    - 6b4fe0afd8871fdf
+    - 829348b32af34748
+    - a99f34354fdf1102
+    - cdfcf063bf4fbd55
+    - df8d074b8786be3d
+    - e048c358d731ebd4
+    - ed3db742e28ba747
 /deepseek-ai-dsh-skill-filesystem/use-this-package/change-detection:
-  en: 77acbd43e89b6043
-  zh: 8169bbbc55f3f114
+  en:
+    - 4ca286b3f2fdac5d
+    - 976e12bdbe46b026
+  zh:
+    - 01ecbb24698469d1
+    - 6b28722ecf534ce1
 /deepseek-ai-dsh-skill-filesystem/use-this-package/observable-success-and-failures:
-  en: 5e7ef5a233c9d8a1
-  zh: af39bc94f6bbf9bb
+  en:
+    - 73164244a5f87a4f
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ea648ce8b4a808d8
+  zh:
+    - 3be84d74bb48db76
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - de9b2c1ccc9a91e2
 /deepseek-ai-dsh-skill-filesystem/understand-the-implementation:
-  en: a95eb63f5a570c79
-  zh: cd964a36cf8a3715
+  en:
+    - 0e27d62c5dc27fdb
+    - 17a091f78bf85ed9
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 98c2207aefd061a4
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-skill-filesystem/understand-the-implementation/design-concept:
-  en: 8529fb4c1989d5fc
-  zh: 115372aaa959dc6c
+  en:
+    - 8ca8918ba24ef091
+    - de75726a876c5c31
+  zh:
+    - 163815ea91b32255
+    - 26360afde03f293b
 /deepseek-ai-dsh-skill-filesystem/understand-the-implementation/source-map:
-  en: f9d3b4bdedb897a6
-  zh: 962f7638d30741fd
+  en:
+    - 554ac78ddc816913
+    - 6bb729208075e280
+    - 76cb6c441b6a38ee
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - fb0c35ab1b18a026
 /deepseek-ai-dsh-skill-filesystem/understand-the-implementation/discovery-flow:
-  en: 7e26750408a63587
-  zh: 9eed631a7bdf00ae
+  en:
+    - a93330fbaf82a8cf
+    - bdb0f571553b065c
+  zh:
+    - 207676c2c93586b6
+    - eb8471b22250526a
 /deepseek-ai-dsh-skill-filesystem/understand-the-implementation/watching-and-invalidation:
-  en: e1f03485692f61a0
-  zh: 7c3ce24eacc3a047
+  en:
+    - 3e034042286af3c3
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - e05cb0c0a775285e
+  zh:
+    - 01af5bd022447f49
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a3dfaccadfc76f12
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-skill-filesystem/further-exploration:
-  en: 4d1bb82d69fadd8a
-  zh: 91f6f8fb6533c976
+  en:
+    - 070901d14d98df95
+    - 470e3abd6262d7c5
+    - 52148d6ba261271b
+    - 66a1eaa7be193845
+    - 73be087e93080f9e
+    - ab36740709adbcf6
+    - cce2f9cc0ae9c2df
+    - ecfc54e6fdf4ec09
+  zh:
+    - 070901d14d98df95
+    - 1294540c2a6c6ca1
+    - 1e073adbee26a583
+    - 73be087e93080f9e
+    - c0fd9dbe308538b4
+    - d3486131dfc52401
+    - ee285ded8be0bfc5
+    - f56b92aefdab7af5
 /deepseek-ai-dsh-skill-filesystem/model-experience:
-  en: 2276cca067cd120a
-  zh: 9986d49d39228243
+  en:
+    - 215e7ba838619b7b
+    - 5c4b6e6ac2513a31
+  zh:
+    - 13669ccd79e4878d
+    - a311da3843709f90
 /deepseek-ai-dsh-skill-filesystem/model-experience/kv-cache-effect:
-  en: 14ddbda337682082
-  zh: 2e4dc3c26b45f62c
+  en:
+    - d3d420496198e5e6
+    - d948bbd7490d0996
+  zh:
+    - 18d37ab143a1a446
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-skill-filesystem/known-limitations-and-deferred-work:
-  en: 0d5a15f8442b1342
-  zh: b07748ab499971f8
+  en:
+    - 255a42f7124eba76
+    - 3503f9f9c5e98ab5
+    - 67ce200d49f5caaa
+    - 6eb366d8e15ed341
+    - 8364a1003b7a0510
+    - 8c368a65638bbe9b
+    - 94347be537654892
+    - 9715d924e73ce1f0
+    - aa0e56fba5e00ae6
+    - ad9d87deec480e38
+  zh:
+    - 0648ce26ac325cc0
+    - 1d21382d82d1dc6c
+    - 3d7b5b2375df9ec1
+    - 59b968700500eefa
+    - 5b0b773eb8c1fd0e
+    - 655431989a8d7b7c
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 868f4c2c26581571
+    - a8dfe580c1d493b3
 /deepseek-ai-dsh-skill-filesystem/known-limitations-and-deferred-work/dev-note:
-  en: 53584bc8292df1f9
-  zh: 921253cd64aa7511
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - fdb2a7095f66dfea
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 5556cd8fcc522feb
+    - 88ac44c1aa8fc3c2

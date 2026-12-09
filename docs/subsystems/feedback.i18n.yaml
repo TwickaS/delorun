@@ -1,28 +1,93 @@
 # Bilingual-pair consistency record for feedback.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/feedback.md
 /message-feedback:
-  en: 707e1e2e0183cf62
-  zh: f47848008069df70
+  en:
+    - 30fc94f01b2e9836
+    - b1b224ce364407be
+    - d79ab5522e1b0680
+    - de30d95ef6b857f8
+  zh:
+    - 9809f29062b882ff
+    - d8be40e4ebd90287
+    - ee0631666f6b67ad
+    - fa35313cb0f0da2b
 /message-feedback/public-types:
-  en: 514e3a869e355a86
-  zh: 4b6f416f8ff3847f
+  en:
+    - 514e3a869e355a86
+  zh:
+    - 4b6f416f8ff3847f
 /message-feedback/session-feedback-types:
-  en: dacd5384864a040f
-  zh: 1912000a5d76c277
+  en:
+    - 1e2c6942719fb740
+    - f0e2151a90e07b69
+  zh:
+    - 1af9eabb71c8d990
+    - 34f0f5a2be20bd01
 /message-feedback/data-and-concurrency:
-  en: 12231161d9001f8b
-  zh: 2f1aa0cf78f67643
+  en:
+    - 8a0f75e218bd9f22
+    - bad66ee97cc3a1dd
+    - d936a200a30cbc64
+  zh:
+    - 01185914c77fc8e3
+    - 1710904cab231b60
+    - 5d33bbd43c15bd6f
 /message-feedback/target-and-lifecycle-authority:
-  en: 5f27c79e933bec0a
-  zh: e9211a24f97e730f
+  en:
+    - 3f4d61beed38c94c
+    - 6d61e457e3a79b39
+    - a0ae76442efbedb9
+  zh:
+    - 50faaf458a0ffa13
+    - 54c3c31ff3c62092
+    - 8db7322e763e1eb7
 /message-feedback/persistence-and-remote-contract:
-  en: d30ec3f187959494
-  zh: 3a32859637c492ce
+  en:
+    - 4ce031ad475cff3a
+    - 6f9e4e296ad13365
+    - 709fe5a68b858e88
+    - a3eba0bf9f1ca215
+  zh:
+    - 3d864a01b0d613a3
+    - 48d371763267fa50
+    - 705a7f3cd4c84d85
+    - 7e6597da4933e37e
 /message-feedback/web-surface:
-  en: 6f60352749185e55
-  zh: c654a17ec1e17393
+  en:
+    - 114621adf135f6f0
+    - 3fad987b1affc854
+    - 5279c2d4979c7c44
+    - 94e644f39071acc0
+    - aa6962f6deaefd43
+  zh:
+    - 12d6c1d64a015036
+    - 2e833ec5dc149eef
+    - 329c80f8c40f1da8
+    - d86d2b98ffaba754
+    - f659911a07030246
 /message-feedback/boundaries-and-limitations:
-  en: 6e258de40224234e
-  zh: 05a7e181d357d038
+  en:
+    - 2a9118bfd0ffac61
+    - 44f891db34519829
+    - 5bed2dae3ef0c71e
+    - 806f68fa7dbed8dd
+    - 926e1a48501c91bb
+    - 9ab8ac9669c474cb
+    - b46752a4dcffa2bd
+    - bc0a6328f576e3c1
+    - cdb800b50146bcf8
+    - dca999a3a845fbe1
+  zh:
+    - 1a705ef235ebb5ea
+    - 276854cf2fdb16b3
+    - 355673bcc81e65b5
+    - 3c647f41b91dc112
+    - 46f9fd2a08d269e3
+    - 5199a3b11a3b943f
+    - 5df58a2b47119bb2
+    - 693be9d32cfee006
+    - 7ccfc0f89ef31894
+    - df67371fedbeea66

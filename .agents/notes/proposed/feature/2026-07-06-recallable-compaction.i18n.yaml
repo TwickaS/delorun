@@ -1,46 +1,195 @@
 # Bilingual-pair consistency record for 2026-07-06-recallable-compaction.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-07-06-recallable-compaction.md
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall:
-  en: 597e215825c64eb9
-  zh: 1986c2ec32437386
+  en:
+    - 1401a56b19661572
+    - 21f099ad8d902544
+    - f3fc11d72f858476
+  zh:
+    - 9912a40713a2923b
+    - a82e894acc324440
+    - f3fc11d72f858476
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/problem:
-  en: 98419c56fc9d4f6f
-  zh: 30271b2ad21dc596
+  en:
+    - 0e6f5c75724e0bfd
+    - 70a969dce3283824
+    - 71b73643fe2f5bb9
+    - 7a5ea54afd37139a
+  zh:
+    - 0db0784937b56b5c
+    - 18c61bf840a6518a
+    - 89ef34ceaf9b100d
+    - d46faea9ee104658
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal:
-  en: d9f2a7ca462c8ee8
-  zh: fa029cf95c64e6e6
+  en:
+    - 6f25733aef8e37ff
+    - 986dd8097aac4d3d
+  zh:
+    - 1225c3d63ab47a39
+    - 2c89af85628555c5
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/frozen-index-checkpoints:
-  en: 8325d916c340ce7e
-  zh: 8fa9e02b9736c5de
+  en:
+    - 2084a6fad532fb78
+    - 8003be814b18b24f
+    - 88c31273037d5810
+    - abb72c98a20272ff
+    - b4a7ec2eaf1c73e9
+    - cf0594efb2bfcdd7
+  zh:
+    - 2e013928c9ece953
+    - 833040b30f03df5f
+    - 894b413fd599c55e
+    - afaa386a4fac3e89
+    - e9a16242d8b22219
+    - f7802da9e5aaa261
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/the-state-checkpoint:
-  en: 58fa7358424ce606
-  zh: 37e3e0d908c9804c
+  en:
+    - 62d8e7d9cdae7221
+    - a61055b0b326a68a
+    - cb8a43a7ab31b5e8
+  zh:
+    - 432ee18ef8f8a1f8
+    - 69bad4e0a1449e8d
+    - bda338cd56ff8a31
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/pass-execution:
-  en: 0bbddf585af7054d
-  zh: 6a1d4cb86fe1609a
+  en:
+    - 1f6c65f31af94816
+    - 935c1622f767e5e9
+    - a291c5f6f02155d7
+    - bf98cf6d873f43c7
+    - fd058391326e7886
+  zh:
+    - 30245c403a38d51a
+    - 5ff1c53dda787010
+    - 77902134166d3c9f
+    - 878a421ec5444096
+    - f45138b08e419a4d
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/the-recall-tools:
-  en: 650caf9087704463
-  zh: 8b1ba814af60e92e
+  en:
+    - a4a1a120ac5d9b61
+    - ac90cc5effa1766d
+    - ba0970bcaec370ac
+    - bd71c29972f438ee
+    - d37a492e567ecc37
+  zh:
+    - 54d3b85a25248f34
+    - 6401b3f7decfc75e
+    - 7ef732c79a1b738f
+    - 9cc779f7542807eb
+    - e4134215d194b231
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/cache-and-cost:
-  en: 5478157a8990200d
-  zh: 248d5a948cd980bf
+  en:
+    - 1c4507002b60cb18
+    - d91c111dc072122f
+  zh:
+    - 196fde030b0cd8cd
+    - 36038bd8f59d933c
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/packaging:
-  en: be69bf9a59318b82
-  zh: 8ba115c958a760ad
+  en:
+    - 4f16f36930637f5d
+    - 96725c42afef306a
+  zh:
+    - c905c91190a82f49
+    - f3e81eae54349e83
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/relation-to-in-flight-work:
-  en: 649b2f91f7ec6bf0
-  zh: e6868d911560ddbd
+  en:
+    - 2c6e0c48d2c7d916
+    - 53efcf27a2af062f
+    - 873da7026aeb750b
+    - 9a6ffbb8917da100
+    - b041ec0a93f993d3
+  zh:
+    - 372d8024b9325b48
+    - 554c6d944eebb81a
+    - 7bc3fa3f35e5e256
+    - d56f2debf6a2ee43
+    - da575b0b62bdf75d
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/follow-ups:
-  en: ddef3c8ee8af0a71
-  zh: 4d242940dbb34e50
+  en:
+    - 04ae38357947b44f
+    - 3a353810c18f41af
+    - 535f66c960c7dfbf
+    - 5fe424e9d22ab9b7
+    - a387b08ebdec014f
+    - aaae63d45d2275ae
+    - b14d0bba802759fe
+    - b31a60a0e3e82576
+    - b837d74a9751e444
+    - f3f7a52f47ad9750
+  zh:
+    - 318c61532c519e6e
+    - 49274872ed0927d8
+    - 4f8212712b03ddc4
+    - 53c2ff4aa9166035
+    - 69436518dcf61d27
+    - 7c92142a46a1ffc6
+    - 928cd34a27af3d91
+    - c5249ce82e2c1e08
+    - c5584c6e07ca3a28
+    - e582d7f9393d7e86
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/alternatives-considered:
-  en: 927ef2505cfd6596
-  zh: 9c84668ec8e7cbdd
+  en:
+    - 2b9f202c8573527b
+    - 33a038a8ca4f6a93
+    - 4ac867bab322c420
+    - 51558ce6d9aa01ee
+    - 542dde1e44ebd705
+    - 6119e2aff3b6be5a
+    - 9646c2707bdacb21
+    - 9e1be2162567e473
+    - a0ad03e079d02757
+    - cb0d26dc14c8acf2
+    - d509a483ebd021fc
+    - db95f00f296a6c5f
+    - fcbf61019fbb06f2
+  zh:
+    - 0ff63378f49f5545
+    - 14c275ea2d55d606
+    - 2743b37ccc427ca1
+    - 36238f80d3c88787
+    - 4237c596c10e1ee9
+    - 4b728c82cbde49f4
+    - 511918ae081bd360
+    - 66a630b71b9a27cc
+    - 68f194f9c0552d1c
+    - 80b9c6f8db2f23de
+    - 9c42fb95625edb44
+    - efec141d7bbb33e6
+    - fd5155298c9c531f
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/acceptance-criteria:
-  en: 05c76d5a5decad92
-  zh: dd7f5d352e08942e
+  en:
+    - 26911898ffeba8be
+    - 796ac892817af310
+    - 7a5bc35877ea0e14
+    - 8af8746c55d43678
+    - ab05abefa72181e0
+    - ba89a7406a8a4acf
+    - f6897372c50eb6e6
+  zh:
+    - 186fbec67ddcc59a
+    - 3b7da59eb1652e5b
+    - 5bb5d8c1eb4e9d0a
+    - 626942af82be9b0b
+    - b9f55eb68c265c1e
+    - c614ab522367ffbe
+    - f8c63d590f5fb286
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/risks:
-  en: f505f9cf132d577f
-  zh: e68dfd7273f71b21
+  en:
+    - 1fae90643e8d2fe5
+    - 304724fee84cc023
+    - 66818e0f4e5fe8fd
+    - 7bd85429276a86fa
+    - a4248a0f7c8ec575
+    - a9e6070b44ec1773
+    - b32ad24ae73dec41
+  zh:
+    - 074291de3bb64c2d
+    - 2ed0ec87101319c4
+    - 430107e754b1d641
+    - 5feb180a042b523e
+    - 75b634ca32726a6d
+    - aa30ff52de54c7f9
+    - d4a8a81e3a9db743

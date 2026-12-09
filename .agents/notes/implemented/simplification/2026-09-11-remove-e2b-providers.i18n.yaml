@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for 2026-09-11-remove-e2b-providers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-09-11-remove-e2b-providers.md
 /agent-note-remove-the-e2b-execution-providers:
-  en: 0f876c637fad20a9
-  zh: a7616ada505f0bc1
+  en:
+    - 12df6615f2f0b6ca
+    - 69d4225397e20b9d
+    - c5e98e3240f16d7c
+  zh:
+    - 4188a7a14a3dd90c
+    - c5e98e3240f16d7c
+    - d987ca2058a82981
 /agent-note-remove-the-e2b-execution-providers/problem:
-  en: 92edfc6f0da7a874
-  zh: 21487929a5631087
+  en:
+    - 0d07ea76bebe4443
+    - 6575be12f1e7edf4
+    - 70a969dce3283824
+    - 94e279cc8e7d1f92
+  zh:
+    - 18c61bf840a6518a
+    - 3ca8e58a153a5d73
+    - 7230505fea8efb80
+    - 7498a03d25ab6f17
 /agent-note-remove-the-e2b-execution-providers/decision:
-  en: 924d9953c601a131
-  zh: 6bb14feef8f4238a
+  en:
+    - 571aca8e87839104
+    - 85aa9ec8c3a28cec
+    - a15c7c13f167e5ac
+    - b1a390796b8ed61e
+    - d80733b71b15a704
+  zh:
+    - 63bcc2ef60c2f344
+    - 645ee2dd5253d2d5
+    - 7df97ded1dc4f842
+    - a37bada0bc9760f3
+    - ee1c788829c41d52
 /agent-note-remove-the-e2b-execution-providers/alternatives-considered:
-  en: dc8a267887d4a65c
-  zh: 806f4a6c844b6284
+  en:
+    - 208ce43d700e2b52
+    - 27a67d3334431f6e
+    - 555b79053c8a72f7
+    - 6119e2aff3b6be5a
+    - e82ecd8e7441072e
+  zh:
+    - 38946f21e79677f2
+    - 4237c596c10e1ee9
+    - 4e2299e2a0ee475d
+    - 7e3e1c60e6a4f04b
+    - f75e1c482d352c72
 /agent-note-remove-the-e2b-execution-providers/consequences:
-  en: ce197a29f22dd125
-  zh: 282ca4d511475df6
+  en:
+    - 7f7252b62ba60e7d
+    - 89452c3c3f042e75
+    - 9b4ee049ff5805bc
+  zh:
+    - 908a7ea12d03e98a
+    - 975a9b31289892b6
+    - 9bcad00a60c65303
 /agent-note-remove-the-e2b-execution-providers/reintroduction-conditions:
-  en: ddc5f44430a6b6d5
-  zh: 372f28000c98cbd6
+  en:
+    - aa32bd85d037d21d
+    - d13522f24dfacdcc
+    - e57ddf46f6868d24
+  zh:
+    - 9e7cdb5c9ed5a254
+    - a595e4d437744f8d
+    - b91acdbaf5328edf
 /agent-note-remove-the-e2b-execution-providers/verification:
-  en: d4f3b559dd32d80a
-  zh: c4ba5b64178faf81
+  en:
+    - 16cda2c922fd43c9
+    - 5799041ec61ba9e7
+    - 80937328f4f7b240
+  zh:
+    - 24b32121e5515f1a
+    - 3acbf5d1a8d72e88
+    - f88454c968d631e0

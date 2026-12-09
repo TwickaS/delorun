@@ -1,49 +1,154 @@
 # Bilingual-pair consistency record for security-extension-points.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/security-extension-points.md
 /:
-  en: 18d8fdb1d7e32233
-  zh: 107abeda0a12fba6
+  en:
+    - 18d8fdb1d7e32233
+  zh:
+    - 107abeda0a12fba6
 /security-extension-points:
-  en: 621faa82961785ca
-  zh: d93e4256eab6a94f
+  en:
+    - 274798ee0e47c58c
+    - 5c162235044e25f2
+  zh:
+    - 00d99d7eb1659e1a
+    - 41e7f200265bf2e0
+    - de9e8780fa17798e
 /security-extension-points/summary:
-  en: 55632dd031c64d4e
-  zh: cdb6ccba3a9a308a
+  en:
+    - 2887ec6e100fd431
+    - 30ac03ff33731529
+  zh:
+    - 283591745029bea0
+    - f240e14408fd11cc
 /security-extension-points/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /security-extension-points/what-exists-today:
-  en: 57dc595ae330585d
-  zh: 02c3820be2bc658e
+  en:
+    - 07774313f8f05562
+    - 9fb6c528e0cbaab0
+  zh:
+    - 14de67903e757a05
+    - 54a7c436dae9434a
+    - 8f56284265a245b5
 /security-extension-points/the-rules:
-  en: 69ac054b668fcc66
-  zh: be9454bd35582018
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - be9454bd35582018
 /security-extension-points/the-rules/the-points:
-  en: 0de0d1facead7669
-  zh: 0ad5406aa012b601
+  en:
+    - 2c365a2a43fb0b42
+    - 4a990de455dee312
+    - a84672bfa7e3d514
+  zh:
+    - 8c7208570746da8d
+    - 96862e1d359904c2
+    - a7148b195603afb4
 /security-extension-points/the-rules/what-a-registrant-may-add:
-  en: 44b6800b95bcd8a8
-  zh: b44908b93f0ed894
+  en:
+    - 3b893f39ead6375d
+    - 4f811d4b63f94944
+    - d9e94e89474f37fc
+  zh:
+    - 59ce790a8824b6f8
+    - 91430450b71f4509
+    - 9560e8dc28c8bbbc
 /security-extension-points/the-rules/the-monotonic-rule:
-  en: 51371a818110daad
-  zh: cf1a0e67443dc838
+  en:
+    - 37c9b38e15501da6
+    - 4dfed50d93f94309
+    - b327c8d5a2f30eac
+    - cd10727360fb765f
+  zh:
+    - 183be40c47ac848a
+    - 4a2bac45eb6ffe75
+    - b2ee6b2949b070cb
+    - f8899273385755f7
 /security-extension-points/the-rules/who-may-register:
-  en: 6d9f0e3b7b8c4fb9
-  zh: 43187ee51bbdbdf3
+  en:
+    - 81b150fbc1bd11c9
+    - 9df24eb74ae64b00
+    - fe812a0466d6e2c6
+  zh:
+    - 2a38ac32cc2a346b
+    - 2f68952f85c29197
+    - 31506e7d4f32d86d
 /security-extension-points/the-rules/how-the-rule-is-enforced-and-tested:
-  en: e1b6d13202f4e68e
-  zh: 0bfc2bed25cf3963
+  en:
+    - c3cc73c96e84fdd5
+    - d548a0be63f98538
+  zh:
+    - 2ac5027ef4f658d9
+    - e5067970f8416cf2
 /security-extension-points/the-rules/what-the-points-make-possible:
-  en: 4f8f8b42db1ccded
-  zh: cf97dcec163d1482
+  en:
+    - 10e0e000dcce80de
+    - 4f6f66cc4d22323f
+    - 69658d10c586a632
+    - 77d24502147d1ea1
+    - 960000356dcbb0a7
+    - cfabb576fe2f068d
+  zh:
+    - 29639973aa092753
+    - 595ab8fcf76a41c2
+    - 752a65245894bbef
+    - 773d1d0521847b75
+    - 99d3b6a121eb4715
+    - c16995048e7369c6
+    - d2cb5df5dd41496e
 /security-extension-points/what-this-does-not-protect-against:
-  en: 9a8978aca53bc1a8
-  zh: c10ee8243333303c
+  en:
+    - 92b29af26bd85536
+    - 9b10c4a37b240e68
+    - 9eaaf3c1a5b52fb4
+    - fa41dc17362ba3f9
+  zh:
+    - 0bff01b0e1c9eb65
+    - 8d95c2e2a32101c3
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - d7fab1c6dc0898c0
 /security-extension-points/denial-tests:
-  en: 6925830801740370
-  zh: 87a1003948cee0a0
+  en:
+    - 8de65fb6d5834a35
+    - c0fe1cf258eda1b6
+    - c1e20576ff93716f
+    - cf761c386fc419e8
+    - eb0f4abbda6df1a1
+    - eec0ae93dc101d09
+    - f708323a67db788c
+    - f7cd3746b3359542
+  zh:
+    - 8de65fb6d5834a35
+    - c0fe1cf258eda1b6
+    - c1e20576ff93716f
+    - cf761c386fc419e8
+    - df958909200f82ec
+    - eb0f4abbda6df1a1
+    - eec0ae93dc101d09
+    - f2449771c9a7d335
+    - f7cd3746b3359542
 /security-extension-points/implementation-status:
-  en: 0c99fda0e59cbf9e
-  zh: 935179294f503aeb
+  en:
+    - 0f6f7c9f50248dda
+    - 2472fd6b979684d5
+  zh:
+    - 0ee26dce21aa9a52
+    - 38976e2c41d5ffc6

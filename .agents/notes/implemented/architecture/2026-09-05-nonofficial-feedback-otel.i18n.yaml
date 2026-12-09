@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-05-nonofficial-feedback-otel.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-nonofficial-feedback-otel.md
 /agent-note-explicit-feedback-only-upload-through-opentelemetry:
-  en: 96caaaf6a4efc8cf
-  zh: 2ef629917f3f2567
+  en:
+    - 222bf8796e96b2dc
+    - 4ebcac552802b6fb
+    - c5e98e3240f16d7c
+  zh:
+    - 2700b821febc093b
+    - c5e98e3240f16d7c
+    - d9232754001bd0f5
 /agent-note-explicit-feedback-only-upload-through-opentelemetry/problem:
-  en: 7849f56f36e297e8
-  zh: b98da01a1fd5d974
+  en:
+    - 70a969dce3283824
+    - 82991e6cc2ab697c
+  zh:
+    - 18c61bf840a6518a
+    - c29cef4950287bb3
 /agent-note-explicit-feedback-only-upload-through-opentelemetry/decision:
-  en: c4558bdfc95ee2f2
-  zh: 4fc88ffa4512b66a
+  en:
+    - 2715dcdc38eb4dc4
+    - 4dc2845816615f8d
+    - 980d0fafe838761e
+    - a15c7c13f167e5ac
+    - d6b84ccc90056c09
+  zh:
+    - 63bcc2ef60c2f344
+    - 7fb633f7b07ad63c
+    - 9961ead5455e1d18
+    - b3f34de3bdc53e3c
+    - f33730c74d8f716d
 /agent-note-explicit-feedback-only-upload-through-opentelemetry/alternatives-considered:
-  en: 21376ce3ebef2662
-  zh: d3168b64bdf093bf
+  en:
+    - 0ca2f1adb3fd3071
+    - 6119e2aff3b6be5a
+    - 8ae94cdb96ab2978
+    - be55ba3ad193e007
+  zh:
+    - 31b34b0892c31809
+    - 40f477dcc6e00e24
+    - 4237c596c10e1ee9
+    - ab63d219797c5148
 /agent-note-explicit-feedback-only-upload-through-opentelemetry/consequences:
-  en: 7daf3ebf1bfd2124
-  zh: f2cec93e3069a973
+  en:
+    - 89452c3c3f042e75
+    - b5e9384262130bc0
+    - fe7cf8e7e7b4a68f
+  zh:
+    - 1a9febe293f68851
+    - 7cbc828030db82b0
+    - 9bcad00a60c65303

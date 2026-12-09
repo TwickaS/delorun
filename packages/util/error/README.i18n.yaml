@@ -1,34 +1,107 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/error/README.md
 /:
-  en: 765d60b0cc7f8cf1
-  zh: 66b731f7143ccc5c
+  en:
+    - 765d60b0cc7f8cf1
+  zh:
+    - 66b731f7143ccc5c
 /deepseek-ai-dsh-error:
-  en: 78fc89983568c13f
-  zh: 12bb37d45b49562b
+  en:
+    - 04b10224c1078741
+    - ac6f4a6050a03982
+  zh:
+    - 4341eb413dec6a2b
+    - ac6f4a6050a03982
 /deepseek-ai-dsh-error/summary:
-  en: eefb4278f326243a
-  zh: 681e25fc7d65865e
+  en:
+    - 30ac03ff33731529
+    - 943940b498b64a1e
+  zh:
+    - 288f66c4aeb79881
+    - a166cd4942b3a912
 /deepseek-ai-dsh-error/table-of-contents:
-  en: c992e0cd2e7042d6
-  zh: 2e8cd826664632d1
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - c8ffa4b531826c6b
+  zh:
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-error/use-this-package:
-  en: bebc8a9498d6648e
-  zh: d2bae1157c158338
+  en:
+    - 0c2ac2d1cd258034
+    - 196ac237fcf3778b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 6ac848bf84a7ab67
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - bff74459a8c52cf5
 /deepseek-ai-dsh-error/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: 4ed0861911abaf5d
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-error/understand-the-implementation/source-map:
-  en: a2e80abfe169f97f
-  zh: eb37e22c32f66add
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - e6c568279cb93339
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 4497cb58380e64f7
 /deepseek-ai-dsh-error/understand-the-implementation/why-it-stays-dependency-free:
-  en: 79564181c4c59db6
-  zh: 845856fa121b3ff7
+  en:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - c0ac3468576933a1
+    - d0ff63b3280e2767
+    - ef31bb227fbf650b
+  zh:
+    - 0cc03c11bb6a663c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b6a430adc526ddb6
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-error/further-exploration:
-  en: 9b941484440bab23
-  zh: 2031c988be568386
+  en:
+    - 14200265d8bf91ac
+    - 52148d6ba261271b
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - eec9ba70e246cc22
+  zh:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - d3486131dfc52401
+    - d55ae8a648124894
+    - e9b616a11d128284
 /deepseek-ai-dsh-error/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 0087361e6f535488
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 2f274bdfb5bd0ded
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,22 +1,77 @@
 # Bilingual-pair consistency record for compaction.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/compaction.md
 /compaction:
-  en: 2b372c8f979dfc0e
-  zh: 818c50976481b90b
+  en:
+    - 3e28f31cf3150c8d
+    - 52f489347e6f6261
+    - 567d03b2a48e083e
+    - ddc344d43f12909d
+  zh:
+    - 2e7ea0a2a5cd1a28
+    - 337304851f858b6a
+    - 86557ef168e77027
+    - d1bc62e35d24ff85
 /compaction/the-compaction-session-events:
-  en: bc9bbbe82efc308c
-  zh: 0b2b7f70f5df5d99
+  en:
+    - 07d9b5b74bb5a736
+    - 0fc842aeed46fe6d
+    - 20433ed15aff34c9
+    - 22e8bced25912708
+    - 5e3a19af851c7451
+    - 7f8b364f75b0a892
+    - b98bffeca054f438
+    - c6da5aa505b4005a
+    - cf4a063e9e173d1f
+    - db6ec7b070b0e98a
+  zh:
+    - 20433ed15aff34c9
+    - 3af5f5c6c2a35e32
+    - 447edecc9126fae4
+    - 4d6dee8b97f02228
+    - a41d378f87c2031a
+    - be5fd8b916060115
+    - cf1b82c39ac60ce8
+    - d48aa4081008864a
+    - d83d8f8a5321f594
+    - e584df3f82945d69
 /compaction/image-offload:
-  en: 19632b674911826b
-  zh: b29ef7ff4ae58e58
+  en:
+    - 0ed3238ebb569ce8
+    - 472560ec9d435a6d
+  zh:
+    - 04cae4ce0b435729
+    - ae20f6ec3a65414e
 /compaction/compactionresult:
-  en: 9dde333b53c14f24
-  zh: 8959aafefc55f9a4
+  en:
+    - 2246aae3fc81e042
+    - fa76cfb36fa769c9
+  zh:
+    - 2246aae3fc81e042
+    - a0af4beeb2fc31fd
 /compaction/the-service:
-  en: 6c613669a0a61c16
-  zh: e9f23445bc0a5537
+  en:
+    - 14a66078f347c413
+    - 210c05bca6bfc97c
+    - 3b450096181a918b
+    - be013dee8727d49f
+    - ccd962a3fd783f93
+    - d317991698635fe6
+    - e14b2a4ba8875683
+  zh:
+    - 03efe4b40689bdd2
+    - 275a12d876ee87a6
+    - 2ec4d710b22ffb57
+    - 827eab0592d4f7a1
+    - db0959a915b41d52
+    - e1b1ca54716024a2
+    - e4b7df30fa51c0ee
 /compaction/tool-result-pruning-outcomes:
-  en: 27091b0a3d454575
-  zh: e22431e27e1349f2
+  en:
+    - 18c27c91d95c177d
+    - 4b6d350ddc9ff93e
+  zh:
+    - 70c3c1e58a6d26f1
+    - d50f7eda45bfe303

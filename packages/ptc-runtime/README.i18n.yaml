@@ -1,25 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/ptc-runtime/README.md
 /:
-  en: 1bb0d1f590789f43
-  zh: 2297f7fb333c7212
+  en:
+    - 1bb0d1f590789f43
+  zh:
+    - 2297f7fb333c7212
 /ptc-runtime-ptc-execution-capability-family:
-  en: d487c8e1301e1d5a
-  zh: a03fbc7abe89f9f8
+  en:
+    - 77bac2c36de87b21
+    - a6eae090b4536c4c
+  zh:
+    - 40ca8c07cf0a1d46
+    - f7c74c3f9ac66467
 /ptc-runtime-ptc-execution-capability-family/summary:
-  en: a51c702e3930c51a
-  zh: 3f9a2b131a319b71
+  en:
+    - 30ac03ff33731529
+    - 541a4bebb3165ae0
+  zh:
+    - 54377bdc2b2f4afa
+    - a166cd4942b3a912
 /ptc-runtime-ptc-execution-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /ptc-runtime-ptc-execution-capability-family/packages:
-  en: 55220bbe54dfd677
-  zh: e632d8a63712eaad
+  en:
+    - 06346732224e137b
+    - 7234de4ffbc6289f
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - ba07af37443e7d82
+    - d0787f610ebdd00c
+    - dcba44f12480fb5b
+    - fb9f9664aa02550e
+  zh:
+    - 657434ca9c57c021
+    - 73be087e93080f9e
+    - 84d72e45613ffa8a
+    - 9709b7cb001cfa24
+    - a6744b970208dd5e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d589406b6b844326
 /ptc-runtime-ptc-execution-capability-family/related-documentation:
-  en: e31269015498917b
-  zh: 5298d3f5c02d20e5
+  en:
+    - 5439705835121b16
+    - 6558062d25c50fea
+    - 67ce200d49f5caaa
+    - 7f99127c35b4a650
+    - 8e5560369869e162
+    - a6fff7463a37d33b
+  zh:
+    - 20aca0fe0fed7958
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 787fc269d1e923cb
+    - 875923aad4d63447
+    - c44e7615f3915b3f
 /ptc-runtime-ptc-execution-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

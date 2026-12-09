@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for 2026-10-19-file-drag-plugin-ownership.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-file-drag-plugin-ownership.md
 /agent-note-file-drag-ownership-outside-the-application-layout:
-  en: 951575b08912a949
-  zh: f33e8e6bcb9240bd
+  en:
+    - 8b9b611e312f27fc
+    - 97733e4e5d2d480c
+    - c5e98e3240f16d7c
+  zh:
+    - 36d19c0b4bd69b37
+    - 7c2fcde85360b8bb
+    - c5e98e3240f16d7c
 /agent-note-file-drag-ownership-outside-the-application-layout/problem:
-  en: 557edc1db9bee8d8
-  zh: 20f47c78c8b0078b
+  en:
+    - 70a969dce3283824
+    - e3ec1938f32f90ca
+  zh:
+    - 70a969dce3283824
+    - 91292a2c5b96a6fb
 /agent-note-file-drag-ownership-outside-the-application-layout/decision:
-  en: 1dfea60901d6e6ae
-  zh: e4fc534dbe01b0d5
+  en:
+    - 79a797cc75c66a11
+    - a15c7c13f167e5ac
+  zh:
+    - 67178f9961d7508c
+    - a15c7c13f167e5ac
 /agent-note-file-drag-ownership-outside-the-application-layout/alternatives-considered:
-  en: 571eabab132ce4c1
-  zh: b5f8207015aeb3be
+  en:
+    - 22dc2c4a46730701
+    - 6119e2aff3b6be5a
+    - 68ef421d74db3934
+    - 6bf31dfcaba48eb5
+  zh:
+    - 17d8c557e768c7e5
+    - 6119e2aff3b6be5a
+    - 7cde16ad524ff6ec
+    - cf4488134b556c22
 /agent-note-file-drag-ownership-outside-the-application-layout/consequences:
-  en: 56ebb7c25911fd61
-  zh: 88120d2af74785ef
+  en:
+    - 89452c3c3f042e75
+    - f07e863f4ffdafcf
+  zh:
+    - 3bdb76f4281ba156
+    - 89452c3c3f042e75

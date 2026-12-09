@@ -1,22 +1,83 @@
 # Bilingual-pair consistency record for 2026-07-30-generated-third-party-notices.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-30-generated-third-party-notices.md
 /agent-note-generated-third-party-notices:
-  en: 762fe10c2750eb0a
-  zh: 24f5efdf4cc1755e
+  en:
+    - a4a56a7c79f81250
+    - a73bec83804e28e5
+    - c5e98e3240f16d7c
+  zh:
+    - 806b0d8b1ab59348
+    - c20141246dd4ac09
+    - c5e98e3240f16d7c
 /agent-note-generated-third-party-notices/problem:
-  en: e6929494e60041a2
-  zh: 15bec8e8baabcab2
+  en:
+    - 0b286e04f7e61bfb
+    - 70a969dce3283824
+    - ac87d98e712ad1ed
+  zh:
+    - 18c61bf840a6518a
+    - 4704bc61bc9b0b4f
+    - 8753d145f5ba7e3c
 /agent-note-generated-third-party-notices/decision:
-  en: e0a339aa86f13898
-  zh: 9ab0c7de7bb185b5
+  en:
+    - 1ff97074860febaa
+    - 224f184370d79483
+    - 63c589f738b32ec4
+    - 71119078d7c2f9ad
+    - a15c7c13f167e5ac
+    - ac491ad461b321c4
+    - da904fdef992c87d
+    - e58e3262ac521a98
+  zh:
+    - 02ccf94849ed8519
+    - 067216d08a2dff5d
+    - 2f1c00c0b5ae8dbb
+    - 34c9b009006dac0f
+    - 481516afcf046052
+    - 63bcc2ef60c2f344
+    - 94fd359dd440c79b
+    - cc27f30e4d570a8e
 /agent-note-generated-third-party-notices/testing:
-  en: 194f87f780991068
-  zh: 58096d2339576d20
+  en:
+    - 4db1d6896a53f9d9
+    - 58c0e45301d54500
+    - 93485b4a09e08f7f
+  zh:
+    - 7b9fc215b23c8d37
+    - db4595ae27c17c41
+    - e6c1f3c9ae50cdc3
 /agent-note-generated-third-party-notices/alternatives-considered:
-  en: 7e9d8d7864503e46
-  zh: 5b93a1130cfab260
+  en:
+    - 340a42b32b75e861
+    - 5af98f324028e344
+    - 6119e2aff3b6be5a
+    - 6d5412da5fa8a933
+    - 9237b524999f04aa
+    - d5f5c13cb6c5a55f
+    - ec925281ba836f16
+    - f9bd8ad92380ec19
+  zh:
+    - 4237c596c10e1ee9
+    - 5a69c2c85245adb9
+    - 775fd84166073d42
+    - 9597e9225587afad
+    - 9f510802e84fab9a
+    - d738983f46b0d94d
+    - ed8345dee5c2f29a
+    - f83b68219606c96d
 /agent-note-generated-third-party-notices/consequences:
-  en: ed2210ac6c133e6c
-  zh: 7957cb33da842642
+  en:
+    - 36814bfd685b551d
+    - 60f33e2f8018aeb9
+    - 7b1e6cc5a8a04140
+    - 89452c3c3f042e75
+    - a4f6ff43ecda4eed
+  zh:
+    - 44924c20b0c4151e
+    - 9bcad00a60c65303
+    - a22776e0d40a8741
+    - a7409144c9085afc
+    - c34a1dc452392e7d

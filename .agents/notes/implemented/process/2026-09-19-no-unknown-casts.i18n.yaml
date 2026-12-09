@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-19-no-unknown-casts.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-19-no-unknown-casts.md
 /agent-note-prohibit-new-assertions-to-unknown:
-  en: d05b7f323025e1b9
-  zh: fa84da1b6dbbd40a
+  en:
+    - 64d7fe1691680a51
+    - c5e98e3240f16d7c
+    - cfcf73c51a5c0a01
+  zh:
+    - c5e98e3240f16d7c
+    - dd8cd5ba0344f603
+    - e1830f523f537518
 /agent-note-prohibit-new-assertions-to-unknown/problem:
-  en: de8fd99f06ce9378
-  zh: 627e67ac20b16e56
+  en:
+    - 6b7a8355aecc953f
+    - 70a969dce3283824
+    - cb9b8b3bac3009b8
+  zh:
+    - 18c61bf840a6518a
+    - 3192559ac4a83d8a
+    - 4cf28b5e37df590e
 /agent-note-prohibit-new-assertions-to-unknown/decision:
-  en: 426df6b19b654021
-  zh: f4d8c678f9760139
+  en:
+    - 4db246b22c52d9ab
+    - 4e566db419db59fc
+    - a15c7c13f167e5ac
+    - d12255a36655fc48
+    - f20233780175dffb
+  zh:
+    - 10da17c6a3d86446
+    - 3bde9a270e7fd901
+    - 63bcc2ef60c2f344
+    - 841206c1f1362a6a
+    - 8d0df0b4407c4fd2
 /agent-note-prohibit-new-assertions-to-unknown/alternatives-considered:
-  en: 1080f8f62795b113
-  zh: bee2b837e7ae0de4
+  en:
+    - 44be31b65b55d789
+    - 6119e2aff3b6be5a
+    - a6fa7092ca5e4c1e
+    - f73dc6eee954941d
+  zh:
+    - 37e8e668ffab2ccf
+    - 4237c596c10e1ee9
+    - 7ea63019799859cb
+    - e5a75d358e4cdf97
 /agent-note-prohibit-new-assertions-to-unknown/consequences:
-  en: ab7350f789864067
-  zh: 9867a9baaa1c6227
+  en:
+    - 6f4b218c59bbcef9
+    - 89452c3c3f042e75
+    - d3297eb1c3306942
+  zh:
+    - 08118cbc7b85a7c7
+    - 5ae387cd46f6599f
+    - fd045b99fce29241

@@ -1,28 +1,91 @@
 # Bilingual-pair consistency record for 2026-09-16-session-format-v4.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-09-16-session-format-v4.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-09-16-session-format-v4:
-  en: eb866e6ff81b18d6
-  zh: 1689de18c9b69db7
+  en:
+    - 45f1dfa1d315124d
+    - 829d0330b438558f
+  zh:
+    - 829d0330b438558f
+    - e39a34a8339b40e9
 /2026-09-16-session-format-v4/summary:
-  en: d941a7e0957adc5c
-  zh: bc3848a302d6497e
+  en:
+    - 30ac03ff33731529
+    - fefb1bdebabb69b1
+  zh:
+    - 1d6b1a9fcefe6ed1
+    - a166cd4942b3a912
 /2026-09-16-session-format-v4/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-09-16-session-format-v4/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-09-16-session-format-v4/compatibility:
-  en: 0fc8ce7241c4ecbe
-  zh: d3f2c2812ecaca38
+  en:
+    - 2936fe0424655d92
+    - 46d022f82ee602a8
+    - 4e8179e57482e4df
+    - 56bc633512d17bb5
+    - 58aabd33ebd444ec
+    - b0922cfe41ba1ea9
+    - dacfd5b09315f9a4
+    - e4dc3690eb079a5c
+    - f0bfd034fc7dd52f
+    - fda45cc456fd7958
+  zh:
+    - 0d0d8af049238a89
+    - 2beaccc9e7634a47
+    - 2d867723f78fcc5d
+    - 35bc4fd6cadb7870
+    - 58aabd33ebd444ec
+    - 599c92ba42a4cded
+    - 636cfadc338da035
+    - 81bd296a57bf440b
+    - d88eb96692cefbfc
+    - ff46854d9163d824
 /2026-09-16-session-format-v4/verification:
-  en: 94b3c1b1d07bc87d
-  zh: af7ec37007c62ecb
+  en:
+    - 0da1065f90f0f0fa
+    - 30297879ce0ff9a6
+    - 67ce200d49f5caaa
+    - 75ea4ae315851839
+    - 80937328f4f7b240
+    - d7347490953b8bc0
+  zh:
+    - 5afae1999acc7a21
+    - 67ce200d49f5caaa
+    - 725daff9542b6369
+    - 7abc1f068411d8eb
+    - 9e584ff800e98825
+    - f88454c968d631e0
 /2026-09-16-session-format-v4/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

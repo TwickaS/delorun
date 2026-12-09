@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-16-user-terminal-permissions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-16-user-terminal-permissions.md
 /agent-note-user-terminal-permissions:
-  en: 806fc2a4c3bc2294
-  zh: dfdae2dc3c49b0b3
+  en:
+    - 0100914eebd83706
+    - 8518bc2af46a9736
+    - c5e98e3240f16d7c
+  zh:
+    - 0100914eebd83706
+    - 07f1b31ada27d4bc
+    - c5e98e3240f16d7c
 /agent-note-user-terminal-permissions/problem:
-  en: 2948b4f40ebe9d3b
-  zh: a59676148531470f
+  en:
+    - 124839b192e0c043
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - fbb3d86ace523f77
 /agent-note-user-terminal-permissions/decision:
-  en: de3d0ca17e212126
-  zh: 55c32a2688d1533d
+  en:
+    - 57e8564205cbfcca
+    - a15c7c13f167e5ac
+    - e6db87d9757e20a7
+    - ffa83eacc17645a5
+  zh:
+    - 33add9646c7f4116
+    - 560914a373dbe510
+    - 63bcc2ef60c2f344
+    - 9fa4c707a571dda4
 /agent-note-user-terminal-permissions/alternatives-considered:
-  en: a4f8d5ac653db322
-  zh: 9671639c5a2c746b
+  en:
+    - 6119e2aff3b6be5a
+    - 6bcd25762877e081
+    - e5af7a3ef3859692
+  zh:
+    - 4237c596c10e1ee9
+    - 89f526958241530f
+    - 8b4e7edfea7b1b3b
 /agent-note-user-terminal-permissions/consequences:
-  en: b1c2a8059cd44cc2
-  zh: 83aba1c4de722bdc
+  en:
+    - 599397b62b5edd53
+    - 89452c3c3f042e75
+    - fce18728b2fe3c82
+  zh:
+    - 4db4b8d0a0c215f3
+    - 56e705204be6d5bc
+    - 5ae387cd46f6599f

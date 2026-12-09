@@ -1,37 +1,226 @@
 # Bilingual-pair consistency record for prompt-injection.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/safety-and-updates/prompt-injection.md
 /:
-  en: 00f1eb3fee176f3f
-  zh: 8db5f304f312f684
+  en:
+    - 00f1eb3fee176f3f
+  zh:
+    - 8db5f304f312f684
 /prompt-injection-and-data-exfiltration:
-  en: 3de042b7ee798312
-  zh: cb5cfe464e9451bf
+  en:
+    - 118c1a17651aee63
+    - be216f659a369662
+  zh:
+    - 00d99d7eb1659e1a
+    - bad917d7ab01dea8
+    - fcd07dff8be35200
 /prompt-injection-and-data-exfiltration/summary:
-  en: cf7ba0931cbc7a55
-  zh: 501497aa92843718
+  en:
+    - 10a61d743cea6c3d
+    - 30ac03ff33731529
+    - 9ae8fad0d1cb2ad5
+  zh:
+    - 3822122048136392
+    - 953e824b01f15809
+    - f240e14408fd11cc
 /prompt-injection-and-data-exfiltration/contents:
-  en: ab4c1ee57ba7ca8a
-  zh: beae6f24620b4be1
+  en:
+    - 00fa171c201d0dc2
+    - 2a18fd0bfaef1efb
+    - 3dbabd1e14535e03
+    - 624e5c6774ba967b
+    - 7f6346f8bebdad8d
+    - a76110e6fab65e8d
+    - e4fc8d72dd19d599
+    - f907b2820538364e
+  zh:
+    - 0b5ed9c339fd1528
+    - 0d36954fb794dbf6
+    - 60546dd2d7523270
+    - 69f0724ad61fb680
+    - 6b24fb2176063a58
+    - 82d565b5b51aeb53
+    - de73420d1d9437b9
+    - e7ed18deb4d03ba4
+    - f225b1e01c4de4ea
 /prompt-injection-and-data-exfiltration/the-three-ingredients:
-  en: 48121b742bac77de
-  zh: 962ab7717a985b92
+  en:
+    - 0f09069926a4fcec
+    - 3c3a702766623102
+    - 69a49021b6f247d6
+    - 6a499cd383984e8f
+    - 7cbbe2e9e675032e
+    - 921ae79c4acb63c8
+  zh:
+    - 0968d1e8f5115855
+    - 50da3621cec52028
+    - 867cf9d957c83dc7
+    - a11f46909353d476
+    - b50398c45033d1b6
+    - cc106e1afe7f8ee8
+    - e95190d17b083990
 /prompt-injection-and-data-exfiltration/the-network-setting:
-  en: bff70c6ac1920cbc
-  zh: aa4b8b5ff61e5f55
+  en:
+    - 0008690dd68e9ec7
+    - 235b0835433f67fa
+    - 2f3ffb9bc5993c6d
+    - 36bf445d7b74cd19
+    - 4623fc647753e9b5
+    - 48f59f626c8add21
+    - 643d51cbee729d71
+    - 72ebbf7f2fa7d747
+    - 77ca589696c4ca24
+    - 7f10e6b21e4e4d13
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 8f987c97ac16daee
+    - 91c18bbcffd690fe
+    - b0ec3154df9c0aaa
+    - c2d58652deecc5fa
+    - cae993c90311a116
+    - d65f02acdd279f9f
+    - ea3c85ec030fd5a0
+    - f1a283eb88f88da6
+    - f55547b0a9a9b0ac
+    - f941c8f28b760b56
+  zh:
+    - 0ea1860e3f537eb8
+    - 16bf6537c8b7a9bf
+    - 201d06123cee0118
+    - 29a07715416e4a57
+    - 32bf79bd59f4f80a
+    - 38589080385c7565
+    - 4cc46d8b8f349afd
+    - 5485cf96658e2db2
+    - 7cc6444fe9bfdbe9
+    - 88ac44c1aa8fc3c2
+    - 8f622f8be0654a4f
+    - 934c34e5813132ad
+    - a302d93bd74085de
+    - a478a8025310e061
+    - bce325fc2ca401c2
+    - c2d43cc12065e217
+    - c3fc51f837ee9b29
+    - dccb2e2ec9b9bee7
+    - df0910e55a470c5f
+    - ee492cf7a7cb1756
+    - f3c2eee3324763f2
+    - f6bbadd5f4f0e658
+    - fd568aa597eb8c4d
 /prompt-injection-and-data-exfiltration/what-each-setting-closes:
-  en: 0d3056dbdcdc1dd7
-  zh: 2d07fbdcdceed591
+  en:
+    - 008fe65fe8ac4061
+    - 1a32f3bd972f6b0e
+    - 80cd7cf252ebdb62
+    - b5e35f7e9c57f60b
+    - dc20315240ef1bc6
+  zh:
+    - 382b3cebf65803ea
+    - 825db406637fc21e
+    - aadc2e32e95fd550
+    - ad3aecbae8804208
+    - e8c88e376aba0c63
+    - fbd6f70b7b6a7825
 /prompt-injection-and-data-exfiltration/what-no-setting-closes:
-  en: 098f8e300082e0bd
-  zh: feed31636620b5a1
+  en:
+    - 32212c2d136ed9de
+    - 3863d9e902be088b
+    - 5e07d76362603c8f
+    - a82dba7872adf057
+    - ca42e920b5b4b1cf
+    - e00b68237678577c
+    - e8ddc97cba5373cc
+    - e989f50425df2a42
+    - eccf7735d1ed4751
+    - f331b8913cbfdcd8
+  zh:
+    - 03036c3c17dd8193
+    - 06e36be13196e550
+    - 07532c4fd241ccb2
+    - 37b9c32ed8119696
+    - 3858194a6b72aba0
+    - 448416c4af8c8509
+    - 56112eaeae415c35
+    - 564e786b1b1bccfe
+    - 9197787952614699
+    - efe176651c876c32
+    - f0962e0e1550b922
 /prompt-injection-and-data-exfiltration/practical-advice:
-  en: 772ece9d14e2c320
-  zh: 194895f052d61752
+  en:
+    - 0a93e9a1267ecc4c
+    - 3b7fa5e5a1a6b61b
+    - 449b919b689f4153
+    - 48fbc1823f7138fe
+    - 59382a5073526387
+    - 64864cef1db99c1c
+    - 81ca9b818840f8ca
+    - 86e67893dd24afab
+    - 8c44aabb64fbc989
+    - 8c72e7ebeb9fa03e
+    - d1c99df5660d4f7e
+    - e23e9e6b904f1899
+    - f21b31216b353489
+  zh:
+    - 2a25e307e945698a
+    - 3d0a1d414c0ff937
+    - 449b919b689f4153
+    - 61c077327e0bc5c0
+    - 64864cef1db99c1c
+    - 6b50069c73afe88b
+    - 73b5b7c31f2b4e1b
+    - 742505bada3a5f3e
+    - 8972475c89a5a428
+    - 8c44aabb64fbc989
+    - 9267bb6ed448b852
+    - cd433054f8cdab44
+    - d1c99df5660d4f7e
+    - f21b31216b353489
 /prompt-injection-and-data-exfiltration/changing-the-setting:
-  en: 0a6a60816bb8aab3
-  zh: 4f481f9dc591951e
+  en:
+    - 0e4c79a0b7decde3
+    - 1fefdcf590dc7887
+    - 291bfc030e2df5f4
+    - 4ab5bb4c52f1b71a
+    - 875c7906a5129361
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8cf6887c44324451
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - b840c53dcb5ac50e
+    - bfcb9a42ae2de58b
+    - f705b26aa4cfe0e1
+    - f90c490ab4bc927f
+    - fbe89bd0426d9e66
+  zh:
+    - 04be9456ad4073b0
+    - 07eed52837faaece
+    - 122a39c80d0ba4cd
+    - 2080701b53e889fc
+    - 2aea885f65ec7395
+    - 42812ef4d38ef5f4
+    - 48d594cbbd5bac78
+    - 48f95875500aef74
+    - 5294d94a6cfe480b
+    - 556788489d45253a
+    - 5e4240e353794dd1
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - c2d43cc12065e217
+    - cabf7805d466a200
+    - ea87b107a0eefc68
 /prompt-injection-and-data-exfiltration/for-the-technically-curious:
-  en: 8717a90017544d8a
-  zh: b7965ce074f075b0
+  en:
+    - 10177b1bfdb95830
+    - 89e238a3ab5e0852
+    - 8c3b6e84bec1c848
+    - b7928f57c5400b11
+    - cc78e78e9dffcb1b
+  zh:
+    - 019b73fe10836a20
+    - 6cf207cfa07727a0
+    - a22ce12150cd424d
+    - a6018b5bf848b424
+    - cf93cc165bd178c8

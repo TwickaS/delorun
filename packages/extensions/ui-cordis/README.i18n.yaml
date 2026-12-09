@@ -1,55 +1,206 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/extensions/ui-cordis/README.md
 /:
-  en: cdad52474ffc161d
-  zh: 864ed938d5ee9012
+  en:
+    - cdad52474ffc161d
+  zh:
+    - 864ed938d5ee9012
 /deepseek-ai-dsh-client-ui-cordis:
-  en: 63d8703a05312146
-  zh: 9e4c02908b65c417
+  en:
+    - 09d5a2eaa74686d5
+    - 1bd76c85cf75172a
+  zh:
+    - 09d5a2eaa74686d5
+    - 625f62028af5c3ae
 /deepseek-ai-dsh-client-ui-cordis/summary:
-  en: 4d3e762156a6e66e
-  zh: 436215c71fd8905c
+  en:
+    - 13105c173bf22a5a
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - f8f460b8a9325d73
 /deepseek-ai-dsh-client-ui-cordis/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-client-ui-cordis/use-this-package:
-  en: b2f4dd7bdcfa5fea
-  zh: 23e48220e532f98a
+  en:
+    - 58096be2e2bad701
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 1355d83261e2a227
 /deepseek-ai-dsh-client-ui-cordis/use-this-package/what-the-panel-shows:
-  en: 56ec98fc74c1706a
-  zh: 06d2c6315aa20217
+  en:
+    - 51050e1b73381a97
+    - f6510ae6e4e764c6
+  zh:
+    - 03a0bde0492b887b
+    - bda06bd8fc329c3c
 /deepseek-ai-dsh-client-ui-cordis/use-this-package/what-the-tool-cards-show:
-  en: a9c45dd79deab953
-  zh: 6d68858f202ee247
+  en:
+    - 70ec67acde9faa0a
+    - a85a5529b5888f43
+    - db23336b197968a7
+  zh:
+    - 8b46e1fa9fb2777e
+    - 8e193ebe1ca07149
+    - 983b47ed691de919
 /deepseek-ai-dsh-client-ui-cordis/use-this-package/boundaries-to-plan-around:
-  en: c76ace6595f805d6
-  zh: 53ee7e51823f367c
+  en:
+    - 3e3bb81fd5112399
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - e488a3c8fbb29736
+  zh:
+    - 65852b2d882c6cd7
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - dade24ab3ca19adb
 /deepseek-ai-dsh-client-ui-cordis/understand-the-implementation:
-  en: e4e1b788078bcd0d
-  zh: 93d0cb3132fd2157
+  en:
+    - 0e27d62c5dc27fdb
+    - 297fe8af64e32bdb
+    - ee4615a04fa6503d
+  zh:
+    - 15da7064ad1aa360
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-client-ui-cordis/understand-the-implementation/design-philosophy:
-  en: b27840fda9efefc6
-  zh: 53ed0401355290eb
+  en:
+    - 2213a13d4cde0ebf
+    - a1bad7d655a5f001
+  zh:
+    - 26360afde03f293b
+    - 66d71df62c7525ae
 /deepseek-ai-dsh-client-ui-cordis/understand-the-implementation/source-map:
-  en: de077f5773f79ac6
-  zh: 6d6f98cc34d530a5
+  en:
+    - 25312801adc87ec5
+    - 49395a9ec3bbaead
+    - 554ac78ddc816913
+    - 63c7734add152fc8
+    - 76cb6c441b6a38ee
+    - 7744de13becf8638
+    - af933467af1376d6
+    - bd874f46559d0e21
+    - ca7121cd5028080e
+    - db68f779cb399c11
+    - f9c6b0c08175c4f8
+    - fa1c02d5db5ab36c
+  zh:
+    - 00d1070181a3bd77
+    - 05031ed3d5615a80
+    - 079b26618316e15b
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 7db8e8c723d7e6d6
+    - 9cd8cb67c80d163e
+    - c6bff5b28664937c
+    - dd31f95e97afbd93
+    - dd7cf3478374ace1
+    - e5cc1e5df14dc4da
+    - fe7b4cf03d96f363
 /deepseek-ai-dsh-client-ui-cordis/understand-the-implementation/how-the-panel-stays-current:
-  en: cbcc34aa282d8739
-  zh: ad054d71184037e3
+  en:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a0c9e79440c2aa38
+    - ac262f6057099af6
+    - d0ff63b3280e2767
+  zh:
+    - 661f4c6cfa0d2a04
+    - 6fccd9ed4becc97c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-client-ui-cordis/further-exploration:
-  en: 30316fa7214c7995
-  zh: 01bf063e4c21b0c7
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 698000f97e6c1d3e
+    - 73be087e93080f9e
+    - 8eb743586d3d4815
+    - b87304737a65d3eb
+    - db472f766b61fa1b
+    - e1c1a3ac14716b89
+    - e2575b85a52c6d57
+  zh:
+    - 070901d14d98df95
+    - 12c8efc4954b7a0d
+    - 3ddb629852dc582f
+    - 5aa86456be9cdbc2
+    - 73be087e93080f9e
+    - ad39ba66edf0df8d
+    - bd051e8fbce12d17
+    - d3486131dfc52401
+    - d5af74a3c16c3b9a
 /deepseek-ai-dsh-client-ui-cordis/model-experience:
-  en: 83a0687b7ad68dde
-  zh: 9763803384bef7af
+  en:
+    - 215e7ba838619b7b
+    - 66213bc056ce3da1
+  zh:
+    - 5b07ce3a031a16a1
+    - a311da3843709f90
 /deepseek-ai-dsh-client-ui-cordis/model-experience/kv-cache-effect:
-  en: ec4562df89d18e78
-  zh: 30084e7fb8dee95d
+  en:
+    - 682d20202e2df486
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - d2edbc4f517aa313
 /deepseek-ai-dsh-client-ui-cordis/known-limitations-and-deferred-work:
-  en: 3b9cfd230ab18a75
-  zh: 47b87bb34b9c9d1c
+  en:
+    - 0714fb7211a05630
+    - 255a42f7124eba76
+    - 2d38c3bcec2336ca
+    - 359004bd7ed6f0d8
+    - 43ec0a92ca5b121e
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a9a2870945d084fa
+    - cdce50b979f57d9a
+    - e8b39271e97600be
+    - f1bf5cf0c0cc7fe8
+  zh:
+    - 0648ce26ac325cc0
+    - 29b1e60b33cf1c9d
+    - 55db160b998b3391
+    - 609884a87f2e1f18
+    - 67ce200d49f5caaa
+    - 6c8348f652ce8fb4
+    - 8364a1003b7a0510
+    - 86e5408bac5d182c
+    - b74fc2cfe41fa9af
+    - d36a790093656da3
+    - e5af5dcb8ec45ad9
 /deepseek-ai-dsh-client-ui-cordis/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

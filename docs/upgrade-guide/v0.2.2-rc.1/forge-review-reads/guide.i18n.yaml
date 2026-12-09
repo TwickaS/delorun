@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/forge-review-reads/guide.md
 /:
-  en: 53dbdc67362a5851
-  zh: 9c7b2c4dd31cf666
+  en:
+    - 53dbdc67362a5851
+  zh:
+    - 9c7b2c4dd31cf666
 /forge-failures-report-unsupported-reads:
-  en: 3e5488f3008886b7
-  zh: 8123e954c41d559c
+  en:
+    - 2ae6690a1720bed3
+    - 61404e10de03a641
+  zh:
+    - 5eb82d613cb5eec7
+    - 6ca5e800c5409c4f
 /forge-failures-report-unsupported-reads/change:
-  en: 77712ff12908e838
-  zh: 00714f77f3b7ae80
+  en:
+    - 2da283da8bfd9eaf
+    - 4fab1c37f709b815
+    - c1311b3f660023f0
+  zh:
+    - 4468ce59b58ab46c
+    - 57e490d196734ad1
+    - d132bee430be14b5
 /forge-failures-report-unsupported-reads/migration:
-  en: 698a34a7e09be2be
-  zh: a32a64dc130f496f
+  en:
+    - 8c12810951979542
+    - a7b3aa35ccacc6d9
+    - c00b2dc83c3d4e33
+  zh:
+    - 40adc03e1eb6cd8f
+    - 4e436ad02ae0264d
+    - 6c046f067467e781

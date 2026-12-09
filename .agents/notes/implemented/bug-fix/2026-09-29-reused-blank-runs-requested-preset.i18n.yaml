@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-09-29-reused-blank-runs-requested-preset.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-29-reused-blank-runs-requested-preset.md
 /agent-note-a-reused-blank-session-runs-the-requested-preset:
-  en: 06173bc82e1d9f59
-  zh: 637352fd92142310
+  en:
+    - 28c28cb52b0db417
+    - c5e98e3240f16d7c
+    - cb06ec27bf73cd3e
+  zh:
+    - b51d6cff0070c34b
+    - c5e98e3240f16d7c
+    - cb06f02d19d5b892
 /agent-note-a-reused-blank-session-runs-the-requested-preset/problem:
-  en: 7514025504dc2ddd
-  zh: 96249d3472005023
+  en:
+    - 0df0656e9fbf2a10
+    - 70a969dce3283824
+  zh:
+    - 233f478692daa26b
+    - 70a969dce3283824
 /agent-note-a-reused-blank-session-runs-the-requested-preset/decision:
-  en: e396c291f742a5f3
-  zh: c67be0fd305215fe
+  en:
+    - 0d40d1baa4d90b96
+    - 42e6c13186e69aed
+    - a15c7c13f167e5ac
+  zh:
+    - 5a9082f792039b25
+    - 5aa73b4b82e1a43d
+    - a15c7c13f167e5ac
 /agent-note-a-reused-blank-session-runs-the-requested-preset/alternatives-considered:
-  en: ae99345e8df800e4
-  zh: a4d0c257c4216337
+  en:
+    - 1004a85febeab020
+    - 6119e2aff3b6be5a
+    - 92f3d0f958f0166c
+    - 9771ea7b45c8c07a
+    - e2bcbe006e2b10dc
+    - e3b08aec0dc17fe4
+  zh:
+    - 3ecb95793326f1b5
+    - 4293f13e6ac429dc
+    - 6119e2aff3b6be5a
+    - 6494059a0e51805e
+    - 6809bd3eb7ee1444
+    - 751d84663e867a37
 /agent-note-a-reused-blank-session-runs-the-requested-preset/consequences:
-  en: bc7dda06670b4d96
-  zh: 24f381b8cb6ed3f8
+  en:
+    - 89452c3c3f042e75
+    - c1f66a1edb69afd8
+    - c8c595c262330acd
+  zh:
+    - 41337f9caaa44748
+    - 89452c3c3f042e75
+    - 9f48128ae107cb19
 /agent-note-a-reused-blank-session-runs-the-requested-preset/testing:
-  en: 1aefca569f5dce81
-  zh: 527c9aacf5a2f6b8
+  en:
+    - 4558f98c223abd1d
+    - 58c0e45301d54500
+  zh:
+    - 11cd5effe289738f
+    - 58c0e45301d54500

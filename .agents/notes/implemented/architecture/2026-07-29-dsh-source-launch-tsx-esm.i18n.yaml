@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-07-29-dsh-source-launch-tsx-esm.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md
 /agent-note-dsh-source-launch-through-the-tsx-esm-hook:
-  en: 55846ac57e07eeda
-  zh: 3de03730d4b28863
+  en:
+    - 7628c2593d63f4ef
+    - c5e98e3240f16d7c
+    - c925e70aa9c6ab4b
+    - f5b4c26913b39164
+  zh:
+    - c5e98e3240f16d7c
+    - d5fabbd31005e488
+    - e03db11dfde78f61
+    - e4c256409e30528a
 /agent-note-dsh-source-launch-through-the-tsx-esm-hook/problem:
-  en: d13aa56d01c1181d
-  zh: 837427ed6963c39d
+  en:
+    - 70a969dce3283824
+    - 8ab75f098a86fe91
+    - db53bacd861cc924
+  zh:
+    - 18c61bf840a6518a
+    - 9ecfd52a4e6e3a22
+    - e3b15dc15591c8b4
 /agent-note-dsh-source-launch-through-the-tsx-esm-hook/decision:
-  en: 12adf8ed56b4d5c3
-  zh: fbbb9add935730c0
+  en:
+    - 5682275095ffd40c
+    - 77ee3f149ca78a47
+    - a15c7c13f167e5ac
+    - f4175de4e0bbabbe
+    - f73d6ce9daf99ef4
+  zh:
+    - 08d5655f0484f77c
+    - 63bcc2ef60c2f344
+    - a7c1102229e2403b
+    - a7f29b3114e97095
+    - b8cd579abe72c820
 /agent-note-dsh-source-launch-through-the-tsx-esm-hook/alternatives-considered:
-  en: c6eec3d899a61df1
-  zh: 128edd753d49c0da
+  en:
+    - 20241e70df12bab7
+    - 4268c9e54d15c325
+    - 50dd86e0af4bc935
+    - 6119e2aff3b6be5a
+    - 8f8eab5a82ef0f69
+  zh:
+    - 267523cb3157b856
+    - 59e33c0e5821e04b
+    - bd5c98361efc6b83
+    - c53ca412023f8afd
+    - e01a6c669a9ec6aa
 /agent-note-dsh-source-launch-through-the-tsx-esm-hook/consequences:
-  en: 7c8eb105520ccae3
-  zh: 9dc85ecda408de5a
+  en:
+    - 1e70551f9183e671
+    - 68a3784e6c1637a2
+    - 89452c3c3f042e75
+    - 89b594a69827ac0c
+    - bec8b879b18214f3
+  zh:
+    - 511b4d2ffd7cb764
+    - 6aeebef0d26443c1
+    - b5b301cad5ddeced
+    - bc40507622c249bb
+    - c0a5d5063e5a7103

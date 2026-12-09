@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-09-nontransactional-loader.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md
 /agent-note-keep-loader-mutations-non-transactional:
-  en: 199b544883ab8736
-  zh: 4b2ad7d22985d52f
+  en:
+    - 73c6d78917b192c8
+    - 84905b596e87bf90
+    - c5e98e3240f16d7c
+  zh:
+    - 0ae5fc207db2b11e
+    - 6acec9805909732c
+    - c5e98e3240f16d7c
 /agent-note-keep-loader-mutations-non-transactional/problem:
-  en: d4ab65a39cf4fd7c
-  zh: 62144be9b4fd7956
+  en:
+    - 70a969dce3283824
+    - 78cb4d5240ae01e6
+  zh:
+    - 18c61bf840a6518a
+    - 7dae128964c4e380
 /agent-note-keep-loader-mutations-non-transactional/decision:
-  en: 83268169e9436127
-  zh: ce740df03e9fe24a
+  en:
+    - a15c7c13f167e5ac
+    - a64c341002bf1010
+    - d8a82fbfbb0e97ea
+    - e479f3059c7d7313
+    - e6c847cb649ca554
+    - fe711cb9923f3d26
+  zh:
+    - 3f916788f58d1507
+    - 475fdf3dffb18aa7
+    - 56f8ef20bb85bafb
+    - 63bcc2ef60c2f344
+    - 6df56d58db4c7c58
+    - 923ebb2e6002e953
 /agent-note-keep-loader-mutations-non-transactional/alternatives-considered:
-  en: 645db43a48b9cfc1
-  zh: d03fabd1e82dadbd
+  en:
+    - 6119e2aff3b6be5a
+    - 83c484a48fe43c5b
+    - 95ee0f08c594a51c
+    - e6fd51e31272509b
+  zh:
+    - 03ed1db82293157f
+    - 41c1bc426bc8ac4a
+    - 4237c596c10e1ee9
+    - 7e08f0e8edcf4ca7
 /agent-note-keep-loader-mutations-non-transactional/consequences:
-  en: 100f687b9d498308
-  zh: 1c4bc2d989e43ec7
+  en:
+    - 7b226647c01b5201
+    - 89452c3c3f042e75
+    - c7db0dc1585f0cbb
+  zh:
+    - 05af08cbc91e003b
+    - 705fce85d262f5c3
+    - 9bcad00a60c65303

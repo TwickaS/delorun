@@ -1,28 +1,97 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/installed-update/publication/README.md
 /:
-  en: d68b29f85e3467f2
-  zh: ab8af9ba530dbf58
+  en:
+    - d68b29f85e3467f2
+  zh:
+    - ab8af9ba530dbf58
 /test-update-upload-and-publication:
-  en: b2901cea239d33b8
-  zh: fc9e86660a05c9a7
+  en:
+    - 934fe15ab5a97d77
+    - d7cfc94bb29f7b1a
+  zh:
+    - 10065df9bd15bb15
+    - 3502204e6afbf1b1
 /test-update-upload-and-publication/summary:
-  en: 1bfd00a24050f90f
-  zh: baecac1b319c7474
+  en:
+    - 30ac03ff33731529
+    - eac1d75458d725d6
+  zh:
+    - 47c2801ca9f502dd
+    - f240e14408fd11cc
 /test-update-upload-and-publication/table-of-contents:
-  en: 852cb727f419695e
-  zh: 4923ccde4b312dc6
+  en:
+    - 01d3dfeb8c90bae4
+    - 2e4a2736d6611541
+    - 5d61ff79ff46289b
+    - 74e456e1a074fbdf
+    - 8f69bcfd17f83a13
+    - c9bf9b9ad5158f5f
+  zh:
+    - 28e5738ef8275a3e
+    - 4c4ab99a25382a28
+    - 74e456e1a074fbdf
+    - bff7b4e12939c9e1
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /test-update-upload-and-publication/prerequisites:
-  en: e435e427e38756b5
-  zh: 0a3fc104c7ea024d
+  en:
+    - 3a7b8d3730fed6c0
+    - 51c5e48f588f00e2
+    - 5fb5690df1824de6
+    - bbd3d4949a6f237e
+    - e3af13ec2b06d783
+    - f9b143b9933217a7
+  zh:
+    - 2dcbf00dc3d6011f
+    - 513c710bdc4fee4b
+    - 5fb5690df1824de6
+    - 70b52dcdef9049bc
+    - dbd6f7868e30b691
+    - f038baa43267c7f5
 /test-update-upload-and-publication/operator-sequence:
-  en: ec62412e0327ba5b
-  zh: 90fe517535d8a116
+  en:
+    - 50673582b4848ebc
+    - 865b24d30d2737ad
+    - 8f3f4095265e1998
+    - a09e4338bd1c0313
+    - a9cea98384daf43b
+    - b5b946cd2e6e17b6
+    - cced5a02e56a17ce
+    - f75fe740b47645a1
+  zh:
+    - 19e3c8ff9fec3ed9
+    - 37565e8dc705a36d
+    - a039bd695af3ebab
+    - bceaeeb256b3eab8
+    - c7950bae47672fd9
+    - ca7221eb379b85d8
+    - cced5a02e56a17ce
+    - d48a240b3eb7d2be
 /test-update-upload-and-publication/evidence-and-recovery:
-  en: a34627fc81e143e3
-  zh: 5069e86f05987f4c
+  en:
+    - 0ddfed1f7187272b
+    - 4c973549730f10ac
+    - 67ce200d49f5caaa
+    - 9b033a178458810d
+    - c2ad499fcca5744c
+    - dd64a88ca2bc0a22
+  zh:
+    - 5f2e2badfe6e2857
+    - 67ce200d49f5caaa
+    - 7bf065ee7b1f2602
+    - 847c8e509b6d1e4b
+    - c3030a361461179c
+    - f012789006204978
 /test-update-upload-and-publication/dev-note:
-  en: 6eb02d896722c4ca
-  zh: 9d08782425e6f1b0
+  en:
+    - 5be99a1054167dfb
+    - 7410b003a5057dc2
+    - 981104d7e091d4c6
+  zh:
+    - 0f8ab53025dccc0b
+    - 661371775c218c90
+    - e844a7152fd66b97

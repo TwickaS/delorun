@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for adding-a-plugin-preview.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-plugin-preview.md
 /cookbook-add-a-plugin-feature-preview:
-  en: a0db5c6e164abfa1
-  zh: 792c831c20a41e5d
+  en:
+    - 30a29a9e761f4b35
+    - 5ba659dfdd16db37
+    - 94fb94c04dce8593
+  zh:
+    - 6f330d1953522186
+    - aa77dfa78692a835
+    - dbe504a914bb4a23
 /cookbook-add-a-plugin-feature-preview/1-decide-whether-an-image-helps:
-  en: 0b401d0094e3b8ae
-  zh: d9eaedfaf8be012e
+  en:
+    - 2393c53d36d994a2
+    - 34f6d3bdbcb6dbc7
+  zh:
+    - 784b0db032ebc7c7
+    - e9ea6af1491ea49a
 /cookbook-add-a-plugin-feature-preview/2-draw-one-fixed-size-svg:
-  en: 3a28640aa605dce8
-  zh: c5336958f92b5a70
+  en:
+    - 0c8b30ab84ba8558
+    - 307cc0a8c4f4f1e1
+    - 3bc89462e5403a99
+    - 73cedb67347645b5
+    - bf8689cb760107f0
+    - bfaa8ca41614b3b0
+    - cd8e095e2406205e
+    - d47cccf08f2cdbd4
+    - fe6f002f3536dc25
+  zh:
+    - 15223096e5fbaf6d
+    - 3dfa82d1f638b98d
+    - 6866647e2cc341a7
+    - 763d2257175d0c7a
+    - 7df65a1440aa69fd
+    - 9cfb391d5f352755
+    - a3b59963905660e5
+    - a7c285c39e258f41
+    - aa0dcca25f3376b1
 /cookbook-add-a-plugin-feature-preview/3-make-it-the-detail-document:
-  en: ad09702c601e05a6
-  zh: ae03649d34ab08b1
+  en:
+    - 50d2d3cfc7eda3b6
+    - 75e361fb77e9b5c6
+    - 99cc9808b7643bdb
+  zh:
+    - 7e2f2a1edd292268
+    - cb4d40b967cda84e
+    - cf3bce30b1f3e80d
 /cookbook-add-a-plugin-feature-preview/4-page-behavior:
-  en: 20ce358cb110104c
-  zh: abb8d72fed81f3c8
+  en:
+    - 07fa4665c9043643
+    - 306db0b4ea70a69c
+    - 4bfc1b6bf60493f1
+    - dd8dc1d06d199c18
+    - e5d0de5121d4f1e1
+    - f11c9c6983f56ef3
+  zh:
+    - 2f92c055f68b2778
+    - 646f022557959fca
+    - 93103a26db8e8449
+    - c2889ac29e0bcc0e
+    - cb1188107726d982
+    - e4dcd4f435851c0c
 /cookbook-add-a-plugin-feature-preview/5-validate-and-review:
-  en: 4973943294779941
-  zh: 2294f3756eaeddf5
+  en:
+    - 5c870d53807ce11e
+    - b8d6612d0b2f502f
+  zh:
+    - 249e2a8ac467dbf2
+    - f088243a6f1086b2

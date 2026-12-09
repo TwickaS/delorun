@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-06-13-twin-llm-adapters.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md
 /agent-note-two-llm-adapters-as-a-design-verification-twin:
-  en: dcb28a02ba26cb31
-  zh: 096d0ab60a3ad638
+  en:
+    - 02ffd33051faadc2
+    - 2d8ae39434cf200c
+    - c5e98e3240f16d7c
+  zh:
+    - 94977d1cf201c3a9
+    - 96b55c5a48e67b12
+    - c5e98e3240f16d7c
 /agent-note-two-llm-adapters-as-a-design-verification-twin/problem:
-  en: d8c455ccae0fc166
-  zh: 801cc040eb67ab5b
+  en:
+    - 69e1e155c572cd15
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 52baf93590f71d44
 /agent-note-two-llm-adapters-as-a-design-verification-twin/decision:
-  en: 0dd6ebb29aebc164
-  zh: 20065ae72f4d131d
+  en:
+    - 034e1245f675aad9
+    - 1fe1a6d194167eec
+    - a15c7c13f167e5ac
+    - bafc28f358c73321
+    - f36ed9fea2670754
+  zh:
+    - 0e3161b5966d2fe6
+    - 5aa70ff2b59373d2
+    - 63bcc2ef60c2f344
+    - a868472da970ab62
+    - be19442952617440
 /agent-note-two-llm-adapters-as-a-design-verification-twin/alternatives-considered:
-  en: c523a9b402588189
-  zh: bced37eb1040360a
+  en:
+    - 3f9b496fb103e0c7
+    - 6119e2aff3b6be5a
+    - 6ab82b5235d06a2e
+  zh:
+    - 08e8247311ef2473
+    - 76136ef5249c23eb
+    - 90671f105ab9dfe9
 /agent-note-two-llm-adapters-as-a-design-verification-twin/consequences:
-  en: 71cc34560fc2e012
-  zh: 91ea73e3e009a9a5
+  en:
+    - 2f4b3b2384a8b07c
+    - 89452c3c3f042e75
+    - a168631833d79cda
+  zh:
+    - 9bcad00a60c65303
+    - a35cb4c9e1c11186
+    - cbe61620f46ed530

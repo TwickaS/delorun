@@ -1,43 +1,144 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subprocess/win32-process/README.md
 /:
-  en: db276aeb82a48db9
-  zh: 1c8a9dd88ae46710
+  en:
+    - db276aeb82a48db9
+  zh:
+    - 1c8a9dd88ae46710
 /deepseek-ai-dsh-win32-process:
-  en: d0f1b3fbea235dfa
-  zh: 8e253d46b74becdb
+  en:
+    - 50579ab4e708ea00
+    - a5763f4be1ded2d0
+  zh:
+    - 6728732e8d29b9ff
+    - a5763f4be1ded2d0
 /deepseek-ai-dsh-win32-process/summary:
-  en: 42ad2ffcf9f12d54
-  zh: cbfe9568356ec50a
+  en:
+    - 020e964dd3e5d68c
+    - 30ac03ff33731529
+  zh:
+    - 52210634dfb38eb4
+    - a166cd4942b3a912
 /deepseek-ai-dsh-win32-process/table-of-contents:
-  en: a3450c8cdd5f5802
-  zh: 15eec66f42e42ce7
+  en:
+    - 01d3dfeb8c90bae4
+    - 1d4b7ed8d3412d60
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - d9a67def4a4d9368
+    - fb29a20afd20da58
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - a7d54f099c9adf87
+    - d5e26fe358d1ebb0
+    - d921fdf4be0b53ac
+    - d9a67def4a4d9368
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-win32-process/behavior:
-  en: 9b81bbd4b1a16ddc
-  zh: b07fc32b41c3cc66
+  en:
+    - 0689eefd1fbc9db8
+    - 1c522da7f3fb11e4
+    - 5766dec9ab9bdb64
+    - 88ab5be3930114df
+    - 948df06cbdf01257
+    - 9e4e2f50475de811
+    - ad6603b23935f990
+    - bdef6ef58b656f62
+    - bf2bf2495119c63b
+    - c5a79de0c8db3533
+    - d00faaa04cf91ee0
+    - f9f2313361635989
+  zh:
+    - 0f21442e7fe836c3
+    - 11a139eaa53d0d3f
+    - 2247a121c2e0767e
+    - 5766dec9ab9bdb64
+    - 7edfb3c6e15eb564
+    - bb3fb53e084ec71e
+    - cc225070ff19bf5b
+    - db8ffb71af976eef
+    - df5fb2f275f9ff04
+    - efa5bd11e854f58d
+    - effc32d285114906
+    - f7f5fe1d3c7bd87f
 /deepseek-ai-dsh-win32-process/header-verification:
-  en: 2b60a9001b480546
-  zh: 12a621e421c7d789
+  en:
+    - 0360e8107a70b03c
+    - 0605d253dc7e2857
+    - 070901d14d98df95
+    - 96914a2fa2016182
+  zh:
+    - 070901d14d98df95
+    - 0e045ce6298cbeed
+    - 0fd8236b949316bb
+    - 730ede2588f6f5fe
 /deepseek-ai-dsh-win32-process/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-win32-process/model-experience/process-primitives:
-  en: b002d2485eefd20f
-  zh: fdf07032ec9556bd
+  en:
+    - b002d2485eefd20f
+  zh:
+    - fdf07032ec9556bd
 /deepseek-ai-dsh-win32-process/model-experience/process-primitives/what-the-model-sees:
-  en: 973baec28c6a918c
-  zh: 057044d193626dd6
+  en:
+    - 1312b98744781f91
+    - a36f6cc9aa15ab50
+  zh:
+    - b9ca6546ac4964f4
+    - dce981b4ef456b44
 /deepseek-ai-dsh-win32-process/model-experience/process-primitives/token-effect:
-  en: 0d02f5258e0937b3
-  zh: 3c0d20a82023c891
+  en:
+    - 4e71aa7b033b7e13
+    - aad59da5e4c94c8b
+  zh:
+    - 0b94ac44af817280
+    - b7554faa768651cb
 /deepseek-ai-dsh-win32-process/model-experience/process-primitives/kv-cache-effect:
-  en: c5961328f1ae01cf
-  zh: 890142bc50091faf
+  en:
+    - 8a9d199090b48304
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 75c904a5e57b36cf
 /deepseek-ai-dsh-win32-process/known-limitations-and-deferred-work:
-  en: e97c61be17a1db4f
-  zh: 11dbf9721db63877
+  en:
+    - 0b43cde8d33cdd5f
+    - 107545c5e4df1118
+    - 255a42f7124eba76
+    - 3b68ac47b3cf2b4d
+    - 67ce200d49f5caaa
+    - 710d1c55944ea9d5
+    - 8364a1003b7a0510
+    - d41f451db8731ed2
+    - e317d187c42b1faf
+  zh:
+    - 0498f7fe8de2f4a6
+    - 04f3c7b12be6d43c
+    - 0648ce26ac325cc0
+    - 55ed055990d40aa9
+    - 56e2aa7ca12cf627
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - d21bd171eca20406
+    - db0bf069f273e16e
 /deepseek-ai-dsh-win32-process/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

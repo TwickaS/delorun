@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for translation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/translation.md
 /text-translation:
-  en: fe10b0616f7bc164
-  zh: 84a392a62efdaab9
+  en:
+    - 76786c7a3744e6f5
+    - d264b628505c3dc9
+    - e1742bedd2ad580c
+  zh:
+    - 76ed7333c50b358c
+    - 8280f4e56853a63d
+    - b0037a03bc64c7da
 /text-translation/requests-and-results:
-  en: 485abf6107c73e68
-  zh: 78a274d488274035
+  en:
+    - 0d3ccea8096f5629
+    - 7fa9f8dd13b459cf
+    - a81ac3871aeb4760
+  zh:
+    - 12fb32f6c0c5f6be
+    - 95ab63c35c6e9396
+    - 9fdb4252948e653d
 /text-translation/failures-and-data-handling:
-  en: 436e55e924e3ad1e
-  zh: c8548fda1e86b078
+  en:
+    - 0c61b963b232eb1c
+    - 3e63a0ac35867960
+    - 832c0351f42b326d
+    - 954576b1896dc107
+  zh:
+    - 229f17628e2b3697
+    - 2956105732ee187d
+    - 3be41f9eeee0ff3d
+    - 6b6848f6e3aabc30
 /text-translation/persistent-translations:
-  en: 40d175fbe66fd4cd
-  zh: bff18511a8d386e9
+  en:
+    - 24c2441fe97a1072
+    - 63ecc246e831aef9
+    - 6dcc992a0a063722
+  zh:
+    - 33f2e138414ede85
+    - 63b228468b749942
+    - a9fe7d78e8de54bd
 /text-translation/reasoning-display:
-  en: aaf7d361b682fe4a
-  zh: 485e89bdb063665e
+  en:
+    - 2a2af9a6f7078956
+    - d24a9d013f47c9ee
+    - e631c3dd3084f26a
+    - f285243ac1c1cc09
+  zh:
+    - 85c46885b754c33b
+    - c3fe9077472f045a
+    - caf90565b28ef629
+    - dc22dfddfff227bb

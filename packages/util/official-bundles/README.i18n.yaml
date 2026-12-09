@@ -1,46 +1,149 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/official-bundles/README.md
 /:
-  en: 6ef5705aaf6fee34
-  zh: e587b9572fc644bf
+  en:
+    - 6ef5705aaf6fee34
+  zh:
+    - e587b9572fc644bf
 /deepseek-ai-dsh-official-bundles:
-  en: 9095133679593012
-  zh: ac6b05dc3eff68b6
+  en:
+    - a76be6d45608725a
+    - f6a221d0a1df60e7
+  zh:
+    - 620c2733ea1aa6fc
+    - a76be6d45608725a
 /deepseek-ai-dsh-official-bundles/summary:
-  en: fa3e54ab1672f7ea
-  zh: 6ab2abb75f1365b4
+  en:
+    - 30ac03ff33731529
+    - 326badb946c7affa
+  zh:
+    - a166cd4942b3a912
+    - d22cc1dcc848dcc5
 /deepseek-ai-dsh-official-bundles/table-of-contents:
-  en: 80b31a934611cb4a
-  zh: 05f3f7f9cb2fd881
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-official-bundles/use-this-package:
-  en: 1cb89d16a6de115c
-  zh: 75925ae7a16278ad
+  en:
+    - 200df7bdcff60d77
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 9130d0fedd9f2e76
 /deepseek-ai-dsh-official-bundles/use-this-package/profile-templates:
-  en: 60ef21314c76c3ec
-  zh: f769091957235e12
+  en:
+    - 1091b286c9cc044d
+    - e88c182a5b8359c3
+  zh:
+    - 621d735da6b88a13
+    - ea0c5da79f8a7a03
 /deepseek-ai-dsh-official-bundles/use-this-package/optional-and-retired-bundles:
-  en: 8d94e2b44efb9c1d
-  zh: c049a19e471d188b
+  en:
+    - 18578e61ee703978
+    - 913313aac94f3a8c
+    - d3d3857c8131d521
+  zh:
+    - 80eec6bb689212ef
+    - 913313aac94f3a8c
+    - 94702d5c3aee728d
 /deepseek-ai-dsh-official-bundles/use-this-package/plugin-manager-lists:
-  en: 27c22abdfff69a41
-  zh: e60d828cdb75c263
+  en:
+    - 1994f5f80a435779
+    - ca942511b934541f
+  zh:
+    - 0cf350f9bf8216b2
+    - 1079e291af050276
 /deepseek-ai-dsh-official-bundles/use-this-package/on-demand-bundles:
-  en: 6ba39ba5bfefec79
-  zh: 788a71b5b6f75404
+  en:
+    - 2cf96a5f80fcf7de
+    - 5606241938a9fbb0
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - d83f7eeba8478e5b
+    - e4e8c913d94b5d03
 /deepseek-ai-dsh-official-bundles/understand-the-implementation:
-  en: 3fb2b58db529d8be
-  zh: 46064459a23d458d
+  en:
+    - 0e27d62c5dc27fdb
+    - aaf0085e561b3c95
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - e3e2b4d86e26e013
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-official-bundles/understand-the-implementation/source-map:
-  en: bbd3b4f82e6349d9
-  zh: f1e056d14620519d
+  en:
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - aa9ad2f79ea41aee
+    - d0ff63b3280e2767
+    - d4e4bcf85e54fc0b
+    - d585f888b92b5939
+    - ec68598574902146
+  zh:
+    - 19576d960b11e4cb
+    - 202ffbd5e2b38c93
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 75577d35cf415470
+    - 88ac44c1aa8fc3c2
+    - aa4d775c429bc609
+    - d0ff63b3280e2767
+    - e9dd9221da51a8eb
 /deepseek-ai-dsh-official-bundles/further-exploration:
-  en: 16a331e64c81b2a5
-  zh: abfe9b1a1294b6b3
+  en:
+    - 14a632a92fb8789e
+    - 3e7f296dda2f8d38
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - de2108807e59bf6b
+  zh:
+    - 4b04544a16138c17
+    - 66e714ec67328303
+    - 73be087e93080f9e
+    - a7ed9e0747e51d43
+    - d3486131dfc52401
 /deepseek-ai-dsh-official-bundles/known-limitations-and-deferred-work:
-  en: 6631976cc7404166
-  zh: edb2094b17bc4009
+  en:
+    - 255a42f7124eba76
+    - 40b7593fb30f120a
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e6d8cb558f729c58
 /deepseek-ai-dsh-official-bundles/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

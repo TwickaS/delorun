@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for maintaining-dsh-code-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/maintaining-dsh-code-review.md
 /maintaining-the-dsh-code-review-skill:
-  en: f2ebbcf003426d69
-  zh: 9029b4a1feadaf3b
+  en:
+    - 06db0a946ab3ce72
+    - 43a7fa1da3e2852b
+    - 45be0316e83cf0d9
+  zh:
+    - 28923cf20d77ba20
+    - 8b26d0bb8710bf14
+    - c64df1735fd3cb3a
 /maintaining-the-dsh-code-review-skill/what-the-maintainer-receives:
-  en: 1c4d0f340591ca39
-  zh: 81bd728a7c2296cb
+  en:
+    - 04c505cd385c8bc6
+    - 11a432f5599c6b53
+    - 1cdb8beee7b59b15
+    - 269aaa05f81961c8
+    - 2c8c87c732aa3c41
+    - 6a1c04aab133f30b
+    - 8ae42c61c694a695
+    - d294da1b75ec0d79
+  zh:
+    - 16da99a1a85eefb8
+    - 281de40fd37968c7
+    - 2fc2ac8ab605b8e6
+    - 6ffdd44932f6ae58
+    - 8060de8b990ba1a6
+    - 8892a78a92d09864
+    - 95a97382be6f6d6c
+    - dba847e948f7b81d
 /maintaining-the-dsh-code-review-skill/what-the-operator-does-with-a-candidate-diff:
-  en: 1423d67e7c440cc6
-  zh: bc6d30d6615377f5
+  en:
+    - 48a1a37ce9b0e6c7
+    - 84381086e223ef96
+    - c74ac5e95bf14d5e
+    - ce002e287beb3a46
+    - cfd0176798999a69
+    - f5c6662e89604516
+  zh:
+    - 0ba4904bf22cdca7
+    - 4a95f4ad2031bd05
+    - 6e5c4155841581be
+    - 9ed8951bc0630ed2
+    - d91dd11e5ce47716
+    - de6e633fed87bb41
 /maintaining-the-dsh-code-review-skill/when-a-run-produces-no-candidate:
-  en: feb6d261939d6c19
-  zh: 044d8238cd6537d3
+  en:
+    - c0ca794c4dcc39ba
+    - dc67d7fd941624cf
+  zh:
+    - 460959e96e94587c
+    - 584c4a5f5c4e1c8e
 /maintaining-the-dsh-code-review-skill/interruptions-and-handoff:
-  en: f6e8cab2266e6a3e
-  zh: e6e950fa8807bfb4
+  en:
+    - 335734e4aded6939
+    - 4003372f64c30786
+    - 54bc8bdf8f6bf87d
+    - 5573468e7a711bae
+    - 635803df3db84689
+  zh:
+    - 0cef99405f802597
+    - 5e31cfce8899ddf3
+    - 7f55300711ac5ed8
+    - c05360d79ccd82e0
+    - f5a6f1ac1e1184df
 /maintaining-the-dsh-code-review-skill/where-the-operator-s-private-setup-lives:
-  en: ae06145764738c16
-  zh: d527b944db8c52be
+  en:
+    - 882cd412eb61d5be
+    - f4064705371ed896
+  zh:
+    - 26a91d8a2bbe50fb
+    - f668e36a721fd940

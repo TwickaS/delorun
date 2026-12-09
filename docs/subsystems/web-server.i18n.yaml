@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for web-server.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/web-server.md
 /http-server:
-  en: a4861c68f3eb0b03
-  zh: a3da9f0467fdee02
+  en:
+    - 2a7f5a9323747204
+    - 5efbd202b4453d18
+    - 9101869283c3266e
+    - 9727ac3c3ef71a1b
+  zh:
+    - 4db89ce599a3a4f9
+    - 5f3acf736994df79
+    - 65321ff934ea9b33
+    - a92132e4226ef189
 /http-server/routes:
-  en: 57adf92882ff0f77
-  zh: d17992cca18cc790
+  en:
+    - 5eb3a0b92d8d83c2
+    - 94b5db2df4a561bb
+    - b3c9caac2a484783
+    - ef2f97b9ec2aa59a
+  zh:
+    - 03088826bac62276
+    - 03b18862df8eb785
+    - 53f64e2c363df997
+    - 94b5db2df4a561bb
 /http-server/config:
-  en: 4b162bd9f280eb06
-  zh: 3bea98dfee88c582
+  en:
+    - 55d9c528c861b41d
+    - 606c5d3b57ffd1dd
+  zh:
+    - 2d7d5609a9ed3cc3
+    - cbfdc18cde66d868
 /http-server/the-service:
-  en: 0a4fbfc951f5e7e2
-  zh: bbb20587e305d48e
+  en:
+    - 0461922d10f54bd5
+    - 3b450096181a918b
+    - bb08237fd63b5c8d
+  zh:
+    - 63ad2d7d30c1e73f
+    - 827eab0592d4f7a1
+    - df82cb7df4d898da

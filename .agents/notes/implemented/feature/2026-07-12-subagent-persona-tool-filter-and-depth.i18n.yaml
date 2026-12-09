@@ -1,37 +1,142 @@
 # Bilingual-pair consistency record for 2026-07-12-subagent-persona-tool-filter-and-depth.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-12-subagent-persona-tool-filter-and-depth.md
 /agent-note-configure-subagent-persona-tool-visibility-and-depth:
-  en: ea51f1e98afc88b7
-  zh: 6aa0101b8de5097f
+  en:
+    - 5a8bd714d8a58048
+    - c5e98e3240f16d7c
+    - c843230e10c67670
+  zh:
+    - 5cb52437d20d3925
+    - c5e98e3240f16d7c
+    - da21c5db9e6b4bbc
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/problem:
-  en: 311bc04b9c36ab53
-  zh: 0c52e6493e9350a5
+  en:
+    - 70a969dce3283824
+    - 7a1c0f18e6fd28ed
+    - d33a89fd15e370ef
+  zh:
+    - 18c61bf840a6518a
+    - 7e012e0d80e5332f
+    - f77b1bd2666951d7
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision:
-  en: 45111f900708aaf9
-  zh: e75bed4951516963
+  en:
+    - 0f73f83343e4e812
+    - 43f6b3ecf590335e
+    - 5146fa6c9798eea2
+    - 6f8212c168a157a4
+    - 8c3da3237f984d6f
+    - a15c7c13f167e5ac
+    - b4d4d80968d9639c
+    - f09db24e08383dc7
+  zh:
+    - 01465d54e24d349e
+    - 0d5df916a17deb1a
+    - 2aebb469c5312ea0
+    - 30204a7bcbc340ad
+    - 4a290ebea7103ae0
+    - 63bcc2ef60c2f344
+    - adf4171ad4f52635
+    - e299d69fedbb6c9d
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision/persona-is-a-scoped-shadow:
-  en: f9ee31a1fdcdd38f
-  zh: c9d05721cef80659
+  en:
+    - 03f2972f987ea223
+    - 52af1cb2bd7d08dc
+    - 7794f81a30106a29
+    - a80f490b17c1ae27
+    - ac565236d2e5bc6d
+  zh:
+    - 05ad458d61094ceb
+    - 0a323fde2c62a545
+    - 32d78cc5ad7ba32b
+    - 364539e84ff568b9
+    - 7794f81a30106a29
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision/tool-filtering-is-one-live-global-view-rule:
-  en: a9fe46283ea28722
-  zh: 7b7d1be7c070b893
+  en:
+    - 0c25aec32a7c752a
+    - 14bc117884756904
+    - 1f5729a8831a5920
+    - 58edf12474145088
+    - 5aa665e26de168c3
+    - 5fa5deacd080e824
+    - a59fa4935ec9f2ca
+    - bcf3e93fe2d27a06
+    - e8a4fdbbda7c6bdf
+  zh:
+    - 032fcaa47dc3f01c
+    - 1dee4a9ca35f3b9d
+    - 27f9e016aecb4457
+    - 56a83f29441fa048
+    - 7d1e8b9612aecf6a
+    - 8e428f22e0bc9728
+    - 99cf3a092e0dd69a
+    - d7c4a809c8f3888b
+    - d9523217534e34c8
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision/depth-is-an-absolute-tree-cap:
-  en: c1d92ec60342c8b7
-  zh: 063c9eaba331312b
+  en:
+    - 1129cbde2c9f876f
+    - 4a9b014c4134309b
+    - 54c99f9893a30d4f
+    - 7b63f08fea150d04
+    - e292ef7008c29dd0
+  zh:
+    - 082929e848f15b95
+    - 0e6ffb5e3fb7808b
+    - 2e2492d61ba86717
+    - 72683cf9604a07c4
+    - de9260092595e8e8
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision/capability-gating-keeps-providers-honest:
-  en: 1669c3372b728fc8
-  zh: 349ee461c9307811
+  en:
+    - 149946dcb57ab4e5
+    - 67502ed4ec66180e
+    - b28d511e9a490573
+  zh:
+    - 36fc2d16d65a1d5f
+    - 674bced9f4b63c9d
+    - e701e5b32d32176c
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/decision/unpublished-setup-makes-the-first-request-correct:
-  en: 32b0648b901c49ad
-  zh: b72f29a8be987479
+  en:
+    - 247ccc0bee43b1f3
+    - b84f3f887868edc3
+    - c670ce47ecfb4728
+  zh:
+    - 3587d9fcc0c3f2fc
+    - 7345a58868625e8e
+    - aeb6721c121d3f3c
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/visibility-is-not-authority:
-  en: d0db5310a87ff8e4
-  zh: 4b9f502238cd4bae
+  en:
+    - 5ba21afd28358e93
+    - 673d893cfb722fdf
+    - 82d6e33679dc3dd2
+    - 91c730a9dc3f5092
+  zh:
+    - 08031cb17cac9d62
+    - 2e4279aeee5f7fba
+    - 711da5df6fee038a
+    - df0cb71b78f20060
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/alternatives-considered:
-  en: cf5006aa2b345a37
-  zh: f26a9a1ab9a83a46
+  en:
+    - 3b4c030d3b7e0e93
+    - 6119e2aff3b6be5a
+    - 64a8f8c92c05a613
+    - 9c403db26e96e96f
+    - e43ad1d653ab056c
+    - f87292783894911c
+  zh:
+    - 0539314e3bd1d0c1
+    - 76136ef5249c23eb
+    - 8ae046be0e6013db
+    - e5bffaadbd67b643
+    - ef4f6aee56ee7111
+    - fa6601329952c1f2
 /agent-note-configure-subagent-persona-tool-visibility-and-depth/consequences:
-  en: 58a53e46a6ce8307
-  zh: 6e552d8b6ff4b186
+  en:
+    - 2be192a9d3acf3fe
+    - 89452c3c3f042e75
+    - d00ad2a5a7339968
+  zh:
+    - 5b6c8f355762be03
+    - 9bcad00a60c65303
+    - e67fdeac583bb610

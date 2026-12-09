@@ -1,70 +1,225 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/ptc-runtime/ptc-runtime/README.md
 /:
-  en: 8904d5f5d5251a83
-  zh: 69b48f289b0416f0
+  en:
+    - 8904d5f5d5251a83
+  zh:
+    - 69b48f289b0416f0
 /deepseek-ai-dsh-ptc-runtime:
-  en: cced8c691b58657a
-  zh: 3da9cdf76a1a07ff
+  en:
+    - b124138226e5ea33
+    - f092b564bef7a3e9
+  zh:
+    - 43c6cc3950315e2c
+    - b124138226e5ea33
 /deepseek-ai-dsh-ptc-runtime/summary:
-  en: 6bf8184a933be9fa
-  zh: 19fe0bb198744a77
+  en:
+    - 30ac03ff33731529
+    - 893653322c9eb685
+  zh:
+    - 5f374aa410278181
+    - a166cd4942b3a912
 /deepseek-ai-dsh-ptc-runtime/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-ptc-runtime/use-this-package:
-  en: 346f62bbfd0e6d9d
-  zh: bf86b2d7a26e8193
+  en:
+    - afc784d641bfed46
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - c6cf2ad9adb5f847
 /deepseek-ai-dsh-ptc-runtime/use-this-package/run-a-program:
-  en: aa58e5977dc6c33b
-  zh: cfa416436582b1cc
+  en:
+    - 296b6ed5e9fb4e50
+    - c19fb77c6b342732
+  zh:
+    - 6e67703797cf07a8
+    - a232f392d2d9ee66
 /deepseek-ai-dsh-ptc-runtime/use-this-package/choose-a-backend:
-  en: fc0d515f0c3664f3
-  zh: 0a1b646b5cf92232
+  en:
+    - 03cd3f47d7bcf800
+    - b58802fe5c78a6bb
+    - ed4c5fa212e8408b
+  zh:
+    - 93a11053ec1e7020
+    - 95567644fa30323c
+    - f25df7c9eac8bc9e
 /deepseek-ai-dsh-ptc-runtime/use-this-package/name-your-bindings-portably:
-  en: 4e46c1672701b8df
-  zh: 0353c5855c9ff6be
+  en:
+    - d48258e418fdf8c4
+    - ec63e6f1c760cc03
+  zh:
+    - 91dc875c1b633826
+    - f5ba2448b0ed1291
 /deepseek-ai-dsh-ptc-runtime/use-this-package/what-can-go-wrong:
-  en: 44f9fdf2c8e2cacc
-  zh: 99dd555a49075f88
+  en:
+    - 4d997efe45dc7935
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 3202be5e4e91f863
+    - 5365730d00441525
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation:
-  en: 686d570f5e669fa4
-  zh: 2075cf27c30f251a
+  en:
+    - 0e27d62c5dc27fdb
+    - 5a6eb15ed34a3d37
+    - ee4615a04fa6503d
+  zh:
+    - 41757ec4dd7b1be5
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation/design-concept:
-  en: ea0b622628e418c6
-  zh: 230d7f9ef73513a7
+  en:
+    - 8ca8918ba24ef091
+    - b8099464867f58e8
+  zh:
+    - 26360afde03f293b
+    - ce6dfa9bcb78a3ca
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation/service-api:
-  en: 1d7a792c9a78a517
-  zh: b49bddf18c259edc
+  en:
+    - 269b77677cd35f0a
+    - 441664998e8b665b
+    - 83466c043ffc1e5e
+    - 86723dacde0f6c13
+    - ec0fa4d59c172589
+  zh:
+    - 117136fae46a1baf
+    - 655fb910b4c25132
+    - 666e91e7882c4840
+    - 9650b36da3bbc2a4
+    - 9675671b53f6aba8
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation/vocabulary:
-  en: 855cb8366e3bd293
-  zh: da6d7a0ce51f97fc
+  en:
+    - aab47cb315a02a17
+    - e2fb3c1720e94be6
+  zh:
+    - 283215ad4eae6ff4
+    - c5b82e136d496bf3
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation/portable-identifiers:
-  en: 01c82c6e73180979
-  zh: e29b066f9f82c8b4
+  en:
+    - d396e3035d20088c
+    - d79b58f3dba16682
+  zh:
+    - 26e5b6464761f6d6
+    - b9ae726de1e3014a
 /deepseek-ai-dsh-ptc-runtime/understand-the-implementation/source-map:
-  en: 85b65ceb9be0c49f
-  zh: 52df7f06d4e49d6e
+  en:
+    - 2d1f194239511efd
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d46f0efb10dc3802
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9ed38514af00c006
+    - d0ff63b3280e2767
+    - f8dfcf4144ee3c04
 /deepseek-ai-dsh-ptc-runtime/further-exploration:
-  en: a77e68bc4f5e66d9
-  zh: 101a57bcad581668
+  en:
+    - 070901d14d98df95
+    - 07f01a532d32db34
+    - 3cd6c6681282c76c
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 7795958217cd9494
+    - 8ddf401f3567571a
+    - b7f187d01849a160
+    - f25f1d2a577e872b
+  zh:
+    - 036fd64001c74ffb
+    - 070901d14d98df95
+    - 1cf651aed00e6a25
+    - 36f6853f72d76c84
+    - 37aaa6a32692af62
+    - 73be087e93080f9e
+    - 79d319c918208365
+    - d3486131dfc52401
+    - dd53a5453b715196
 /deepseek-ai-dsh-ptc-runtime/model-experience:
-  en: 711163291bdd8157
-  zh: 4e05f1e7c60058a0
+  en:
+    - 215e7ba838619b7b
+    - de88c101d70fbfc7
+  zh:
+    - 288fefead77a39a0
+    - a311da3843709f90
 /deepseek-ai-dsh-ptc-runtime/model-experience/kv-cache-effect:
-  en: 40294c1c31b74824
-  zh: 081cebc2e2650f03
+  en:
+    - 666c3137acad6732
+    - d3d420496198e5e6
+  zh:
+    - 12b9c78850dab044
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work:
-  en: e20364d073f78c60
-  zh: 6cac5c46ff91b3ca
+  en:
+    - 255a42f7124eba76
+    - 31e83bb4406a82a1
+    - 32821d7921ff0020
+    - 67ce200d49f5caaa
+    - 7375e41888e40eed
+    - 8364a1003b7a0510
+    - a5ea6063cc8d2cd8
+    - cb1ace6e9ecd6fdc
+  zh:
+    - 0648ce26ac325cc0
+    - 07dd7530c53f48a0
+    - 0c355e9ed3d858df
+    - 1f648c6056eb86a3
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - ce5254947a2ed4b8
+    - ff17f19774d33aca
 /deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note:
-  en: d56846da29ad869c
-  zh: 0397151a7e29b8ba
+  en:
+    - 049f6efa29262495
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 72c4aa66e796ff65
 /deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note/retained-state:
-  en: cd86d95f288b86dc
-  zh: 2157b7a97eb62667
+  en:
+    - 0f28e34861770eb4
+    - cfae7dc46fb7149e
+  zh:
+    - 548b4ea183112e8d
+    - b3baf8ec3d43c0a0
 /deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note/future-container-backend:
-  en: 2b94202842f0556c
-  zh: 5aa0311fa621a018
+  en:
+    - 5441d988e6ee2c14
+    - 7abd6fe2adc47a01
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 88ac44c1aa8fc3c2
+    - 9d23e8a4d7d37714
+    - f3d683f9b4ecf29f

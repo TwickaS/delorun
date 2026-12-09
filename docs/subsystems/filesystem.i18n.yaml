@@ -1,40 +1,143 @@
 # Bilingual-pair consistency record for filesystem.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/filesystem.md
 /filesystem:
-  en: 7f7941ec6f70a8b8
-  zh: 450937984b6a8748
+  en:
+    - 03aed959c39596a3
+    - 9761094bc262f93d
+    - a5fc122383dd023a
+    - c20180d929e06343
+    - fe39c5da87f7ec37
+  zh:
+    - 09701ecd43e9cbee
+    - 47940e1eefc1a10c
+    - 779d250ece4a4f07
+    - 8790025bcab121af
+    - 994a0c45bf101236
 /filesystem/target-identity-and-metadata-provider-contract:
-  en: 1e55f1c74f0ade3f
-  zh: faecf389a2fb0a93
+  en:
+    - 06f4652a7aeffc0f
+    - 1ee1549e6a67b23b
+    - 1f6f2ac4c2b0917a
+    - 5a48dde35485f9f9
+    - 71d41c872ec50587
+    - 7e85c9c1bb3e3e7f
+    - c31497d5f528f3fa
+    - fb34bcf4554c6855
+  zh:
+    - 11a0544d4f001872
+    - 16f59cf4b3cc061a
+    - 1f6f2ac4c2b0917a
+    - 3936f5e73f3a8192
+    - 52273024349c328f
+    - 84be92cb62edf0b1
+    - b5db2ce6b7d027a8
+    - e4d756f93e71993a
 /filesystem/patch-syntax-records:
-  en: 3ab3a02918d41178
-  zh: 78ff80be8599ba43
+  en:
+    - 8f64287ffb3e6c5d
+    - bcc28a8ce3350876
+  zh:
+    - 1ef74870892d472c
+    - c5360f57e4169eb6
 /filesystem/write-and-edit-guards-provider-contract:
-  en: a7c449176367a0d6
-  zh: ecb49a885304db62
+  en:
+    - 3057c3ea16dfa4ca
+    - 56c13f314cd17591
+    - 7628d5bca6dfeafa
+    - 9919b512140c145f
+    - a03acd01d02ea3bc
+    - a29813eaa47b256b
+    - aa8ab3446c848b19
+    - cfb5024c410df41d
+    - de6b78a435fb18b5
+    - f53646e6f02f37da
+    - f5593a36dd591e83
+  zh:
+    - 081dff96336b3c0b
+    - 1703bc010db11ac0
+    - 1ca013541fd34753
+    - 216796206745e908
+    - 28d9dac1693abb9c
+    - 3b0f0c2c56d6bdea
+    - 8adf1e720e3eb303
+    - a1292c3fc5edae2b
+    - c846c95fbe376d39
+    - f5c12fbc1aa8ca49
+    - ff113e573e89c21d
 /filesystem/the-fs-policy-events-provider-contract-vocabulary:
-  en: b25951ca185a890e
-  zh: 42a1344a2cc860a9
+  en:
+    - 02e77049d51c8bc3
+    - 1730e5c2f6195a5b
+    - abd083cccdd28268
+  zh:
+    - 184f2f4c1ccf6da9
+    - 452e17cb17440e3d
+    - 799f4a99881a7a84
 /filesystem/execution-context-policy-plugin:
-  en: a23c12fc81bb4786
-  zh: 9dc12d18f9c97e6a
+  en:
+    - cd6bc55f6dc4826e
+    - e1c5c9f9192fa065
+  zh:
+    - 2165ba4d550025b5
+    - e2e39f1ba2fe4507
 /filesystem/read-outcome-consumer-read-rendering:
-  en: 9315d84e53db33e9
-  zh: 86426ffbfa487504
+  en:
+    - 6e155b845d3a9006
+    - c9a82c2262e343a9
+  zh:
+    - 65339922b4847a15
+    - 762ae493d925b52d
 /filesystem/observed-file-state-policy-plugin:
-  en: cfa56ed5d1eb2ff9
-  zh: 04be764f3dc8a48c
+  en:
+    - 73c0ed2d2d05094f
+    - e81faf0042f8f937
+  zh:
+    - 5859a1f931051ee3
+    - fc2c101b42def8e5
 /filesystem/patch-execution-consumer:
-  en: 7b462db42ab89b10
-  zh: 968219ded2b55d69
+  en:
+    - 0a2dfd3c11f143fd
+    - 2be47172df5b0579
+    - 43755c6649593b02
+    - 52054313de68fb00
+    - 52b15ef85c1cdf6d
+    - 8b4a23be46fcd947
+    - 8d5850e529d52e5e
+    - d98bdb22b7949e15
+  zh:
+    - 0f6d4003053a2580
+    - 5492cadaa0ee8f3e
+    - 60fb4aafbb279ae2
+    - 70a11edc34582cfd
+    - bef91cc1dcfa2cb2
+    - d1556b1c099b69cd
+    - ed3c42234f519e46
+    - fc870f6c258f20af
 /filesystem/error-taxonomy-provider-contract:
-  en: dbab88fbb60fcb8f
-  zh: f90be1352b1e05f8
+  en:
+    - 0467f65c91556c90
+    - 3ca211b15313b136
+    - 88a816867d40c604
+    - d778d55cc59d49d0
+  zh:
+    - 1563d5e375dbc48b
+    - 67fae35927a11fc3
+    - 87c695e61e3efb2c
+    - 89805ab28cf1b7de
 /filesystem/no-timeouts-on-file-io:
-  en: ae18af906f3f7e50
-  zh: 24a1aa6f903fe08d
+  en:
+    - 89651555b5e35143
+    - e823d9a0aad90ed8
+  zh:
+    - 14cf54570256e707
+    - 7c258cb2d518179f
 /filesystem/the-service-and-the-plugin:
-  en: a5e2474038c20e73
-  zh: 0b8c7a9f504226b8
+  en:
+    - 3adc7df2434349b1
+    - 765bd56b4fd8f14a
+  zh:
+    - 14645af23ffbd85d
+    - c91573b6ca049557

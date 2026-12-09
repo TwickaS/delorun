@@ -1,46 +1,113 @@
 # Bilingual-pair consistency record for 2026-09-10-session-refactor-faq.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-refactor-faq.md
 /agent-note-session-refactor-faq:
-  en: e51be5edaac914bc
-  zh: 2e3ef4006e0ab07d
+  en:
+    - e3a3170f5ba0e21a
+    - f2b3d0da6a9fbb0a
+    - f3fc11d72f858476
+  zh:
+    - 60e828e0c777f270
+    - 8607a99a23cb8f3e
+    - f3fc11d72f858476
 /agent-note-session-refactor-faq/problem:
-  en: dd6312b4ffd1f4b4
-  zh: 16d132992aaf81fc
+  en:
+    - 70a969dce3283824
+    - 86eb0501baffcd4c
+  zh:
+    - 70a969dce3283824
+    - 757407192a06e869
 /agent-note-session-refactor-faq/proposal:
-  en: 986dd8097aac4d3d
-  zh: 986dd8097aac4d3d
+  en:
+    - 986dd8097aac4d3d
+  zh:
+    - 986dd8097aac4d3d
 /agent-note-session-refactor-faq/proposal/why-logicalsession:
-  en: f3826d6dba15dd3f
-  zh: c5f63ae9322dd924
+  en:
+    - 695a4d3e2f718630
+    - cec9b4401497ceb7
+    - f61a126119107228
+  zh:
+    - 0fddee1884dbbad2
+    - 5620feca22b65330
+    - df96c666c153b7ca
 /agent-note-session-refactor-faq/proposal/is-concrete-session-forbidden-immediately:
-  en: 129c7ac82e23e811
-  zh: 834033794db12916
+  en:
+    - a47039b656e0c555
+    - dae0b3ae0194584a
+  zh:
+    - ac5b574ff9a54c66
+    - b208f4e260ecd74d
 /agent-note-session-refactor-faq/proposal/how-do-sessionservice-and-sessionstorage-differ:
-  en: 2dec5b2809ca1ea8
-  zh: d6446f78a2da0e0d
+  en:
+    - 79df2f0778131b38
+    - 9a107dc48d17ddbd
+  zh:
+    - 98cad84a731f75d8
+    - cc1fac724892d718
 /agent-note-session-refactor-faq/proposal/where-does-projection-fit:
-  en: 6b2ce6773bdd958b
-  zh: c59f2e6fcea57417
+  en:
+    - 1cedf7860224b947
+    - 78c210fd4c64714b
+  zh:
+    - 21fb2d50f453724c
+    - 2a9c7111ca18d955
 /agent-note-session-refactor-faq/proposal/why-no-sessionsearch-or-sessionstats:
-  en: 49016cb52c419fa0
-  zh: 1d7ad3a8d23a7d0c
+  en:
+    - 6f43a53cc0e5848f
+    - ef3a2f744498b79b
+  zh:
+    - 66739807eec64927
+    - c9d8a9ca0c922427
 /agent-note-session-refactor-faq/proposal/must-ordinary-users-migrate:
-  en: 561adffeb62beb3e
-  zh: bc11f602e9bc6a87
+  en:
+    - 4934127687486845
+    - d35171673b1576b8
+  zh:
+    - 92741f0a4d9686a2
+    - f9037889658561e7
 /agent-note-session-refactor-faq/proposal/what-is-complete:
-  en: 7693e479cc3d69f2
-  zh: ed827338c03c0c01
+  en:
+    - d4cf8403707acbf0
+    - e975e743ac58934c
+  zh:
+    - 182f629f0d563e70
+    - 33dd44d6c6e71397
 /agent-note-session-refactor-faq/proposal/how-can-i-contribute:
-  en: 4fb0e060d2a6648b
-  zh: 03f0039e1bc32437
+  en:
+    - 6c678d94446f1f49
+    - 7b064cf2e70e8df1
+  zh:
+    - 807763ad7d641f52
+    - c79189cd0e3bd5b7
 /agent-note-session-refactor-faq/alternatives-considered:
-  en: bd143e9bcef3df2c
-  zh: c20c997563d10d6a
+  en:
+    - 6119e2aff3b6be5a
+    - 87b4e94db24b8bf8
+    - 8eed2844f647e3c5
+    - f72afa8e4a103bed
+  zh:
+    - 6119e2aff3b6be5a
+    - 702d20dc3a2c12d6
+    - 867898b3be784d46
+    - f0f8ab0d08b7e770
 /agent-note-session-refactor-faq/acceptance-criteria:
-  en: a78f08bcf0c0af46
-  zh: 5aa2b6952969705d
+  en:
+    - 1a57a4b1a6609288
+    - 26911898ffeba8be
+    - ea7e8f0b144a63e0
+    - fecadca7b86b8290
+  zh:
+    - 26911898ffeba8be
+    - 624a2d12ab7baff6
+    - 6281f66d03051d75
+    - 9bb0f8d0f0e68272
 /agent-note-session-refactor-faq/risks:
-  en: e0db80998e7b18b4
-  zh: fd6b75e582d743ed
+  en:
+    - 1fae90643e8d2fe5
+    - fbccfa818ac3d5dc
+  zh:
+    - 1fae90643e8d2fe5
+    - b39e8928efbbc132

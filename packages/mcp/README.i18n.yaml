@@ -1,25 +1,88 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/mcp/README.md
 /:
-  en: e6a2aa771ce2d33c
-  zh: e072e7f0f03d7f0f
+  en:
+    - e6a2aa771ce2d33c
+  zh:
+    - e072e7f0f03d7f0f
 /mcp-model-context-protocol:
-  en: be340e963004963c
-  zh: adc5f7ca52d59bb8
+  en:
+    - 09e2eac05f244969
+    - 1061800a18c51b74
+  zh:
+    - 3ea3286ca7f87dc2
+    - a7c0d93e267b9b8f
 /mcp-model-context-protocol/summary:
-  en: 3511f6406979c66b
-  zh: a82c10f1fd8564c1
+  en:
+    - 30ac03ff33731529
+    - c6a5989b3675a29a
+  zh:
+    - a166cd4942b3a912
+    - f4788d2eb136a66b
 /mcp-model-context-protocol/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /mcp-model-context-protocol/packages:
-  en: fd6d9573c4e3eb47
-  zh: 127c66cd70bc778f
+  en:
+    - 42852dc235ca0e0e
+    - 432a40f1487e3076
+    - 487da62f6cf6b410
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - aa28e53ec4131578
+    - d0787f610ebdd00c
+    - d6b6eeab08badfee
+  zh:
+    - 042fd9610a004699
+    - 104a2476092b7755
+    - 4b48591c38733f52
+    - 60cec3ce285e035a
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - fdd3fa4733a6d3d6
 /mcp-model-context-protocol/related-documentation:
-  en: 649df9fa65fae351
-  zh: dbe156f910c3bbb3
+  en:
+    - 17ef39d5d184d394
+    - 1b6963d3ca717be2
+    - 3f6e87fe45411595
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - 92773cdb628eb8e1
+    - e6f1a7f2baa9981a
+    - f02fa138763b98e3
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 31131ddb9edead10
+    - 67ce200d49f5caaa
+    - 7c8fc17b3381258e
+    - 804f0adaf6bd0c94
+    - eb4cbe3644ee1290
+    - f268ab18ecc4e21b
+    - f46df3a03b9f4385
 /mcp-model-context-protocol/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

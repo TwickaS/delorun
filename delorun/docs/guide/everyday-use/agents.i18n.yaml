@@ -1,49 +1,233 @@
 # Bilingual-pair consistency record for agents.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/agents.md
 /:
-  en: 214e51d97da00c4e
-  zh: 6e20ec721666f46c
+  en:
+    - 214e51d97da00c4e
+  zh:
+    - 6e20ec721666f46c
 /hand-work-to-claude-code-or-codex:
-  en: bbc7173194afe299
-  zh: 3f0b4751c890f6ec
+  en:
+    - 51968349d8be76f0
+    - 7c895fa653b4a888
+  zh:
+    - 08cbfb75c0a464d4
+    - def07b13b4f05672
 /hand-work-to-claude-code-or-codex/summary:
-  en: 7e2bb8ccd08b637c
-  zh: 7d6254deaeaa4e22
+  en:
+    - 30ac03ff33731529
+    - ac4568a9051d17dc
+    - f7d65f909eec50c3
+  zh:
+    - 38fc757bfd9fb3b1
+    - e612e72a926b1251
+    - f240e14408fd11cc
 /hand-work-to-claude-code-or-codex/contents:
-  en: fe87ea4fd355e38b
-  zh: 0a2d32fc0c444486
+  en:
+    - 1c67d64dab9ae928
+    - 225c24fefc31cabc
+    - 368a03dc12116bc5
+    - 624e5c6774ba967b
+    - 640eb5fad51c2fe0
+    - 79aab4fcabce072c
+    - 8efaa8797cbbbfe4
+    - 918e8cf9b648f01a
+    - cb9b511a56a7d91c
+    - ce3a054710d1b491
+    - d9d3b8fa93915cd2
+    - edb67c3242423440
+  zh:
+    - 179fc148e2b36c10
+    - 24849473bf447554
+    - 3ae3a1b49cb865ee
+    - 4ba9196dae309dd8
+    - 52cc27fc9786a156
+    - 6bba6bc5acd8d2d1
+    - 93f2112f8f2cc2bb
+    - bcc163beb324705c
+    - d993cf03daccc1b3
+    - dbaddfd4c557ceef
+    - e7ed18deb4d03ba4
+    - f48acefeab826903
+    - fcd17b08b0963071
 /hand-work-to-claude-code-or-codex/how-a-chat-uses-an-agent:
-  en: f1e8a2628b943398
-  zh: d8d041956b1e720e
+  en:
+    - 2044e465bfe66335
+    - c2994b2d834cd8ef
+  zh:
+    - 0b6b8613cd5a17aa
+    - 890099cd00bf0b38
+    - f9540585ed394b4e
 /hand-work-to-claude-code-or-codex/add-an-agent:
-  en: fb16e9c77aebff72
-  zh: 30ebbae73ccecfbb
+  en:
+    - 2009751b374e45e4
+    - 2dbf1689ea75ce23
+    - 3c934d9fd66de4b8
+    - c7f567d3e5faf4f4
+  zh:
+    - 6e672738e2d9b27d
+    - 92b1c05aa52106a5
+    - beedb03c91815e51
+    - c00ab3abe9bedc11
+    - c82bc767db456cf1
 /hand-work-to-claude-code-or-codex/download-size-and-sign-in:
-  en: 876e5294231917e1
-  zh: cb239bab2488a876
+  en:
+    - 03f6a92e61d43a85
+    - 1f8160388b91141f
+    - e3799e1e9834e8aa
+  zh:
+    - 68c2c4db93c5c9cb
+    - 6927e9ef03fff65f
+    - 8166b85457ac5419
+    - dda669c68e03fe80
 /hand-work-to-claude-code-or-codex/sign-in-and-plan-limits:
-  en: fc0ac456b733bab2
-  zh: 17a7d2b80cb0f8c5
+  en:
+    - 1898f9091b120684
+    - 3255c57439557e5d
+    - 4ac6481f03bfa25a
+    - 4d607d0aa1f099f6
+    - 5f0239c572cb2ed0
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 91d7e813f1ce6422
+    - ababa7c8b9ae0e54
+    - b62246caa7310a40
+    - cba5c6b4fa40927e
+    - f2c1e4a39326ddaa
+  zh:
+    - 0e89b3f9e70b76e1
+    - 182aa331c2fe85f1
+    - 35a680c5049ce760
+    - 36df861fe80dd007
+    - 44be1c7329e25a66
+    - 519963ed647c1f6f
+    - 72df60bcf9a94d97
+    - 75e1a69dd99ae3f2
+    - 88ac44c1aa8fc3c2
+    - ab7f56c18c0868c3
+    - c2d43cc12065e217
+    - d4267e24f7b13973
+    - eb1d22cba14b8fa0
 /hand-work-to-claude-code-or-codex/the-first-time:
-  en: 775f6582442001a4
-  zh: d01f04c4658a1bb9
+  en:
+    - 3a50a6af45890b52
+    - 4d348270644aa4d2
+    - 5da04a18abf5d4bd
+    - 67ca0650645607a4
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 9063f530c6c57456
+    - b6956513b964d416
+    - eed58858154eb5f5
+  zh:
+    - 093144be4f57c502
+    - 0b0bd5599517aa7a
+    - 4e01b783df6a9956
+    - 74a42c76b5bc0900
+    - 88ac44c1aa8fc3c2
+    - c2d43cc12065e217
+    - cead546c75224d74
+    - d3f2d04ae8f86677
+    - d93a0e931a2746f7
+    - e30bcf116be84296
 /hand-work-to-claude-code-or-codex/what-the-agent-can-touch:
-  en: 95e072ca59b69870
-  zh: 26a78477ae5dced2
+  en:
+    - 283c2d6e814578bf
+    - 9f1ee58dd2efb30c
+    - c1c9fe6f5764d76e
+    - c92e5b44dae611c7
+    - cff780d4d2e918d0
+  zh:
+    - 0142b571e2796f31
+    - 0c820b8a161c61b3
+    - 1c97ae593a8568e2
+    - 692582b6db12e803
+    - 8e9398664f299b77
+    - d8aff9ba6a37d20e
 /hand-work-to-claude-code-or-codex/where-the-result-shows:
-  en: 2d40e6ca656a175b
-  zh: 9cead065fd9855ff
+  en:
+    - 02c1130386c1f604
+    - 358999a2f38b01b0
+    - 7d1530d839d883dc
+    - 8cb38cd3c150aa06
+    - 8fa6ae20660d3958
+    - b56f6c74d128ba0b
+    - e5ccbfe7cfa4a791
+  zh:
+    - 27895968c45c0957
+    - 37e55ec341194868
+    - 631dcd562330b6b4
+    - 87787de30ba37af3
+    - 89d8791f250ce235
+    - 8e21f2c22624dbd6
+    - b6b89f320cbbbd64
+    - c264878859e0256c
 /hand-work-to-claude-code-or-codex/watch-several-agents-at-once:
-  en: 94c4536f39707665
-  zh: baf56ff1fd1d71fc
+  en:
+    - 0120aefc00328a09
+    - 0fe5e6ad6859b1ff
+    - 31b52d8730f37127
+    - 42911c726a3b5421
+    - 44f1df0b26404e84
+    - 6abe55b5327283ca
+    - 829ff59500dcb008
+    - 8695ba2a51d6333a
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - b8d1fb27e9729b69
+    - cf94dffd3bb3e498
+    - f5bd97fc294d9cd4
+  zh:
+    - 15a6313838fd3422
+    - 2ddc86452608ad4c
+    - 3f687015adad1fff
+    - 4d5b65b8f043c0e5
+    - 5cecd34d12f8de2e
+    - 7d12c82ae4c508af
+    - 88ac44c1aa8fc3c2
+    - a6cc86617958afa3
+    - b162d1d1a70cda5a
+    - be6013c317959fec
+    - c2d43cc12065e217
+    - c3cadc04d5023eb5
+    - c48f3608d31b0b8e
+    - f9da949d9725eb4b
 /hand-work-to-claude-code-or-codex/advanced-options:
-  en: a2534cc853a5755a
-  zh: 72a23c9a3170715f
+  en:
+    - 45db25bd9edf0db5
+    - 613975b4697227a3
+    - 650fe111ac5dbef5
+    - 88ac44c1aa8fc3c2
+    - 95c1291aa7278d91
+    - 97592af76b5e5973
+    - a10df1cc3d8a9253
+    - f73fd45f6f7c5e7b
+  zh:
+    - 150fa766984761f4
+    - 31524780c45715f9
+    - 4a63d07684d2b28d
+    - 5294d94a6cfe480b
+    - 5532387940a17c84
+    - 68a7c051dc258f41
+    - 88ac44c1aa8fc3c2
+    - cf91ed083fac88d8
+    - f7948526a6fcfff4
 /hand-work-to-claude-code-or-codex/use-at-your-own-risk:
-  en: 0361b583dc5288a4
-  zh: d4fe407f1408f917
+  en:
+    - 77d682f5aa28482a
+    - 89fc8469179245fd
+  zh:
+    - 3f43552c28b22cc5
+    - acb2d3cec581ff6b
+    - c63655206054363a
 /hand-work-to-claude-code-or-codex/next:
-  en: ac59ce3dbe68bde6
-  zh: 842a69d7745fa2d3
+  en:
+    - 2d07d280f4946638
+    - 88cae4fc43af79e9
+    - e2ea7fd8dfb3f488
+  zh:
+    - 6ace138d60b7d5bd
+    - 87f05435d69c0368
+    - f00fc6c09a97f704

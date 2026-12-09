@@ -1,34 +1,153 @@
 # Bilingual-pair consistency record for mcp.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/mcp.md
 /mcp:
-  en: 8e65e07d162dcc41
-  zh: 5f4ae607cd468767
+  en:
+    - 8624e894f42a27a5
+    - cba1a15483b0b82f
+  zh:
+    - 1dd5931ac906df09
+    - 8624e894f42a27a5
 /mcp/summary:
-  en: 7855928245a9ae43
-  zh: 41a2e31cfe7c68c3
+  en:
+    - 30ac03ff33731529
+    - d58450dc5b09d8ca
+  zh:
+    - 03e9508977849063
+    - f240e14408fd11cc
 /mcp/table-of-contents:
-  en: 5c0aa5a2e528af97
-  zh: ae2ba2297294e3de
+  en:
+    - 0764cca04f50423c
+    - 08c0d7c6f81844b1
+    - 0e474b3235466511
+    - 73be087e93080f9e
+    - 8d8c77871fb86e8f
+    - 8f69bcfd17f83a13
+    - bcb1a11cdca6132e
+    - cbfaad3b4f44cbd7
+    - d90ee2a31eb1a5d6
+    - e2ab682d3805834e
+  zh:
+    - 03b9cec013ad2d8e
+    - 40e2ee39e8084bf8
+    - 659acc5b68ec9622
+    - 73be087e93080f9e
+    - 75c4ab644a66cae4
+    - 83409d92ea821b61
+    - a759a0ccd5d375ee
+    - c8b27b5e1fbbfa64
+    - e2ab682d3805834e
+    - e7ed18deb4d03ba4
 /mcp/configuration:
-  en: ac3c1765cd3756da
-  zh: f8c401e4c06fbd30
+  en:
+    - 01433ebf02365e68
+    - 37f210b46aa90130
+    - 3900450ddca59cb2
+    - 3958e1fb3ac690b2
+    - 72450abe8002084f
+    - 738a5738ff3781b0
+    - 73be087e93080f9e
+    - 8910ba893772a3b3
+    - a648378ee0ebed64
+    - bad37cf8ba22c2da
+    - f960061d78157643
+    - fb7f771b9ff5570a
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 3900450ddca59cb2
+    - 4ef03c2cda091e6d
+    - 50bb365a3e466c6e
+    - 5d8647caa09246b2
+    - 73be087e93080f9e
+    - 8613dc165a849a04
+    - a393e11d90349c46
+    - c6cadada6a4ee3a2
+    - de0bc64c86276027
+    - e4fdb34a722c4145
+    - f6d3607b5f4f6ea8
 /mcp/responsibilities-and-scope:
-  en: 9aa0df86a35e1a0e
-  zh: 58f5382ef3f11f06
+  en:
+    - 26f8c2a3f8abf414
+    - 733b1bb7e5b9acde
+    - 73be087e93080f9e
+    - 7581763543ec4d83
+    - 88be3ae9c4f54691
+    - 913f7759ae74d7a3
+    - 98f796d726093b70
+  zh:
+    - 1edc8bbaced52ace
+    - 26f8c2a3f8abf414
+    - 2dddc242627999fb
+    - 66fd0fa6a2298387
+    - 73be087e93080f9e
+    - cc51e9d7e8fd75a2
+    - d27f98cdb088a602
 /mcp/protocol-and-results:
-  en: 46e9b914f016b636
-  zh: e1e9ee92a22f2562
+  en:
+    - 3e753cec54265a82
+    - 4d04fad70e4119ae
+    - 73be087e93080f9e
+    - 9b0f4cc5177190a6
+    - ca3251c97781b843
+  zh:
+    - 3e753cec54265a82
+    - 73be087e93080f9e
+    - d3eb1b7d6d595e17
+    - dbeb9babb00a35b9
+    - f31d07f69fbc156d
 /mcp/resources-and-instructions:
-  en: df9cc13a5d6eb923
-  zh: 3276d65c19d4c446
+  en:
+    - 1bffe5530898f4fe
+    - 2264a0fc4cf29f55
+    - 73be087e93080f9e
+    - 840cb575560499c9
+    - a1b906dccd4f3fc7
+    - c435f7fc3aa03a35
+  zh:
+    - 63d1938f374b34ac
+    - 73be087e93080f9e
+    - 8997e7509fdc659f
+    - a1b906dccd4f3fc7
+    - d7ce46ef758778ef
+    - f534ffd8c71c55d4
 /mcp/resource-provider-types:
-  en: 16ae356364b54262
-  zh: 28fa0c87dbbd5e88
+  en:
+    - 73be087e93080f9e
+    - 9ead69342dd7112d
+    - da55a03aa065aef1
+    - fdabe0acf445e5b2
+  zh:
+    - 1b265453e5f1ee26
+    - 73be087e93080f9e
+    - fdabe0acf445e5b2
+    - ff24345546965ab7
 /mcp/limits:
-  en: 27a59706525c88ed
-  zh: 1fb1684bc03bb6ae
+  en:
+    - 12ab2b22a15d34b7
+    - 68c8d3995fdaf422
+    - 73be087e93080f9e
+    - f31e8d734daceaa0
+  zh:
+    - 6e77ffbe9d1055b7
+    - 73be087e93080f9e
+    - f31e8d734daceaa0
+    - fb4f7870679c54c8
 /mcp/further-reading:
-  en: 1d24646cc4174154
-  zh: 3cb4253d39402451
+  en:
+    - 75c8e68c139d3337
+    - 7a2d813c63dfd6e3
+    - 9240995319ac70a9
+    - b5ec036c8e3531b9
+    - def3ab7e0ef152c6
+    - ebde9ed97c0a89b8
+    - ecc97dbff9ccd74b
+  zh:
+    - 0a9b5576bc314ac4
+    - 0f75b35a6a1199c3
+    - 17b56e31e05c6bc9
+    - 4e6cdd471b389d9c
+    - 92356bbf7ffa75f4
+    - b237d6f8cb3eae26
+    - c3d5cc26a17f476a

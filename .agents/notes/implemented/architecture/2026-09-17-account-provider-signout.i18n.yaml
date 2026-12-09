@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-17-account-provider-signout.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-account-provider-signout.md
 /agent-note-account-provider-and-active-request-cancellation:
-  en: 3b8b363041dd596b
-  zh: 7c9b2eb195435b1f
+  en:
+    - 416020b83bb833c3
+    - ade6584b0928a003
+    - c5e98e3240f16d7c
+  zh:
+    - 92e796ed8cdfe330
+    - a19395d84da9ebbe
+    - c5e98e3240f16d7c
 /agent-note-account-provider-and-active-request-cancellation/problem:
-  en: 8d4d00e33af763b2
-  zh: 61977c82d66ae9bf
+  en:
+    - 70a969dce3283824
+    - 99abdadeb808ef0c
+  zh:
+    - 70a969dce3283824
+    - ea901ce0f7471a4a
 /agent-note-account-provider-and-active-request-cancellation/decision:
-  en: d5eb12a1644c6226
-  zh: 513d4f22ab74e039
+  en:
+    - 4644fb935f9c4e4b
+    - 86cbba76653f7365
+    - 9743e1d12db47ba7
+    - a15c7c13f167e5ac
+  zh:
+    - 1b8212b8fc86e33e
+    - 582277666884d221
+    - 816efb27d77a496e
+    - a15c7c13f167e5ac
 /agent-note-account-provider-and-active-request-cancellation/alternatives-considered:
-  en: a072026c1495a1ca
-  zh: bf053cc04fb33914
+  en:
+    - 6119e2aff3b6be5a
+    - fa29337e445eef7b
+  zh:
+    - 31d34227929a90bb
+    - 6119e2aff3b6be5a
 /agent-note-account-provider-and-active-request-cancellation/consequences:
-  en: 8fd00b6d69b380c0
-  zh: 3830dc3a93d5de3c
+  en:
+    - 89452c3c3f042e75
+    - a71f00c304750718
+    - dfb65bb72635a158
+  zh:
+    - 4ecc498466e6baf9
+    - 89452c3c3f042e75
+    - cb0b39366f3b0c88

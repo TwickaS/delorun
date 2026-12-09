@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/agent-runtime-owner/guide.md
 /:
-  en: ced4d23952f772d5
-  zh: f8e7e8c069266fa1
+  en:
+    - ced4d23952f772d5
+  zh:
+    - f8e7e8c069266fa1
 /agent-runtime-ownership-uses-owneragent:
-  en: 8a1164f53b3627da
-  zh: 19fae50e43c4dca4
+  en:
+    - 68ef8eda1ba30985
+    - a75a64f7ea1c3302
+  zh:
+    - 3006e0ca7598535a
+    - 64e0a9bad47bc6f0
 /agent-runtime-ownership-uses-owneragent/change:
-  en: 88457ac32ffc2c7d
-  zh: 05ea7db957db119b
+  en:
+    - 05aec7979d8c9b2d
+    - 2da283da8bfd9eaf
+    - c3cc0bd5233a7767
+  zh:
+    - 12348f23f77c99bc
+    - 4468ce59b58ab46c
+    - e4a185dabd16bdb8
 /agent-runtime-ownership-uses-owneragent/migration:
-  en: d25ad901f4601369
-  zh: 96b556991249635b
+  en:
+    - 770209ecf9984729
+    - a7b3aa35ccacc6d9
+    - c1f7e9ce8fcdb787
+    - ddc9766a3a39526e
+  zh:
+    - 0a8b6a868f7238b3
+    - 6c046f067467e781
+    - 907309b7e1cfdb29
+    - c5f1752a8bfc478b

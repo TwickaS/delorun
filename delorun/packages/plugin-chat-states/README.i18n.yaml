@@ -1,31 +1,156 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-chat-states/README.md
 /:
-  en: cf54124879320d83
-  zh: c6223b94af83fe05
+  en:
+    - cf54124879320d83
+  zh:
+    - c6223b94af83fe05
 /delorun-plugin-chat-states:
-  en: b608d3886076377a
-  zh: 36a023992cd8b6b1
+  en:
+    - c111b674e065ac65
+    - c5be8bdd8ae202c6
+  zh:
+    - 00d99d7eb1659e1a
+    - c111b674e065ac65
+    - f87336361939dee2
 /delorun-plugin-chat-states/summary:
-  en: 1dc58e0f926938b7
-  zh: 3c3effce410f58e3
+  en:
+    - 233c2ef6c8ab280e
+    - 30ac03ff33731529
+  zh:
+    - d03c59eb6f4df795
+    - f240e14408fd11cc
 /delorun-plugin-chat-states/contents:
-  en: 2c44f07c8ceb38f6
-  zh: ad0f8a48ebe78dd7
+  en:
+    - 08c0d7c6f81844b1
+    - 40bf14f3db254049
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - cbfaad3b4f44cbd7
+    - e212628cb6bd01f9
+  zh:
+    - 22ac7252de2d076e
+    - 585cfd4279938e23
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - a759a0ccd5d375ee
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-plugin-chat-states/using-it:
-  en: 963c50c768629814
-  zh: 16be4c76bfd7c88a
+  en:
+    - 0849cfcf8b9f6c10
+    - 09b1ca5a1f1fcf26
+    - 60f2b27bdc24e83f
+    - 675ad705477fd5d1
+    - aaea4c2827fad780
+    - bd14d75d6b0d3903
+    - c847b7301e994f14
+  zh:
+    - 09c1bf93ced60438
+    - 2f4b87954b4d4edc
+    - 3cb7e0436c8ac4c1
+    - 3dbf0c4a8a6667fa
+    - b86e34a4155e44fa
+    - bdb469439251268b
+    - c5f29492cedac63b
+    - d257126289548fe4
 /delorun-plugin-chat-states/contract:
-  en: 46894e8d7e9e2516
-  zh: c9231a89f98ff0f5
+  en:
+    - 3eaee8f39565f544
+    - 5088dd332171116c
+    - 5988c06b0ee269d2
+    - 5c43414c99c22556
+    - 63a78719dc946686
+    - 896b62965ed1a154
+    - 94185ec7e7cc760d
+    - 9b66e4a8dde989a6
+    - a5fa5be7fdb30294
+    - a6a679b6345a7aff
+    - ae754444cdcedf47
+    - b11f3cd9cbb9b369
+    - c10d53ba202d1df9
+    - cdb5700c960caefa
+    - d36671c107a6c775
+    - fee92069d2dff1d2
+    - ff45fd33b2b5658c
+  zh:
+    - 12f89b91a11285a4
+    - 1845f5fe29c22a6f
+    - 24aafb652abeae63
+    - 2c269d65eb7b13a9
+    - 408c6385e946c214
+    - 52f57b4853efd456
+    - 5367e8c307d6819a
+    - 596ef9d42ebe7c5f
+    - 7033bb038211f4f6
+    - 82b1df129b11fded
+    - 89f17a57fdf7fcce
+    - 8dcf54f63434d143
+    - 9877430bb05e1a2c
+    - 9cd17127ad0156f1
+    - aea701e2bd3eaa18
+    - c497daad0228c740
+    - e2ab682d3805834e
+    - ea3e50a5f61c8619
 /delorun-plugin-chat-states/configuration:
-  en: 5a49c3de83dde073
-  zh: 0ac198214b83998e
+  en:
+    - 0076cabba36b5dfe
+    - 1fe566d211665ea8
+    - 221b85464799cd4d
+    - 37f210b46aa90130
+    - 4cde6eeffd14c80a
+    - 5946b707c642b304
+    - 7bd21a654068c1bd
+    - b3cd77234c0b7c7e
+    - bd6b6bedc7469ba1
+  zh:
+    - 2b584b8e03a3ac04
+    - 2d7d5609a9ed3cc3
+    - 3f0a1eb419c6c403
+    - 97c4132910eb9ef6
+    - a99f34354fdf1102
+    - c2ac1250dc8426cd
+    - ec8d511341a03915
+    - eece07dbada05e80
+    - f36496a961a7da88
+    - fdabe0acf445e5b2
 /delorun-plugin-chat-states/limits:
-  en: 49a012b51d8fe54d
-  zh: f40d1be1ff27c37b
+  en:
+    - 485d37037a16817e
+    - 68c8d3995fdaf422
+    - 6e696776de83d6de
+    - 72381c0c8921fc87
+    - b316be59f5952191
+  zh:
+    - 6d06bc8e862b6490
+    - 6db68ea721fb4d7b
+    - 9690e0fc80b10880
+    - 9bec95aad14a2d1f
+    - edafae831e423b9c
+    - fb4f7870679c54c8
 /delorun-plugin-chat-states/tests:
-  en: 9da2cddd722fc7e7
-  zh: bd010a12c5d40e65
+  en:
+    - 1177ee000e7b7135
+    - 58304405cdd82c51
+    - 8b1a2bca483ccee0
+    - 8f7cf97b8e2cd457
+    - 9360dd2652f90ba0
+    - 94ca795f1e13a7db
+    - 9e77a0e3fbd8b644
+    - a149b7dda458aa26
+    - b1f2a54906691043
+    - deafc856edb910dd
+  zh:
+    - 00cd5e3a66a10246
+    - 328441bb6eb96072
+    - 35ca515cbfb55990
+    - 60c0fe4f3ce1f478
+    - 7b9fc215b23c8d37
+    - 852adfc93698ef37
+    - 87cc5fece1d956e1
+    - 975bff2ce377b7ae
+    - bb836edcae03b0d4
+    - e3e61d0e69d9c97a

@@ -1,22 +1,81 @@
 # Bilingual-pair consistency record for client-resources.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/client-resources.md
 /client-resources:
-  en: a7972413b1780235
-  zh: 74d70a11d7e7f7e3
+  en:
+    - 43723f57a26c6c75
+    - acd8cc7de54fd9b5
+    - b1e95201958c530d
+    - db19769b6ffa5a32
+  zh:
+    - 53015d2b3b42df6b
+    - 65865e98fa4bbf68
+    - 84450788901838bb
+    - f2a055e9993c931b
 /client-resources/addresses:
-  en: 47da087087a3b0c5
-  zh: ddf0ffe347a1fe0c
+  en:
+    - 05de1210843af886
+    - 296120f009eba9f9
+    - 3337664bfa079eb5
+    - 343e9cbf6b2eee18
+    - 50429436f676cb60
+    - 6e3789bc399a9454
+    - a646104749cdc38c
+    - c45a6a7006f14bed
+    - c7e7c244a466c92d
+  zh:
+    - 39606656f727034c
+    - 4c0e9093ff707238
+    - 6fd21e66dec89c82
+    - 720d25dbf0aa70aa
+    - 78b65d5db4c0bd09
+    - a764b9366a9ed93f
+    - df0ce2b11f2f57d4
+    - ebb26a3f3056ba05
+    - f334a965aa68f911
 /client-resources/registering-a-provider:
-  en: bfe0d08fb20a8f55
-  zh: a569b0e65a343943
+  en:
+    - 6bf7e9c7e6a88d93
+    - 752b152443b8df77
+    - 9a23d1ef1f1b3704
+  zh:
+    - 2d477de7474d4247
+    - 4355a407b5b17941
+    - 9a3cdc60426c9eab
 /client-resources/reading-a-resource:
-  en: d1c77f944148b976
-  zh: 882f95a6046ccc80
+  en:
+    - 25f72e2cab94c6f4
+    - 28b3cf4016f8ddf9
+    - 4c3f43682a89ce7b
+    - 5748a32c9b12e489
+    - 6a2a07c16dc8b0de
+    - 975b08244a9ac358
+    - 9c38af003707cb17
+    - c3dd1a809b2e7724
+  zh:
+    - 0d8633a69f38c74e
+    - 2576999d01563d45
+    - 328d63f3668552fc
+    - 6016b0a4f128ca1d
+    - 745cc8b05f1e44e9
+    - b000df42929a43b9
+    - c098c426a5d2164b
+    - ea57e7f476208bf3
 /client-resources/holding-and-releasing:
-  en: 4b904d5298237dd3
-  zh: 6952e56fecf9de78
+  en:
+    - 54e1b81f996537a5
+    - ac47c935448b4f89
+    - cfa216aa56248396
+  zh:
+    - 6985ea4821d0f0a7
+    - 987f8d7a9d738f45
+    - de68044542c23570
 /client-resources/limits:
-  en: 0bb8c1e28d645c4a
-  zh: 1c353afec3af2546
+  en:
+    - 3d8e0811e9774306
+    - 68c8d3995fdaf422
+  zh:
+    - 6d72e2fa2dc60c52
+    - fb4f7870679c54c8

@@ -1,40 +1,179 @@
 # Bilingual-pair consistency record for 2026-09-14-composer-model-and-draft-editor.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-14-composer-model-and-draft-editor.md
 /agent-note-two-stage-composer-and-drafteditor-isolation:
-  en: 28f1ad8c58451112
-  zh: f54f43862019e385
+  en:
+    - 40996f56ed1d9c61
+    - 516534df992293e9
+    - f3fc11d72f858476
+  zh:
+    - a434d46c0de9b478
+    - b0594d0d1e8ac4af
+    - f3fc11d72f858476
 /agent-note-two-stage-composer-and-drafteditor-isolation/problem:
-  en: 6316522fcd01a9bc
-  zh: aa6e339e8b528a5b
+  en:
+    - 339b172edf0d8348
+    - 38a9c8fe5ed9bfa2
+    - 70a969dce3283824
+    - bf59cdeff3ef441f
+    - d87b87b440c023ea
+  zh:
+    - 18c61bf840a6518a
+    - 5c1b4cd1f6c9db82
+    - 9e18ced95c8d8caa
+    - c5e8431697c1d4b6
+    - ce003f4cd11d3cef
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal:
-  en: fbd8d96d050a288c
-  zh: d312590845174596
+  en:
+    - 986dd8097aac4d3d
+    - c76ea7d85fb7a4e9
+  zh:
+    - 2c89af85628555c5
+    - b2ca0e13b8568d04
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-one-five-mechanical-responsibility-extractions:
-  en: 3add548b95979d3c
-  zh: c6eab5274037e6b5
+  en:
+    - 3009c2e02850bdd0
+    - 4a532f7a8c84f443
+    - 5bd642218bd09143
+    - 69afa77de2bc6213
+    - 6ec7c96d19615c03
+    - 71f06c7b1c9958fd
+    - 7a6eafba8e43741d
+    - 883dcd6aa8613988
+    - 9bf988f982cfc4e2
+    - a897e4f0c1903038
+    - e34170806c338769
+    - f4d87b1fa9b3d351
+  zh:
+    - 377bf803c9ef389b
+    - 56a1cc4f2026fdc2
+    - 61bd46f98a33a0bb
+    - 6f68d1afa113a2c9
+    - a6d7684ed64175f9
+    - aaf9c96874d17cd4
+    - b1ccf26593d340d3
+    - c044efcb62339019
+    - c35c8c1863df477a
+    - d2461eb46ec85203
+    - d70400204f8f6cc3
+    - e844778f3ab1da0a
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-one-five-mechanical-responsibility-extractions/stage-one-invariants:
-  en: b61469dcd7c9e0fe
-  zh: 345fca4cb1dc717b
+  en:
+    - 3c5c584660858e58
+    - 4d0f3bc57958cc26
+    - 619cfb1e8a1fec62
+    - 8dcf0cb787533bd3
+    - aa5c5638adde8a54
+    - c7239604b7b70cf2
+    - cb69af37a5e17ac5
+    - efebdac6bb20f885
+  zh:
+    - 2b88c6f2ee5e6469
+    - 34e0cf6b4e114870
+    - 46326c635284acf3
+    - 7ab6691ec6e0a9dd
+    - 80b606b5f04f3602
+    - 8cfd30b468c2bb95
+    - 8dea8886cd8680f7
+    - c1aeb943d975fbd9
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-one-five-mechanical-responsibility-extractions/isolation-actually-achieved-in-stage-one:
-  en: e1e3c2479f2a7e0c
-  zh: be094599bb90868b
+  en:
+    - 1a42a957a5b54fcf
+    - 2aeac708d5e59cba
+    - 80cb2a0c021e05cb
+    - 981d46306f69a13b
+    - a79919cd9ad96a3b
+    - b5f480289dfc979c
+    - d2f5afa5c694c728
+    - e4d2c666027e812f
+    - ecd20c7e5687022d
+  zh:
+    - 5e03999c04862d0f
+    - 64eb2f884a9239ac
+    - 772d34b2b0800c3f
+    - 7bdab0e3f1d632c1
+    - 9ad6aaf31156d92a
+    - b217ecf83edbd70f
+    - cf0094d878df572a
+    - ee3e8f1ed98cecb5
+    - f2a1535bbf5e6327
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-two-behavior-changes-only:
-  en: 15c72b9d93a8b1bc
-  zh: a565969f4ec3b00a
+  en:
+    - 16dfdc8d9b422ff6
+    - 6cfddc9e454bc9a2
+    - d7a0735bac337d9b
+  zh:
+    - 2aeeb552662034bd
+    - a61ef56d3fbbcd20
+    - d3c63845e6fb8a02
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-two-behavior-changes-only/final-state-ownership:
-  en: fc9cb7b515ed6fd6
-  zh: ca7ac114f93852b9
+  en:
+    - 044f0664b570e42f
+    - 28f53657a066a04e
+    - 342c4ff2c4eb56bd
+    - 639b0b925eb232a9
+    - 6fe4f7e6db465a55
+    - b1b27a0c7a8203fb
+    - d1062691bec11a37
+    - e72e470adbbf885c
+    - ec0e357022d57a68
+    - eec8f7e42173edcc
+  zh:
+    - 01638da359ef64aa
+    - 01794d074dd8feca
+    - 0ce35488deeb89d4
+    - 412f0fe9b2023d1b
+    - 7d890feca6449b71
+    - 7eda23c0225924ea
+    - 8f597bc78085b743
+    - ab5e25f523ee3da7
+    - c4a88b4f2da16d74
+    - f59d9538d863753e
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal/stage-two-behavior-changes-only/shared-content-and-synchronization-requirements:
-  en: 60385537149da946
-  zh: 80f4aa1454efdf43
+  en:
+    - 29d64acd415441e8
+    - ccbc711bd7ba6d12
+    - ce008594b9b843c7
+    - e8f27ed235ff0f2f
+    - f07afad508fceaa8
+    - f5286f4888a61a4e
+  zh:
+    - 1a5f56e2fe291c7a
+    - 8fad41727e16a7e2
+    - 93bf4f448fcc26c1
+    - bffd26237bd40a59
+    - d8135be53ec1b801
+    - ecb2e2ba7d05e31c
 /agent-note-two-stage-composer-and-drafteditor-isolation/alternatives-considered:
-  en: e0a41f0e65c4c94c
-  zh: fac372d2c4c2c740
+  en:
+    - 1bca39289cd9b6e1
+    - 2bf184798a4ccb75
+    - 6119e2aff3b6be5a
+    - 82713c3630000d3f
+    - e9f35c01aaa2bf3b
+  zh:
+    - 4237c596c10e1ee9
+    - 47291c06b9cd20ed
+    - 8cc956ff91d684f8
+    - a1c439d5d470dceb
+    - cf6710142756773c
 /agent-note-two-stage-composer-and-drafteditor-isolation/acceptance-criteria:
-  en: f9a42d215fc000fa
-  zh: e6f1735e6ed73279
+  en:
+    - 26911898ffeba8be
+    - 5834cacb8f3a24bd
+    - 87c5e07e37cad87f
+  zh:
+    - 47b0c17a279f56ce
+    - dc5804dddf000471
+    - f8c63d590f5fb286
 /agent-note-two-stage-composer-and-drafteditor-isolation/risks:
-  en: e01daa84a5d58247
-  zh: 41def722300784a8
+  en:
+    - 1fae90643e8d2fe5
+    - 6e793fee8aa67c3e
+    - 91f160e08d05150f
+  zh:
+    - 074291de3bb64c2d
+    - 1db8d25645821ed9
+    - de1899b0c0c44614

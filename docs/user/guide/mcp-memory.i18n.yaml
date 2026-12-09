@@ -1,37 +1,112 @@
 # Bilingual-pair consistency record for mcp-memory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/mcp-memory.md
 /connect-a-third-party-memory-mcp-server:
-  en: afc73e9b4fb4108f
-  zh: c8a5a903adf8bcc5
+  en:
+    - 3954eb9119f44e24
+    - 581f083be54f2358
+    - b12bcf97d277012b
+    - e3412f589b1d2f70
+  zh:
+    - 1ed9c2eb83d9893f
+    - 5b96b9d0d859afb5
+    - f4978f04e6a095c9
+    - fc2503e5224e8126
 /connect-a-third-party-memory-mcp-server/what-dsh-does:
-  en: ea9b47af91d7c6d2
-  zh: 7a592ba5461625e3
+  en:
+    - 1fcc2a3375151b31
+    - 26efd9913cfef3b3
+    - 3f58727c0f4113af
+  zh:
+    - 2d5340948321b321
+    - a312bc3fc13c5b29
+    - f45ab9add959c18e
 /connect-a-third-party-memory-mcp-server/choose-one:
-  en: 257a536ce62bc959
-  zh: 600ed7ccf29085e4
+  en:
+    - 4026be49beb59091
+    - 423abf6b804b4d91
+    - 57359a1e67f2c587
+    - 70b4020342345df2
+    - f6e201c8dc6bb18b
+  zh:
+    - 0fcf7ec99196d7f1
+    - 46702cdf2ac85b19
+    - 65b60da212506dd9
+    - 9a56ddd0402b8513
+    - f0a70744d7a35d69
 /connect-a-third-party-memory-mcp-server/enable-one:
-  en: 4655ee4df53b3682
-  zh: 344948464e64dc83
+  en:
+    - 17a9018fe56a8346
+    - 64ef57b492f23161
+    - 85418dda456738e2
+    - cda0d8d3af968fb0
+  zh:
+    - 19bc2955d1d7a8e8
+    - 3af5278e424d412b
+    - 6801509e89d111c9
+    - 7ae3a1a66f1ca410
 /connect-a-third-party-memory-mcp-server/provider-setup:
-  en: ea88b3912a142edc
-  zh: aaccbb2fb9a851a4
+  en:
+    - ea88b3912a142edc
+  zh:
+    - aaccbb2fb9a851a4
 /connect-a-third-party-memory-mcp-server/provider-setup/memorix:
-  en: 59991df2616ac49c
-  zh: f1f99103e19b21a3
+  en:
+    - 224d22517c34c0d4
+    - f2ec869a690386db
+  zh:
+    - 224d22517c34c0d4
+    - 72fde3cd6153b2f7
 /connect-a-third-party-memory-mcp-server/provider-setup/mcp-reference-memory:
-  en: 74653857786286ea
-  zh: 00df52de24d231a8
+  en:
+    - 9c02121f929bdd31
+    - d22791099ad5bf5e
+    - f8da10871f31c8e2
+  zh:
+    - 80bfa66348152004
+    - b921426d20de6c7d
+    - d22791099ad5bf5e
 /connect-a-third-party-memory-mcp-server/provider-setup/engram:
-  en: f45eb35678140a98
-  zh: 192c7887fb6462e4
+  en:
+    - 9677c873924a6c0f
+    - fa3ecf957809ce5a
+  zh:
+    - 9677c873924a6c0f
+    - ed5c1011ea2ea90f
 /connect-a-third-party-memory-mcp-server/optional-shared-model-instruction:
-  en: 9ab6aa5481f8dc72
-  zh: e1e196bf2704c259
+  en:
+    - 3960b9842b770d18
+    - 70f55d9a5ac71fe2
+    - cfe4c158ada8b14f
+    - fd6067ab81347d2a
+  zh:
+    - 0844feda86474ce4
+    - 533c8fe28f625ddf
+    - 73914f60af7a451c
+    - d2afd416c418a26d
 /connect-a-third-party-memory-mcp-server/verify-write-fresh-session-recall-and-use:
-  en: e869c2a95eff307a
-  zh: bfb26f6719c61c62
+  en:
+    - 39437cc77352f539
+    - 5bc7759ec922032e
+    - 6a5134687410ced9
+    - 82bfbb0b8b9d2239
+    - e4ef9e3f8c17d5e3
+    - edc23580505bd3d6
+  zh:
+    - 2edf4def47f53d95
+    - 58fc4609a2515a9d
+    - 75b069e6965d58cf
+    - 9bb1f71228cdb59b
+    - c4e55cba6562c76f
+    - dae6423da5d723d8
 /connect-a-third-party-memory-mcp-server/bring-another-mcp-server:
-  en: a64eb09726e63a83
-  zh: 83838d5f27f51d22
+  en:
+    - 17fa755c4f55bd01
+    - 513effb743b97b77
+    - 682a7212d18bed75
+  zh:
+    - 008f642af1766073
+    - 5730bb8f3d35deb7
+    - a5b8c8aa5c98b5bf

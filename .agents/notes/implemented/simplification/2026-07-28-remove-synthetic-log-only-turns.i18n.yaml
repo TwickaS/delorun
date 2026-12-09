@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-07-28-remove-synthetic-log-only-turns.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-07-28-remove-synthetic-log-only-turns.md
 /agent-note-remove-synthetic-turns-for-log-only-events:
-  en: 558a3b8b47acfec2
-  zh: 9e6cc6443e468745
+  en:
+    - 03f3ad7add8b2934
+    - 7acc2437b49a5ec7
+    - c5e98e3240f16d7c
+  zh:
+    - 82bc009b947478d3
+    - c5e98e3240f16d7c
+    - e2954b5a1a39836b
 /agent-note-remove-synthetic-turns-for-log-only-events/problem:
-  en: 33413b092d535f4f
-  zh: 02f79f372227c104
+  en:
+    - 1750b388a23a6296
+    - 44142369619fc00d
+    - 5267a855506f06c6
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 590bf52aa74faa52
+    - 8247df6dde796aa1
+    - c0e0144bb43c49ae
 /agent-note-remove-synthetic-turns-for-log-only-events/decision:
-  en: 87283d21751d8950
-  zh: edeb2901bf770ae6
+  en:
+    - 3f2114c74eb7ca14
+    - 485a326a5e2818a7
+    - a15c7c13f167e5ac
+    - c5e2f5960d1763aa
+    - e1c0f8efc421fc67
+    - eca26298d2220050
+  zh:
+    - 49c72210c0bfd772
+    - 49f2ba394650ae36
+    - 63bcc2ef60c2f344
+    - b7842efeb2063535
+    - cf7d79aa0c61811e
+    - f30af84836e1d452
 /agent-note-remove-synthetic-turns-for-log-only-events/alternatives-considered:
-  en: f9849e72fa2c3e9f
-  zh: c5dec6de58d9e6bf
+  en:
+    - 3291df4554d84090
+    - 6119e2aff3b6be5a
+    - 61ad19d1b4bd2de4
+    - 92fa622ac47f010a
+    - cbdedbe112835f52
+  zh:
+    - 14406cc880162f27
+    - 5b6c122c5cd0f775
+    - 673c598a6b7d4378
+    - 76136ef5249c23eb
+    - ed69e05499edaa4a
 /agent-note-remove-synthetic-turns-for-log-only-events/verification:
-  en: 4290c31853d42929
-  zh: 7fd3dea33c8e8f8d
+  en:
+    - 4cdab7cd3c05e7c1
+    - 80937328f4f7b240
+  zh:
+    - 7845e678036dfea5
+    - f88454c968d631e0
 /agent-note-remove-synthetic-turns-for-log-only-events/consequences:
-  en: 0c636b744dfa4ca9
-  zh: 05f409a4fd962015
+  en:
+    - 7d94b93bd102f8b6
+    - 89452c3c3f042e75
+  zh:
+    - 210ab60a3bb94009
+    - 9bcad00a60c65303

@@ -1,58 +1,219 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/fs/fs/README.md
 /:
-  en: a94eb1470c498a2c
-  zh: cdd5faa0a8fcb562
+  en:
+    - a94eb1470c498a2c
+  zh:
+    - cdd5faa0a8fcb562
 /deepseek-ai-dsh-fs:
-  en: c4c564fe43efe006
-  zh: 736312b9959f58bc
+  en:
+    - 59d3f9ef9b43f36b
+    - a0d0a87f714518db
+  zh:
+    - a0d0a87f714518db
+    - ede44d160871b390
 /deepseek-ai-dsh-fs/summary:
-  en: ac24e6ad53b50d3f
-  zh: b2489c715e5cf711
+  en:
+    - 30ac03ff33731529
+    - 9058b91a142750ed
+  zh:
+    - a166cd4942b3a912
+    - bb16a6021adcc8ab
 /deepseek-ai-dsh-fs/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-fs/use-this-package:
-  en: 130aa12ccf7a1752
-  zh: 22d69bb7b5793fc9
+  en:
+    - 81e26fc9d4fb5902
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 79f39248a1297c23
 /deepseek-ai-dsh-fs/use-this-package/choosing-and-mounting-a-backend:
-  en: 8e2f904a21ba4dfb
-  zh: 76d9ce7503c84a5c
+  en:
+    - 56fdc460dcc9c4d7
+    - 71f422219814dada
+  zh:
+    - aa2352660c9d0f85
+    - b39ffd43c5c2740b
 /deepseek-ai-dsh-fs/use-this-package/what-the-service-lets-you-do:
-  en: 5781e5a173192374
-  zh: a3fa379ea951921d
+  en:
+    - 03b3e81e11f7a11c
+    - 59c34df88486e721
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9d88a6250246c1db
+  zh:
+    - 32da79bdf6315ef9
+    - 67f6ddfee97858f6
+    - 71a5b96700036b64
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-fs/understand-the-implementation:
-  en: 7e13d669ecc96d59
-  zh: b5fe7ae65812d926
+  en:
+    - 0e27d62c5dc27fdb
+    - 3e3e8d4e69cde296
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
+    - faf0fec58a6f9d6a
 /deepseek-ai-dsh-fs/understand-the-implementation/design-philosophy:
-  en: 955232f787df6d64
-  zh: ab572b040ab3554e
+  en:
+    - 12c5d0ad52c7f5d2
+    - 191eeb50e6a37a81
+    - 3141b876af12a909
+    - 3f186d47fa4371fd
+    - a1bad7d655a5f001
+    - fde94fb1ceba9d76
+  zh:
+    - 26360afde03f293b
+    - 6cbbf7834ed96d9e
+    - 7ba99ac490506e77
+    - a95583f8d6ed5787
+    - c24f29bfdf9e7a99
+    - f3b38737cb7f5e8e
 /deepseek-ai-dsh-fs/understand-the-implementation/source-map:
-  en: 8ab63fdfa9f95759
-  zh: bb88918900d7458b
+  en:
+    - 0f499a6ffb250b66
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - 8cae8dae41fa2a9a
+    - f46b9585dc6a14b6
+  zh:
+    - 0dc5b4ce4a6d0f76
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 31bb0f88d7e43e53
+    - 926eb80de73112cd
 /deepseek-ai-dsh-fs/understand-the-implementation/how-a-call-flows:
-  en: 3cefede64907731c
-  zh: 529ef3851c2fb5c1
+  en:
+    - 0bd00e7c2cba7e01
+    - c2d146633109fe26
+  zh:
+    - cf8a3b18be4d8bb4
+    - d9ba2a66e2730e83
 /deepseek-ai-dsh-fs/understand-the-implementation/the-fs-policy-events:
-  en: 9addf6fbfab04db1
-  zh: b29942be20c13558
+  en:
+    - 54b1e924fe618be8
+    - 5f68a3fa1faffb00
+    - 672015f17d789472
+    - 7c830515a2360838
+    - 9498ad7ede8e49fa
+    - a0abc993adead520
+    - e4f14085b9ac1dd1
+  zh:
+    - 154f7645227921ab
+    - 17a189032d2e01cd
+    - 88fec1990758e7de
+    - 8cbe52574ae1f733
+    - a737c1779c189d09
+    - ae73c5631e399b07
+    - bb6de445ca7dfeac
 /deepseek-ai-dsh-fs/understand-the-implementation/invariants:
-  en: 15b98bc9800b6eae
-  zh: 434d9dd05fa1a332
+  en:
+    - 670c594ecce31d3c
+    - 67f106047ebef4fd
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - dfec2b74a8ec563e
+    - ef7c80b09b4e7555
+  zh:
+    - 3e6827a6ff0296a6
+    - 47b3c166f5bd86a4
+    - 5a6cc61290090817
+    - 6a3d7ce595bed64f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-fs/further-exploration:
-  en: faca30b042b7f72d
-  zh: e436ca4c5bbfd3e4
+  en:
+    - 070901d14d98df95
+    - 2e4636b273e6cb96
+    - 52148d6ba261271b
+    - 59a2a789501a6889
+    - 60417fb218bed6e9
+    - 73be087e93080f9e
+    - 7d8f58a5f7ec4f8c
+    - d03c6af17cf93e86
+    - d782c05814650d2f
+    - ed55e6a6774c7d79
+  zh:
+    - 0440d1a6a847be85
+    - 070901d14d98df95
+    - 090b57ed8b840738
+    - 1fb0916b9ea4312e
+    - 6fd30aa23f511466
+    - 73be087e93080f9e
+    - add4f5a52b37477d
+    - ba51091201806c18
+    - d3486131dfc52401
+    - f32dd93ee1b63c82
 /deepseek-ai-dsh-fs/model-experience:
-  en: 8ef3a43a11a7e187
-  zh: 0fee346e68f6e2ac
+  en:
+    - 215e7ba838619b7b
+    - 7a56250a6267aa4b
+  zh:
+    - a311da3843709f90
+    - d8f214f70c9a6112
 /deepseek-ai-dsh-fs/model-experience/kv-cache-effect:
-  en: 40294c1c31b74824
-  zh: 0857e9b4dd363e0a
+  en:
+    - 666c3137acad6732
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 6d8c78f50ad5f80c
 /deepseek-ai-dsh-fs/known-limitations-and-deferred-work:
-  en: 3e0736adfd6f54a5
-  zh: 6b043891432eed82
+  en:
+    - 1ac8edebce8c1d76
+    - 1c98a8fa63c897bb
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 898434bba75f006c
+    - 92515b93738ff675
+    - adacee9fce460d95
+    - cfa4dc39b90b9ef8
+  zh:
+    - 03875982274607a0
+    - 04cc35dfa1ca1758
+    - 0648ce26ac325cc0
+    - 23360dded315e508
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c234ac7bd8a171c2
+    - de36a4e43ae60a9d
+    - dea1780d31fd72d4
 /deepseek-ai-dsh-fs/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

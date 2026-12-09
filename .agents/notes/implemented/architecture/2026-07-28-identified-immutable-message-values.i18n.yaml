@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for 2026-07-28-identified-immutable-message-values.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-28-identified-immutable-message-values.md
 /agent-note-create-every-message-as-an-identified-immutable-value:
-  en: 0bb4f6acecd9b6f1
-  zh: 11e17fde272119f1
+  en:
+    - 08c8fbaa215c43f4
+    - c3be92356c6d7f74
+    - c5e98e3240f16d7c
+  zh:
+    - 493b5543e2b39de9
+    - c5e98e3240f16d7c
+    - e8e2b4aaac8777cb
 /agent-note-create-every-message-as-an-identified-immutable-value/problem:
-  en: 9334a7a325a88fda
-  zh: c21c8cee318c6a35
+  en:
+    - 02c3ad4beb57b47f
+    - 5adc3f2589b2242f
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6125a21abbbb1add
+    - 82304e3bdc9271ac
 /agent-note-create-every-message-as-an-identified-immutable-value/decision:
-  en: a4434de753a41d41
-  zh: f16e5cd634245f0e
+  en:
+    - 2c71aa04df3ee8fd
+    - 8767f97b5fe9428f
+    - 8a31dc945f1a5316
+    - a15c7c13f167e5ac
+    - a2a88941857e45ea
+    - f1112312bc5be030
+    - ffa256b8bb5f00ca
+  zh:
+    - 0800d2c831e50151
+    - 1525f86ef5590d12
+    - 252b15102d717a83
+    - 45c24cc617ca94f7
+    - 63bcc2ef60c2f344
+    - 8a89a78c869f474e
+    - a77d1ce14a21c1e2
 /agent-note-create-every-message-as-an-identified-immutable-value/alternatives-considered:
-  en: bf73901dd2b977ed
-  zh: 5ba5d4d05051b1da
+  en:
+    - 15451fc1638ec33f
+    - 4d9dcf956559352f
+    - 6119e2aff3b6be5a
+    - 8f9530f3c5960d5d
+    - 94264ad03f6b8ead
+  zh:
+    - 0bf415a4de1db0b1
+    - 249051271ea6f489
+    - 4237c596c10e1ee9
+    - 6f95f0936864787e
+    - c1db0bf15a98a6e4
 /agent-note-create-every-message-as-an-identified-immutable-value/consequences:
-  en: 9f2c40ccfcf03ee1
-  zh: 0e8ba6c97f2e32af
+  en:
+    - 54586bbf439dbd6e
+    - 89452c3c3f042e75
+    - 9e3fe1b38e699136
+    - af8600f99264d6c9
+    - d75dc325f458ae54
+  zh:
+    - 248224700f2f48fd
+    - 3b6805f511cd9f21
+    - 633675b8ad704546
+    - 9bcad00a60c65303
+    - d44628dd47791ce6
 /agent-note-create-every-message-as-an-identified-immutable-value/related:
-  en: 7c476f1a5195dff9
-  zh: c878154dbf766e82
+  en:
+    - 4411b6d0cfbbc931
+    - 630a5d69a7093105
+    - a8dfead910c66e5e
+  zh:
+    - 574ba8e0927cfe8b
+    - a659ef963a1e7390
+    - e2d6aee09dbdf5f2

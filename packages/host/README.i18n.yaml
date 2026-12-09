@@ -1,25 +1,98 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/host/README.md
 /:
-  en: 1581f6bf83f9f0f4
-  zh: 328e9539b83f5df2
+  en:
+    - 1581f6bf83f9f0f4
+  zh:
+    - 328e9539b83f5df2
 /host-web-gui-host-half:
-  en: dfb700c867632d7f
-  zh: 8afebea57ae7845a
+  en:
+    - 27621ab70e0d765c
+    - 8c25bf2252b68868
+  zh:
+    - 5c25e59a5c63bbc4
+    - a7ccbc2800f72a99
 /host-web-gui-host-half/summary:
-  en: dab3d44c2ea9af42
-  zh: 8aed6a4fd47dd8f7
+  en:
+    - 30ac03ff33731529
+    - 62eadba03f816432
+  zh:
+    - a166cd4942b3a912
+    - ae1741c961a3aab0
 /host-web-gui-host-half/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /host-web-gui-host-half/packages:
-  en: 4c383f11f07cdefe
-  zh: 0de3c2aa07233540
+  en:
+    - 0824c8ab962001e9
+    - 39baaf2910c70b64
+    - 4e1a52cacedbcfbb
+    - 551c87f3597f2aac
+    - 73be087e93080f9e
+    - 832cef982f332911
+    - 8b78543399bbb82c
+    - 94d5c76485c2bad0
+    - 9683f462ec943263
+    - b527c5159ec87b4f
+    - bce177c90777d047
+    - d0787f610ebdd00c
+    - fb4081c4bd999381
+    - fb9f9664aa02550e
+  zh:
+    - 3cfa1bfeff5acdcb
+    - 3e5c9d8415069867
+    - 48258a6d6d1cd73b
+    - 5001436905d7d103
+    - 58eb35d54a3d3ebf
+    - 60e94b6ac4e260db
+    - 73be087e93080f9e
+    - bc9b954f299a3f05
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d0b97d86529985af
+    - dadc156cf358d452
+    - ec52d3982595cff4
+    - ecfdd5b0d37fef6c
 /host-web-gui-host-half/related-documentation:
-  en: 093aa7691b78efc6
-  zh: 75960f2eed2e1f2e
+  en:
+    - 0b7b049891704afc
+    - 4e17e13fcd76ec7e
+    - 5147aad2a1a7426b
+    - 67ce200d49f5caaa
+    - 844fc3fcfd4271dd
+    - 8e5560369869e162
+    - 9d1ba9a27ba06d58
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 3bb08022fa3b9f8c
+    - 67ce200d49f5caaa
+    - d5ccf4ea6fda6cf7
+    - decce7078919a193
+    - df8eaa6a709d24c0
+    - f1ef0abf0374ba9e
 /host-web-gui-host-half/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

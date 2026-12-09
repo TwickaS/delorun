@@ -1,49 +1,258 @@
 # Bilingual-pair consistency record for 2026-10-12-local-gate-speedups.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-12-local-gate-speedups.md
 /agent-note-local-gate-hook-and-test-speed-ups:
-  en: d8edb2c26730e9af
-  zh: fb69bf2e7b602d4c
+  en:
+    - 930a33229c9c8e75
+    - c5e98e3240f16d7c
+    - d16a9ddf031911ad
+  zh:
+    - 0ed7cd11c0a24b23
+    - 27bddd97a4a4e036
+    - c5e98e3240f16d7c
 /agent-note-local-gate-hook-and-test-speed-ups/problem:
-  en: 1e2163ec378c44ff
-  zh: d93cb5970896fccb
+  en:
+    - 0dc87e87fbd3f0e9
+    - 15c152825ec75652
+    - 25e803adff511ecb
+    - 70a969dce3283824
+    - a0ae42ee9990f79d
+    - a0b40440ddb10b19
+    - b569b9f035c54c71
+    - d5f0eb57e950a9a7
+    - d67a6ba7373bff78
+    - eb29c368b464d8d0
+  zh:
+    - 18c61bf840a6518a
+    - 44aae4fcdc0dfaf8
+    - 5d26a32afdf9298b
+    - 91a0185eeb2010b3
+    - 97430962beb7fe27
+    - 9bf18ee92b8745db
+    - aab2a37b2d3cbfd6
+    - ad9ad9fae6c533ae
+    - b88052a556e4cc75
+    - bfea6e83c4c689f8
 /agent-note-local-gate-hook-and-test-speed-ups/decision:
-  en: 9984b4ad646bfaf2
-  zh: 753287ae67e29605
+  en:
+    - 07ec74e06588f381
+    - 0c3ce8041a3d8565
+    - 38c4aa5738eb5d77
+    - 6cce47d201138d96
+    - 7526d8edfe0b5c05
+    - 8a7b40918834eaba
+    - 910922072aadc70b
+    - 9daf0ff0b6216336
+    - a15c7c13f167e5ac
+    - bd497117d34e016a
+    - dcbd2e1e35f22b1e
+  zh:
+    - 204ef89c26d9c8f9
+    - 31d86ef228243da0
+    - 5c93ea2372aa5b64
+    - 63bcc2ef60c2f344
+    - 738b92e40524b0b2
+    - 8e18590b00d746b2
+    - 9e687552d523120a
+    - dd522c033b9fba26
+    - e279f3385797fcb6
+    - ecfd72aacd5627bf
+    - f901b6c76392bb0d
 /agent-note-local-gate-hook-and-test-speed-ups/decision/measurement-conditions:
-  en: 7430353afba96352
-  zh: 6d2a09619a67ecba
+  en:
+    - 5466b5ad90527ea8
+    - bd37fe82bd8c0a08
+  zh:
+    - 58458ad60e72285f
+    - c486e017c335f13b
 /agent-note-local-gate-hook-and-test-speed-ups/decision/1-type-checks-generate-typert-declarations-without-bundling:
-  en: e9c08ebd00049b44
-  zh: 36e90dc485b4acb7
+  en:
+    - 11e66ee29377ebaa
+    - 1c4cc15d5f5604d8
+    - 5008a4a82c225428
+    - 55b9665b78de78e2
+    - 7534b4ecee879e60
+    - a557bea49d76d4fa
+    - d6fd246ae107b094
+    - e6fa1898ad5fe611
+    - e7a67f13853ff7f9
+    - eb4d72bf6328da6a
+    - fab4c0ee8adab262
+  zh:
+    - 0afcd226ea232c5e
+    - 1d39eb7f2fd87c36
+    - 3b1d0f86f31b44c8
+    - 521d811ae61a5187
+    - 666baefbcf64c53b
+    - 80baf8f374e5884e
+    - 9a8aed6bc7c81b22
+    - ac3159e2de6ee172
+    - d4881b514e7c6da6
+    - ed1519b0e561051e
+    - f8e645c874ccb8f8
 /agent-note-local-gate-hook-and-test-speed-ups/decision/2-the-pre-commit-hook-does-not-regenerate-third-party-notices:
-  en: e2e344f184621172
-  zh: 97d8785aaf9105bf
+  en:
+    - 19bc96f1a5f4b7d8
+    - 256089d436713837
+    - 743f8afb93cbfad6
+    - baa0bce0e9786509
+  zh:
+    - 0da32d14855bfb03
+    - 7c9d70d462c605ec
+    - 7e89d584b739b011
+    - b5ca2ee5a4082558
 /agent-note-local-gate-hook-and-test-speed-ups/decision/3-local-default-worker-budget:
-  en: e9649c40d67e26e0
-  zh: c99f22a41c4fc4af
+  en:
+    - 062e26b9906e292b
+    - 156246d80f5da02c
+    - 174d6b58794a6d64
+    - 29cfaf6c6173cc36
+    - 338ea5cbfc19343e
+    - 6e2f03afb514c21a
+    - 7c83cd0b6248dc20
+    - 8142389aa7b70d30
+    - 8255a911d8480a64
+    - 957b549d49d17954
+    - bb3f165eb25ba63b
+    - e7612f1a3b77941c
+  zh:
+    - 2e3986aa335b5e4d
+    - 47400a8b9bfa5060
+    - 5b0ddd567d71eed3
+    - 64456e7829988a89
+    - 7551134e7e89e72b
+    - 77a4313175cb8519
+    - 9263b5741f266d42
+    - 966331e84263ca5d
+    - b0ce5d553b9edf93
+    - c7172b07066e6878
+    - cb2ea77a7f94cf85
+    - e2989230501ad1d5
 /agent-note-local-gate-hook-and-test-speed-ups/decision/4-repository-reference-candidates-resolve-against-one-object-listing:
-  en: 2c945250337c88cf
-  zh: d4bfa34cc858782b
+  en:
+    - 0b8b4793ef338294
+    - 281caacd65d3554d
+    - 91abf7f406879851
+    - c764d6c754e47df3
+    - cda4b846419cad76
+  zh:
+    - 5fb835d33148f366
+    - 7476096163419884
+    - c3bd61a9b763cdcd
+    - cf078997317304af
+    - ff06216bb862f924
 /agent-note-local-gate-hook-and-test-speed-ups/decision/5-documentation-gates-parse-each-document-once:
-  en: c22d38399a2bb87f
-  zh: 9ae97e5a6e3fbf48
+  en:
+    - 03254136d8d2e462
+    - 03ccdea6e4f557e6
+    - 077f9715fc88439e
+    - 35cf1fdc97dfef88
+    - 3f26a62ddc9b5e93
+    - 59c0fc7a799c9b26
+    - 87aee85c69c9bc1f
+    - 8eb7b158d19ed180
+    - 93c79bb038efcdb6
+    - ddcecdabb14040ad
+    - e0521d50d21bef8e
+  zh:
+    - 1734a87aa34cb86c
+    - 1f9c762e351f5d44
+    - 2137c20aea47e3c0
+    - 318f7ad8b0e44399
+    - 505a463460906145
+    - 71cebdc5bdcbaba7
+    - 7fb51d3824e4b7ef
+    - 8c2ae31251b25cdd
+    - dcc61f5d95edf1ab
+    - e492ca69704a38ee
+    - e726f42a36e246de
 /agent-note-local-gate-hook-and-test-speed-ups/decision/6-repository-file-walks-list-each-directory-once:
-  en: 2f0d35b0a688c938
-  zh: 7184fd260c066a01
+  en:
+    - 01dfe22946985017
+    - 13580bf5117f1c56
+    - 32b75e1050600330
+    - 46fb7afefdd53b88
+    - ba28c580fa3a8f81
+  zh:
+    - 32bcf31a4932f1e9
+    - 6cfcc0e4092c0837
+    - 817ac6a33758cf04
+    - a23ec20788422a62
+    - ec77ba8fe498d32c
 /agent-note-local-gate-hook-and-test-speed-ups/decision/7-cli-help-reads-run-concurrently-doc-graph-probes-are-memoized:
-  en: 965503ba8a31c039
-  zh: fe02a394a677d018
+  en:
+    - 5c3bb32a63e63ee3
+    - 64e84dab719d45ba
+    - dca021f2efaa7a5b
+    - f7b474365422c784
+    - ff170fad82454a8e
+  zh:
+    - 05f314437711e630
+    - 20a6ffce2de58586
+    - 44eb2fa47eb04ff0
+    - 67ec45f326947c2d
+    - aca359a5e65fc7ee
 /agent-note-local-gate-hook-and-test-speed-ups/decision/8-type-model-spec-ts-runs-against-an-in-memory-workspace:
-  en: d519ec362903aa2f
-  zh: f49ee6547cb954f6
+  en:
+    - 76dcb9244d5460c9
+    - ac10edb638e8ded4
+    - b2c25a418d209066
+    - f26b9c98f29381be
+    - f6c05584606264d1
+  zh:
+    - 9c75cd3c5c24e6aa
+    - a256d272f81f27c6
+    - a8e75add9f99108b
+    - e2730ef4a1a62206
+    - fa5fb8dd662798c7
 /agent-note-local-gate-hook-and-test-speed-ups/decision/repository-wide-comparison:
-  en: 7c9388dc859e0f93
-  zh: 5df1fc58eb7a46e8
+  en:
+    - 0265cab0616163d4
+    - 290547f85f4849ad
+    - 44ba8db06f6739b2
+    - 68d822c26ff858fe
+    - 8571f2e37c7027fe
+    - 85d3ae6dfce812f8
+    - 8f74a51aa225d7a9
+    - 919b303189c290ce
+    - adc5ea96109c3899
+    - bda41105cc4cc1a6
+    - cd8dae8f82a96127
+  zh:
+    - 0265cab0616163d4
+    - 24c5e5f5cc51b059
+    - 290547f85f4849ad
+    - 32ba53b983a0a720
+    - 498df936da4fb035
+    - 541f0ac51ab5a9da
+    - 58df1d405eef1425
+    - 594e07963d7a8ff6
+    - 85d3ae6dfce812f8
+    - 8f74a51aa225d7a9
+    - ed324c160100c5ee
 /agent-note-local-gate-hook-and-test-speed-ups/alternatives-considered:
-  en: 763d94734b8967cf
-  zh: abe980d486e1d7da
+  en:
+    - 6119e2aff3b6be5a
+    - 85e494df5f2aa68f
+    - 994373dcf0ac200f
+    - e664626e7498f057
+    - e8d3e1f12dfc9e01
+  zh:
+    - 2e3f45bb0fd813a0
+    - 30c453ffab14fc4f
+    - 4237c596c10e1ee9
+    - 4c287c02292aa4b0
+    - 83808ee21b9f5e23
 /agent-note-local-gate-hook-and-test-speed-ups/consequences:
-  en: ca00b04567d09408
-  zh: 97011043c60f4bc9
+  en:
+    - 84f689ac57d72665
+    - 89452c3c3f042e75
+    - cfe7ffb26d1b20a0
+    - deea941888d7febf
+  zh:
+    - 814ebda47e2a681e
+    - 9bcad00a60c65303
+    - 9e7d76b748c5bc83
+    - fc530251f4441374

@@ -1,28 +1,77 @@
 # Bilingual-pair consistency record for jobs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/jobs.md
 /background-job-runtime:
-  en: dd515d8548864a91
-  zh: 16a117d39989a373
+  en:
+    - 31d1a8af72ae1e1d
+    - 73a9ad0504e71d6b
+    - a97ecad7e4e08f5f
+  zh:
+    - c5c522c9aa453175
+    - e9f1901547c7c912
+    - f0032707bb033bad
 /background-job-runtime/ids-and-status:
-  en: 4b286c70e4a83b99
-  zh: 7edbf090e9cb6487
+  en:
+    - 509c2cb3a2a57e65
+    - 536730176691742c
+    - 550e653f4eba9d87
+    - a0f4841cacea5066
+  zh:
+    - 2fea93df8be92b05
+    - 5d9aa213eca16ec0
+    - a0f4841cacea5066
+    - d92efd92a37dd028
 /background-job-runtime/session-lifecycle-records:
-  en: 5fb99886e0ab2718
-  zh: bdea51368c935895
+  en:
+    - 3236efd66afb4544
+    - 7af8d4a114442391
+    - 98ad04ab6994117c
+    - f089da6264cf6585
+  zh:
+    - 5b64aa82da640ad4
+    - 69e6177c11fb426d
+    - 75fc8582f2a06313
+    - f727fdd92ca2641a
 /background-job-runtime/producer-contract:
-  en: af0be338a0ba5e60
-  zh: fc0eefb8c31f3a98
+  en:
+    - 2af011ef5e855497
+    - a650c0255ff2b3f5
+    - d103e18a02b03fea
+    - dafc641df25797b2
+  zh:
+    - 67cc390a56e18bdf
+    - 70a025bd91572033
+    - cf1d1da81521e574
+    - e9d20ef845d53692
 /background-job-runtime/the-output-ring:
-  en: eee762c5ae896a2d
-  zh: 93984e2007381ae8
+  en:
+    - 22c8fe81b9c74a7d
+    - 8520d8155c88ac76
+  zh:
+    - 3ba025b86f5e06a2
+    - cf874353b58f66bb
 /background-job-runtime/consumer-views:
-  en: 8923d586da35964e
-  zh: 85437e407856cd5f
+  en:
+    - 063897ab23bd5acb
+    - 4824815b5a518111
+    - b5e75174df190de8
+  zh:
+    - 89bf861fed05055b
+    - 9c79dea7c80f4c2f
+    - ed00ed2c99470e7a
 /background-job-runtime/events:
-  en: 413216510fce678e
-  zh: 18efe733a0b35d0c
+  en:
+    - 737ae323dbdf9295
+    - f4776ba3d0fd53ce
+  zh:
+    - 610df24a4f3a3944
+    - e86769f50a69055a
 /background-job-runtime/service-behavior:
-  en: b4c51bdf4816f1ef
-  zh: c8f3e872dd988a7b
+  en:
+    - 32a66cea1adbfc0d
+    - 3eaec89b1492cdf5
+  zh:
+    - 62dd94341eaface8
+    - ee7da17b40edd1a8

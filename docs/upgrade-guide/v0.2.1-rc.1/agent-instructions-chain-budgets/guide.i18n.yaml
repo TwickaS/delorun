@@ -1,16 +1,33 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.1/agent-instructions-chain-budgets/guide.md
 /:
-  en: a4f7c0355dfc799f
-  zh: 7fba904f2c771d26
+  en:
+    - a4f7c0355dfc799f
+  zh:
+    - 7fba904f2c771d26
 /size-maxbytes-of-deepseek-ai-dsh-agent-instructions-per-instruction-chain:
-  en: 32a1e5663b3ddc28
-  zh: 2f2bdb9dbc72449a
+  en:
+    - 4973e41bf7ee34dc
+    - 4cf399fcce99b0eb
+  zh:
+    - 78e46fb91e0239c8
+    - c74ce9279576f5cb
 /size-maxbytes-of-deepseek-ai-dsh-agent-instructions-per-instruction-chain/change:
-  en: 852972af8ae3b10b
-  zh: 984774781a0233bc
+  en:
+    - 2da283da8bfd9eaf
+    - a31051473deaef0e
+  zh:
+    - 4468ce59b58ab46c
+    - e12ceeb4a5989de3
 /size-maxbytes-of-deepseek-ai-dsh-agent-instructions-per-instruction-chain/migration:
-  en: 45737c7f5e7534ea
-  zh: 46ac35baa76b850a
+  en:
+    - 023f03fa47970825
+    - 712a6722616f40f0
+    - a7b3aa35ccacc6d9
+  zh:
+    - 0f94572dff59be43
+    - 6c046f067467e781
+    - c3567a4bdced7138

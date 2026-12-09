@@ -1,40 +1,127 @@
 # Bilingual-pair consistency record for 2026-07-13-human-review-skill-maintenance.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.md
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review:
-  en: 7c3dc085ce13a5e9
-  zh: e24659d5088e7e46
+  en:
+    - 4031883fcc7902c1
+    - e6681cf32f4d786d
+    - f3fc11d72f858476
+  zh:
+    - 6dd7d8e5ecbc3966
+    - 94a30b119292a0c4
+    - f3fc11d72f858476
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/problem:
-  en: 7525ad5821b12c44
-  zh: 7daef3ed8aa176e9
+  en:
+    - 70a969dce3283824
+    - c7360136ce4c0b68
+  zh:
+    - 18c61bf840a6518a
+    - 43fba2310d584f66
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal:
-  en: 6dbde90b9fe77b67
-  zh: e439353ae11b115d
+  en:
+    - 4111862455c2cece
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - aa80c0f05751a207
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/acquisition-contract:
-  en: a95dea3f6b37af6f
-  zh: 29cfc8f03a8b487b
+  en:
+    - 5fa8cfed348fd074
+    - bfa1455a7d908158
+  zh:
+    - 50a6aff91724f73a
+    - 6a53d9f755d46281
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/adoption-evidence:
-  en: f61dfd9e11b1e5a5
-  zh: c87f245097c39fc7
+  en:
+    - 1c8c7ee1bce96fa6
+    - 5e0fbcc7a5691397
+  zh:
+    - 59664ac6317179b4
+    - 6fc52fd6ce02d5fe
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/dual-reviewer-classification-and-drafting:
-  en: fe1f6987e5a7d4f7
-  zh: 74d990935316e69b
+  en:
+    - 9bc344aa98be8a6b
+    - db8617a7cbdd8bd0
+    - e58a7eee7edd4cb9
+  zh:
+    - 2ce64ef068932d3a
+    - 3a9a01a308d27656
+    - 47489204bc6b1065
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/reviewer-adapter-protocol:
-  en: baa824361e643e80
-  zh: 15d5efb0a1ca2c11
+  en:
+    - 336df82dc2fbf33e
+    - 823701bd32202724
+  zh:
+    - e31b58d77d98d4b7
+    - ff399afd5ad8fc56
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/promotion-contract:
-  en: dd6810cf423430bc
-  zh: 0c81e470f64af150
+  en:
+    - 38a931b4789c86ca
+    - 3ada09d4fa403ae3
+  zh:
+    - 4e16d4ee21453e7a
+    - d4bb440d4257c526
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/where-the-mechanism-lives:
-  en: 2f9ffbf8619445a9
-  zh: 1dd0144e9a00d8fe
+  en:
+    - 53159eee3a369c9f
+    - cef61d4c10471c1c
+  zh:
+    - 01dd5b6f1fb10080
+    - 8ea34dc964002aed
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/alternatives-considered:
-  en: 1673a2138ddd34c2
-  zh: 81c91a50ea0703d6
+  en:
+    - 0804ce44b4505f30
+    - 0ecd4936ca4fd2f9
+    - 2c517538304523b7
+    - 5beb922aec401d56
+    - 6119e2aff3b6be5a
+    - 61abcb2ad4582a15
+    - becfe5ab989ce520
+    - d29805fdbd4ff992
+    - d73194579fd34ef4
+  zh:
+    - 09045d70afe71665
+    - 0ddcbaa2a0457cf8
+    - 4237c596c10e1ee9
+    - 5cb5b2646fbf2a6a
+    - 62fc42db75f7d6db
+    - 6492c5840658f767
+    - 96ef6739baadfc9c
+    - b57ba631a0020f0d
+    - b9f05814a358ee33
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/acceptance-criteria:
-  en: a9354faa1dc793a3
-  zh: f0b8da665facaecc
+  en:
+    - 14e2d614a5c7385a
+    - 1e70565bcb520295
+    - 26911898ffeba8be
+    - 3d48d3a290c8ebf7
+    - a6f9a2f50f5606f2
+    - b5d079e5639abd3c
+    - e0a2a6d5f17cc4a6
+    - ebe613cb2ff2611b
+  zh:
+    - 04e36b3199e26b82
+    - 233d77a7c21a64f7
+    - 31925379ea2b3e75
+    - 404745a1d7b91eaf
+    - 7e0df41d143ea44f
+    - b4dddefcadca5b23
+    - d61ae32c944dc1cb
+    - f8c63d590f5fb286
 /agent-note-periodic-human-review-maintenance-for-dsh-code-review/risks:
-  en: b26ffb43c1c35b3a
-  zh: c2c8b81a8317cd55
+  en:
+    - 1fae90643e8d2fe5
+    - 200b32fb4c6911a1
+    - 6bc8b38429c69665
+    - 74a0c7a4a425a39b
+    - b707713134024a16
+    - db4ae191b993d27d
+  zh:
+    - 063c006f7cfc81d9
+    - 074291de3bb64c2d
+    - 26d05c055e789410
+    - 63087fa9dad9b53a
+    - 8f6273e80f29ff8f
+    - dd622a6612c89130

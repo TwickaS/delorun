@@ -1,43 +1,214 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/deliverables/workspace-changes/README.md
 /:
-  en: 961e566f4c0c9b31
-  zh: 368dabdd8c4d53ec
+  en:
+    - 961e566f4c0c9b31
+  zh:
+    - 368dabdd8c4d53ec
 /deepseek-ai-dsh-workspace-changes:
-  en: d328861923e51a10
-  zh: 7725513f609601a0
+  en:
+    - 58163b714f5e4fd6
+    - bed50409146fb13a
+  zh:
+    - 0b60faee4e0ec069
+    - 58163b714f5e4fd6
 /deepseek-ai-dsh-workspace-changes/summary:
-  en: 61639e7f0185b4d9
-  zh: 7c559b2863f073f9
+  en:
+    - 30ac03ff33731529
+    - b0cbb0826b29efc5
+  zh:
+    - a166cd4942b3a912
+    - e5acad94d79087bc
 /deepseek-ai-dsh-workspace-changes/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-workspace-changes/use-this-package:
-  en: 6df4fac3287ad1a4
-  zh: 2ac0c42d0a0eebc6
+  en:
+    - 1063a06f51b5553b
+    - 1ba3d6852d509cf8
+    - 4eb1c15b108c67a6
+    - 73be087e93080f9e
+    - 77babc892efdb727
+    - 8ba7cbaed052d636
+    - 8d9dcdff743802de
+    - 8f2db24639fee0dc
+    - 9f12a06ff6d3f684
+    - a3699491b91a18c2
+    - b3cd77234c0b7c7e
+    - b4445a6fddd36581
+    - bbff250eba0f1b89
+    - bc5f93a5a4d87896
+    - f56e3fe093e965a1
+    - f6cade0923e3ec57
+  zh:
+    - 0a618f05cc88ee2b
+    - 18ac9a44222be1ec
+    - 21fbe314324fdf96
+    - 23d022d49d91425b
+    - 35499a649a3e96ef
+    - 3fe88ed8c7ed94d4
+    - 4513cd7d6de88f20
+    - 463e65672fdc9384
+    - 6fb27f8056afba0c
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a99f34354fdf1102
+    - ba643f1a8f8ec8cd
+    - bd657d2e8a010b9a
+    - d1a46c108d214779
+    - d805288ebc363a08
 /deepseek-ai-dsh-workspace-changes/understand-the-implementation:
-  en: c557d7ad87c66f23
-  zh: 6b3719ceb5ecfaac
+  en:
+    - 0e27d62c5dc27fdb
+    - 16a249b41bb1f80f
+    - 5d1171976589df0c
+    - 88ac44c1aa8fc3c2
+    - a0a163aa78e60c95
+    - ee4615a04fa6503d
+  zh:
+    - 5d1171976589df0c
+    - 61a078aee070dc37
+    - 88ac44c1aa8fc3c2
+    - bfebfb02f9c27fd0
+    - cf81696fc385b979
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-workspace-changes/understand-the-implementation/private-directory:
-  en: 8a679bd4ca454390
-  zh: 4159e4eb3fef4836
+  en:
+    - 0b2ce6c14dd757f1
+    - 199b59d3cbcddd14
+    - 1c100f3abcc2d786
+    - 50fa8809ddf00a6d
+    - 55d9ff0f4bb1c24f
+    - 58d654973adf0d6a
+    - 5aaae73dd50e9b3f
+    - 644fec6b7005c652
+    - 6ae749037de33cf2
+    - a3567890a3d89c2c
+    - c05c97b169e0a9ed
+    - c087a7f870404116
+    - ce20952e2850fd08
+  zh:
+    - 0c80d77bdb4abe84
+    - 19efcf6f37d34bce
+    - 216c9227d18d4e89
+    - 54f29363333d95eb
+    - 74cb6cd38b47e6d3
+    - 96133a87e1995d94
+    - a3567890a3d89c2c
+    - b2a2f0180f06bb4a
+    - d9fcec43f110ce4d
+    - de24611ace518022
+    - e2f289d43421da88
+    - e6b5363e0814d4ba
+    - ed2d913170cebe85
 /deepseek-ai-dsh-workspace-changes/understand-the-implementation/git-hardening:
-  en: 3df96a87c8589334
-  zh: 41bec8fb0d584e97
+  en:
+    - 02ded239f2c106b2
+    - 1d02a1daf27f8037
+    - 3c9fe15ca4ad3013
+    - 73be087e93080f9e
+    - 92d26f3b4d289870
+    - 93e13c0692709632
+    - a11af8a99f6df12a
+    - b46dc83d9e0df6f0
+    - d0ff63b3280e2767
+  zh:
+    - 10482db59ab78541
+    - 5bd9de20c71fa5e3
+    - 686d23f94ad2a43c
+    - 730bf4700a27c30e
+    - 73be087e93080f9e
+    - a579eea492814338
+    - b7e936d9881ee6d6
+    - bf69a7456b9d614f
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-workspace-changes/further-exploration:
-  en: 240df7d8b2e80059
-  zh: 214cebb4d18ca4d8
+  en:
+    - 070901d14d98df95
+    - 4d26287bb7698324
+    - 52148d6ba261271b
+    - 856f43f9f8af2d7b
+    - ed43b6072e604cfe
+  zh:
+    - 070901d14d98df95
+    - 2c3b268aa8bc432a
+    - 9d6bbbca5c607b60
+    - d3486131dfc52401
+    - efabea7509593e10
 /deepseek-ai-dsh-workspace-changes/model-experience:
-  en: aa413c0bfaa815a8
-  zh: eea730976cf916e6
+  en:
+    - 04be245b85f4146e
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
+    - e6f0cdba2cdfa3eb
 /deepseek-ai-dsh-workspace-changes/model-experience/kv-cache-effect:
-  en: e7ba08477bf22c4e
-  zh: f365439c69beb722
+  en:
+    - 859c0af1f744a72b
+    - d3d420496198e5e6
+  zh:
+    - 27b0b35eaff22d3f
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-workspace-changes/known-limitations-and-deferred-work:
-  en: f98234b9cee71db7
-  zh: d7bf7459bb1efb76
+  en:
+    - 10d155aa8e3b2a0f
+    - 1a25b0405cc3b815
+    - 255a42f7124eba76
+    - 38a4aad20578b4f4
+    - 4858f6c1162814db
+    - 4c7cfe930cbb5f14
+    - 67ce200d49f5caaa
+    - 70b01dd0d02ab771
+    - 7be428d9d90b0860
+    - 8364a1003b7a0510
+    - 8c08c6fb206d4530
+    - 9b0122129da6bb26
+    - be3f050d928837c7
+    - f13953f760f75792
+  zh:
+    - 060929c4268c85ac
+    - 0648ce26ac325cc0
+    - 243907bb78ef5e3e
+    - 5f9524522c1a1dd5
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 88916201237a3065
+    - 8e96f27dcf389aec
+    - a15f1b060f4bb678
+    - be6413c1485e59b3
+    - c67dbcebe5dbb6da
+    - c9f151b32c134961
+    - ea320245652f04c1
+    - f856635fdf4926de
 /deepseek-ai-dsh-workspace-changes/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

@@ -1,37 +1,138 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/personalized-recommendations/README.md
 /:
-  en: d7cf0e812c2b84ef
-  zh: 959798411569393e
+  en:
+    - d7cf0e812c2b84ef
+  zh:
+    - 959798411569393e
 /deepseek-ai-dsh-personalized-recommendations:
-  en: 4f78733960cd89fa
-  zh: da27faf83f5e53bd
+  en:
+    - 844cd197727a74e2
+    - a5b06a785c27cc9c
+  zh:
+    - a5b06a785c27cc9c
+    - c86552f1f3c62806
 /deepseek-ai-dsh-personalized-recommendations/summary:
-  en: 5508a30d24f41f16
-  zh: dae436e8131b1b65
+  en:
+    - 30ac03ff33731529
+    - 4bafc33a4f4037a3
+  zh:
+    - a166cd4942b3a912
+    - c8b3a1181a0aeada
 /deepseek-ai-dsh-personalized-recommendations/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: ce40cab8e7534137
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - 73be087e93080f9e
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-personalized-recommendations/use-this-package:
-  en: 391782dd00ef7700
-  zh: 346ae3ac63482b92
+  en:
+    - 0596d951fda0f517
+    - 075898bbb1dd2c64
+    - 0cb11be6ad1756ef
+    - 36ba3b68f9e68a41
+    - 3e83f54921910a54
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a135adbd9b3f5896
+    - bbff250eba0f1b89
+    - d6c95c9e120d3665
+    - e52a8be8e3179af9
+    - ead66fc172d2df96
+  zh:
+    - 0287d84a448c5c25
+    - 0a618f05cc88ee2b
+    - 12f2653ade68369c
+    - 155b82f3e6ab0486
+    - 1f71228121c87039
+    - 3f8f60fc8188f03a
+    - 40b1c6c85cf11e3c
+    - 73be087e93080f9e
+    - 897b35fc11003fc0
+    - 8ba7cbaed052d636
+    - d4ab5ddcb6412508
+    - f54a5a7f3a9962be
 /deepseek-ai-dsh-personalized-recommendations/understand-the-implementation:
-  en: e386724a57fffa9b
-  zh: 865f1db569dcafc8
+  en:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8a675864bd178d64
+    - 92b84d67925041a2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 11dc456704f2473f
+    - 3eafb1a3d263d7b3
+    - 5ac623354b47f3c7
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-personalized-recommendations/further-exploration:
-  en: 0e308f273a226d6c
-  zh: 2b13028f9abb32e2
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 787249b0863d727a
+  zh:
+    - 070901d14d98df95
+    - 48aedf4da72c40f3
+    - 73be087e93080f9e
+    - 92356bbf7ffa75f4
 /deepseek-ai-dsh-personalized-recommendations/model-experience:
-  en: 8c3ddb0d6cbd0d6b
-  zh: 603f48a0df45ee7d
+  en:
+    - 215e7ba838619b7b
+    - a4d991bf528c34db
+  zh:
+    - 18e34188c0811477
+    - a311da3843709f90
 /deepseek-ai-dsh-personalized-recommendations/model-experience/kv-cache-effect:
-  en: 9ee776745fc68e18
-  zh: 126dcac4b16b31dd
+  en:
+    - c423233a1ff27f3c
+    - d3d420496198e5e6
+  zh:
+    - 4f1186eb9e0ac40c
+    - 764ade1ff45da1de
 /deepseek-ai-dsh-personalized-recommendations/known-limitations-and-deferred-work:
-  en: 965570522f569e46
-  zh: 63a608a10cdd6b80
+  en:
+    - 255a42f7124eba76
+    - 38df0a3deb2e5de7
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - aec14cd59317fb0b
+  zh:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 789d5283d703f39e
+    - 8364a1003b7a0510
+    - b0cc9fa5e3db0988
+    - c47d688a83276ef8
 /deepseek-ai-dsh-personalized-recommendations/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

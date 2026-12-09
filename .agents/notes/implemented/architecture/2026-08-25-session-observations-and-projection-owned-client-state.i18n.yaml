@@ -1,58 +1,273 @@
 # Bilingual-pair consistency record for 2026-08-25-session-observations-and-projection-owned-client-state.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-25-session-observations-and-projection-owned-client-state.md
 /agent-note-session-observations-and-projection-owned-client-state:
-  en: 00b84161c373744e
-  zh: 7243e7f32ae1fa3f
+  en:
+    - 5a717cd266fabf19
+    - c5e98e3240f16d7c
+    - d05d543b2a1063ca
+  zh:
+    - 48c1cb3437fca280
+    - a664ff4d8b8a5099
+    - c5e98e3240f16d7c
 /agent-note-session-observations-and-projection-owned-client-state/problem:
-  en: af1f72affe6ae77e
-  zh: 3d76b6310bc572b1
+  en:
+    - 012df7eabe6a59e0
+    - 5becb0e64b5dfac0
+    - 70a969dce3283824
+    - b80b8cd8c4e60c29
+  zh:
+    - 18c61bf840a6518a
+    - 2edd385e1e1c7668
+    - 4f9d2d3caba24912
+    - 8d99d87baf235c85
 /agent-note-session-observations-and-projection-owned-client-state/decision:
-  en: 00e13f9c63b7820a
-  zh: b043556c3b8d9f50
+  en:
+    - 2ac2f1c3abb0f66f
+    - a15c7c13f167e5ac
+  zh:
+    - 32e32e682e1d98ec
+    - 63bcc2ef60c2f344
 /agent-note-session-observations-and-projection-owned-client-state/decision/data-flow:
-  en: 480284ae1a6ce210
-  zh: d42c72ada9f019f8
+  en:
+    - dd57e639e9328f1d
+    - fe819855f7e6b23c
+  zh:
+    - cf9c94feabbb02ce
+    - ec7f63007427fdd5
 /agent-note-session-observations-and-projection-owned-client-state/decision/observation-is-the-point-read-unit:
-  en: 283136ae36512767
-  zh: e342b446c77ae300
+  en:
+    - cb0767a1ba7094cf
+    - dbdd956c3e16b798
+    - f74949979dd03a7b
+  zh:
+    - a405aff534bf2020
+    - cdfecc04038ad93a
+    - d64b9f98035e1571
 /agent-note-session-observations-and-projection-owned-client-state/decision/source-resolution-and-lifetime:
-  en: bced4b90cb03525d
-  zh: b0c1ca4bf1064f89
+  en:
+    - 33317116019a8a3b
+    - 7ee6662fa66634f4
+    - d2b8f487a8c28a05
+    - e87327ad742ff039
+    - e94efddf287e262d
+    - f760dd95a533bfc2
+  zh:
+    - 1d65c0edc57ae754
+    - 27ae2898897c26ec
+    - 3c76c065c25afbdc
+    - 985357fed99b4433
+    - c7d7e0db647d9d34
+    - cabc1cc3f0f64889
 /agent-note-session-observations-and-projection-owned-client-state/decision/projection-execution-boundary:
-  en: b3b235fa0250868a
-  zh: 0bb5eedf14cdafee
+  en:
+    - 33de823418933f4e
+    - 5494fd95cf79337a
+    - 9697f47d1cc2606e
+    - 9c0186a9271f2e52
+    - b56991b2b3dab99a
+    - ca8a5202c2bb9114
+    - cb4ed1e4f7db7ad3
+  zh:
+    - 205e8d23958453ad
+    - 9a20015ebb3aa410
+    - d1b169fa436ac98c
+    - db67560a180ac149
+    - df3a58902a86800f
+    - e66590844ad799af
+    - f455848cf2397447
 /agent-note-session-observations-and-projection-owned-client-state/decision/read-audiences:
-  en: e394e9480340f69c
-  zh: 7eea994ee9fa380d
+  en:
+    - 06c1ed93dc2181bf
+    - 0bbb349b93731131
+    - 1054ae00cdc33d7c
+    - 2c9a24c7d569a835
+    - 33980e71a319c501
+    - 3d135f7cf9c2be58
+    - c2d7d4426328c8d4
+    - ca1228c2b2e21e71
+    - e64e05061c22a7f1
+    - ef8f321840758207
+  zh:
+    - 01830d65e40d1b8c
+    - 27122aba00724f51
+    - 31346727da2ad7b7
+    - 7105fc4d7e9f245d
+    - 7e6833526c3a3275
+    - 91055cc79ef6f9d5
+    - bfab8e0280e5a869
+    - bfb1abc22f019ed5
+    - de0791f7231d0376
+    - e6440052f9efd79e
 /agent-note-session-observations-and-projection-owned-client-state/decision/replayable-client-facts-are-projection-owned:
-  en: efded09f0cd30a8e
-  zh: 5e16580a39ff3359
+  en:
+    - 64e0706086d3a73f
+    - 810fcf688f957cce
+    - 819d603c0c924def
+    - 9165aed4d11534e1
+    - c2fc53c8067255a9
+    - cf592a583c579475
+    - f7dbb2a2f65de525
+  zh:
+    - 3c4d98b166e9a49b
+    - 42c9bdf8fcc7897b
+    - 4c5aaa5c34dafb09
+    - 7716330297eeb8be
+    - 8ec1af807a1fcd6c
+    - a32fbf0243e5cbd7
+    - f4bef302759e44d4
 /agent-note-session-observations-and-projection-owned-client-state/decision/client-merge-rules:
-  en: 135a93a2acecaf2a
-  zh: 87b69116a64b80b5
+  en:
+    - 062b39d99467d3ed
+    - 0763e5d9c4339cdd
+    - 1c83c3a7efc0e537
+    - 1d67c15bf8a7989c
+    - 2bdf5b47d2b003c3
+    - 3d0afc4f010f9a91
+    - 512a30964341c20a
+    - 70681e93efd47022
+    - 826477f0a553462c
+    - a28b5da8013840c4
+  zh:
+    - 1a632e2c77e25cce
+    - 2488836c8a52ff55
+    - 3b018dd31758602e
+    - 62b0fe697cca51d0
+    - 73c92beb1ed49feb
+    - 76bf69ec7321c599
+    - 873c508e79401d69
+    - 968585d392ce6ff0
+    - ba6606ba83211c53
+    - f852ea91370b9019
 /agent-note-session-observations-and-projection-owned-client-state/decision/domain-applications:
-  en: 4dcae9e00148b11e
-  zh: acfd1b6831cf50fe
+  en:
+    - 0d28342d2d095124
+    - 25cd154537889dc7
+    - 2a23af071614c5a2
+    - 8c815d061125ec32
+    - 9560a9d581c44680
+    - bd1d1c5b886d51d4
+    - d6d2a057ae6809bb
+  zh:
+    - 2bb5d1bb81dbf2ec
+    - 5866a302c8c94486
+    - 91409a4af7527170
+    - cc4fbb13c3abf470
+    - ccf108ef72e333ee
+    - f809914bb6691107
+    - ffe32da5b25b4a82
 /agent-note-session-observations-and-projection-owned-client-state/decision/failure-and-readiness-boundaries:
-  en: 0f90a8bccedf9e71
-  zh: 8452dfdf0af00fb3
+  en:
+    - 46d3c3716eea4e1c
+    - 4fb4a23ac477c5ce
+    - 507c069da8c20b32
+    - 8c35837a99caad9c
+    - b23a88119780089e
+    - b2b0f8ba01c313d5
+    - d7b9f398d8322139
+  zh:
+    - 5932d95947a20827
+    - 6e930584384060c0
+    - 97c695fb1698738d
+    - 9f32b60dcf16a6d8
+    - cc68290a983be1ca
+    - e6efa235cec01782
+    - f5386adb4d9a7964
 /agent-note-session-observations-and-projection-owned-client-state/decision/ownership-matrix:
-  en: 4f25ea5ac5b18fb3
-  zh: 30af4b15936fc455
+  en:
+    - 0f3cef8dde2f3190
+    - 5c92acc5520eb975
+    - 6ce7046b1c7f3898
+    - 7b25f67cae09e145
+    - 85f06407e5eba9f7
+    - 86776257727e3e51
+    - 9d8fdf68bca9211f
+    - d21000d35243b243
+    - ea146b02d9039712
+    - f04a7e616ea7f5af
+  zh:
+    - 070c56da9bfa6cb6
+    - 1190f60885311965
+    - 1ee2acafc3a97a1c
+    - 76ce19f9232202c1
+    - 8b3159c9462a3896
+    - b69aed0696c92ca1
+    - c308d23e776df81a
+    - cac62e6f2a858e95
+    - d01f0192856a6a26
+    - e5f4c862a16321f1
 /agent-note-session-observations-and-projection-owned-client-state/decision/extension-rules:
-  en: 110ca8005f618ad1
-  zh: 8f3e83d59334b278
+  en:
+    - 1fbdfa96a12718bb
+    - 25b29355daf63895
+    - 32e6901177dc7c48
+    - 53323075d77a3191
+    - 719c51c2ea87f976
+    - 815764f7d7a7af73
+    - a8ea24fad6030533
+    - b59376fe6cd97cdf
+  zh:
+    - 291bedcb4684ab13
+    - 306c450860f1aa68
+    - 4dc00d7daaa661f5
+    - 894531591943b668
+    - 990cb8a2bed79ee1
+    - 9934d58aac6ad5a8
+    - c652ccebb05a113c
+    - f0ae9128139a9d5e
 /agent-note-session-observations-and-projection-owned-client-state/decision/relationship-to-existing-decisions:
-  en: 8d699dfc22ab5c5f
-  zh: 8dcd9fc6bd1594db
+  en:
+    - 0dd03cb94c45875a
+    - 1e43847f84aa4335
+    - 6b4b0b570caecedb
+    - 6bb43862c99cf994
+    - 8972b4a460ea75af
+    - 9a587997076250ea
+  zh:
+    - 5a83e700a1ec9dea
+    - 87fc7178332e9273
+    - 9727e33d97244449
+    - 9a1bbfe3e65ac14d
+    - a1e4e02f999c3e01
+    - cfeba304b619fbb0
 /agent-note-session-observations-and-projection-owned-client-state/verification:
-  en: 29f364d1031b7d85
-  zh: 2b193ceb52fb0406
+  en:
+    - 3ea475a2128f2897
+    - 80937328f4f7b240
+    - cfd4c6717f57835a
+  zh:
+    - 4dcc5a8e6abbc3b9
+    - c91e0e61516477b6
+    - f88454c968d631e0
 /agent-note-session-observations-and-projection-owned-client-state/alternatives-considered:
-  en: 90574351058d5d8c
-  zh: 6aa514cf47495ed2
+  en:
+    - 2cc675cc4f518902
+    - 43fb1ea9f99a4391
+    - 6119e2aff3b6be5a
+    - 67b11abc1d04c423
+    - 83f173da84b1b3b7
+    - 9ef7ee53422c3a8e
+    - b2db5bfedae05516
+    - bb539f7d0f4458f3
+  zh:
+    - 0ba8e3a4f0ab947a
+    - 4237c596c10e1ee9
+    - 641fb46f4df8eb6d
+    - 89a54756f50c0c94
+    - 91dea7002d94c4ef
+    - aa663355f7cd33dc
+    - aebd907690c086f4
+    - fb7dabe4f393f7b3
 /agent-note-session-observations-and-projection-owned-client-state/consequences:
-  en: e1f8bd8fa68de603
-  zh: 5afcd06f2611bc1e
+  en:
+    - 0ab29015149daa03
+    - 32fd7b052c765ae3
+    - 72723289a84a0e14
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - 9f1d5d4a65404795
+    - cabddabd18eb885d
+    - f0e915ec7dc9134a

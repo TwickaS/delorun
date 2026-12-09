@@ -1,40 +1,143 @@
 # Bilingual-pair consistency record for 2026-07-20-ptc-typed-tool-returns.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-20-ptc-typed-tool-returns.md
 /agent-note-typed-tool-returns-in-ptc-mode:
-  en: 4b7c45b382db3a40
-  zh: 96e9210446ec35ed
+  en:
+    - 0a1b3ec2818ede5e
+    - c5e98e3240f16d7c
+    - ccef5efe93295988
+  zh:
+    - 9121d06c44419af4
+    - 9af015ff90a06f79
+    - c5e98e3240f16d7c
 /agent-note-typed-tool-returns-in-ptc-mode/problem:
-  en: e2403bc358c4e14b
-  zh: dd37923097a3b24c
+  en:
+    - 4b90c336dfa74efa
+    - 70a969dce3283824
+    - d17011a291feb266
+    - d70a179e0e592d47
+  zh:
+    - 18c61bf840a6518a
+    - 7635b54bb118997e
+    - b3316542382473f0
+    - c279f70296875d8d
 /agent-note-typed-tool-returns-in-ptc-mode/decision:
-  en: 2218fac13ef57c77
-  zh: d4a18daa9debc77c
+  en:
+    - a15c7c13f167e5ac
+    - bfb422f9fbd47715
+    - ff14e139f0d827df
+  zh:
+    - 3d99681c67dbc749
+    - 63bcc2ef60c2f344
+    - 88593bcfa1f77bca
 /agent-note-typed-tool-returns-in-ptc-mode/decision/generated-sdk:
-  en: 30583e9ac6715952
-  zh: 3a85c9482abf574c
+  en:
+    - 12245575208c7918
+    - b1d82112ed589cef
+    - bde89ecd8d92b9da
+  zh:
+    - 2ea933dfea929268
+    - 376dc06553435128
+    - 5df769a1b0dc5586
 /agent-note-typed-tool-returns-in-ptc-mode/decision/binding-values-and-failures:
-  en: ecb95cafa2dc1297
-  zh: ccdf300ca936ca12
+  en:
+    - 1e41fdab04542620
+    - 678b95e0425844dc
+    - 7b81bd266796bf9d
+    - e3ad0e7fe5f0a98f
+  zh:
+    - 2a7af66e8b1ebb1e
+    - 6208a9791d5bbdee
+    - 63ba567608a67692
+    - a63d8d79183652f6
 /agent-note-typed-tool-returns-in-ptc-mode/decision/outer-result-and-output-ledger:
-  en: d907d0a8205157e1
-  zh: 1ed99168266a7ca4
+  en:
+    - 1af54c12042041a0
+    - 1fd2c4f4ed84a96c
+    - 614a99949113f690
+    - 8d89e0ca4d38c8ec
+    - f34cd8ccfe7ea3db
+  zh:
+    - 0aefd597a1ae09e3
+    - 2aab6986954e9056
+    - 7eaaaf20ca1effb8
+    - 8bc3da2c48b19d05
+    - 9ba654a1fc11c189
 /agent-note-typed-tool-returns-in-ptc-mode/decision/typed-handles-and-lifetime:
-  en: b2b9318c2812e3a4
-  zh: 73cf34bfd487e2f1
+  en:
+    - 0508ef994f1648db
+    - b5df4e1fe98b492a
+    - c2d4ec8e3429fe82
+  zh:
+    - 3588cf04d9a7b5ae
+    - 7c6f235be1a25e7b
+    - 7ce9b3772b8cccb1
 /agent-note-typed-tool-returns-in-ptc-mode/decision/persistence-metadata-and-spill:
-  en: c388619f862a92ba
-  zh: d557eae40c7b6b7a
+  en:
+    - 04c751756b81301c
+    - 641b99bcb4ddc30e
+    - 774f913f33c6ef9f
+  zh:
+    - 250c401a7cfeb7e1
+    - 7c9cee6cd29827bb
+    - 94fab8347da95715
 /agent-note-typed-tool-returns-in-ptc-mode/testing:
-  en: 728513c779f031f8
-  zh: f6d869f18add7242
+  en:
+    - 3cc83281657f76a6
+    - 58c0e45301d54500
+    - b126977775d88bfb
+  zh:
+    - 345f5b0fc86f9df0
+    - 7b9fc215b23c8d37
+    - 96f5b6a329ab9833
 /agent-note-typed-tool-returns-in-ptc-mode/alternatives-considered:
-  en: dedd87b9b35d8fab
-  zh: 78db4c7e8c4e5f61
+  en:
+    - 14374d0dc33f59fa
+    - 257d2ec9573c333f
+    - 6119e2aff3b6be5a
+    - 85f6588a2c0e9b00
+    - 891c5094b308e05e
+    - bcb6b8fe9260e649
+    - cfdf3411ebb6f965
+  zh:
+    - 2846e556a93aa7ef
+    - 3c897f8368d7f763
+    - 4237c596c10e1ee9
+    - 5117083230af012e
+    - 56c4a8a066eed521
+    - f29b84428e4c7345
+    - f86f97cada9a11af
 /agent-note-typed-tool-returns-in-ptc-mode/consequences:
-  en: f5726b5e7a2fc73f
-  zh: 0b9aa884db5d920f
+  en:
+    - 23aeb16abc9b3202
+    - 621742d31523e252
+    - 89452c3c3f042e75
+  zh:
+    - 5e28cf9da98b46db
+    - 5e44f1858fe9d3d7
+    - 9bcad00a60c65303
 /agent-note-typed-tool-returns-in-ptc-mode/known-limitations-and-deferred-work:
-  en: a42af629ad6872cc
-  zh: 41e5c0bb3de0ae4d
+  en:
+    - 04f82d451a5d5dcf
+    - 05af81d7e26445f4
+    - 255a42f7124eba76
+    - 283711c80e95f46b
+    - 3ff036a233bed83d
+    - 58dd3cabec44bfd4
+    - 9bac2aad7289a4d5
+    - c2abd36f1eaa12b2
+    - dae95c4dbd09d53c
+    - ff45e410c4c035cd
+  zh:
+    - 15883d01950a81e1
+    - 25daa07708fefc05
+    - 4ab3e0e42085340a
+    - 520f6915801a2018
+    - 64d58c820ef08291
+    - 6796e3ded901d31a
+    - 8c0ea678b0e0966f
+    - a71a418ca86bc43c
+    - c4f4b5b329a78679
+    - f2fb1fa279b0b0b1

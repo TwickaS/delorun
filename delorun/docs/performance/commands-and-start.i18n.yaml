@@ -1,28 +1,164 @@
 # Bilingual-pair consistency record for commands-and-start.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/performance/commands-and-start.md
 /:
-  en: f0dd310a8e58c477
-  zh: b69170c64bb039ae
+  en:
+    - f0dd310a8e58c477
+  zh:
+    - b69170c64bb039ae
 /commands-and-start:
-  en: b05b9bbfbe8897db
-  zh: ebc724c214099da0
+  en:
+    - 1076723d4b98befa
+    - 88317591d56d0c3f
+  zh:
+    - 00d99d7eb1659e1a
+    - 7dfad8264e75f48b
+    - f754bfab48fa685f
 /commands-and-start/summary:
-  en: bd7c67871d1d929c
-  zh: 7b6a94b7aba129d2
+  en:
+    - 30ac03ff33731529
+    - e6a97d37d692ade1
+  zh:
+    - 0d8f7a0786eee392
+    - f240e14408fd11cc
 /commands-and-start/contents:
-  en: 3f28bad8a6d33350
-  zh: c41a722b60414367
+  en:
+    - 57370ff3485ea2a6
+    - 624e5c6774ba967b
+    - ab5230dc32819140
+    - fbad8ad3e0286f03
+    - fc5a713bdad6cee3
+  zh:
+    - 6ca7c94eaedc24af
+    - 8cff1420b5209a30
+    - a182ca738a5ab406
+    - c081cd8f2d42c984
+    - e6ca96c094678866
+    - e7ed18deb4d03ba4
 /commands-and-start/what-each-suite-measures:
-  en: c45e5bd399e8fc15
-  zh: 0c228ecd8ccf6a6f
+  en:
+    - 2632d53f9f98db9e
+    - 2e344a5f730e1413
+    - 552389b4205dc879
+    - 675ca673fde3e208
+    - 7397976d2e109542
+    - 889381814d195bf6
+    - 8a0a3a735e55378f
+    - da98162655711879
+    - f925c8367420db06
+  zh:
+    - 19e28736dec61ac8
+    - 1c3bbe647416c469
+    - 35825123f614c8e0
+    - 4b8a17833af0e442
+    - 51cf18c53763d0b7
+    - 56dde97cfc9b1090
+    - 629eecdbb5167c4c
+    - 7c4e453f3b5f3fd9
+    - f1ed2b5b051df67e
+    - ff64fb7c29ecfb22
 /commands-and-start/record-of-2026-11-11:
-  en: dda693a96b262027
-  zh: bb4c777a920670f0
+  en:
+    - 0e808c6206f358d7
+    - 133c8dc4269d0071
+    - 1763e8ff2abb83eb
+    - 23f13fb24880a0c1
+    - 276d09fc50373824
+    - 33b0f198e354d4e7
+    - 3645ad6653af6175
+    - 3fa8fa31b0b79537
+    - 4c61e737eef83100
+    - 4d2ec0c51379f1d1
+    - 4ffd164facbf862a
+    - 58c88b7cedc369dd
+    - 5d9b1c99e8e251f9
+    - 6adbf4e012ed2a64
+    - 6e157e33b0c3e64b
+    - 77ea43ae450b9b91
+    - 7856d7baf73cb35c
+    - 7952b41af46a99d6
+    - 9d633a7b039ff820
+    - a489632ad3f3e45e
+    - a5b4fb553bed5a85
+    - ac31d66937eb118c
+    - bd625b1ff0dadbc3
+    - c10e653f081dd982
+    - c4f28fb30eace297
+    - c82a1664e4e78531
+    - c889fb37ff0470d6
+    - ca5d7c445279d478
+    - cae8ab2649c6dd37
+    - ccd8537257dd8efc
+    - cd253dd5e2cf1d66
+    - d56ff9f769f1c6cf
+    - ea7755f8eddad27f
+    - ebd63343258b8458
+    - f5f29e49d812ca8e
+    - f8cf8ad6a5bc93a0
+    - f95d27df24609153
+  zh:
+    - 0084d3958d12def5
+    - 0222182c7824f77a
+    - 0952e2c8deefc45a
+    - 169e2fd54daf9a42
+    - 174fd5a34bd356f0
+    - 2534af4c6efe6968
+    - 26232c7e46a51980
+    - 31ddf50cf11d501d
+    - 39c504d1d8ba4ffc
+    - 409e210f312e1104
+    - 42b77615cfa76b3c
+    - 5541c9b98a4925fc
+    - 557f603f38e4b01c
+    - 566904c70b266b99
+    - 66d8bf6e062ccdab
+    - 66f8388a65a8d520
+    - 68c6e24503acd8c0
+    - 694b20284254b5fa
+    - 6db4d9dd4e77701a
+    - 74a8398c70b69370
+    - 7caebf0bdde75396
+    - 7d9fb5bd2c1a5170
+    - 7f71230de0c037f0
+    - 83972a47497087ae
+    - 864600cda89ce676
+    - a5e36e11c7f9e387
+    - a8820370523f90a0
+    - b52d9e7f3ed958c1
+    - c3c3ae60416a0296
+    - c47cee14b1012b68
+    - c4e5a489a1399557
+    - c803b23b620806bd
+    - cbb123165adcbe17
+    - db0b8825693b69f0
+    - e165a2823dcd20c1
+    - f11c73756fa36a93
+    - f5b66f2b39f298dc
+    - fe165ecea4b97724
 /commands-and-start/where-the-time-goes:
-  en: af1da46a7aab0c88
-  zh: 5e1b5f3ecd01009b
+  en:
+    - 17477861cf4a32eb
+    - aa8201afb8c64ff4
+    - aabc8f193d89f7e2
+    - d126db588e9fa9f8
+    - e6cdd46f6786eeb1
+    - ee9eb4eecbc875db
+    - f2c7fff1d7f5acbf
+  zh:
+    - 00187cce1f673a88
+    - 05720efa46e1b8d2
+    - 24a20423832d5ae7
+    - 33ecc68a353ee4df
+    - 5fc74f0fb2f91b1b
+    - a061ee2c0d984a54
+    - f5e3670c19f50e31
+    - fd15c0e5f2c816ba
 /commands-and-start/record-of-2026-11-10:
-  en: f146c8ba2b09a3e5
-  zh: 2b3e263d46d02def
+  en:
+    - 1b73b875662b40e5
+    - 48e550abc82fb1d7
+  zh:
+    - 7141744fc5789ce1
+    - a35b7a62923f1943

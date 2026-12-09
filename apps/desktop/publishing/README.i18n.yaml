@@ -1,37 +1,128 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/publishing/README.md
 /:
-  en: 32f414f3e27d5afd
-  zh: e16c49177f708c47
+  en:
+    - 32f414f3e27d5afd
+  zh:
+    - e16c49177f708c47
 /desktop-publication:
-  en: 03551b589405750e
-  zh: ccbf7e38dcf5d452
+  en:
+    - 9b7054f7eff054db
+    - e0e1c932ebbceed0
+  zh:
+    - 39f0ec89daf1e18c
+    - 8288024d35beb216
 /desktop-publication/summary:
-  en: 722633597f74ace6
-  zh: 5303bcf5567a8511
+  en:
+    - 13a5911725223293
+    - 30ac03ff33731529
+  zh:
+    - 84d4933c83fb648b
+    - a166cd4942b3a912
 /desktop-publication/table-of-contents:
-  en: 6217df1d38ff46aa
-  zh: 22375410c0816130
+  en:
+    - 22982ec3cc41d2d9
+    - 257cd0111ab8d22d
+    - 3d6362e142c9e206
+    - 4ed60e03b64ddc0a
+    - 618c0a8b92037056
+    - 74e456e1a074fbdf
+    - 8f69bcfd17f83a13
+    - e11c6c00d5e476c3
+    - f147cef38d988c23
+  zh:
+    - 2f4f89d7fd7f6137
+    - 61125609d0cdaffa
+    - 74e456e1a074fbdf
+    - 893e9a474c924d3d
+    - 8eba11f29cf8a505
+    - b7c70213b3b8ef37
+    - d219d14b3e839605
+    - e7ed18deb4d03ba4
+    - e92e4e5dd81804c9
 /desktop-publication/publication-prerequisites:
-  en: b407de63118c9bf9
-  zh: de19f1ba9feacbbf
+  en:
+    - 5e014a93441ea594
+    - 76aae8fd6bbf063b
+    - 82c5aaa09139b3cb
+  zh:
+    - 82c5aaa09139b3cb
+    - 8a95438878c08c50
+    - f87dcc85fc0ee283
 /desktop-publication/deployment-and-test-release-identity:
-  en: eed7c4ed0d4e2758
-  zh: 026fe6076e11018e
+  en:
+    - 078217793a5c90bf
+    - 0ea44c4d0d0cf2b7
+    - 29ec949d31c46acc
+    - 7b4381bcdfb5a8e6
+    - 7e1032686b57d905
+    - ca436c15692b8577
+    - f084c27ae0e301e6
+    - f2991970b08b66f0
+    - fb4dd6bee4beadd4
+  zh:
+    - 02cccd747b39e893
+    - 43d217a1860646ff
+    - 46ac299d1d418e5f
+    - 58619c7c80a9b4c9
+    - 6d4a87fdc54af96c
+    - 925532569f091aeb
+    - 9cf0ba74123d42e1
+    - ce1c2666f32873ad
+    - f084c27ae0e301e6
 /desktop-publication/publish-installers-and-update-feeds:
-  en: 4723059d6f16b25b
-  zh: 54e5afad8fff8eb6
+  en:
+    - 21ad2fc265ab96cf
+    - 22300c5264da0944
+    - 355a11336c6e47d7
+    - 65a9a54c7c9228d5
+    - 7f6e67848d86793e
+    - 9eb7fba022ac3abc
+  zh:
+    - 0b17930272a6790d
+    - 13cbfc33c73b44af
+    - 21ad2fc265ab96cf
+    - 837a21e01f25a0c3
+    - 99885d8e7b724db4
+    - ef8f47412ef9ec16
 /desktop-publication/fixed-installer-downloads:
-  en: ed4dcced7bd4e7ba
-  zh: a9e7f5da9e39454f
+  en:
+    - 130d6481046fcfef
+    - 3fc6ec943c14352c
+    - 6dc43ef09a8440b5
+    - c0a81027fbcc3da5
+    - c9689a6a6660f9f5
+    - e0f53cabb2bf0548
+  zh:
+    - 00a8d0aeea3c3586
+    - 6e0fa9708fbdfe44
+    - 83f7586fd502b944
+    - a68b9c70573e116e
+    - c0a81027fbcc3da5
+    - fdc840bfe1ef1fe0
 /desktop-publication/upload-credentials:
-  en: 47442fb912fa4d5d
-  zh: a21a0d67cd01724b
+  en:
+    - 4e81440843b54813
+    - 76cbba1bf0bbb664
+    - 8cc0eefa971d2130
+  zh:
+    - 05ac4c464dbea87d
+    - 886b22b25d69fe46
+    - 8cc0eefa971d2130
 /desktop-publication/upload-audit-and-recovery:
-  en: ec85f43ece09a5e3
-  zh: 2de5bf801c9c9e39
+  en:
+    - 33d7a4588222ed63
+    - c509dee2f6748f43
+  zh:
+    - 4aebeebe73a8bed9
+    - 4e8061bc0adcf2ca
 /desktop-publication/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

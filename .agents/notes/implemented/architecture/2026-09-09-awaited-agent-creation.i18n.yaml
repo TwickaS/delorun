@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-09-awaited-agent-creation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-awaited-agent-creation.md
 /agent-note-awaited-per-agent-initialization:
-  en: 982ac05aa02da2f0
-  zh: 225f89c994efb1c4
+  en:
+    - 143bd900788d57a4
+    - b67559b6f098b9cd
+    - c5e98e3240f16d7c
+  zh:
+    - b3244f21fc69420d
+    - bce335ea73acf9af
+    - c5e98e3240f16d7c
 /agent-note-awaited-per-agent-initialization/problem:
-  en: 6e9393e78ff71286
-  zh: b931a7e606cad37e
+  en:
+    - 70a969dce3283824
+    - c160ad6eff3f4b78
+  zh:
+    - 18c61bf840a6518a
+    - 2693299ed79071b8
 /agent-note-awaited-per-agent-initialization/decision:
-  en: 48cdb570d3feb222
-  zh: 904a1169540e3111
+  en:
+    - 062406ca1a277f85
+    - 28ebad655f148b31
+    - 5879376d51308e34
+    - 5a724d335dddbcf0
+    - a15c7c13f167e5ac
+  zh:
+    - 0d22db970eb92291
+    - 401a496d1f8ab807
+    - 41b22034397a2d02
+    - 63bcc2ef60c2f344
+    - f532ca6f769e9da8
 /agent-note-awaited-per-agent-initialization/alternatives-considered:
-  en: 466a9ebbb13f68c6
-  zh: ab88fb34786d2c2b
+  en:
+    - 6119e2aff3b6be5a
+    - df41c422f2a20780
+    - e4deeb4b7cc2b79f
+  zh:
+    - 41b48dd8266d43eb
+    - 4237c596c10e1ee9
+    - bed5a865a9264e7e
 /agent-note-awaited-per-agent-initialization/consequences:
-  en: 3fc2b36a94ace3ba
-  zh: 65bb386b89ff89ce
+  en:
+    - 204d97720434fabf
+    - 89452c3c3f042e75
+    - d76c88d0aea7d063
+    - fd98968a304566ee
+  zh:
+    - 26f5ae19deba3345
+    - 4d6422c2200676fd
+    - 9bcad00a60c65303
+    - d2450e0197bf25d2

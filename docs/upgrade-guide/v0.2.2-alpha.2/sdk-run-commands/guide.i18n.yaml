@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/sdk-run-commands/guide.md
 /:
-  en: 695ee5740865d684
-  zh: 83cb4df5ecf20a99
+  en:
+    - 695ee5740865d684
+  zh:
+    - 83cb4df5ecf20a99
 /sdk-run-accepts-native-commands:
-  en: 54f8a31426f4758c
-  zh: 283820d3f187092e
+  en:
+    - dc42f7c66e6fa021
+    - f60420adb4dc2477
+  zh:
+    - e5438ded7d5e2a95
+    - f19a7989c6bd5b81
 /sdk-run-accepts-native-commands/change:
-  en: 478742169aa04c50
-  zh: 3324d99f4206d1fc
+  en:
+    - 0db8614068c23d0e
+    - 23c3e5f9a42c6305
+    - 2da283da8bfd9eaf
+    - 480a26f0a749fdc2
+  zh:
+    - 033fccd3b1522064
+    - 287cdef338218857
+    - 4468ce59b58ab46c
+    - 58d042e3fdc7752a
 /sdk-run-accepts-native-commands/migration:
-  en: 0298fc31efa6466c
-  zh: ab99db4beaa86a14
+  en:
+    - 1ea147d44c74e0ce
+    - 77d4a44c55cba127
+    - a105c70bb869f07e
+    - a7b3aa35ccacc6d9
+    - bd1ef98fc0857eb8
+    - cfb863739d040d27
+  zh:
+    - 48f4785ce82e7894
+    - 6b623550cd36e0ba
+    - 6c046f067467e781
+    - 74e84b6d77cb2ea9
+    - 82212e34f828c151
+    - 835b717fe41ea65a

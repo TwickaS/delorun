@@ -1,22 +1,53 @@
 # Bilingual-pair consistency record for 2026-09-27-plugin-manager-git-child-environment.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-27-plugin-manager-git-child-environment.md
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration:
-  en: ebb8f6a97dcc126a
-  zh: 4f7fbb487136f218
+  en:
+    - 6c23324fc9a700d3
+    - 80a998e00dccd659
+    - c5e98e3240f16d7c
+  zh:
+    - 63ee4b542193b19d
+    - b7fdff8e3e041e9f
+    - c5e98e3240f16d7c
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration/problem:
-  en: 67f7316995be5f48
-  zh: fbb8dda3946ff1f3
+  en:
+    - 28ffb6ad5bd6b80e
+    - 70a969dce3283824
+  zh:
+    - 5a058e74168c1433
+    - 70a969dce3283824
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration/decision:
-  en: 7723360996b8b09e
-  zh: 78d8dfa61b1711ec
+  en:
+    - 38235fcb867a79e6
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
+    - d6582885ce4aed28
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration/alternatives-considered:
-  en: 3f4e5b0bc9a8a961
-  zh: 5f39ffd20e076914
+  en:
+    - 115733b0a1163678
+    - 6119e2aff3b6be5a
+    - 9afdec89245a780c
+    - b40f2a4f3a7d7ecd
+  zh:
+    - 0572cb5de15a91bc
+    - 133350ea8b5b8995
+    - 6119e2aff3b6be5a
+    - c19649e9743c20f1
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration/verification:
-  en: 7c8b5b8f4002c71a
-  zh: 59493bd968ba34bf
+  en:
+    - 80937328f4f7b240
+    - fde2705ba9b7e0d6
+  zh:
+    - 80937328f4f7b240
+    - c5b3e12794327e64
 /agent-note-plugin-manager-git-children-isolate-the-host-s-command-line-configuration/consequences:
-  en: b81437323c8ae6e2
-  zh: 79f8d0926218ae2e
+  en:
+    - 89452c3c3f042e75
+    - f631fae6af6a1f22
+  zh:
+    - 3c7f3610448f8336
+    - 89452c3c3f042e75

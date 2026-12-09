@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-11-subprocess-control-pipe.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-11-subprocess-control-pipe.md
 /agent-note-subprocess-control-pipe:
-  en: dca4818e974b5b20
-  zh: c4d2bd1dbb65e62e
+  en:
+    - 344ef44e6482ee1d
+    - 7c3e6b14840749f2
+    - c5e98e3240f16d7c
+  zh:
+    - 139af2b5190894fc
+    - 7c3e6b14840749f2
+    - c5e98e3240f16d7c
 /agent-note-subprocess-control-pipe/problem:
-  en: 64028c0449b6699c
-  zh: 6ad143bac0ce23bf
+  en:
+    - 513019cc25b17e74
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 688ed6745b73070c
 /agent-note-subprocess-control-pipe/decision:
-  en: 69dfe0cce4199d64
-  zh: 80e2b847f9119372
+  en:
+    - 1d31829fc944a39e
+    - 20fab31bccecddf2
+    - 30c40e15be213d47
+    - a15c7c13f167e5ac
+    - c9cd3eacafb41e8e
+    - cdef51ffef9abce0
+  zh:
+    - 095b109f51ae2e35
+    - 0d60a77be028c835
+    - 1649c960ec752a06
+    - 1e464b9bdff1aa14
+    - 225bd958692b122b
+    - 63bcc2ef60c2f344
 /agent-note-subprocess-control-pipe/alternatives-considered:
-  en: 8c677c2cf3cb15bd
-  zh: 4fccc1d9da7f041a
+  en:
+    - 0864837116b0a92c
+    - 1b34e4b51d475c2e
+    - 212e3b76b2eeee32
+    - 6119e2aff3b6be5a
+    - 8e3dd0bf7edb1803
+    - f45f74b751b451da
+  zh:
+    - 4237c596c10e1ee9
+    - 48d1614b4f6df22a
+    - 9310902e4f651dee
+    - 9c357ddc92d0e6ef
+    - a73bb64ec28a53a9
+    - cd4c67e32132149d
 /agent-note-subprocess-control-pipe/consequences:
-  en: b5dd21f7c58f50a5
-  zh: 24abcc7136d35211
+  en:
+    - 3b9fae60d63a13f7
+    - 89452c3c3f042e75
+  zh:
+    - 4bf584413aec82ac
+    - 9bcad00a60c65303

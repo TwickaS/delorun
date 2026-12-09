@@ -1,46 +1,353 @@
 # Bilingual-pair consistency record for install.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/get-started/install.md
 /:
-  en: 226bedf2060f7a49
-  zh: ebb159c8b469170e
+  en:
+    - 226bedf2060f7a49
+  zh:
+    - ebb159c8b469170e
 /install-and-first-run:
-  en: a05fc71b71d0e8e0
-  zh: e198a2ef5b02cc62
+  en:
+    - 33055409bceed53c
+    - b3ef7ea3c04adaad
+  zh:
+    - 00d99d7eb1659e1a
+    - 0531dc520b226672
+    - b2c513869a85a84a
 /install-and-first-run/summary:
-  en: 848d99a4ef731a84
-  zh: c7abdde5738d85e9
+  en:
+    - 30ac03ff33731529
+    - 8d38e156395aa836
+    - eb3f49d34e60100f
+  zh:
+    - 286606424a7a0f0a
+    - 2fd56b148948ae4e
+    - f240e14408fd11cc
 /install-and-first-run/contents:
-  en: 52e1295328b12601
-  zh: b9b8bf698429acc8
+  en:
+    - 1a5c5ebfcf1d92fb
+    - 1a7cb90e9f815eb1
+    - 2a70b61a4e3d93c2
+    - 4b31302dda7e793d
+    - 624e5c6774ba967b
+    - 7b47bf120f81f610
+    - 8efaa8797cbbbfe4
+    - d7e5a02ea6a2cd02
+    - e73ab88c22cbe461
+    - f907b2820538364e
+    - fa5243a788db75c8
+  zh:
+    - 05337fc79cb62892
+    - 0d36954fb794dbf6
+    - 1dab14cb505ae009
+    - 2f6ccd689e9c4a34
+    - 424695a4bbbff35d
+    - 691cf9f516db790b
+    - 7fc6cc6c6f92940d
+    - 91ff93258c950fd8
+    - b3bddcc1f6bcf652
+    - b89958ed0dc97e41
+    - c9685ae303449756
+    - e7ed18deb4d03ba4
 /install-and-first-run/before-you-start:
-  en: 2162cf09e59c297a
-  zh: 04cb0ad5bd624e78
+  en:
+    - 0186239b64d6e00d
+    - 113b45a36a4d4bf3
+    - 3663d7d4a0b95f23
+    - 6681382be1219849
+    - dabc47664be70ade
+    - f0994b5bc6eab153
+  zh:
+    - 0a342bbc7235fdca
+    - 45e5189f0b332091
+    - 53f5c1e219b3a843
+    - 76b138a165154826
+    - af8f10c313ee1771
+    - d8f54854a82d7104
+    - f79577e9b49b846c
 /install-and-first-run/install:
-  en: e97a66ec3e97d565
-  zh: 9f784000022324cb
+  en:
+    - 18d24e6307822b99
+    - 268ff8cc02a8c553
+    - 290702a1d3353264
+    - 380d425ccd73c3b3
+    - 3f57175c0b6fa16b
+    - 4bd3d9ca16fce36f
+    - 68e2fdd94c090fc2
+    - 718a8b1bdf9f83a7
+    - 83797326a34f00a7
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 8f074fd47ce442f3
+    - 951f96ca3eec8be6
+    - 98304b8243bd9f26
+    - a10df1cc3d8a9253
+    - a68e40091981ae1c
+    - b2405f2760beac2d
+    - c70ee1302a518da6
+    - d59ec1505afffc80
+    - e89401c224c6dcd5
+    - e97002ea6027c549
+    - f1160752f27e46b3
+  zh:
+    - 0a55053f4b7d2fcb
+    - 50ca82df59e0bc52
+    - 5294d94a6cfe480b
+    - 53dc897a7072c2a5
+    - 60f17f3a27ae6d0b
+    - 641510b0d3e9dee1
+    - 8051e8ee43e4917d
+    - 83352069c3d8b158
+    - 8562ab19cc33a28b
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 9194a8089b15b9d3
+    - 991c3dcb975d037a
+    - 9f3cdc5f8ae0116b
+    - a473861d2e7ab42d
+    - a7a791a317031a68
+    - b548bb97b6e6383d
+    - bfaea6501a6ae936
+    - c2d43cc12065e217
+    - d2c99ae8a336b106
+    - fd5b9629320210d6
+    - fe247c1685342e31
+    - fe286d9fd3a90a41
+    - ff0de1381eeb1a5c
 /install-and-first-run/windows-through-wsl2:
-  en: 83ad661794134640
-  zh: cb11ff7565e0a33e
+  en:
+    - 1826420646561895
+    - 60adc6b7bc4bca61
+    - 707a41434c9f182a
+    - 8728d2ae680b285b
+    - 8796ff4d794321e6
+    - b8b50a5c6912a1a4
+    - c1e83f624359542a
+    - d653811ec5a04b0d
+  zh:
+    - 006d74b00ec11eee
+    - 10ab4b6cb7f93882
+    - 1fb2b91310b0d6f3
+    - 24d3babfc0422147
+    - 2d367d4648ac2cb9
+    - 6c611013a323a1e5
+    - a38953d8cab33480
+    - d23c08064882c449
+    - f553e26634bf9556
 /install-and-first-run/what-the-launcher-verifies:
-  en: 7621fe50a062e754
-  zh: 4ba9c2ca536e3a20
+  en:
+    - 09b60a4aeb46595e
+    - 3c6f2322615a60bd
+    - 64379b2d75f6af21
+    - 837ae256fb16a150
+    - 88ac44c1aa8fc3c2
+    - 8ac13778bb8894db
+    - 8f017522789970b9
+    - 927c360c44dff003
+    - 947aeea502215789
+    - a06d89d106fee89c
+    - b02999ecd1c766c1
+    - c3c3a40b875f13f6
+    - c6676f2f8ab759b2
+    - cd443a36afac1505
+    - f133a235520fa154
+  zh:
+    - 0fe173ffbebd11e1
+    - 3dae92dd1b18eec3
+    - 4f59b6d95aa510b2
+    - 5ca0b073ad47ac82
+    - 5d790cb67a2bf4c4
+    - 6597cba81fa44809
+    - 68ca96514350d27c
+    - 7f085144c68a700b
+    - 88ac44c1aa8fc3c2
+    - 9a20476ce4319ca5
+    - ae3e940c0950df14
+    - c2d43cc12065e217
+    - de9916cc98d43281
+    - e8f34aa48ea3143a
+    - eedea6e06c623461
 /install-and-first-run/setup-a-few-questions:
-  en: eedc9d3c90733357
-  zh: 8062cc76d56ca041
+  en:
+    - 008a8b91ee449204
+    - 1da9227624d12d2d
+    - 1eb5d268a3d6929b
+    - 1f579d8fbfb583d2
+    - 2e01d15bbaddfd40
+    - 42c544a3296f264a
+    - 4e83b6890269da88
+    - 4fee9b5ec6e3676e
+    - 57a985c594e93252
+    - 5ad7aaa7fdb3a104
+    - 602518f98623c4fb
+    - 7037cf2f060af661
+    - 744f55ed2f16f333
+    - 74afc349d75e1c54
+    - 78504b71826d36f2
+    - 86d11f19a0068139
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 897c755a8ad04489
+    - 8e15d130936eb7e1
+    - 8ea43ec93b8f78f2
+    - 8f017522789970b9
+    - 8f7e1b53458a2dee
+    - 916143c00c92b81d
+    - 9bd5e95406d8a59a
+    - a10df1cc3d8a9253
+    - a3f0c2404048b38f
+    - a890914bec890b83
+    - b7b02bed563943cb
+    - c287fad1a574f0a9
+    - cc7619e40e1ac852
+    - d879f96d5876cb42
+    - e101ec5d943be49a
+    - e1b6ed92130a3810
+    - ed33a13b3f82f0ea
+    - fa245e160396d67c
+  zh:
+    - 013bd7c433de4729
+    - 04ccd0f187e4842e
+    - 17cfe22c758124fe
+    - 17eff82222b49b6d
+    - 1c4c4de3a4677571
+    - 20269a413488ad78
+    - 222fde3443e19fd7
+    - 2735f8cc57cab98c
+    - 2ceed296a0261fe1
+    - 3335fa2aaa1377f4
+    - 3662fa49a3f4f8f7
+    - 4004766d2a6723ca
+    - 4784b296e9b7326b
+    - 4c6684623e443446
+    - 4f18a215f0d0fc5f
+    - 501d8a05c05967e2
+    - 5d253e158acd341f
+    - 62f18776cc0bd267
+    - 6498f292e8f5da1e
+    - 6ca24b6ca1c8b619
+    - 74c7bb53f5e49130
+    - 75721647a75cd41c
+    - 78aedf9bb1560c07
+    - 7f88fec77e00b946
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8e61b3a5dadfec9d
+    - 98783792156137a6
+    - 9df9559463d4d4c1
+    - a926e5f47da2e46e
+    - bb37ebf3cf71b870
+    - c1112c88cd4530d7
+    - c2d43cc12065e217
+    - dc98fb3831c15480
+    - e92d87b880de8d42
+    - edf5cf65b0b1fce6
+    - f83264346c1518ac
 /install-and-first-run/the-studio-and-your-first-chat:
-  en: 50425f156fbe7ad9
-  zh: baaee2a164f59742
+  en:
+    - 01ea9529ef828abd
+    - 048e2636c16b967b
+    - 21a431eb5769170d
+    - 33556a2025193b79
+    - 34dcf6be0d85be52
+    - 34e90fdaf279f51c
+    - 3921e5f9383e533d
+    - 3e7ad6c74dd6add4
+    - 4be421a9a2c869b6
+    - 6070c6c56db1518b
+    - 702f03e68014debf
+    - 76305734d6cc8b69
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 90fc3cbcb0c92024
+    - 969a9b142e225ba5
+    - a10df1cc3d8a9253
+    - a747321fb11d46cb
+    - b8f9827f788eb69d
+    - e696f7acdf6fdeb1
+    - e8aefc13f18c765c
+  zh:
+    - 0740d9cf69a956ae
+    - 17cfe22c758124fe
+    - 1811ebccf5fcacb1
+    - 1d071852f86600a6
+    - 2d44c28d7dc658b8
+    - 2db298ae541da300
+    - 3d0660f7fab9d21b
+    - 4363b702eff8ea4e
+    - 50a5436a5f7f7004
+    - 6f8e981b3e602198
+    - 78bbc91473fd78b6
+    - 7e53e6f3126bb3fe
+    - 842c870484eed229
+    - 8439f8d15bd75d16
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 89796c2a6d834f08
+    - b01dfd296149b99b
+    - b02a418ef4def5ba
+    - c2d43cc12065e217
+    - cc6813a646cf68f2
+    - ccb9bc60c2bf6fe1
+    - d405931a38497366
 /install-and-first-run/the-default-workspace:
-  en: cd9b0470e5235efa
-  zh: 94fe515b6c8d8e07
+  en:
+    - 03da5a0673105ceb
+    - 64271a88ca51b35c
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 9559b3b9610451a4
+    - d2c04a80cc76b838
+  zh:
+    - 354b8934cff7321e
+    - 51e568dbf89e8bbe
+    - 88ac44c1aa8fc3c2
+    - a9d6d3eee16d1676
+    - b64084da3a48c511
+    - ba8043358d488c96
+    - c2d43cc12065e217
 /install-and-first-run/a-computer-without-a-browser:
-  en: 23ade51fc41e5ed7
-  zh: e4c3de846b946ccb
+  en:
+    - 31cc4ce07d0b1082
+    - 4eaca07f0d934237
+    - 7bb9236fde3cf800
+    - 88ac44c1aa8fc3c2
+    - 89dc6dceb26bf822
+    - 8f017522789970b9
+    - fdd36388d685ceaa
+  zh:
+    - 469dd1509a18e2ab
+    - 88ac44c1aa8fc3c2
+    - 8fb02b5f26a82008
+    - b4827a2259eb9378
+    - bf494731de087fc2
+    - c2d43cc12065e217
+    - c63655206054363a
+    - df14a45e1bc27bda
 /install-and-first-run/next:
-  en: fbd2220dabc7c47f
-  zh: b555793838e6d7cd
+  en:
+    - 233332b782f06a6c
+    - 88cae4fc43af79e9
+    - 8931c0251173a6dd
+    - a7d7a68906cd5c0f
+    - c0b25a5789199c30
+    - e94f28139d357eef
+  zh:
+    - 3b10294caae2c1ad
+    - 6ac1a529b95b4dcb
+    - 9bdfeafef8f23f8f
+    - a9fce92b92d49404
+    - cabf7805d466a200
+    - d6646dadda93a131
+    - fb83bf6545023508
 /install-and-first-run/for-the-technically-curious:
-  en: 81411889d553cdf5
-  zh: 610906d4386e448f
+  en:
+    - 69b6545bd3e49b62
+    - 8c3b6e84bec1c848
+  zh:
+    - 019b73fe10836a20
+    - bd48ebcd15931d16

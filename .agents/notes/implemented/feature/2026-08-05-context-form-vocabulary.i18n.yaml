@@ -1,25 +1,108 @@
 # Bilingual-pair consistency record for 2026-08-05-context-form-vocabulary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-05-context-form-vocabulary.md
 /agent-note-producer-declared-context-forms:
-  en: a88151ac41197659
-  zh: 4aaffb71b4ae04ea
+  en:
+    - 5893030eee74957e
+    - 9d824c53d7f47460
+    - c5e98e3240f16d7c
+  zh:
+    - 7ab548144eb66d90
+    - 8506357ef98e8bcc
+    - c5e98e3240f16d7c
 /agent-note-producer-declared-context-forms/problem:
-  en: 74c06aa0b3e5337e
-  zh: c13364dbaebabba1
+  en:
+    - 3ddc7bb4aeb9f116
+    - 70a969dce3283824
+    - b470746e94893684
+    - e5cf83d54c571967
+  zh:
+    - 18c61bf840a6518a
+    - 3b822eedefbade34
+    - 7b0e69dfe5322dd0
+    - 952c890d5188a91f
 /agent-note-producer-declared-context-forms/decision:
-  en: ed244fc93ee1a5bf
-  zh: f43dfcdd5bae39f2
+  en:
+    - 1062c3b6b05ab180
+    - 2a2b7927590cfa84
+    - 351e14640572889a
+    - 3912c5d0e500543f
+    - 3c8bfd3ca3b7d963
+    - 4a1ac13984ee98a6
+    - 5d6242fbe396aab5
+    - 61cbe687a1a11015
+    - 6a481cd50c223281
+    - 7bf5f685e1ee5d49
+    - 7c781f66b8bdafa9
+    - 832c97dfc850c1a5
+    - 8c4a02c93ac440fd
+    - a15c7c13f167e5ac
+    - ce6137d17816f68a
+    - e0085273009d5a1c
+  zh:
+    - 056cc80e12c58aee
+    - 12d205b06f7cbf8a
+    - 20a6b0f1ba2b6c62
+    - 48a5c2ab964a479e
+    - 4a8ea88b2eb07fd9
+    - 5d72aefc4c974578
+    - 63bcc2ef60c2f344
+    - 71e2ef2c8cfae70d
+    - 8d7c970a9a03ed16
+    - 90d527339a613c31
+    - 9de255361d940f81
+    - d5115ec63fa5deb9
+    - e7303650fc2b1fa5
+    - ead835324d345f37
+    - f7081547538b63e1
+    - f80523dd8b8f7a74
 /agent-note-producer-declared-context-forms/why-not-a-presenter-registry:
-  en: feb1b16eeb312e0c
-  zh: 9eb3c5af2d510235
+  en:
+    - 233d4bba5406c0ad
+    - 9f0de82dc973af30
+  zh:
+    - 3681c2f236bf824b
+    - bd3014cb0b37c59c
 /agent-note-producer-declared-context-forms/alternatives-considered:
-  en: 86f7f90f4c573316
-  zh: d8008512145a89b4
+  en:
+    - 0c5aefe736489961
+    - 353b59f3e8de381f
+    - 6119e2aff3b6be5a
+    - 7a884251c7e41516
+    - c04cbb4cb06f1464
+  zh:
+    - 1d433c8c591769af
+    - 1e327b62bbb51c5d
+    - 2493b4c1aef9363e
+    - 4237c596c10e1ee9
+    - cc01f305a67c5bde
 /agent-note-producer-declared-context-forms/testing:
-  en: 5910183c18c3341e
-  zh: 7c5d4e538a66533f
+  en:
+    - 3abb38eee3c25fd8
+    - 56b006705d50c259
+    - 58c0e45301d54500
+    - 5e0bec1d3432813d
+    - 61e15cba879cd83b
+  zh:
+    - 5602e13dc01a8b90
+    - 6a42518174c87ef9
+    - 781d3fb89b7ecd65
+    - 7b9fc215b23c8d37
+    - 80cbbe8eb91c5c08
 /agent-note-producer-declared-context-forms/consequences:
-  en: 15d3d98980ea3919
-  zh: 4e14b65420de0df3
+  en:
+    - 5e18d9c0832b0638
+    - 79fa1f5af7e26753
+    - 89452c3c3f042e75
+    - 8d4b37ea55ff3c4a
+    - c5f84cb30841ff00
+    - cc3a84147f02c72f
+  zh:
+    - 188f6b80fb0ba372
+    - 20ad64dde67ba142
+    - 217c99204f6927de
+    - 8da24b24a04a74f2
+    - 9bcad00a60c65303
+    - c9bd56e174fc0e4a

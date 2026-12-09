@@ -1,40 +1,171 @@
 # Bilingual-pair consistency record for 2026-07-08-tool-output-spill-files.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-08-tool-output-spill-files.md
 /agent-note-tool-output-spill-policy:
-  en: 06b99197145a4080
-  zh: 698a61dcd2385985
+  en:
+    - 434b0166c06b3158
+    - 5ab4d10a0ac40d7c
+    - c5e98e3240f16d7c
+  zh:
+    - 2da01e247bff448d
+    - bcf0e50ae2b71592
+    - c5e98e3240f16d7c
 /agent-note-tool-output-spill-policy/problem:
-  en: fe94bf904e838bad
-  zh: d936ebf9f2ec0ce1
+  en:
+    - 368cfeed05247e9e
+    - 53fb58996532d82c
+    - 70a969dce3283824
+    - dcfe20705e073d27
+  zh:
+    - 059c40edd1866c3b
+    - 18c61bf840a6518a
+    - b99884743a23f869
+    - feb927c94403e8be
 /agent-note-tool-output-spill-policy/decision:
-  en: 5f467657361e732d
-  zh: 24c4c47034c8a6eb
+  en:
+    - 1682e50be702b86c
+    - 2a887457138f0653
+    - 55fd24012e149534
+    - 8fed0e630ac94cf2
+    - 9dcb3dfadd2a6e9c
+    - a15c7c13f167e5ac
+    - ef83f14307181727
+  zh:
+    - 1743217d0cd842df
+    - 2dde0509345c05be
+    - 3e5d1017f59314e4
+    - 63bcc2ef60c2f344
+    - 7f7fd8c85aef16b2
+    - aaffc3af1335fb56
+    - eb0f2745d600fdd3
 /agent-note-tool-output-spill-policy/decision/spill-seam:
-  en: 1e92bc9a0548def9
-  zh: c99cf6878981ba71
+  en:
+    - 6d0cd5328881d13b
+    - 760f1e3999f5050a
+    - 77237763177f9d82
+    - a157a9e4fdc0ae6b
+  zh:
+    - 2ac426d2834cf5f0
+    - 5d1206fefbe5a5a3
+    - 7a62bcf04c481a2c
+    - 845ec608bae67b46
 /agent-note-tool-output-spill-policy/decision/spill-policy:
-  en: 702ec228efeca0b8
-  zh: 0b817f9db08a7aeb
+  en:
+    - 589306827d6a7e8c
+    - f8c77bcef0843a84
+  zh:
+    - 4421b5f53bbb788f
+    - 519df77646dce043
 /agent-note-tool-output-spill-policy/showcase-web-fetch:
-  en: d5c334b50f458925
-  zh: 7631307b5d9fbc55
+  en:
+    - 11ec284e724f9990
+    - 939d72e2676520d7
+    - de861a50b58d2c0f
+    - efa73243314b1960
+  zh:
+    - 060ec1875c3c64cc
+    - 2a57f8a35de02ede
+    - 4892ed12abf1971d
+    - f7ed4308c1f0b50d
 /agent-note-tool-output-spill-policy/relationship-to-retention-and-early-spill:
-  en: 7314ba8b0a03c0d9
-  zh: 8429f79ff3a7bd1f
+  en:
+    - 5e2ffd447055bf6f
+    - 61a81ca14dbdc4ee
+    - 709be4eb9abd6635
+    - 725962af5f7644d5
+    - 85fc8370ae3a3cb7
+    - 86d38ce613860f06
+    - 883e0708a2adfd6b
+    - ad0359c8492c3924
+    - cee6454dd60bd598
+    - e6b60c877805da7c
+  zh:
+    - 1fb39a5d316dad02
+    - 392eb698db455095
+    - 4cde2970e1d0c1c4
+    - 7e548c547088b33c
+    - 8a9be3ee36f9d4b1
+    - aa715a56b2e454e5
+    - ab05449bdfab6cef
+    - aca891807d7af502
+    - c6f8f83b72c31eb1
+    - c6fce364e8b533cc
 /agent-note-tool-output-spill-policy/non-goals:
-  en: f82b5399ecddd8a1
-  zh: 9675b58631bb5c90
+  en:
+    - 2008a4212888c59a
+    - 24854462c9b395ec
+    - 46586103e99004b1
+    - 8d5910ae91727b37
+    - a16087e513ae18a2
+    - d253541a48e5e05f
+    - d6a82fd0cd912fb5
+  zh:
+    - 30d1ee6d2e0ab218
+    - 3fb5482f73347d0f
+    - 60483f97f5186731
+    - 81c318343dcea1f5
+    - 915b46f70e4bad00
+    - 9dc4a10611100b85
+    - d90d97c88d4a84d8
 /agent-note-tool-output-spill-policy/deferred:
-  en: 094f8c71672ea726
-  zh: 252dbe825d6e34ca
+  en:
+    - 2516bdf0bf82fa90
+    - 5fd7b4fc208c277f
+    - 7811fcc042e1a57a
+    - a67ad01f5f5a5ce7
+    - d167e6a83f303071
+    - eca9b89ea757cfdb
+  zh:
+    - 1eb2f4fe53673bff
+    - 5488b42c2a0a924e
+    - 728080e46852da1d
+    - 74f7c5af5a7157b1
+    - 8d9a5bef2462d536
+    - 93d6f73c244f0b8c
 /agent-note-tool-output-spill-policy/testing:
-  en: c98759345e1aebfa
-  zh: d1faeadb99bd748a
+  en:
+    - 323d846fe39eb060
+    - 45e6b73bee17a8a7
+    - 58c0e45301d54500
+    - 666a0c479371e4c8
+    - 77d6e145ae894086
+    - a280305c6f4b54da
+  zh:
+    - 0c30f64aa165defd
+    - 65fa63b4b3fb8913
+    - 7b9fc215b23c8d37
+    - 8f0f43a477b13075
+    - 9346b6c79aab6b23
+    - de520610b0d16265
 /agent-note-tool-output-spill-policy/consequences:
-  en: e023260e52a246d6
-  zh: 2e49237e564a83da
+  en:
+    - 0c39dc1dee9825b5
+    - 50427fb34bed4dd0
+    - 89452c3c3f042e75
+    - 8e817a0a9cd167bf
+    - be7dd2022515154c
+    - dd1830b5996d8cb6
+  zh:
+    - 56593f87da8b37f8
+    - 5ae387cd46f6599f
+    - 7f0cd85126223ce9
+    - 87b832d1b0cbe840
+    - c8524e45beb0df59
+    - e067174ec5b45655
 /agent-note-tool-output-spill-policy/alternatives-considered:
-  en: d53fb144141de557
-  zh: 1b851eb64c421803
+  en:
+    - 031651b16e8c2e04
+    - 2ae60353c332253c
+    - 6119e2aff3b6be5a
+    - 80901820f0d28fb3
+    - 99266e9ba17c0136
+    - cacebb6635753c9d
+  zh:
+    - 4237c596c10e1ee9
+    - 524af2d6ccec5241
+    - b3c8d4a11b953f53
+    - c8a5e17481c86eb8
+    - ebe1f10778962db6
+    - f3d4077e0561ff8a

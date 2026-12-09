@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-10-06-web-desktop-plugin-identity-compatibility.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-06-web-desktop-plugin-identity-compatibility.md
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation:
-  en: 45d8ead4ca3db272
-  zh: 4ef8e729d5d7e8c1
+  en:
+    - 06860cf0f9ad018b
+    - c5e98e3240f16d7c
+    - e86c1b1f5ddd3ff3
+  zh:
+    - 39ea1a731bd3e792
+    - c5e98e3240f16d7c
+    - ee0c9558d8ffa6fb
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation/problem:
-  en: 8112c1c059d1cf10
-  zh: 852d23c56a93a555
+  en:
+    - 70a969dce3283824
+    - 98fde27fb9c477aa
+  zh:
+    - 18c61bf840a6518a
+    - 1c8b493c3d70c69b
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation/decision:
-  en: 3cf1a8f986cea871
-  zh: 3105cf2608108ecd
+  en:
+    - 8909bf3fcd918ada
+    - a15c7c13f167e5ac
+    - dc2f58e551519c47
+    - e6f1c43158845c60
+  zh:
+    - 63bcc2ef60c2f344
+    - bd7e7848c57f3d15
+    - dfd8f8bdbfeea6f8
+    - e96d4c3b741da56c
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation/deferred-naming-cleanup:
-  en: 7f59c9d14a36e133
-  zh: 2e7829c59b4fcd24
+  en:
+    - 6570ed3784f3591a
+    - 94711cb405dbae2f
+    - b2d4528640ef4c32
+    - e39b2fb4ab71f85a
+  zh:
+    - 01da77bf89b6969c
+    - 5010785865f886e8
+    - c1e4cd9b84bb61f8
+    - f06f3bd474660b9d
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation/alternatives-considered:
-  en: 65af55b5775c9bc5
-  zh: 2ea75b3fd33ac0c2
+  en:
+    - 20eb1005d62dab0b
+    - 6119e2aff3b6be5a
+    - 86f8c240ef0b7e87
+    - f25318d9f95bfff9
+  zh:
+    - 008a7c5ec22e00ef
+    - 12bb587f2595f20e
+    - 1a81865c0a208059
+    - 4237c596c10e1ee9
 /agent-note-preserve-web-and-desktop-plugin-identities-across-experimental-consolidation/consequences:
-  en: 08613c24e7c552ab
-  zh: 6f2509d3e61cb2c7
+  en:
+    - 785c82a2e7724f56
+    - 7888d2accbbf9228
+    - 89452c3c3f042e75
+  zh:
+    - 237005046a18e44b
+    - 9bcad00a60c65303
+    - f17b86c7359104a9

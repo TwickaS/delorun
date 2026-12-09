@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-22-archive-admission-reads-stored-tasks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-22-archive-admission-reads-stored-tasks.md
 /agent-note-archive-admission-reads-the-stored-tasks:
-  en: 8be4b1d210d5d8bf
-  zh: e9124b48467818b3
+  en:
+    - 233ec75371574ab2
+    - c5e98e3240f16d7c
+    - f08867dd3a415d58
+  zh:
+    - 05cd6589ed7b18a2
+    - 7153f34c4dfaed86
+    - f971ca22aab20296
 /agent-note-archive-admission-reads-the-stored-tasks/problem:
-  en: 4e5bdccf5388d0e5
-  zh: 29e68a698f1fa746
+  en:
+    - 0c47182888a54418
+    - 3f70f82b1b05b6df
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 7cb269de890da349
+    - c7d61bb83d7ba8d6
 /agent-note-archive-admission-reads-the-stored-tasks/decision:
-  en: fa45f421aab1315c
-  zh: d8982ea5833d3770
+  en:
+    - 0451915ac9cce6e8
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 760764724db218d2
 /agent-note-archive-admission-reads-the-stored-tasks/alternatives-considered:
-  en: b38b58e4d91b66ac
-  zh: f9c7253ffa94d76c
+  en:
+    - 355dc7b95d933f7d
+    - 6119e2aff3b6be5a
+    - a4cadee94afa4035
+    - cd080d88e6985cf5
+  zh:
+    - 5862ceb7ba2fd377
+    - 648b748f872a4c1a
+    - b9f98f55f0353acf
+    - c28d717ac47fbd8b
 /agent-note-archive-admission-reads-the-stored-tasks/consequences:
-  en: b034eb6ea31341b9
-  zh: f78029ff55addc4e
+  en:
+    - 6a7050815f098410
+    - 89452c3c3f042e75
+  zh:
+    - 91c6915b630018c6
+    - 9bcad00a60c65303

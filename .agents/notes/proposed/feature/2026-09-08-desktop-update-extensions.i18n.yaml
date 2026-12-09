@@ -1,43 +1,162 @@
 # Bilingual-pair consistency record for 2026-09-08-desktop-update-extensions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-09-08-desktop-update-extensions.md
 /agent-note-deferred-desktop-update-extensions:
-  en: 01b20c9e8c51f739
-  zh: 2b2ef6d0d38d3d19
+  en:
+    - 05d11e49022d66f6
+    - f3fc11d72f858476
+    - ff535b5be0f1f242
+  zh:
+    - 3776da48c720b55d
+    - e81ccba972f39f56
+    - f3fc11d72f858476
 /agent-note-deferred-desktop-update-extensions/problem:
-  en: da98b267b01e4829
-  zh: 0ae373bd57094e74
+  en:
+    - 3aa3d14f6c3032fe
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 406a259ed3629cec
 /agent-note-deferred-desktop-update-extensions/proposal:
-  en: eb4ae06bfef53a90
-  zh: f40702aa6a557792
+  en:
+    - 986dd8097aac4d3d
+    - ef86ae09bbfd07fa
+  zh:
+    - 2c89af85628555c5
+    - 7a10ca2b0b4d89de
 /agent-note-deferred-desktop-update-extensions/proposal/independent-revisions:
-  en: 403bd786a8411349
-  zh: c44584e8a7e5b74a
+  en:
+    - 0adfd099f6f702d1
+    - 233b0b84334e7bd7
+    - e922e49c1569736c
+    - eebf69eb53b5e2a0
+  zh:
+    - 42e7d1aaa5b48f6e
+    - 643eb756f0dd5237
+    - a734e0aac07e0efb
+    - a8e2f269afa3db77
 /agent-note-deferred-desktop-update-extensions/proposal/stable-subscription-and-channel-switching:
-  en: 33663c160d5e280b
-  zh: 96689283c31ed820
+  en:
+    - 4644473baf7250e9
+    - 97c334d097d501e9
+  zh:
+    - 25b6956ae96b6089
+    - 27118bce68a46e6b
 /agent-note-deferred-desktop-update-extensions/proposal/automatic-installation-setting:
-  en: 758d49f0a7dc6707
-  zh: ddb0bfe616eb93bc
+  en:
+    - 68b834564d5f5453
+    - 6958fd197db6d253
+    - 8c18904c66a92cfe
+    - a5a8124b0a241a69
+    - c3578881e6a58cc4
+    - f5593817f7bf5e59
+  zh:
+    - 16d7ba1081296910
+    - 1cce031b824ee218
+    - 1d28232232f0f591
+    - 3f1ed7a4889435f0
+    - 68f9e6138d0b8d4e
+    - a372b4502c240763
 /agent-note-deferred-desktop-update-extensions/proposal/next-launch-installation:
-  en: 606f1eea66d829f7
-  zh: d72108d762a58957
+  en:
+    - aa18cc5502a2f48d
+    - e172c5f0902ad372
+    - e71ff9456f9291fb
+  zh:
+    - 0d3be741bf4ef9f8
+    - 646a7317e9799b99
+    - 913ceda7df110588
 /agent-note-deferred-desktop-update-extensions/proposal/updater-dependency-qualification:
-  en: c1a508d15bbc37e8
-  zh: 63e7648130377fbb
+  en:
+    - 1ce35eff5ef6b19f
+    - 274a3221ac244e80
+    - 32f995570dc51863
+    - 4b80088e7c8b53a5
+    - 4d854641715658bc
+    - 5036d6a68cb5454f
+    - 7c8afb73ad7d9c89
+    - 9900c532ade70db0
+    - ac59a289999b1445
+    - d040e291dd2b3696
+    - e7d052a03d1a5a02
+    - f050c81839755f80
+  zh:
+    - 0372cde5c0db4649
+    - 051031814b90a459
+    - 10e9a1f6f1bb257c
+    - 250be91078be1d8b
+    - 2e762860dabdb89e
+    - 33e59110452a1787
+    - 8ab6486faf3d09bc
+    - 906f666e40f5d977
+    - a157ada3980aa855
+    - a37b8b332383e497
+    - b07297be88f1f4a3
+    - f5013f42c64af582
 /agent-note-deferred-desktop-update-extensions/proposal/multiple-pending-versions:
-  en: e6cf3f78703ebd25
-  zh: 63e473e8949df81a
+  en:
+    - 0f37ac6d5595354a
+    - 3ccfd4a1cd8ae1a5
+    - 451a3360b0786554
+    - 6596536294627757
+    - 6f750e0f698f8a7e
+    - 8f4e9e1de64b4ebe
+    - 989262d2049ff8e7
+    - c6531d9a0f97eaf8
+    - eb20d4e0a4dea0de
+    - edd541f76a4401d6
+  zh:
+    - 2f8a799c38a2a632
+    - 3bea37b50df1f034
+    - 51d2589e8f8bb392
+    - 6245474f7215d596
+    - 6d7e48da40bfa89f
+    - 9fc67baf8ab5ad88
+    - bae9e571a0e57a94
+    - e31ebffa830139e1
+    - e608d194fde41e82
+    - e86088a237951a87
 /agent-note-deferred-desktop-update-extensions/proposal/cache-invalidation-and-revocation:
-  en: 22c2d3aa60611f71
-  zh: 27c6c0128effac56
+  en:
+    - 926e5da34afd560c
+    - c17b0333f04cb48e
+  zh:
+    - c7e780f61af1ab31
+    - f45036838a9497cd
 /agent-note-deferred-desktop-update-extensions/alternatives-considered:
-  en: 699aca5ea4c3e894
-  zh: 2306f90a6819d711
+  en:
+    - 0f53c3a20885d9a7
+    - 6119e2aff3b6be5a
+    - cb2288bf4230e81a
+  zh:
+    - 4237c596c10e1ee9
+    - b985e850e07a1934
+    - e254ed25c0ba73dc
 /agent-note-deferred-desktop-update-extensions/acceptance-criteria:
-  en: cc1a2d1972f483ce
-  zh: 8f9d654387e76df0
+  en:
+    - 1a37ca7ceb1c4b4b
+    - 26911898ffeba8be
+    - 344212dfac658146
+    - 382f95734a409719
+    - 5609df973fc32b40
+    - 9726c177e56aac11
+    - 9f4c5f80a22bf48c
+    - 9fb844d85e411eed
+  zh:
+    - 7015bce78a1a452e
+    - 75eaa58f8ff9d064
+    - 7aec94a9bece969e
+    - 8c9026f058eabc95
+    - b978e93e10de7052
+    - bc917a45ee170836
+    - d231b91656ef0c68
+    - f8c63d590f5fb286
 /agent-note-deferred-desktop-update-extensions/risks:
-  en: 1422bf65f3ea6e3b
-  zh: bc6d7c1a39ffbbf5
+  en:
+    - 0ce2b50c35e42545
+    - 1fae90643e8d2fe5
+  zh:
+    - 074291de3bb64c2d
+    - 1af5e4d9629c3275

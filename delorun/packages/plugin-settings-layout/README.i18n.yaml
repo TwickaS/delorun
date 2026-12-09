@@ -1,31 +1,150 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-settings-layout/README.md
 /:
-  en: 3496c434aa36f827
-  zh: 8e950a70cf86e057
+  en:
+    - 3496c434aa36f827
+  zh:
+    - 8e950a70cf86e057
 /delorun-plugin-settings-layout:
-  en: 9dfd95c6a3bfff62
-  zh: 36e54ecac74d14a4
+  en:
+    - a94da320a8c79aea
+    - e00f0451c997bd12
+  zh:
+    - 00d99d7eb1659e1a
+    - 4b29144206e28b8d
+    - e00f0451c997bd12
 /delorun-plugin-settings-layout/summary:
-  en: 65dfc223f6e208f6
-  zh: 7661719be55ef975
+  en:
+    - 2ccd5ca77a735cbd
+    - 30ac03ff33731529
+  zh:
+    - 8da485560c62a5bb
+    - f240e14408fd11cc
 /delorun-plugin-settings-layout/contents:
-  en: e0301d4a55b0e507
-  zh: aa8e0746acabfb73
+  en:
+    - 28e6e533c79c1dea
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - cbfaad3b4f44cbd7
+    - e212628cb6bd01f9
+  zh:
+    - 05ff0b166e85ea84
+    - 812dcdefd5e4ada7
+    - 96563279495c9831
+    - a759a0ccd5d375ee
+    - d5949c2b9c022256
+    - e3f5bdc56637af96
+    - e7ed18deb4d03ba4
 /delorun-plugin-settings-layout/using-settings:
-  en: 4c07f490e78eb6b5
-  zh: de6e0a0e8fed455d
+  en:
+    - 036c5de286a45826
+    - 1b1ceb1580d1a069
+    - 3a119b3d23c35e7c
+    - 3bbb5e0dcb062dd2
+    - 46f32794b47e63c8
+    - 50b371e60fb1df3d
+    - 5733d962b503a36a
+    - 75ff09df21aa4df9
+    - 7bb558924fe16789
+    - 7db9acfa2f5b6fb4
+    - 80b842e226200554
+    - 86f577dc9581570c
+    - 8ca82007cbc02cf3
+    - 9054efcb11010621
+    - 9155fc831cb004f4
+    - 9224533420799e2e
+    - 9e9d1fa30e30df27
+    - a26299005183a454
+    - c2485f8f797ed817
+    - c3d5907596376526
+    - cc6f5ad094c35133
+    - dde5d86eff026a55
+    - e2401f98fc4e6be6
+    - e586298ec0b88cdd
+    - e6cf349916ad1b15
+  zh:
+    - 01dcf453b68c5d08
+    - 120f12ce7848a5b6
+    - 13303aaf631106e8
+    - 195d5e35cbd81deb
+    - 19c9e3a165a0c0fa
+    - 2222469679f27bc7
+    - 2ad31a216d320c4a
+    - 3dbf0c4a8a6667fa
+    - 3e013df18310ba9e
+    - 50b371e60fb1df3d
+    - 529e05c27de164f5
+    - 6110252e3a4c8a41
+    - 6f1bca45d126aaaf
+    - 727915afee24fb43
+    - 73af16954140bcf0
+    - 763264c43c5a1228
+    - 8282c2dc804a65cd
+    - 8e48d8534de9e00f
+    - 9e1b1c49916a337f
+    - a45a232624c9d9ea
+    - d0ce5697609b9235
+    - d570443abbd5bfec
+    - d9a0fc4519ab6b6b
+    - dc2e21d9111a4906
+    - e9bef1aba02d34fe
+    - f7e7f6c4f9a67ceb
 /delorun-plugin-settings-layout/contract:
-  en: 62f427b05de1cc4f
-  zh: 69f9a7d6e1b2c74f
+  en:
+    - 0cc1ba9c525631cf
+    - 14dd029600d387be
+    - 1c7a73e3c5a52a06
+    - 56cc52dfd9a7bd0c
+    - 6a3549e75efaceb6
+    - 88c399fb6abc9ba7
+    - a174eb18b08c38e9
+    - a6a679b6345a7aff
+    - ec956f72db6097f5
+  zh:
+    - 076d3cf824f7d7c2
+    - 1e3a4e8a59076026
+    - 2e3792e04692e5a3
+    - 3aad7a0df66acff0
+    - 6db68ea721fb4d7b
+    - 82f8cda99a34ddd6
+    - 9cd17127ad0156f1
+    - 9ecba07e26fee285
+    - c4e630ef3188a601
+    - e5315bc874281969
 /delorun-plugin-settings-layout/tests:
-  en: f0ba6d5b6e66a661
-  zh: 327e771c378ff738
+  en:
+    - 1e0145009d22d52d
+    - 2246710be9aa6e9a
+    - 468e385d65f3ddf7
+    - 8b1a2bca483ccee0
+    - b105381f65111d40
+    - cb6a0fd497b0815d
+  zh:
+    - 0ee96c3b78c71082
+    - 527699d4a8c154a0
+    - 5a1927817cbc8a25
+    - 6ff86f9cfdca0449
+    - 7b9fc215b23c8d37
+    - 98551fecca84c016
+    - e518ab2ab7f3b9aa
 /delorun-plugin-settings-layout/development:
-  en: dcdc1f837950877c
-  zh: 3716f7904518c370
+  en:
+    - 08b48c3d0b1898f2
+    - 540fa8869c580d74
+  zh:
+    - 6aa206f09591de9b
+    - b8b556cc60189393
+    - fdabe0acf445e5b2
 /delorun-plugin-settings-layout/limits:
-  en: 07b1fd9f76b2f1c7
-  zh: aef47b87ed7bfcd4
+  en:
+    - 68c8d3995fdaf422
+    - ba3b6a1c26b145bf
+    - f5ae2f6271b6b19f
+  zh:
+    - c912f740766918fc
+    - e0e9c9c82d121968
+    - fb4f7870679c54c8

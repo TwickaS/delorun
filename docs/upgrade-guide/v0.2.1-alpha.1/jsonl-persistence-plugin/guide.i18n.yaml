@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/jsonl-persistence-plugin/guide.md
 /:
-  en: eff30513d0de970b
-  zh: c16a32f374bd07e1
+  en:
+    - eff30513d0de970b
+  zh:
+    - c16a32f374bd07e1
 /mount-jsonl-persistence-through-its-plugin:
-  en: ae3ff407a497cf5c
-  zh: 1b71e651967b8255
+  en:
+    - 7824c4005cd3aa4c
+    - 82dbe67fb9385acd
+  zh:
+    - 23ecc20a96fbfb95
+    - 66cf14691d748555
 /mount-jsonl-persistence-through-its-plugin/change:
-  en: ea5defddc1a9b989
-  zh: 97902f22a4196b12
+  en:
+    - 2da283da8bfd9eaf
+    - b615a71e3fef2dca
+  zh:
+    - 4468ce59b58ab46c
+    - 65e16636a0cd6b80
 /mount-jsonl-persistence-through-its-plugin/migration:
-  en: 93d9f202c59303e9
-  zh: c5ced26ed819d7c5
+  en:
+    - 29149395130dc477
+    - 431bcbc5e9d78302
+    - 690b7a1a3a3375cb
+    - a7b3aa35ccacc6d9
+  zh:
+    - 2525af5b7cc032e4
+    - 3a2f63c2d3579b51
+    - 3bcaa758c2b8292b
+    - 6c046f067467e781

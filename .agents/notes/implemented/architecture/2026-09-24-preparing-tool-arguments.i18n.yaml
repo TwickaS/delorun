@@ -1,31 +1,130 @@
 # Bilingual-pair consistency record for 2026-09-24-preparing-tool-arguments.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-preparing-tool-arguments.md
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation:
-  en: 07f6420c67ea2700
-  zh: b9b53250e050cf6e
+  en:
+    - 17cedea6f1b908ca
+    - 2b16c02284b32514
+    - c5e98e3240f16d7c
+  zh:
+    - 5a3fcbf3f59f7387
+    - c5e98e3240f16d7c
+    - f57800ce2adcd7ff
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/problem:
-  en: c97b3edd4ef1d063
-  zh: 5c8b6065e662f326
+  en:
+    - 0b3f27052d84e0b0
+    - 70a969dce3283824
+    - 76f0b1fdd4dcd5c5
+    - 794d0c0376851687
+    - 877f1b935ee2983b
+    - a8ffcf868f62672e
+    - bc4c0161c23e40ed
+    - e4c29945289909dc
+    - f37df39f2d21362d
+  zh:
+    - 0ad60b8d505b8ba2
+    - 18c61bf840a6518a
+    - 1eb0a68fc2117fd7
+    - 236ad3050392ea2c
+    - 511dc5fd80870321
+    - 86a2a3560ae2416e
+    - 89c32019400bd369
+    - c41b85286ee10cb0
+    - fe7b3d30c191ce04
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/decision/a-lazily-computed-argument-view-lives-in-dsh-util-values:
-  en: eb004194b0c08464
-  zh: d09c6353ed7138de
+  en:
+    - 44edc724dac3a997
+    - c390315dd4108a4b
+    - c71729e13210e5e1
+    - d96339db47bb5a10
+    - eff2c6806232e820
+  zh:
+    - 46577b40f49ca6b4
+    - 4e0b7a56b8377872
+    - 714dd064ef12362d
+    - 939fecf0855e7d06
+    - 9edc206e89be39e3
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/decision/parsing-happens-in-the-tool-definition-not-in-react:
-  en: 518206f94d82993d
-  zh: c6cab3b2f71dd18b
+  en:
+    - 015ba7285199f662
+    - 179dd4d7d3588172
+    - 272b392d10000331
+    - 381b47dfc18ef92f
+    - 64eddd1aae7145ae
+    - 6a6b9c3d1e3acc39
+    - a1a26ca232c0e59e
+    - ddfab2c9eac273c4
+  zh:
+    - 0a5d1bd36daf03ec
+    - 18cec3c2a938ac19
+    - 356b2be3e388357b
+    - 36824644d04bca05
+    - 6acdcaed9a3906aa
+    - 739776fc827ae1a8
+    - 76809ffb7b492cca
+    - d489029bfc2d0017
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/decision/argument-declaration-order:
-  en: 0fd7c9f0b8cf6a28
-  zh: 7d410403283b9996
+  en:
+    - 02fda191abb39366
+    - 4e32c6ca72874800
+  zh:
+    - 025c02ad63952327
+    - 9d819bef29050298
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/alternatives-considered:
-  en: 7a033f81c557c58f
-  zh: 2ec66b0db6cf5d9e
+  en:
+    - 4e337a0beaf838b2
+    - 6119e2aff3b6be5a
+    - 781df2ef339008af
+    - 886fb296c03eb288
+    - c9a224c1724612c6
+    - d7e46148dba77a65
+    - e0dee79313827c98
+  zh:
+    - 4237c596c10e1ee9
+    - 42bdd3109fd6716b
+    - 9cce7a58c21fb072
+    - d6ab8603455d5e58
+    - db20a9e0a0c0cea0
+    - dd658ea3b1ff3a33
+    - ecd0acdfdcb6a4d4
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/verification:
-  en: c1e09085a137be1c
-  zh: ec79806f84f59dec
+  en:
+    - 1976621b4784b851
+    - 4c2c880115c4cebc
+    - 64b7a343c070e4b6
+    - 704c3729d83f77ba
+    - 80937328f4f7b240
+    - 900402e25448b2c6
+    - b6365a8d514e6573
+    - bdd61e79d0134590
+    - e71b5ca5b07cffc6
+  zh:
+    - 0fadb1f638857113
+    - 303e0e1330df3fbd
+    - 4956e45e1e63e386
+    - 5f3d50611b122a91
+    - 72d8c7882324ce65
+    - 9d8a4ce5f6a8a26d
+    - bb32e2331a919840
+    - bfcad4696e6eda1b
+    - f88454c968d631e0
 /agent-note-incremental-tool-argument-scanning-and-argument-order-during-preparation/consequences:
-  en: f1c44f9d58d36920
-  zh: bb297337882ec407
+  en:
+    - 3fe8bcf2e9816a6d
+    - 60352ac8127ad21b
+    - 71cf9ae9c8ea6ca5
+    - 89452c3c3f042e75
+    - f09110477dd191e7
+  zh:
+    - 1dcbccc0888df5a6
+    - 26d74965520d23e0
+    - 5ae387cd46f6599f
+    - 90edfd278dd9f3cc
+    - d99844333435acb5

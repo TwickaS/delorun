@@ -1,16 +1,36 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/bundle-computer-use-driver/README.md
 /:
-  en: 23771e35880f9ff3
-  zh: 2321bcff02c3c676
+  en:
+    - 23771e35880f9ff3
+  zh:
+    - 2321bcff02c3c676
 /delorun-bundle-computer-use-driver:
-  en: b8c33a590f2f537c
-  zh: d5586ca4ee4fc067
+  en:
+    - 4b3b00bc435062d6
+    - a32366e4ef421cc0
+  zh:
+    - 00d99d7eb1659e1a
+    - a32366e4ef421cc0
+    - f76d64632fb25137
 /delorun-bundle-computer-use-driver/summary:
-  en: 86da66516b73c9f8
-  zh: 8d1e4ef3f5aa1735
+  en:
+    - 1dd1faac12fd049c
+    - 30ac03ff33731529
+    - 516c3988731f87d0
+  zh:
+    - 28f94f4f07f00020
+    - c9d2fe37b506c662
+    - f240e14408fd11cc
 /delorun-bundle-computer-use-driver/needs-setup:
-  en: 7e5ce664c55ec32b
-  zh: 52c0cc9ef88ddbe6
+  en:
+    - 7b270b24fbd62682
+    - 931aa614fed1fb38
+    - c41c085c2a55d7c3
+  zh:
+    - 1d9e7b765785a528
+    - de0cdf9ab8c5dae1
+    - ef5983723f61d5ea

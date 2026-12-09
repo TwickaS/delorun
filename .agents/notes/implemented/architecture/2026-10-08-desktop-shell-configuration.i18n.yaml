@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-08-desktop-shell-configuration.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-08-desktop-shell-configuration.md
 /agent-note-desktop-shell-configuration-independent-of-the-host:
-  en: 860c8afa57227b89
-  zh: bec6a19319050aed
+  en:
+    - 051c88ebcc455989
+    - c5e98e3240f16d7c
+    - f5914e3f71f457f3
+  zh:
+    - 5ea18465cf3102ee
+    - 814c36fb2cde6124
+    - c5e98e3240f16d7c
 /agent-note-desktop-shell-configuration-independent-of-the-host/problem:
-  en: 9f652292b62cd015
-  zh: 14a97b5a4884c008
+  en:
+    - 343ec4e8a89c0f04
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - b2553d36465cf299
 /agent-note-desktop-shell-configuration-independent-of-the-host/decision:
-  en: e58311d3d5ebb6b6
-  zh: b4c791fcfde7b986
+  en:
+    - 0d88308f01fe984b
+    - 677b72050d5727e9
+    - 84972d58976e7ee1
+    - a15c7c13f167e5ac
+  zh:
+    - 2abf999b77c2386b
+    - a15c7c13f167e5ac
+    - a6d6efcdaf34a2bd
+    - f1e3a0a5a36c07ea
 /agent-note-desktop-shell-configuration-independent-of-the-host/alternatives-considered:
-  en: 349210f3cf5f168b
-  zh: 019acfc3c3d71b4b
+  en:
+    - 0282f0361de9f3e8
+    - 0dd3f782543d4c93
+    - 6119e2aff3b6be5a
+  zh:
+    - 234c6acd41db03b6
+    - 6119e2aff3b6be5a
+    - 9cadacfa0607552b
 /agent-note-desktop-shell-configuration-independent-of-the-host/consequences:
-  en: a523f43819051d4b
-  zh: 69926bc3761195ea
+  en:
+    - 89452c3c3f042e75
+    - a54cd74218a311ba
+    - c79aefe0ab58dd83
+  zh:
+    - 31b8a7d29d83e4ed
+    - 89452c3c3f042e75
+    - fa6a207497991647

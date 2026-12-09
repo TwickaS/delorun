@@ -1,22 +1,79 @@
 # Bilingual-pair consistency record for 2026-09-11-persistence-type-history.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-11-persistence-type-history.md
 /agent-note-in-tree-persistence-type-history:
-  en: 27496d50584a4feb
-  zh: 1b241d60286a92f3
+  en:
+    - 76a9d038ec911d00
+    - 883c74e3a588966d
+    - c5e98e3240f16d7c
+  zh:
+    - 8b647794d8a493a0
+    - b3fbd2c38fcfe6f4
+    - c5e98e3240f16d7c
 /agent-note-in-tree-persistence-type-history/problem:
-  en: c8e926bfc65d7195
-  zh: e0e007960b68fe80
+  en:
+    - 4b5ee2eaf5b4877e
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 51d3dfdb2587d138
 /agent-note-in-tree-persistence-type-history/decision:
-  en: 3d4b2935c4db54b2
-  zh: eb0da7083e301ef4
+  en:
+    - 008a4150e78acd89
+    - 155271a1a1528ec2
+    - 16767de29df98c24
+    - 523db089e9dee4b0
+    - 96c0b8ed2998369e
+    - a15c7c13f167e5ac
+    - a6196b29dd99ae7d
+    - ad1a22de67045271
+    - d2f307a50ef6a455
+    - d659400ff10988f5
+    - e3373dcbfb635008
+  zh:
+    - 38301e150ba20112
+    - 5207a0fa9192e99c
+    - 63bcc2ef60c2f344
+    - 6538a08c60a75dab
+    - 82175ac593120e0b
+    - 886881fbbe83d113
+    - 8c9d52b27a8b37fb
+    - be2ead64192e7c56
+    - ca85ac1a36b6e9b5
+    - cee1a795ea657669
+    - de3debdfcf6558d2
 /agent-note-in-tree-persistence-type-history/decision/finalized-checkpoints:
-  en: b508035a163340a3
-  zh: ba5b2b7e8cef4b2f
+  en:
+    - 200f4dda373cc0f0
+    - 2e098b4ca0fc36de
+  zh:
+    - 24f19a76ed96260d
+    - f9457f58de84452d
 /agent-note-in-tree-persistence-type-history/alternatives-considered:
-  en: a581d63455788d48
-  zh: 0a3781d2f827e35d
+  en:
+    - 15e277276e7e4f25
+    - 6119e2aff3b6be5a
+    - 75c389bd57a3cbcb
+    - a883d163ec8d8d50
+    - c544416015567dbc
+    - ca8fd78969c0c9c9
+    - d28da29ed4eb067e
+  zh:
+    - 18af27cf14953e66
+    - 2855a65286cbc2eb
+    - 4237c596c10e1ee9
+    - 51acaf7e95a6671f
+    - 82a822762f3c5699
+    - 84b8690f37411d56
+    - 880a548d80360466
 /agent-note-in-tree-persistence-type-history/consequences:
-  en: 672c8cb59d291dc2
-  zh: cbec90fbca92320a
+  en:
+    - 514941cf19ca8720
+    - 575c75dce9de669e
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - 6b59834a6d6e00e8
+    - c1c2ec0a1e9158de

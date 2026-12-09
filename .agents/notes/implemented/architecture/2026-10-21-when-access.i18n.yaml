@@ -1,28 +1,119 @@
 # Bilingual-pair consistency record for 2026-10-21-when-access.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-when-access.md
 /agent-note-whenaccess-registration-that-follows-access:
-  en: 2ef7cfef514c138a
-  zh: 064e3aecbfafcd9c
+  en:
+    - b3a68a6b91ac751c
+    - c5e98e3240f16d7c
+    - cdd9964fb19483ed
+  zh:
+    - 49487e72cf17189e
+    - a736460d9640e97e
+    - c5e98e3240f16d7c
 /agent-note-whenaccess-registration-that-follows-access/problem:
-  en: 4f88d3ee7868eaa5
-  zh: 72a4ce2dde13bef7
+  en:
+    - 20fe7103ad29ce40
+    - 47d09366ec09c44f
+    - 6db5f9615efb14d5
+    - 70a969dce3283824
+    - d8589f5fce40f3e8
+    - ff6b860831f71d38
+  zh:
+    - 1778e34e3a3ff423
+    - 18c61bf840a6518a
+    - 59b2dc3e152960d0
+    - 6f787324729f7ff0
+    - 7845412d06b7bba4
+    - c90b9faca2d929df
 /agent-note-whenaccess-registration-that-follows-access/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-whenaccess-registration-that-follows-access/decision/whenaccess:
-  en: c168de20989cf9a4
-  zh: bf3b0361beea083d
+  en:
+    - 3f70a0cfbd55ea78
+    - 4495832d8ad89bf2
+    - 4fe56c19b4c01dc1
+    - 765b391e47db18db
+    - 80bd967ef04d8854
+    - 8d6eeaa1042635bf
+    - 9862d2dfea23093e
+    - a9a45c1bc87841e6
+    - acd1bea8f0870160
+    - c97655b3f4103b2d
+    - cade0eae2d26ba96
+    - cd93136f6eecedbb
+    - ee40c4437f9bc4ba
+  zh:
+    - 2d0b6f2b7c85c7b3
+    - 3aa2d039d677ab6f
+    - 3f70a0cfbd55ea78
+    - 4492fcd56da8f739
+    - 4495832d8ad89bf2
+    - 4aeeb93d15e48422
+    - 4cfbe24f2a8d9ef8
+    - 651c9a15aa37a1d4
+    - 7ee85a0a58f356ae
+    - 87c58afd90910fa6
+    - acd1bea8f0870160
+    - c88259e751e727a9
+    - c97655b3f4103b2d
 /agent-note-whenaccess-registration-that-follows-access/decision/plugin-migration:
-  en: 73577ed282c656f3
-  zh: 2f60a6824218e693
+  en:
+    - 63b83f549bbb7c3c
+    - 6a10a201ae443934
+    - 77c214b119bc0d17
+    - b6a2ccf2108c0c4e
+    - bfae0f8b0eb5eaa7
+    - c5ba521849e9f7d4
+    - c999de5c3b7f995a
+    - f28fcb79a9d689ad
+    - fb2985b2eebd07b3
+  zh:
+    - 04ba245785689e7b
+    - 33c09a6014382a34
+    - 4560826c9dd7eec4
+    - 608e728453a10e0e
+    - 6552bf857bcb3455
+    - 97421a61c3927699
+    - ab13b290a4b7e119
+    - b5d2512177e1e177
+    - d0222348d80d663c
 /agent-note-whenaccess-registration-that-follows-access/alternatives-considered:
-  en: ddc432b693608163
-  zh: 620294d8812b0a31
+  en:
+    - 6119e2aff3b6be5a
+    - 64e28d4a1de9a5d0
+    - 84f04345c5bdcb20
+    - 88775af9c44e1bb3
+    - d0b898013ab9c5c2
+  zh:
+    - 4237c596c10e1ee9
+    - 4b538580d60a5e71
+    - 506d1442cd71b0c1
+    - 7b5212972f9fff3a
+    - c0a8dd318c2c2592
 /agent-note-whenaccess-registration-that-follows-access/consequences:
-  en: de44fa92c49bc335
-  zh: 34436fe971ab013f
+  en:
+    - 2e4060b1352613f9
+    - 4c146c9d0babe05c
+    - 54601484482eb202
+    - 5badc39e3a1bed67
+    - 65256e398b16daa0
+    - 89452c3c3f042e75
+  zh:
+    - 57a5207beff06b12
+    - 5a12012675867cd5
+    - 9bcad00a60c65303
+    - c3a2f39cbeb09192
+    - ef0b6b956a878839
+    - f4071aa95862a485
 /agent-note-whenaccess-registration-that-follows-access/related:
-  en: 89073ffbfcff0641
-  zh: 736a180d13a08981
+  en:
+    - 630a5d69a7093105
+    - dc18ab443f12d7c3
+  zh:
+    - 8d94af0c35922e2e
+    - a659ef963a1e7390

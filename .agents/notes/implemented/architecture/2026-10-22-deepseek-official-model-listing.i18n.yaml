@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-10-22-deepseek-official-model-listing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-deepseek-official-model-listing.md
 /agent-note-the-official-deepseek-route-follows-the-official-model-listing-until-its-catalog-is-customized:
-  en: 20de6c2a1bc643b4
-  zh: 2fe21450cebf7f32
+  en:
+    - 0a074b3fbc4cbb30
+    - 4506e780cf157ab0
+    - c5e98e3240f16d7c
+  zh:
+    - 4ac0f506d2952257
+    - a753c3ec6dabb036
+    - c5e98e3240f16d7c
 /agent-note-the-official-deepseek-route-follows-the-official-model-listing-until-its-catalog-is-customized/problem:
-  en: 51a513e6134e6ad9
-  zh: e0b19412c9b88e24
+  en:
+    - 70a969dce3283824
+    - 99493a55a0c3c3e6
+  zh:
+    - 02727f8348eccf95
+    - 18c61bf840a6518a
 /agent-note-the-official-deepseek-route-follows-the-official-model-listing-until-its-catalog-is-customized/decision:
-  en: ceb2f960085577c3
-  zh: 1bbc833b7cf24070
+  en:
+    - 08d0deece39a7d3b
+    - 2e2d490e10d17903
+    - 576abeff5e27ce67
+    - 900edb0c93739d60
+    - 90d7695b4f9ee65b
+    - a15c7c13f167e5ac
+  zh:
+    - 0d8d0ee709204c2d
+    - 63b20dfe7332d21c
+    - 63bcc2ef60c2f344
+    - 738cb260603c7b1d
+    - af42c9e811ef48d5
+    - ce262b54bfa35cbb
 /agent-note-the-official-deepseek-route-follows-the-official-model-listing-until-its-catalog-is-customized/alternatives-considered:
-  en: fa126e4f4e0790b4
-  zh: c4f6d266d1ba6753
+  en:
+    - 28c4223cb861a330
+    - 489d3a11701398fc
+    - 4a725ad2f111de8c
+    - 6119e2aff3b6be5a
+    - a004734a066106bf
+    - bb1816161dc0c925
+  zh:
+    - 4237c596c10e1ee9
+    - 7d123e90a91b28cc
+    - 917425a593d2efba
+    - b3a14b51ea326043
+    - bfa223c1c9e35502
+    - f8a9d72e54b995e1
 /agent-note-the-official-deepseek-route-follows-the-official-model-listing-until-its-catalog-is-customized/consequences:
-  en: 047e30a0f55acb24
-  zh: 804e15532d172157
+  en:
+    - 13c4abd2328ee8ad
+    - 29de49f49b7832cb
+    - 7c8768e4e45b0bbc
+    - 89452c3c3f042e75
+    - e9962d9bbb4446f6
+  zh:
+    - 300ff80d9266fac4
+    - 5ae387cd46f6599f
+    - 63c7bb87abe522f6
+    - 7385a880cd9e2610
+    - bba83230be72e58a

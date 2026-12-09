@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-22-schedule-hard-delete-and-bounded-history.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-22-schedule-hard-delete-and-bounded-history.md
 /agent-note-schedule-deletes-task-rows-and-bounds-delivery-history:
-  en: 17a73230ad22ec0b
-  zh: 5bcf27d7c0e86764
+  en:
+    - 825e25cc00f1f786
+    - 8883d6571e9330f0
+    - c5e98e3240f16d7c
+  zh:
+    - 6328b0ee24003db3
+    - 91914ce707067894
+    - c5e98e3240f16d7c
 /agent-note-schedule-deletes-task-rows-and-bounds-delivery-history/problem:
-  en: c49b11c393e59f35
-  zh: 03cab3ae79a6c878
+  en:
+    - 70a969dce3283824
+    - b4183f6f793861ba
+  zh:
+    - 59a0caac6c956a61
+    - 70a969dce3283824
 /agent-note-schedule-deletes-task-rows-and-bounds-delivery-history/decision:
-  en: 48272c9bbe2a0040
-  zh: 668799310bcd20ba
+  en:
+    - 214b8798cab61459
+    - a15c7c13f167e5ac
+    - b06fd3d8a295d188
+    - d498552681da9a4d
+  zh:
+    - 4951f4bfecb91b84
+    - 779592b564688b8d
+    - a15c7c13f167e5ac
+    - b81f59e307223b18
 /agent-note-schedule-deletes-task-rows-and-bounds-delivery-history/alternatives-considered:
-  en: 7663bb52e1034eeb
-  zh: 2ef8f146c5642837
+  en:
+    - 6119e2aff3b6be5a
+    - 68f51ac2e2b62973
+    - 8b6f63b787e1d6a1
+    - 97daf523563eb134
+    - f867cad40d8157f5
+  zh:
+    - 2c9d4b12f0da70fa
+    - 6119e2aff3b6be5a
+    - a8348f95a6b95a6a
+    - d1142fcf957ad9ad
+    - dfb8c0d8aab4436e
 /agent-note-schedule-deletes-task-rows-and-bounds-delivery-history/consequences:
-  en: f911ddff2a9b81da
-  zh: 38ee18e3f6b10c26
+  en:
+    - 5605b76b352917b0
+    - 6c2a72467e2b30f5
+    - 89452c3c3f042e75
+  zh:
+    - 0060c74ecb293c1a
+    - 035eb32ce25a0eda
+    - 89452c3c3f042e75

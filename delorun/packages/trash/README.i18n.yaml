@@ -1,43 +1,136 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/trash/README.md
 /:
-  en: 077ee3a4cec2a8e0
-  zh: a970e77ef113154a
+  en:
+    - 077ee3a4cec2a8e0
+  zh:
+    - a970e77ef113154a
 /delorun-trash:
-  en: 8a1b807c27be91e3
-  zh: f9ad5f4bb775c256
+  en:
+    - 3af4d0642958f766
+    - ddfdcd0cab861da4
+  zh:
+    - 00d99d7eb1659e1a
+    - 80658897fb198642
+    - ddfdcd0cab861da4
 /delorun-trash/summary:
-  en: 263bf50c3628bfb9
-  zh: 3d4f2182fccfed6c
+  en:
+    - 30ac03ff33731529
+    - 3a4be7151a67b86a
+  zh:
+    - b90d988faf307579
+    - f240e14408fd11cc
 /delorun-trash/contents:
-  en: c6f29cbd36484ca6
-  zh: 968f57ae50da09c3
+  en:
+    - 22fa093d26207320
+    - 2bf265ebb57f4544
+    - 36881596b7c35871
+    - 464b6d674185a9d9
+    - 5dcb6dfe630f309d
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 6eddf60ba2d1d6c5
+    - b8f883c16ff52bb3
+    - bf34afaebd13f039
+  zh:
+    - 44b803dfa9082783
+    - 98510fc7468cb816
+    - 9e8cd45c95bbd432
+    - a79d5535066d901c
+    - af589280577555b3
+    - ba27709f83e60070
+    - d5949c2b9c022256
+    - e247cab0a1bf9784
+    - e7ed18deb4d03ba4
+    - ecb0d6f7746d85f6
+    - f19cc9e53f0a1428
 /delorun-trash/the-trash-store:
-  en: f7633c3237f35911
-  zh: 2263329a16592348
+  en:
+    - 58a3ff303b0ad08a
+    - 6a6acf0563c7bc1a
+    - bc968f5919954417
+  zh:
+    - 0c5f45a3b44e8185
+    - 2051bf21ff092a96
+    - 811c18d82ad7cdfe
+    - dee61dec0f154389
 /delorun-trash/deleting:
-  en: 015e6d7b3604e092
-  zh: 7edc8c21d5fd05f8
+  en:
+    - 1915273110d52a89
+    - afb0c6d218f83817
+  zh:
+    - d5ca1be982a8fb8e
+    - db3d506b47c5737b
+    - f7817c15e960f17e
 /delorun-trash/restoring:
-  en: b972fc18092b30c0
-  zh: 23eedd7216ef8609
+  en:
+    - 33d7360f4e927314
+    - 875cbde1bf511195
+  zh:
+    - 05a65ef91c4b892e
+    - c1e052dad0fb3b53
+    - db9eba4aaeedb01d
 /delorun-trash/purging:
-  en: 80689c0670c7a3e0
-  zh: 57c4fb14e19a067a
+  en:
+    - 15ae164c9c3ec274
+    - 6c8358ae7000ff79
+    - 75092be3761c827d
+    - 7d24df8f8aa51d0b
+    - 9424cd7e5adbc805
+    - 97aa86467d208a62
+    - 9f122d2353edc37c
+    - ab427599828a8812
+    - eb7fc4a1bf891945
+  zh:
+    - 037c5542cf8236e0
+    - 0ce14c4590826051
+    - 0cf800120e202a7f
+    - 1ca78c56178a915c
+    - 2d8f93a8883093b1
+    - 761cc8ccb610a5e3
+    - 79cfc919ccd78136
+    - 8b9518f4e7247921
+    - 919bc8a67d8695e9
+    - ac6aec70d4ac8bf4
 /delorun-trash/the-clear-logs-offer:
-  en: 6c2c486af79eceaf
-  zh: 7e72afd06c64457a
+  en:
+    - 09a0c2aacc69a87e
+    - 4ca1a59afe820312
+  zh:
+    - 7d28c516000fe409
+    - 88b35509c6c514f3
+    - d1fbcf6c0c03487c
 /delorun-trash/retention:
-  en: a736f64e586051e7
-  zh: abc4495e725cda42
+  en:
+    - 6c94b6d2935bf213
+    - 7760d598c8c75d1b
+  zh:
+    - 3cf5277dabb15620
+    - a7b85fc41e98f91f
+    - e51f047c25b6a1a2
 /delorun-trash/live-chats:
-  en: 61d2bf2d5d9b3ee8
-  zh: 23746c378b19958f
+  en:
+    - b4600f4bc31a3555
+    - f1821649b995e07b
+  zh:
+    - 399defa2fbb9f9d4
+    - c8d667d45a4fb2cd
+    - e3a8fe3e8e6ed003
 /delorun-trash/wiring:
-  en: 0bc7ae443e4a6972
-  zh: 1fb31610081ffaa0
+  en:
+    - a83e8170e136ad57
+    - d3d07cbe22834308
+  zh:
+    - 02a96dacd1027aa2
+    - 6db68ea721fb4d7b
+    - 98dc4533c050d655
 /delorun-trash/tests:
-  en: e8a388621e3b96df
-  zh: 04063c525fc276fc
+  en:
+    - 305ab6b9eee410b7
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - c8151769bf89b24e

@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/working-directory/guide.md
 /:
-  en: bd716a636d3631a4
-  zh: 7a3a4de1d3669d57
+  en:
+    - bd716a636d3631a4
+  zh:
+    - 7a3a4de1d3669d57
 /migrate-working-directory-configuration-and-tool-presentation:
-  en: 0c783661ea6973cb
-  zh: 087e487812b4933b
+  en:
+    - 1c5ecd4301919bac
+    - f42740d5e15cc26e
+  zh:
+    - 4c9fd65f2300c02c
+    - d24aafecd7ac26bc
 /migrate-working-directory-configuration-and-tool-presentation/change:
-  en: d2738fe9f819599d
-  zh: 4eaacaeadcd80adf
+  en:
+    - 25c2b8c339516f7a
+    - 2da283da8bfd9eaf
+    - 623645b104212473
+    - dc0adf8bc9b508c5
+  zh:
+    - 38c385415cb58c92
+    - 4468ce59b58ab46c
+    - c36ec98515d185e0
+    - ee940d2787e530ea
 /migrate-working-directory-configuration-and-tool-presentation/migration:
-  en: 01ae6e89e3312de8
-  zh: 503981500691b714
+  en:
+    - 29a3d603acb1ccdf
+    - 592e80497a9abf6b
+    - 8b5002e6f8a54aab
+    - 96782b2009e38b6d
+    - 9859e811bcc83fb0
+    - a7b3aa35ccacc6d9
+  zh:
+    - 2821a2fb9fe3fd5f
+    - 6c046f067467e781
+    - 704ea599119e0a2b
+    - 775a3cd518e99794
+    - bd5aa9254b2c9820
+    - fcf86e1b89dad9f3

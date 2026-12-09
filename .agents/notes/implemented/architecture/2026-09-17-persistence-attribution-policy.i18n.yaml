@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-17-persistence-attribution-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-persistence-attribution-policy.md
 /agent-note-recorded-user-source-attribution-compatibility:
-  en: db7dca9aee8a5f49
-  zh: 1c5aace5cb896738
+  en:
+    - 342632a6284fa702
+    - 76ee6891f6f936e2
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - e34b861ffac33538
+    - f5757aa200874006
 /agent-note-recorded-user-source-attribution-compatibility/problem:
-  en: 21904d2f57e4e159
-  zh: 589fe41a93ec9e5d
+  en:
+    - 70a969dce3283824
+    - 794e6b6a28903dfc
+  zh:
+    - 18c61bf840a6518a
+    - 394452d1d949ee74
 /agent-note-recorded-user-source-attribution-compatibility/decision:
-  en: 10bd45b099218280
-  zh: c21ab6c74dd1afbf
+  en:
+    - 2c007dcb0120fdf9
+    - 55aeb63665c574ff
+    - a15c7c13f167e5ac
+    - a45ffecc0652902b
+    - e250ce028dd725fe
+  zh:
+    - 5dd636ecbf18a85f
+    - 63bcc2ef60c2f344
+    - 6d13c134c5f16eae
+    - 85aecf4f12feef3a
+    - e25fd5bca4d57ea0
 /agent-note-recorded-user-source-attribution-compatibility/alternatives-considered:
-  en: 2e1b3bcd9e00b5be
-  zh: e5a1725390346470
+  en:
+    - 1fafcd3defbe2fb6
+    - 2c4eeeb9c487f489
+    - 6119e2aff3b6be5a
+    - 664e7a246c83006c
+    - 6e2502390ff178bf
+  zh:
+    - 4237c596c10e1ee9
+    - 9030e489ef8e15b6
+    - ace979f67bc3243d
+    - cb631e81c75cd8d9
+    - fe86298036552620
 /agent-note-recorded-user-source-attribution-compatibility/consequences:
-  en: cb2b35edfe2a006f
-  zh: e73c28367e78c44c
+  en:
+    - 65fca400ab0464fe
+    - 89452c3c3f042e75
+    - 8db5bf77d304e93f
+  zh:
+    - 1d0f9d99468fe722
+    - 5ae387cd46f6599f
+    - 9e234545499ab645

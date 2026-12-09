@@ -1,19 +1,72 @@
 # Bilingual-pair consistency record for 2026-09-10-desktop-web-wrapper.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-10-desktop-web-wrapper.md
 /agent-note-run-desktop-through-the-shared-web-application:
-  en: aa8d39aff5589d4e
-  zh: f2d72d070f879f15
+  en:
+    - 5689d7fec2d3a2d6
+    - 92e2d05ef21d2638
+    - 965f7990d029f7b1
+    - c5e98e3240f16d7c
+  zh:
+    - 3be4e82d9ebbab4b
+    - 4885cd5dbea8b893
+    - 6ad0f236308632f7
+    - c5e98e3240f16d7c
 /agent-note-run-desktop-through-the-shared-web-application/problem:
-  en: 085b445846af76c1
-  zh: fdddf72401292bbd
+  en:
+    - 70a969dce3283824
+    - c8d1710234b76c62
+  zh:
+    - 70a969dce3283824
+    - e7f717f205193b68
 /agent-note-run-desktop-through-the-shared-web-application/decision:
-  en: 6a51259a49377680
-  zh: d18f7010ced738e7
+  en:
+    - 23791bbb9fabc774
+    - 41c8d9fb8a1867be
+    - 643c8432b06894ea
+    - 98b4c14def143199
+    - 9e7db42741be520f
+    - a047190a49925328
+    - a15c7c13f167e5ac
+    - a601256b98785a64
+    - eb721e3706096e20
+  zh:
+    - 22deb744b89700b9
+    - 2bd6714e545ae642
+    - a035937dbfb1a830
+    - a15c7c13f167e5ac
+    - a27e832e08c45b88
+    - a9ea0ccff8606a6f
+    - aa1158ff93fae057
+    - d3e7af5aae20d452
+    - f05f1f052e08e3d1
 /agent-note-run-desktop-through-the-shared-web-application/alternatives-considered:
-  en: 9c5dfbf9cc788040
-  zh: 631f851909dd7234
+  en:
+    - 007e886efc765b96
+    - 286fb98bc2baa061
+    - 6119e2aff3b6be5a
+    - 659b22a0b84ea97c
+    - 8b89bce5145b35b0
+    - a5991e6c66357328
+    - f131118e42b9790d
+  zh:
+    - 092b0b80b2930ae1
+    - 2f88c4410110c675
+    - 465b7f7b426d78a9
+    - 594ddd779f28eaef
+    - 6119e2aff3b6be5a
+    - 622800750b239cf4
+    - e30e8f4efdab0933
 /agent-note-run-desktop-through-the-shared-web-application/consequences:
-  en: 43a80c01a8a95170
-  zh: 0d7a2d1d1c676a61
+  en:
+    - 5b55eb804799b2c5
+    - 89452c3c3f042e75
+    - a3a20092a8e9dcd1
+    - dce7c0cdca75cbb0
+  zh:
+    - 0362443279fc9bbd
+    - 1b93e2d1fb56a16d
+    - 44ee564916afc9c6
+    - 89452c3c3f042e75

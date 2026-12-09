@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/persistent-terminal-controls/guide.md
 /:
-  en: 2b63472f97a928a2
-  zh: 1db21d2ab8ee528a
+  en:
+    - 2b63472f97a928a2
+  zh:
+    - 1db21d2ab8ee528a
 /manage-persistent-terminals-through-profile-configuration:
-  en: 39659f2e595dbb93
-  zh: 45b58c9ac1d0b006
+  en:
+    - 8131430b865eabbd
+    - 9b2954d327bd4b3b
+  zh:
+    - 9015ab61347e0418
+    - c8cae45c812e1f3c
 /manage-persistent-terminals-through-profile-configuration/change:
-  en: bdbdd9596d9f45ed
-  zh: e874ef3b122cea38
+  en:
+    - 2da283da8bfd9eaf
+    - a3df6841b9f94b6f
+  zh:
+    - 30f1f2ceddf80057
+    - 4468ce59b58ab46c
 /manage-persistent-terminals-through-profile-configuration/migration:
-  en: 87bdea56366ec097
-  zh: ed6add607169b1ba
+  en:
+    - 13b545f26db3bd08
+    - 20206abdf17ed2b1
+    - 6e56eafa45ec6baf
+    - a7b3aa35ccacc6d9
+  zh:
+    - 1ebb04ce00e152e7
+    - 6c046f067467e781
+    - 6d9e8cf43f1fdc8f
+    - a55fd6afa80c9d00

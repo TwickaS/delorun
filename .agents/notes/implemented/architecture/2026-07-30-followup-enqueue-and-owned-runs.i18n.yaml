@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for 2026-07-30-followup-enqueue-and-owned-runs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-30-followup-enqueue-and-owned-runs.md
 /agent-note-follow-up-enqueue-and-owned-run-boundaries:
-  en: 30b533c813f80a2c
-  zh: 5f56ae990ca597f2
+  en:
+    - c5e98e3240f16d7c
+    - d112d7a6d5216c5b
+    - d9f01230200b22a3
+  zh:
+    - 0eab6643a69a3c49
+    - 71a2a863159fe8c7
+    - c5e98e3240f16d7c
 /agent-note-follow-up-enqueue-and-owned-run-boundaries/problem:
-  en: 33387f4ed29e967b
-  zh: b61ab718327d4cc9
+  en:
+    - 6a6549c7214c5214
+    - 70a969dce3283824
+    - 8d8c8b9c3100005c
+  zh:
+    - 18c61bf840a6518a
+    - 5729034a75e08d92
+    - b6d1bf91343e21c9
 /agent-note-follow-up-enqueue-and-owned-run-boundaries/decision:
-  en: 9d68149d8090d355
-  zh: d3efa8ac850603bf
+  en:
+    - 1f3bde15d670dbf3
+    - 6d62c11d260ae46e
+    - 9f38d209c9c86a1f
+    - a15c7c13f167e5ac
+    - aab423250d7f6d77
+    - c99e0a35a164c525
+  zh:
+    - 07fa8ddd3349cfa9
+    - 55a1e9f2352fb98b
+    - 63bcc2ef60c2f344
+    - 82a4a9c53f9431c2
+    - 9a6593c3afdad06e
+    - b5e1b09cdf18e50b
 /agent-note-follow-up-enqueue-and-owned-run-boundaries/alternatives-considered:
-  en: 70a57101ffa08e81
-  zh: 36c3539ee9c759af
+  en:
+    - 08ab4a58182342da
+    - 31e8f52a4658c709
+    - 45a90215fc894066
+    - 6119e2aff3b6be5a
+  zh:
+    - 30e2b2752becf221
+    - 3bef223fbb86d3e7
+    - 4237c596c10e1ee9
+    - 5901e20d38418e2b
 /agent-note-follow-up-enqueue-and-owned-run-boundaries/verification:
-  en: 4c65688fc0bc1f6c
-  zh: 04f1fd160e38a69d
+  en:
+    - 328035086fdbacdc
+    - 5b3a20bcee5b774a
+    - 80937328f4f7b240
+    - b3bb93927ad968e3
+    - ee04a7b1dcbcbb15
+  zh:
+    - 2259348ec0375382
+    - 4b6d98a327198335
+    - ae7b5ef8ced7107e
+    - e57e5bd1227ec00a
+    - f88454c968d631e0
 /agent-note-follow-up-enqueue-and-owned-run-boundaries/consequences:
-  en: 7de608183c0bd34d
-  zh: 598eeb85cfd2993b
+  en:
+    - 89452c3c3f042e75
+    - d7dacf5ba943aabf
+  zh:
+    - 277ef8d5b9584e40
+    - 9bcad00a60c65303

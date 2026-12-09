@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-08-31-alpha-historical-unknown-event-refusal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-31-alpha-historical-unknown-event-refusal.md
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event:
-  en: 4c7472b402f5dd38
-  zh: 1d7aa8233d13a083
+  en:
+    - 01f0a4cb62bf14f8
+    - 2ad135454ed44cd2
+    - c5e98e3240f16d7c
+  zh:
+    - 7801890931352ba3
+    - c56bf4ee9c20119c
+    - c5e98e3240f16d7c
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event/problem:
-  en: 8864f28d0139c490
-  zh: 2aa7b6eceb5510c0
+  en:
+    - 70a969dce3283824
+    - 7d3a42e2b8703ecd
+    - de3c4db1aa79ce14
+  zh:
+    - 0a10face5f5888b7
+    - 18c61bf840a6518a
+    - 2a83b9793d650075
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event/decision:
-  en: 62afb095b98209a6
-  zh: 55b3eae2a6f64989
+  en:
+    - 6c6adbd7e43774be
+    - 9858fd49f248983b
+    - a15c7c13f167e5ac
+    - a900a334d707bc2f
+  zh:
+    - 63bcc2ef60c2f344
+    - 7fb99c09f8e5147f
+    - c69115b16031b0ed
+    - e03d22a3935d929d
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event/consequences:
-  en: 8416322aefd92a3d
-  zh: 6e06f732ae2f48fc
+  en:
+    - 296178010a6c0b17
+    - 2b4d2ae17bba251f
+    - 89452c3c3f042e75
+    - d702c10df434d35d
+    - f415442a63c46e63
+  zh:
+    - 57d35b2c81f5accb
+    - 7e4142d4f8778059
+    - 91e257802c5f3755
+    - 9bcad00a60c65303
+    - b8e76df4e6c040b9
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event/alternatives-considered:
-  en: 3adeafa6fb02ab56
-  zh: daf6c67c43804da7
+  en:
+    - 170b65c1641aefe9
+    - 4cca99d1fbd0f786
+    - 4cde96e7b2307283
+    - 5d11c544c9a581d9
+    - 6119e2aff3b6be5a
+    - 76336aa7b429dbe6
+  zh:
+    - 3d487253ad2c01dd
+    - 4237c596c10e1ee9
+    - 84efd8ce85cb3ced
+    - b35a2075e78644d2
+    - b4f84fd9488dfcfb
+    - c106a59a4db4d219

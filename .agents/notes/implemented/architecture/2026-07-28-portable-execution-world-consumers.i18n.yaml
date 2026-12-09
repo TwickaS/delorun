@@ -1,25 +1,100 @@
 # Bilingual-pair consistency record for 2026-07-28-portable-execution-world-consumers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-28-portable-execution-world-consumers.md
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds:
-  en: 42609904ffe19d80
-  zh: fcacbf7912df216c
+  en:
+    - 040a59417cc54dae
+    - 5b8853d96d0fbe93
+    - c5e98e3240f16d7c
+  zh:
+    - 0615772384509556
+    - 9cf1b8c56e6e5bc2
+    - c5e98e3240f16d7c
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/problem:
-  en: 959a378a04f28e89
-  zh: ff496169735b4d7b
+  en:
+    - 6fda979232fd9008
+    - 70a969dce3283824
+    - 969ca58794cf033b
+    - c4bfe76ca010a644
+  zh:
+    - 18c61bf840a6518a
+    - 1a7d895e0e8a6089
+    - 4608ca1bc0166862
+    - 5ec0046f43f790f6
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/decision:
-  en: 69e97b0a63117d33
-  zh: 3c4188c40166264b
+  en:
+    - 3ed2218cce597337
+    - 96fe1a679c469a49
+    - 9ff7c3d5b30e7925
+    - a125a8a57c7bfa6b
+    - a15c7c13f167e5ac
+    - e657e9c06229dc95
+    - f47a1a25004a3b83
+    - fb47082bd501cff5
+    - fd9774ea2a93ef8d
+  zh:
+    - 0f2a401070144c86
+    - 39d29b583bb1a571
+    - 63bcc2ef60c2f344
+    - 6c10fff851e9c1c1
+    - 94fd876bb8873028
+    - ae6705186e37a3f0
+    - da097a25c696d880
+    - e33f87e211267d8c
+    - fd7bf7872738948b
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/remote-provider-ownership:
-  en: bde2e1fa8f3aeee0
-  zh: 42a13bb4cf540d6d
+  en:
+    - 3a4beef30fe7ef57
+    - 5b3adac1ade7f12a
+    - a607268d3554d11b
+  zh:
+    - c53fe4d276ca6321
+    - d0330880d0434535
+    - f4d61cab0fd2370e
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/verification:
-  en: b34540c3548ea98f
-  zh: 79e53bda3981802c
+  en:
+    - 3587c305a44847f3
+    - 80937328f4f7b240
+  zh:
+    - 1ae09c1101a254fb
+    - f88454c968d631e0
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/alternatives-considered:
-  en: a5f455ad35d0615c
-  zh: df4f501a6d723838
+  en:
+    - 07192b83895acafa
+    - 2b6db6c52dd4fb1b
+    - 6119e2aff3b6be5a
+    - 819121458a6f98f4
+    - 8adb6dcbf139dcb8
+    - 9fc769a0bcf4b702
+    - a804aa5662b13dca
+    - ae1b60e49846aa8f
+    - d4d61b1fcf7ce02a
+    - d5222ff1edd507c5
+    - fb7d85ce7343cb08
+  zh:
+    - 1608cf68eabd91d3
+    - 2b26ce67375b1170
+    - 3520e8fe3097d46c
+    - 4237c596c10e1ee9
+    - 4289605faf191f73
+    - 4cd66ca02d2e2853
+    - 5596153e9202a5cb
+    - 81a83e2e2b263def
+    - 994dd26018b2b9c1
+    - 9a45b8ccbbc105db
+    - ead615288e7a7cb5
 /agent-note-portable-consumers-over-filesystem-and-subprocess-execution-worlds/consequences:
-  en: 3e8426e4a6788505
-  zh: 143b8c07d21d95d1
+  en:
+    - 101e22d4987c5376
+    - 5bbb908f42e9c02e
+    - 622dcc218437fe89
+    - 89452c3c3f042e75
+    - c9b5c81781312b19
+  zh:
+    - 390ce29474265e1e
+    - 3e666321a8a0b3be
+    - 3f70ff884aadb813
+    - 9bcad00a60c65303
+    - dccdcb28492ae523

@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-signed-releases.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-11-06-delorun-signed-releases.md
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild:
-  en: 1ea9b95cbc948d85
-  zh: 172c3632e10550b1
+  en:
+    - 0afa1a20a4418d62
+    - 6f266b0c047a1759
+    - f3fc11d72f858476
+  zh:
+    - 5c398bd07c4c8ff8
+    - f3fc11d72f858476
+    - f6c7cb321e048fd5
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/problem:
-  en: f99a17b2a1d4287d
-  zh: ce611631f1dab766
+  en:
+    - 6b1ca1f7d9c85cde
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - e9af046e4d8e0b81
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/proposal:
-  en: 45f92d026809b501
-  zh: f6889c13756f10db
+  en:
+    - 014fdc224be05000
+    - 0c564a6ed76a5529
+    - 527b91c1712cfa10
+    - 986dd8097aac4d3d
+  zh:
+    - 1db6e0cf0fb8aa26
+    - 2c89af85628555c5
+    - 63afc1046405a7ca
+    - c1337e18b83aa150
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/related:
-  en: 1df9b66094d40e8a
-  zh: 84bd81a0ddbb436e
+  en:
+    - 01cfb850e5d59a88
+    - 630a5d69a7093105
+    - da2e50a3231606e3
+  zh:
+    - 21df4ece678fa73c
+    - 789288c17d29bf11
+    - e04f712cd7e50636
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/alternatives-considered:
-  en: df810114f1d3b2ce
-  zh: 5e55c3e90685f6db
+  en:
+    - 25ebf5943e7c7337
+    - 6119e2aff3b6be5a
+    - d3f51436e4754832
+  zh:
+    - 4237c596c10e1ee9
+    - 5e4cfb2c904c6a3c
+    - 9b42fe1729659bf7
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/acceptance-criteria:
-  en: 2060ac7261c35f32
-  zh: a1abf7a194a10e26
+  en:
+    - 1fb0540575df039e
+    - 26911898ffeba8be
+    - 2c9f5fefaed8eb20
+    - 2f66b380ae651fc9
+    - 474ce216e3847c04
+  zh:
+    - 9dec7e7f427670fc
+    - ae7da6f3d7dfc369
+    - d9361bbc18d866af
+    - e0ca90372d4eba21
+    - f8c63d590f5fb286
 /agent-note-delorun-releases-are-signed-offline-carry-an-sbom-and-a-public-log-entry-and-match-a-rebuild/risks:
-  en: 31af58ab51ea18d8
-  zh: 019c1d9e8aef9ed1
+  en:
+    - 1fae90643e8d2fe5
+    - 41f35a2ab382a3f3
+    - b024b500a2d1c09e
+    - cacedeaeaab7a5de
+  zh:
+    - 074291de3bb64c2d
+    - 5ada650f21fceb29
+    - ada10433f02718d1
+    - f49800cae151ec02

@@ -1,22 +1,57 @@
 # Bilingual-pair consistency record for adding-a-settings-card.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-settings-card.md
 /cookbook-live-configuration-forms:
-  en: ce4e603c0a07dd43
-  zh: 8609e754f25bdc0c
+  en:
+    - 5406c0377bd91869
+    - c8ed45c3837c1e11
+    - d7fcce630b76a51b
+  zh:
+    - 251c95b51034821d
+    - 28de49ce0474f010
+    - fe26341a094ca0fc
 /cookbook-live-configuration-forms/1-declare-live-fields:
-  en: a758ea63530ecf34
-  zh: 0ce644333a8a4e85
+  en:
+    - 1d1a1e9e2c488d55
+    - 63243d1567ff2ea5
+  zh:
+    - 02492f3c959ebd6b
+    - e11c2dbfc5c0fdd1
 /cookbook-live-configuration-forms/2-compose-the-plugin:
-  en: 9c2680c175632a58
-  zh: 46927fca484b5df0
+  en:
+    - 63d7227b687c1d6c
+    - 70cd2bb554cb2fe9
+    - b39b92a2447adb0f
+  zh:
+    - 284fb7c66ce7a68f
+    - 9dfb6c00a9e4bc80
+    - fd1a4174247260a9
 /cookbook-live-configuration-forms/3-verify-editing:
-  en: dc5dc7ab4c211b97
-  zh: 88f8af745c576a6d
+  en:
+    - 475a6861bff8199e
+    - 76f1b085bea442cf
+    - 95878e946185510d
+  zh:
+    - 04ccc3affd5d6c59
+    - 59743a7fbf7a3c59
+    - 7e8b6372963ddead
 /cookbook-live-configuration-forms/4-contribute-to-another-plugin-s-page:
-  en: 0abb582a1a25b3d9
-  zh: 6078a707324ec515
+  en:
+    - 02bfd29ab502d585
+    - f46b6fce6eb88fa8
+  zh:
+    - e99faffe3b72225c
+    - eaeda39a5240afd9
 /cookbook-live-configuration-forms/5-where-the-browser-half-rides:
-  en: 9f0f3808b442dd35
-  zh: a6082cbbe8be3aa6
+  en:
+    - 0d71488f0bcce945
+    - 5d7aff8b1bc12029
+    - 7979f67e120bbddd
+    - c0c02892c9cef5c9
+  zh:
+    - 376d9b187ddf0e74
+    - b8a79c609a1898d0
+    - e8635c1f794f6f56
+    - ec6db68783dc1a21

@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-07-28-api-browser-trust-boundary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-28-api-browser-trust-boundary.md
 /agent-note-one-carrier-level-browser-trust-boundary-for-all-api-routes:
-  en: 491d0faf230d0278
-  zh: 40c8eef7719fe354
+  en:
+    - 599584c42da4d1c5
+    - bbd1abf1c686f3a5
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - cb195cd40d6a5646
+    - f7f65c95441d7ff8
 /agent-note-one-carrier-level-browser-trust-boundary-for-all-api-routes/problem:
-  en: c25db2ef111b2276
-  zh: 557891ca9e030ae5
+  en:
+    - 08aa63c84438316d
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - ba819afcff62f9bd
 /agent-note-one-carrier-level-browser-trust-boundary-for-all-api-routes/decision:
-  en: ca8044c9e0013be6
-  zh: d60af7af291299c3
+  en:
+    - 64da364637ecda2e
+    - 863f9a226fdf15b7
+    - 966f36cae5976281
+    - a15c7c13f167e5ac
+    - e0561d9f818deea3
+    - ec5c2702acf56361
+  zh:
+    - 5276d0c4ee8a5f6e
+    - 63bcc2ef60c2f344
+    - 6d1e812391f116dc
+    - 83f9594315a81d66
+    - 9ec2ec2e640e975b
+    - f50cbc72cf46a8b4
 /agent-note-one-carrier-level-browser-trust-boundary-for-all-api-routes/alternatives-considered:
-  en: 1a4b0ae8072e8e50
-  zh: d469553ad3b5d112
+  en:
+    - 284b9d7e52f96836
+    - 3ad2cefaa1c9558c
+    - 6119e2aff3b6be5a
+    - e4ed474d601dc769
+  zh:
+    - 0013d9742479060a
+    - 6fa9284685fa1059
+    - 76136ef5249c23eb
+    - cc598e1f9e4608a7
 /agent-note-one-carrier-level-browser-trust-boundary-for-all-api-routes/consequences:
-  en: e31df28a2e82a64d
-  zh: 4ca7097ebbc24cd2
+  en:
+    - 2a32ec6179cc7078
+    - 63682937f37c81ae
+    - 8567c3699972355d
+    - 89452c3c3f042e75
+    - e44e266e225d2be7
+  zh:
+    - 2239ee3d64492120
+    - 3d308dfc0c0453d5
+    - 47fd79bf21b20828
+    - 9bcad00a60c65303
+    - f7410e1e9882362e

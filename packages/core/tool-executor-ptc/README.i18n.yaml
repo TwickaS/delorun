@@ -1,55 +1,188 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/core/tool-executor-ptc/README.md
 /:
-  en: 93b346254eff025a
-  zh: 69aa6364ca2ffa7d
+  en:
+    - 93b346254eff025a
+  zh:
+    - 69aa6364ca2ffa7d
 /deepseek-ai-dsh-tool-executor-ptc:
-  en: e253ed9cec03a396
-  zh: 922fde282e2b0fd2
+  en:
+    - 8d79655306efb9c4
+    - b99c3e453a16ca42
+  zh:
+    - 504ecf8277fdea9e
+    - b99c3e453a16ca42
 /deepseek-ai-dsh-tool-executor-ptc/summary:
-  en: 351b679ea266c40e
-  zh: 72337ba82be757df
+  en:
+    - 30ac03ff33731529
+    - be857104cabade95
+  zh:
+    - 44ef9bd19679bed3
+    - a166cd4942b3a912
 /deepseek-ai-dsh-tool-executor-ptc/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-tool-executor-ptc/use-this-package:
-  en: 2db07bc05f05d202
-  zh: 4efdaab79fcc00af
+  en:
+    - 73be087e93080f9e
+    - 77ea1c2381fab62b
+    - 7f7a73b302f73caa
+    - 81e86844f1f0fc78
+    - 8ba7cbaed052d636
+    - 9217f9c929a74a8d
+    - a426aa75c28195fc
+    - b3d0376a6c026efc
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 0da3fee0e140b6bd
+    - 40d22173f18e8aa5
+    - 61f8af9abc147d53
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9f9b71a0d031c19d
+    - ba9ebb2af882d6d5
+    - e270553e9ff77f16
 /deepseek-ai-dsh-tool-executor-ptc/understand-the-implementation:
-  en: 78708b3779d999a9
-  zh: ad6173f9f01630de
+  en:
+    - 0e27d62c5dc27fdb
+    - 313abb63b8fccb84
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 7a795e3640259eb3
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-tool-executor-ptc/understand-the-implementation/ptc-mode:
-  en: 7957dd599fb04c31
-  zh: a41cd3f495d1d4ac
+  en:
+    - 0779156e130c9ec5
+    - 5fd9b79525339f61
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 95c1fd71ffeeecf3
+    - a98c7cd74bdec555
+    - ac3469e00ebc528f
+    - ba3d026b0ffc5096
+    - d0ff63b3280e2767
+    - e5b4197da16320cc
+    - f7259733b4a0c184
+    - ff62a1448930168a
+  zh:
+    - 0779156e130c9ec5
+    - 09337f7111f699f7
+    - 16f45921b5a8771c
+    - 2740fe757a6498d3
+    - 333b0bd7c2cdeb39
+    - 3c797d77c12e3f0f
+    - 453806b9a24b9f75
+    - 46fc5aac11a0aaa6
+    - 6d10ad22f5227924
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-tool-executor-ptc/further-exploration:
-  en: ee69078c38c655a9
-  zh: fb0873407f23c8c5
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 72ea3c76166b155e
+    - 73be087e93080f9e
+    - e8778e6fbc84ee1f
+    - f81aa689d1108ce2
+  zh:
+    - 070901d14d98df95
+    - 11848f4a31758d1b
+    - 25af3cb457c169fa
+    - 73be087e93080f9e
+    - d3486131dfc52401
+    - f3f369e71c1597e0
 /deepseek-ai-dsh-tool-executor-ptc/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt:
-  en: eaefd7303f22977d
-  zh: 9c425f9501128224
+  en:
+    - eaefd7303f22977d
+  zh:
+    - 9c425f9501128224
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees:
-  en: 3c4ee15c38a82543
-  zh: c032ede27425f917
+  en:
+    - 1312b98744781f91
+    - 6857bf6098bf3a91
+  zh:
+    - 6172eac30b46b36b
+    - dce981b4ef456b44
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/typescript-ptc-mode-sdk-instructions-with-bash:
-  en: 3a8df15e4ae32f9e
-  zh: fc4a800ba363e835
+  en:
+    - 3a8df15e4ae32f9e
+  zh:
+    - fc4a800ba363e835
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/tool-call-allowance-exhausted:
-  en: 079e063e47dff7ed
-  zh: 271ee8bb3441eb2e
+  en:
+    - 079e063e47dff7ed
+  zh:
+    - 271ee8bb3441eb2e
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt/token-effect:
-  en: 0ae2c687fcf8f300
-  zh: 8a1c5a88a1ca9bbe
+  en:
+    - 4e71aa7b033b7e13
+    - f7070a2f2ad7a1fc
+  zh:
+    - 002b20634bd09b2d
+    - b7554faa768651cb
 /deepseek-ai-dsh-tool-executor-ptc/model-experience/ptc-mode-schema-and-system-prompt/kv-cache-effect:
-  en: 4bf1cd2890cfe6c4
-  zh: 5b230b0adc09ddfb
+  en:
+    - 37bc97a9eebc858f
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 89d2b9070be79ff4
 /deepseek-ai-dsh-tool-executor-ptc/known-limitations-and-deferred-work:
-  en: 86d79fbb28aced73
-  zh: aac0ffa1c3ad5e9a
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 7f88f0bdb593c119
+    - 8364a1003b7a0510
+    - aaba801eff272bc1
+    - bee8c3830cf048af
+    - eac5155bf67d0a62
+    - f1bbeab548ad258a
+  zh:
+    - 00a87ec111216447
+    - 0648ce26ac325cc0
+    - 33d417706da80a97
+    - 370933b7cf7415f6
+    - 67ce200d49f5caaa
+    - 70a8c9082c67cbc5
+    - 8364a1003b7a0510
+    - b032bee9a77de57d
 /deepseek-ai-dsh-tool-executor-ptc/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

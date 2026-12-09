@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-08-10-cancelled-stream-prefix-finalize.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-10-cancelled-stream-prefix-finalize.md
 /agent-note-cancelled-streams-finalize-their-delivered-prefix:
-  en: d727a01958e5724c
-  zh: b2d11741f70caf24
+  en:
+    - 278dffc18afe1664
+    - 7cc39c7c8fadb359
+    - c5e98e3240f16d7c
+  zh:
+    - 74bea3a4526556d3
+    - 91f725a7852904ab
+    - c5e98e3240f16d7c
 /agent-note-cancelled-streams-finalize-their-delivered-prefix/problem:
-  en: 142c716d174403a5
-  zh: bbb906ca25d7c9f4
+  en:
+    - 6224738abe125e02
+    - 70a969dce3283824
+    - cd7966ba5173cc17
+  zh:
+    - 075cbea869994f3c
+    - 70a969dce3283824
+    - b3afe35cb405ddf5
 /agent-note-cancelled-streams-finalize-their-delivered-prefix/decision:
-  en: 28e166977c0dffde
-  zh: d7c6b175984627fc
+  en:
+    - 270a90b19cc18b42
+    - 2d82facc99c5ccab
+    - 51dfa736373b96fc
+    - a15c7c13f167e5ac
+  zh:
+    - 8659a94f8cd0c3bb
+    - a15c7c13f167e5ac
+    - a5f7d7624c2d8b33
+    - adc58d9f1be343bb
 /agent-note-cancelled-streams-finalize-their-delivered-prefix/alternatives-considered:
-  en: ca4363e11e8eff48
-  zh: 834152cbe57e1f3e
+  en:
+    - 179664c2e852fa12
+    - 355fa4d97e2b75d5
+    - 6119e2aff3b6be5a
+    - 7c6310d1bc8e5307
+    - c64c6488567b6e59
+  zh:
+    - 19e73d2d48ba613d
+    - 398ae7b615940232
+    - 6119e2aff3b6be5a
+    - a18845f8bfa78f85
+    - fdda7d5417238eac
 /agent-note-cancelled-streams-finalize-their-delivered-prefix/consequences:
-  en: 2d58504acfc4fffe
-  zh: a6a7ca872c003099
+  en:
+    - 2df16583bd225d7f
+    - 4efec63319126bc2
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - 9033229520918453
+    - e63a3908ba01491d
 /agent-note-cancelled-streams-finalize-their-delivered-prefix/testing:
-  en: 241507aff996c16a
-  zh: 599eed3162f3ba8d
+  en:
+    - 58c0e45301d54500
+    - b2486acc9bc5b4ba
+  zh:
+    - 58c0e45301d54500
+    - f6036f0988a13562

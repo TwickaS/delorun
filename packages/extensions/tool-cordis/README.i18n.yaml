@@ -1,46 +1,133 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/extensions/tool-cordis/README.md
 /:
-  en: 784a82be07311e99
-  zh: 85d917ecc6386ec9
+  en:
+    - 784a82be07311e99
+  zh:
+    - 85d917ecc6386ec9
 /deepseek-ai-dsh-tool-cordis:
-  en: ea2c0ac7e7932a08
-  zh: 5562e6f26d700b64
+  en:
+    - 414554aa578943bc
+    - ff6aae062dce646c
+  zh:
+    - bc11178492bbe1c6
+    - ff6aae062dce646c
 /deepseek-ai-dsh-tool-cordis/summary:
-  en: 245a3cd287214bed
-  zh: 8687666c28a676cf
+  en:
+    - 30ac03ff33731529
+    - a76ef64cf7a24dae
+  zh:
+    - 337b0f369f55b137
+    - a166cd4942b3a912
 /deepseek-ai-dsh-tool-cordis/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 3a2f21ff0dc3420d
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 2e75d1c1f424eeab
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-tool-cordis/use-this-package:
-  en: e8c90b0ad037513c
-  zh: 563454508c30d9b0
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - bbff250eba0f1b89
+    - c9b2c10627211adb
+  zh:
+    - 0a618f05cc88ee2b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - aae8f4bf46b61da2
 /deepseek-ai-dsh-tool-cordis/understand-the-implementation:
-  en: ff959016d633c6c0
-  zh: d84dfa7e9d73532f
+  en:
+    - 0e27d62c5dc27fdb
+    - 307935567a4cb41f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 93c778ee0573b957
+    - 953ead28087a05ed
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-tool-cordis/further-exploration:
-  en: 1863373f02bcc196
-  zh: 3efdbf5569411562
+  en:
+    - 070901d14d98df95
+    - 2dad654bd3282329
+    - 3d79b0b3c4ddee31
+    - 52148d6ba261271b
+  zh:
+    - 070901d14d98df95
+    - b3db6eaca370c3b4
+    - d3486131dfc52401
+    - f6887f51b2067ed7
 /deepseek-ai-dsh-tool-cordis/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tool-cordis/model-experience/runtime-inspection:
-  en: 72ffb7cae674c31a
-  zh: 85674f298a78592a
+  en:
+    - 72ffb7cae674c31a
+  zh:
+    - 85674f298a78592a
 /deepseek-ai-dsh-tool-cordis/model-experience/runtime-inspection/what-the-model-sees:
-  en: 172dc6793fdc009c
-  zh: 1460b053cf1af16a
+  en:
+    - 1312b98744781f91
+    - 75bcbf0c342c27d2
+  zh:
+    - 838df66bb78fab02
+    - c7634dd1ba8a3bf8
 /deepseek-ai-dsh-tool-cordis/model-experience/runtime-inspection/token-effect:
-  en: 5d9791798f8ce57f
-  zh: b47984cc13e12cfd
+  en:
+    - 4e71aa7b033b7e13
+    - 69601eff8f04293e
+  zh:
+    - 4136e188f884ff4d
+    - b7554faa768651cb
 /deepseek-ai-dsh-tool-cordis/model-experience/runtime-inspection/kv-cache-effect:
-  en: f57a20cd4e76d13c
-  zh: 7b673116422bee87
+  en:
+    - 0d35325d2cd67686
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 645031719c1de6dc
 /deepseek-ai-dsh-tool-cordis/known-limitations-and-deferred-work:
-  en: 3c135d9cb67790d2
-  zh: ff2d0a444f55d28f
+  en:
+    - 2362adc9a885f0c3
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - d7eba40e97b99fcf
+  zh:
+    - 00b89eb34403f4cb
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8be86e49915262bb
+    - f7f59c6165d29334
 /deepseek-ai-dsh-tool-cordis/known-limitations-and-deferred-work/dev-note:
-  en: 0a1253c6f7b5e8b9
-  zh: 9f56528562c7c914
+  en:
+    - 3d53a97e4184a0f7
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 969e7bb7bf0a7e1d

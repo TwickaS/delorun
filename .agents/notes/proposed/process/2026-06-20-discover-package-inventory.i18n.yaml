@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-06-20-discover-package-inventory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-06-20-discover-package-inventory.md
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists:
-  en: 3e6f3d4389b83ace
-  zh: dc84644418444fe6
+  en:
+    - 91cf68b98c1cb724
+    - c991b1e8e5ee63ce
+    - f3fc11d72f858476
+  zh:
+    - 954d4096ba6479ca
+    - c41a5dee1b634d03
+    - f3fc11d72f858476
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists/problem:
-  en: 3331c27d7f05a293
-  zh: d3f87bd458a65f1d
+  en:
+    - 002a89f43b962a65
+    - 70a969dce3283824
+    - 7a7100dd5cb4b447
+    - de7528170e0fceb8
+  zh:
+    - 18c61bf840a6518a
+    - 549fb896c4b7782f
+    - b289c08868ab0e7c
+    - f2c7b7585f2cdd89
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists/proposal:
-  en: ce955aa355c15117
-  zh: 4d6f464bd5336981
+  en:
+    - 9611dcc9a5a222e8
+    - 986dd8097aac4d3d
+    - e3abf1c34a048ad0
+  zh:
+    - 2c89af85628555c5
+    - 39a8516744ab5ae9
+    - 4913a9d1911f9b6d
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists/acceptance-criteria:
-  en: 99944a56114596df
-  zh: ec13f47fb2deef94
+  en:
+    - 053912110e7a275b
+    - 23c359ea3989616d
+    - 26911898ffeba8be
+    - 2fe4fe702d66ef81
+    - ab2eb1e88b88d160
+  zh:
+    - 23541b36ab4fd7f7
+    - 78544dbbe4aa60d0
+    - 84dac4cc047646be
+    - 989a54b6fe019d50
+    - f8c63d590f5fb286
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists/risks:
-  en: e2876e76daf10637
-  zh: 01126163c6f15960
+  en:
+    - 00e95fa98609df5e
+    - 1fae90643e8d2fe5
+    - 8d1eabdf83270974
+  zh:
+    - 00e95fa98609df5e
+    - 074291de3bb64c2d
+    - de48b5bcfc5655f6

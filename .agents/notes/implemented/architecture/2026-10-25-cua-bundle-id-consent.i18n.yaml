@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-10-25-cua-bundle-id-consent.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-25-cua-bundle-id-consent.md
 /agent-note-macos-consent-shared-by-bundle-identifier:
-  en: 41cd1b8e2629e049
-  zh: f1bcef434b6d247f
+  en:
+    - 374f4bd8c1110551
+    - c5e98e3240f16d7c
+    - fccb6991d6ef8c12
+  zh:
+    - 30b37ea8bac061c5
+    - c5e98e3240f16d7c
+    - e830b9c6cf1bb858
 /agent-note-macos-consent-shared-by-bundle-identifier/problem:
-  en: bb387fc89c1c578c
-  zh: 947456baea45cc95
+  en:
+    - 70a969dce3283824
+    - d3fcb78b3a343513
+  zh:
+    - 18c61bf840a6518a
+    - 8b84f00de11280d2
 /agent-note-macos-consent-shared-by-bundle-identifier/decision:
-  en: 7b1bbab1f95b7610
-  zh: 434e7a3fba81174b
+  en:
+    - 393d8d515eff5548
+    - 511d44812d228d27
+    - 51f5a744db397355
+    - 590436e852e522c6
+    - a15c7c13f167e5ac
+  zh:
+    - 388593afd63d02ab
+    - 500c48b5d5e4bf22
+    - 63bcc2ef60c2f344
+    - aca6d34c7679538a
+    - ecebf4aa2b4870c2
 /agent-note-macos-consent-shared-by-bundle-identifier/alternatives-considered:
-  en: 637b1fd2bafb1b28
-  zh: 06d882818ffaf800
+  en:
+    - 4edaaf099fcfec3d
+    - 6119e2aff3b6be5a
+    - b52ce5ee9dafc020
+    - ca65e84778f25e21
+  zh:
+    - 4237c596c10e1ee9
+    - 6a3d82e44da2a990
+    - 755b98aa25407d21
+    - 92df27870db3ffc4
 /agent-note-macos-consent-shared-by-bundle-identifier/consequences:
-  en: 1af6d29a57ff86e2
-  zh: 32517607b2fc935f
+  en:
+    - 5ba23397a48894bc
+    - 89452c3c3f042e75
+    - 9157c57f185b54fe
+  zh:
+    - 9bcad00a60c65303
+    - df83592a5f75faac
+    - f63adb83612d98d0

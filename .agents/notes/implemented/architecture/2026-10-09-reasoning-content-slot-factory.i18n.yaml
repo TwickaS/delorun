@@ -1,31 +1,126 @@
 # Bilingual-pair consistency record for 2026-10-09-reasoning-content-slot-factory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-reasoning-content-slot-factory.md
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory:
-  en: 55862b96f6731c81
-  zh: 425ab1ff7043a606
+  en:
+    - 10c12c3e8e934480
+    - c5e98e3240f16d7c
+    - e0af5bd0cabe9db7
+  zh:
+    - 765f9795ed730f47
+    - 9c752b1b67b407b5
+    - c5e98e3240f16d7c
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/problem:
-  en: 91000d9dd4a47647
-  zh: 6146424ac5c3987b
+  en:
+    - 70a969dce3283824
+    - 74f9bd100ef63225
+    - be3f5b58d51da51d
+  zh:
+    - 18c61bf840a6518a
+    - ba96355d2e492ddb
+    - ea3826bc9094f042
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/decision:
-  en: 0a45affd1b125113
-  zh: 3af28a27b7721bc7
+  en:
+    - 1750f46aeb91d811
+    - 2728d84ccc4192eb
+    - a15c7c13f167e5ac
+    - ad73e0b01367aabe
+    - bd93b3b812f1a5b8
+    - d8320233633c055e
+  zh:
+    - 08d6a3f8cbd907fa
+    - 18e4ae46bd9d715e
+    - 63bcc2ef60c2f344
+    - 92fccd6e40c9c701
+    - bc4a19dfc36e5985
+    - e516e89987cd9606
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/decision/registration-and-rendering:
-  en: 0af348d91eedc16e
-  zh: a06d6f59cc271e94
+  en:
+    - 5defec8e67bae6bc
+    - 66535c10b0d67892
+    - 74f4884f1aae424b
+    - 7f7ad13ace00d25b
+    - 93890b86e23677a0
+    - a8f41bd3781e4626
+    - da8075788c7481a8
+    - e515b77181a73d58
+  zh:
+    - 3a67a951752887ed
+    - 406675434c8c90be
+    - 6b8b3cdae6e9d7b2
+    - 70f5ae8d238e0af5
+    - c595cbe1fe01f427
+    - ddd4a45e20537793
+    - f4839f0d5f9141a2
+    - fbf4948a044933de
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/decision/data-state-and-lifecycle:
-  en: e220ebf28a113e0b
-  zh: dfedd85ac5d76ccb
+  en:
+    - 1bb37a2d8d68c383
+    - 539c61df16c0d2bf
+    - 98e6a42edeaf78f7
+    - a7fcb2ddf11d54db
+    - e1271e24264920f0
+    - fed2007be05b29a9
+  zh:
+    - 267acee1f151000e
+    - 26f5117256f0e1d6
+    - 311bf44ab6459b07
+    - a492bdb0660856a6
+    - b2b6c1163d0e56b6
+    - cb354a9a220a2d4c
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/decision/translation-plugin-integration:
-  en: 145a1ae617a49f43
-  zh: b2eb8443bb1515a7
+  en:
+    - 475d0d0a476dafb6
+    - 6085bc747cb94bc4
+    - 6891e25d37af5ae1
+  zh:
+    - 468b3918de35b36b
+    - 62cacf541a267900
+    - 6fa4b87ff4d1c97d
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/alternatives-considered:
-  en: 89adfc6fbad716f3
-  zh: 098cca9e73c5eeaf
+  en:
+    - 5c0a300817151e10
+    - 6119e2aff3b6be5a
+    - 707706345960764a
+    - a70d1576fe363577
+    - b546cc6ac33f95ad
+    - c52f27149fbdbf23
+    - db72242c543be141
+    - f3aa1eb3e882767d
+  zh:
+    - 4237c596c10e1ee9
+    - 5a9c79d619897eea
+    - 60fa545682456475
+    - 75d704f77edaa46f
+    - ac0752c7770c9845
+    - c14e53df0777b1f0
+    - e523e91e5697d610
+    - f9bfc9bee79345aa
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/verification:
-  en: 23e6e98d176f08f4
-  zh: 2b89720b8914552b
+  en:
+    - 2f4c2bb76cecc3e5
+    - 552c1d5372665b99
+    - 7fbec3f7787c0cd3
+    - 80937328f4f7b240
+    - 80d2252e1d8bbec2
+    - b20a0739f3d9ffd6
+    - dbfddcddb2f277a6
+  zh:
+    - 7252386b497762a9
+    - 7bfd068164ede3d2
+    - 8c38e99668ee3650
+    - 8fc9fe70032e42d7
+    - e934fd4aee0a3c68
+    - eac14fd0143e36f9
+    - f88454c968d631e0
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory/consequences:
-  en: 60a32f46ff947154
-  zh: 6498e791d4c2c166
+  en:
+    - 149a3bb243613f9f
+    - 33ce1551ce288eb5
+    - 89452c3c3f042e75
+  zh:
+    - 957d2cf3c2ddd074
+    - 9bcad00a60c65303
+    - c93b03d08ee18725

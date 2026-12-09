@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-10-09-ptc-owned-policy-cleanup.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-ptc-owned-policy-cleanup.md
 /agent-note-ptc-owns-policy-change-cleanup-waits:
-  en: dfe28bee0ab79ff6
-  zh: dd68c51b4cbfbc3f
+  en:
+    - 22dc861010362562
+    - c5e98e3240f16d7c
+    - ca9787a90e5f380c
+  zh:
+    - 70d8a96ca6e43da0
+    - 9ddbd40eb48d5fa0
+    - c5e98e3240f16d7c
 /agent-note-ptc-owns-policy-change-cleanup-waits/problem:
-  en: 5620ff525d762114
-  zh: ddef3a3624cab79b
+  en:
+    - 518a79e85454a158
+    - 70a969dce3283824
+  zh:
+    - 14a556dcc160ada5
+    - 18c61bf840a6518a
 /agent-note-ptc-owns-policy-change-cleanup-waits/decision:
-  en: 4389c330d95f1588
-  zh: 97e4b9cf8b69f48e
+  en:
+    - 6a02b47649c28c8e
+    - 9e234e638221addf
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - d285c0f7826381f9
+    - df5b9ed0f525bad9
 /agent-note-ptc-owns-policy-change-cleanup-waits/alternatives-considered:
-  en: a51d7f5c5b8fd7dc
-  zh: 4480107a4d8cff70
+  en:
+    - 6119e2aff3b6be5a
+    - 74fd2b2cdb1811fd
+    - a3a4ee3b851840d7
+    - d8c7e08d91c9428e
+  zh:
+    - 21c1632869a66d24
+    - 4237c596c10e1ee9
+    - 4eb52be2880c7b2e
+    - 6d3a880adbbc7d2f
 /agent-note-ptc-owns-policy-change-cleanup-waits/consequences:
-  en: f83009b6406bafa1
-  zh: c774eb1895bf37e1
+  en:
+    - 89452c3c3f042e75
+    - d1e6fddb4c547cf1
+  zh:
+    - 5ae387cd46f6599f
+    - 83ed7b8856e05064

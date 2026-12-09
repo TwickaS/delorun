@@ -1,37 +1,174 @@
 # Bilingual-pair consistency record for changes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/changes.md
 /:
-  en: 589234de5fca7967
-  zh: dfb75263be3129e3
+  en:
+    - 589234de5fca7967
+  zh:
+    - dfb75263be3129e3
 /changes-to-your-harness:
-  en: 0b7d148d6800ae4e
-  zh: 1ab0c40ca2de2ca2
+  en:
+    - 3152387fd9986905
+    - dad17f89dd5f94d3
+  zh:
+    - 00d99d7eb1659e1a
+    - 1e9f336eff36fbb3
+    - 788562ec0972d3a0
 /changes-to-your-harness/summary:
-  en: 4edfb1b05c8648a8
-  zh: b58c276dbd97f3cd
+  en:
+    - 1ca35007b00e886c
+    - 30ac03ff33731529
+  zh:
+    - 19a83814f1fe452a
+    - f240e14408fd11cc
 /changes-to-your-harness/contents:
-  en: f9569fa8c6af1571
-  zh: 756297befb0364d0
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 5db615688b36b8a3
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 7a79c64e9ac83c75
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - be627baceeaa1ffa
+    - cec9498c2959954b
+    - d4b55aa996644137
+    - e7ed18deb4d03ba4
 /changes-to-your-harness/what-stock-does-today:
-  en: bdf320021d78018b
-  zh: 029dbe90c44f65ee
+  en:
+    - 0b4f587d99bdfed0
+    - 5792506e413ee076
+    - 81269bd052a17b6c
+    - 9048e785fb977655
+    - 9274216574fb68b8
+    - d822ef5ba8f5e427
+    - de0224fba26ec1b4
+  zh:
+    - 0acf123aaf5ae779
+    - 19cb91694503bcb1
+    - 3566372b23a2aa4e
+    - 4c28825b2d8334c2
+    - 57a34f284c94d340
+    - 60b6434b27ae0282
+    - 9bb2132203032650
+    - 9debb9ffd412f70f
 /changes-to-your-harness/what-exists-today:
-  en: 155136d65eaff8b4
-  zh: 545cae65364c4c8f
+  en:
+    - 07774313f8f05562
+    - 20c081040f312575
+    - 7b09d1293cf51616
+    - 9fbef40d046ccb7d
+  zh:
+    - 14de67903e757a05
+    - 17f918aa90467ef8
+    - 8f56284265a245b5
+    - b641a8f5f13be221
+    - e239bb9509ffc50d
 /changes-to-your-harness/the-rules:
-  en: 366f564aba65c858
-  zh: c0044c183a02e896
+  en:
+    - 01ba7272ab4c89f6
+    - 1e669cf7f5280eaf
+    - 3d6d46c453ec5c39
+    - 52553d2006b34fa1
+    - 5f3c52d6b7e73b7d
+    - 69ac054b668fcc66
+    - 830e9757dacaf8e7
+    - c3af37dffb64be23
+    - d46deef32ff74362
+    - e1cfaa1d1f4794fd
+    - e2822aafa8d31f50
+    - e6b2b1b163454b65
+  zh:
+    - 1d2ebfea5c407f2b
+    - 2838f4a5ea448134
+    - 41cd917a38a2f99b
+    - 72e43bfa97097132
+    - 7f61d6c470190769
+    - 851f046635eb2d6c
+    - 951bfd90c3c97b7b
+    - a2ea2169b1f627b7
+    - ab47ad28baced22a
+    - be9454bd35582018
+    - c7965a513d8a8d99
+    - de56a0c58104d834
+    - f17dac0cf8024724
 /changes-to-your-harness/when-a-change-breaks-something:
-  en: 63ec81aaf07d031b
-  zh: 5f856f6364f2a13f
+  en:
+    - 00c37b2861c1733d
+    - 18585a040df02125
+    - 1a11dd6e47a48cf4
+    - 2d5d0800f3be386f
+    - 367e6c0ab73ac884
+    - e38c210b3006e2fb
+  zh:
+    - 083f537335ea2fe9
+    - 29639973aa092753
+    - 4c9f322bf103db02
+    - 4cd680e76f60e001
+    - 7781ec8c8fe32009
+    - 879557952041a995
+    - db1a2f407a949b03
 /changes-to-your-harness/what-this-does-not-protect-against:
-  en: aa366fc8c6a4f360
-  zh: 469868163a954fae
+  en:
+    - 2214daf441386eeb
+    - 855dd1b6c2482ef5
+    - b831cc066794991d
+    - be7e621317408633
+    - fa41dc17362ba3f9
+  zh:
+    - 165925e498c1eade
+    - 4b63197f5c24a1db
+    - 548e376bf1f8f8a4
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - de1466759d9778eb
 /changes-to-your-harness/denial-tests:
-  en: 9aec7ab554277f8e
-  zh: 5f803a314a44aa55
+  en:
+    - 19f4834827756a38
+    - 1aac421bcf3e71ea
+    - 2bc416a936366b8b
+    - 2bd0a90379f3a70b
+    - 2e9e7e5aaa1be320
+    - 756c7aade49e4e5e
+    - 7f9ef6aff054bf34
+    - 93811963a105eccb
+    - a543b2fb8df06c43
+    - a7081683811417f7
+    - aacf851be146dce8
+    - c8a03cd916010e60
+    - e228c77878deb85a
+    - ecb4aeec13c0aa48
+    - f708323a67db788c
+  zh:
+    - 19f4834827756a38
+    - 1aac421bcf3e71ea
+    - 2bc416a936366b8b
+    - 2bd0a90379f3a70b
+    - 2e9e7e5aaa1be320
+    - 756c7aade49e4e5e
+    - 7f9ef6aff054bf34
+    - 93811963a105eccb
+    - a543b2fb8df06c43
+    - a7081683811417f7
+    - aacf851be146dce8
+    - c8a03cd916010e60
+    - df958909200f82ec
+    - e228c77878deb85a
+    - ecb4aeec13c0aa48
+    - f2449771c9a7d335
 /changes-to-your-harness/implementation-status:
-  en: 561c698739119eed
-  zh: 64f9195a0b005638
+  en:
+    - 2472fd6b979684d5
+    - ef2ee91077eee287
+  zh:
+    - 0ee26dce21aa9a52
+    - a314a746f880b08b

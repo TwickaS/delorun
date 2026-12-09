@@ -1,16 +1,72 @@
 # Bilingual-pair consistency record for index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/index.md
 /cordis-tutorial:
-  en: 07671d53f483c796
-  zh: 495179dd609bf5a9
+  en:
+    - 031ec58038348da5
+    - 1d23705a5181f397
+    - 7832175359b78cf8
+    - 80b76ad17457f71f
+    - b627dc48224f2868
+    - d7d0c1634bdb1610
+  zh:
+    - 1776c4d9102b4cdc
+    - 1e90bd792ba2ff55
+    - 6fca91e5edaeb00c
+    - c222decde523d77b
+    - dfa6283ffee35e51
+    - e654666f5b12e954
+    - ede5f48fe27598b5
 /cordis-tutorial/setup:
-  en: beffc06ab58daf2d
-  zh: a0a2dd15e4a3989e
+  en:
+    - 0ecddf15e1aff85f
+    - 24ea976d16599ff4
+    - 641dd8463ff8b78f
+    - 91fdc6886bee1890
+    - b143eb4b922db629
+  zh:
+    - 42a305678beb2ac1
+    - ab5fc7dbb558f3c8
+    - bc1c36cb2d5dd962
+    - c45a6e26b29a810f
+    - f0fd74681aaa4d6e
 /cordis-tutorial/chapters:
-  en: 1b72d8e48e2688f3
-  zh: a4beaacdca936766
+  en:
+    - 040f658869f361ea
+    - 165b03cb52cf57e7
+    - 4542dc737604e383
+    - 640c64aca0f9e53c
+    - 828421f5c6b34b23
+    - b2b6b52b27598f44
+    - b690053ab954e95a
+    - bcd2e6a7fb3a5bf6
+    - d5cc8441f144c695
+  zh:
+    - 059c3a6bd8310fd4
+    - 2cd7b245f7f2ed2b
+    - 45c8a1fe92bc6afc
+    - 640c64aca0f9e53c
+    - 7bee38522aebe23d
+    - 7ebbe6aa8d64a0b5
+    - d6df06e2177e1b8a
+    - d972c930d8a30363
+    - db056fe8fa2fd575
 /cordis-tutorial/typescript-notes:
-  en: 60a3f108ca98e532
-  zh: 1cd4aabf471a576a
+  en:
+    - 4330b2b976bf5103
+    - 510196cd460dfab9
+    - 707cdada5249e8b2
+    - 8051bec161c1683b
+    - a15ff11ec2d08216
+    - cbe0880a2eca876f
+    - ce5185efabe1efee
+  zh:
+    - 124b339a16f2f35b
+    - 1df4876b2075ebaa
+    - 288d700cc1b86c36
+    - 4330b2b976bf5103
+    - 593a225baf7b662a
+    - 8394ebf2c1a935fd
+    - fa902ffb3de26b57

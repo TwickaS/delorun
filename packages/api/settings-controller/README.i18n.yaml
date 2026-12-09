@@ -1,34 +1,109 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/api/settings-controller/README.md
 /:
-  en: a3cc85cfbefc88fe
-  zh: 67550210b403fe0d
+  en:
+    - a3cc85cfbefc88fe
+  zh:
+    - 67550210b403fe0d
 /settings-controller:
-  en: 7fecb4d8800e8f97
-  zh: 3e2c3fdb29b73cd0
+  en:
+    - c8f03affaf2a8f79
+    - dce12d315decb213
+  zh:
+    - 9887c11e9af3cc92
+    - c8f03affaf2a8f79
 /settings-controller/summary:
-  en: e5068267079e62d0
-  zh: 9e2d663a6ca02c58
+  en:
+    - 149d6158032641bb
+    - 30ac03ff33731529
+  zh:
+    - 7c45b4d13a87b77a
+    - a166cd4942b3a912
 /settings-controller/table-of-contents:
-  en: 3a654e12f423946b
-  zh: 4e3a19aaee58f8a7
+  en:
+    - 01d3dfeb8c90bae4
+    - 08c0d7c6f81844b1
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - 75c4ab644a66cae4
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /settings-controller/use-this-package:
-  en: 40b15565ed552a0e
-  zh: 3b0f125e3308aa13
+  en:
+    - 09e269728e53927f
+    - 3ebab2ee14db8909
+    - 6271703b8989c47f
+    - 73be087e93080f9e
+    - 8c3306d18c7dd96f
+    - bbff250eba0f1b89
+    - e2ab682d3805834e
+  zh:
+    - 0a618f05cc88ee2b
+    - 0e7afd3abd85f707
+    - 0eabcb03bdbfee9a
+    - 39d65751148af7a3
+    - 73be087e93080f9e
+    - aa0e5b4ef8251dee
+    - e2ab682d3805834e
 /settings-controller/configuration:
-  en: e0297f144b649af7
-  zh: e70ed56edffd97f0
+  en:
+    - 070901d14d98df95
+    - 21b37bacdf2bfdf2
+    - 37f210b46aa90130
+    - 73be087e93080f9e
+    - b3cd77234c0b7c7e
+  zh:
+    - 070901d14d98df95
+    - 162ed31d52b661c5
+    - 2d7d5609a9ed3cc3
+    - 73be087e93080f9e
+    - a99f34354fdf1102
 /settings-controller/model-experience:
-  en: 78e9a59c64ef808a
-  zh: 48b8b611da537891
+  en:
+    - 16cfcf59f9382b3f
+    - 215e7ba838619b7b
+  zh:
+    - 95dfbe198ffe29a7
+    - a311da3843709f90
 /settings-controller/model-experience/kv-cache-effect:
-  en: 740c7814748fc2d1
-  zh: 0cff374d4e5272ff
+  en:
+    - 18f8600774ec7d31
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 567b3d35d4cec03f
 /settings-controller/known-limitations-and-deferred-work:
-  en: a7475fd8aedf0830
-  zh: add1adce9d320baa
+  en:
+    - 255a42f7124eba76
+    - 271aa8ea8adbfe86
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 456c5f71c123d2a0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
 /settings-controller/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

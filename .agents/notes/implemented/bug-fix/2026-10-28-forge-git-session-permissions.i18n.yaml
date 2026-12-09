@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-28-forge-git-session-permissions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-28-forge-git-session-permissions.md
 /agent-note-session-permissions-for-forge-git-queries:
-  en: a06c42342d1f0bad
-  zh: 88b063883336cb0b
+  en:
+    - 1d6370511a609b2e
+    - bdda02f220126b41
+    - c5e98e3240f16d7c
+  zh:
+    - ab22c1590bf8762d
+    - c5e98e3240f16d7c
+    - c60371d6c29ddb2c
 /agent-note-session-permissions-for-forge-git-queries/problem:
-  en: ee1e5ba8190a9419
-  zh: 88d6c35a3a400eb0
+  en:
+    - 70a969dce3283824
+    - 8423eb4379557092
+  zh:
+    - 18c61bf840a6518a
+    - c5fb5b6b8820e62f
 /agent-note-session-permissions-for-forge-git-queries/decision:
-  en: 77d7706b2577e552
-  zh: a4538a19656d5945
+  en:
+    - 323a4e8aa7a09216
+    - a153a8833685152a
+    - a15c7c13f167e5ac
+  zh:
+    - 11bce117b097573b
+    - 63bcc2ef60c2f344
+    - b7084d72563e4983
 /agent-note-session-permissions-for-forge-git-queries/alternatives-considered:
-  en: 69f0bbbc412a546f
-  zh: 9527e87b5adfc7c3
+  en:
+    - 2ed3e8f335fdfc57
+    - 6119e2aff3b6be5a
+    - 6f3fa50d86148153
+    - 908b64861076025a
+  zh:
+    - 07fbacc68faec480
+    - 4237c596c10e1ee9
+    - 473919e440627c76
+    - cb2f85e5833bc8f9
 /agent-note-session-permissions-for-forge-git-queries/consequences:
-  en: acf5249a959ac14c
-  zh: 268fc51ec3278dcb
+  en:
+    - 89452c3c3f042e75
+    - 8a1a7bfed26b3491
+    - c2ae9dda6b87e544
+    - d8c6b8603827bd47
+  zh:
+    - 0714ab7abc5900e4
+    - 9bcad00a60c65303
+    - c437ff691163fdea
+    - ea71c60076bcf1cb

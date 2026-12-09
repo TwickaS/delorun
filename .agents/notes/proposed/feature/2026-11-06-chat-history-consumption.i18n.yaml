@@ -1,31 +1,118 @@
 # Bilingual-pair consistency record for 2026-11-06-chat-history-consumption.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-chat-history-consumption.md
 /agent-note-chat-history-prefetch-and-safe-consumption:
-  en: b0bb85f8780edc41
-  zh: f3576c234a2f1a99
+  en:
+    - 0aabc08d8556e799
+    - 6af40c7f6fa9f720
+    - f3fc11d72f858476
+  zh:
+    - 5dddec77326d75e5
+    - f3fc11d72f858476
+    - f9d4ec1f174ade72
 /agent-note-chat-history-prefetch-and-safe-consumption/problem:
-  en: fbdf714be9ea6c90
-  zh: d9b6c07347812fc1
+  en:
+    - 70a969dce3283824
+    - fcd2dbd852969db8
+  zh:
+    - 18e5c51f3ce034b2
+    - 70a969dce3283824
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal:
-  en: bda6c4b3dfff143e
-  zh: 4316f6dec6adaa50
+  en:
+    - 986dd8097aac4d3d
+    - ab55d99e07e2be9f
+  zh:
+    - 986dd8097aac4d3d
+    - a86385dc964f204b
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal/manual-and-automatic-loading:
-  en: 9f3707f7d6c3d98e
-  zh: f8903e2d1d652535
+  en:
+    - 0c5b73225e519a8d
+    - 277c30ddda0bf95b
+    - 5208b0cdfd944d0e
+    - 53b697bbac14e9e7
+    - 687ea49819441d86
+    - 6a26f461235e05d7
+    - 75f829b447dd41ed
+    - b22aabdedeba5674
+    - bfac8a107add6683
+    - e3e60bfc321beb26
+    - e5d6a2177c74ea0e
+    - e6b624fff50eaff9
+    - f2ac5b1daf01a8ee
+    - f4759f69688b352f
+  zh:
+    - 495910feca275a68
+    - 498a36ce790659f1
+    - 4b343fcf3f588a6a
+    - 542d01cbc4f78def
+    - 8105564552b14d71
+    - 87211179e2504235
+    - 88036cb8fbdeb75b
+    - 98411e191a3e8596
+    - 98a6b169e56bb0d9
+    - a4bfb7714694b0fd
+    - abb31d01f85a2427
+    - f53103cac562eb44
+    - f5c947be4cb88250
+    - fe975fdeb38dfb5c
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal/position-and-status-presentation:
-  en: 33f2466b802f3957
-  zh: 095227215a22b403
+  en:
+    - 229bcedc459a9009
+    - 7883293a2c4ed70f
+    - a66381424744dad0
+  zh:
+    - 83fb122bd6c2299e
+    - be701085172e47d3
+    - cd6329d5c6d15fad
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal/scope-and-retained-decisions:
-  en: dd4eeadd2fccab4b
-  zh: e05d53e63cc44ddf
+  en:
+    - 4915e16d9a3121c9
+    - 7b046f438d84236b
+    - 7e5c9eaa2e5ee6b7
+  zh:
+    - 0b53796d1ef09509
+    - 1a34c7880ebe93a8
+    - 6332206ed5c812eb
 /agent-note-chat-history-prefetch-and-safe-consumption/alternatives-considered:
-  en: 7c6d9d470c5b5c93
-  zh: dc12846ee0f56aae
+  en:
+    - 6119e2aff3b6be5a
+    - 66e9653af864f591
+    - 678b340428bfb294
+    - a23d9cc380acecbe
+    - c129fef2280fa510
+    - ef18539b55f54c14
+  zh:
+    - 391942c0a41756e0
+    - 4c1bf941e093e516
+    - 6119e2aff3b6be5a
+    - 869527512b38532e
+    - b5930e582bf3507e
+    - e95e8da54c34d617
 /agent-note-chat-history-prefetch-and-safe-consumption/acceptance-criteria:
-  en: f9efd25288474b8a
-  zh: 9271fde45be71de6
+  en:
+    - 26911898ffeba8be
+    - 30caf86287e0b7cb
+    - 456b97f1a61cb710
+    - 64a74c92d9c82d8d
+    - 9b8600f07a60e096
+    - e5dc8754e5bada4e
+  zh:
+    - 26911898ffeba8be
+    - 2b7c274bff334ff4
+    - 6537a902dbc51c59
+    - 70c2de214d55b070
+    - 77f0af44a421b250
+    - 9327f58e1c514c22
 /agent-note-chat-history-prefetch-and-safe-consumption/risks:
-  en: ff3b2da49f5fb541
-  zh: b11afa7556f3f313
+  en:
+    - 1186874ccf3005ef
+    - 1893a9c5e4fc0a01
+    - 1fae90643e8d2fe5
+    - dcd06a100da54839
+  zh:
+    - 1fae90643e8d2fe5
+    - a22fe8ef9b562dc0
+    - d7b7bd6ebab174bf
+    - e845576017b88c13

@@ -1,37 +1,194 @@
 # Bilingual-pair consistency record for start-check.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/start-check.md
 /:
-  en: 120cad8256fc00b1
-  zh: 858a35b668c7ad9e
+  en:
+    - 120cad8256fc00b1
+  zh:
+    - 858a35b668c7ad9e
 /the-start-check-and-the-identity-record:
-  en: 8193e01b3a42c0ce
-  zh: f64c35a8bf5b13a5
+  en:
+    - 08b3b9bb3cf7fc12
+    - 974efbf584d899ea
+  zh:
+    - 00d99d7eb1659e1a
+    - 08e386e02a2846a4
+    - ff0b89d56b75f434
 /the-start-check-and-the-identity-record/summary:
-  en: 3e38cd4412bba555
-  zh: 5e6f0f5857eb869e
+  en:
+    - 30ac03ff33731529
+    - d57370b9d865d495
+  zh:
+    - ebae28ee73ac3c20
+    - f240e14408fd11cc
 /the-start-check-and-the-identity-record/contents:
-  en: 646a1e3550d846e0
-  zh: 34fdf86ea0635945
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 9ae27396b53f3479
+    - cdc2fa96686061c8
+    - d2f94fba4987ff20
+    - f1e86caadb0328c8
+    - f7223134b72fed5c
+  zh:
+    - 0c52754944e153e4
+    - 18f92711c6e0b434
+    - 1a9253faf0c4f876
+    - 365d1cbb37b3ed9f
+    - 615f09f7d2d2e7a7
+    - 805bd4962b917564
+    - b22225ca2f6b98e2
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-start-check-and-the-identity-record/what-the-per-start-hash-protects:
-  en: 975154bd19d0314d
-  zh: 4acc97774084a87d
+  en:
+    - 9a3d0685107009f7
+    - bfce6596dc954c16
+  zh:
+    - 05e4927883dd96e2
+    - 6eb3420ba65e15bf
+    - c5e15cac5474c52c
 /the-start-check-and-the-identity-record/decisions:
-  en: 8600b7fbcda77506
-  zh: e4367280951094eb
+  en:
+    - 04871b1db0abbcbd
+    - 34ccccad548dfac0
+    - 4ed39ada9d575562
+    - 5d3eb78f80128d33
+    - 614344a09a04244b
+    - 739f511a570a2afa
+    - 74457ce623d5557a
+    - a69ccdf682630a3a
+    - cff6d7a927291674
+    - e7714e6918f822d9
+    - f3075d24088ca8df
+    - f75b49f05fa2a457
+  zh:
+    - 39355ce5418a18f9
+    - a3f0e844084b3cd2
+    - a48b456322efbf62
+    - c0a27fe946ab31fb
+    - c20d7d22350f9f9d
+    - d6010638354793fb
+    - e5978ba03b86eb39
+    - e7f02d2ffe992fb9
+    - ecef86464af2a0c6
+    - f531d7fcd09e8115
+    - fa816f1aaf29042b
+    - fd1788ea7ffea3d5
+    - ff261e3705c47ff0
 /the-start-check-and-the-identity-record/what-the-identity-check-detects:
-  en: 823b88197c7f7485
-  zh: 23cfc6427e60e7aa
+  en:
+    - 1814d897cba716f7
+    - 230d81ca961a1168
+    - 4d00f36bbafc0dc7
+    - 50ab594e44d54917
+    - 5d6c71bbd50f2aec
+    - 98080a5db3506797
+    - 997d5592cf50d5e0
+    - a99567daeda47703
+  zh:
+    - 0615d64b689a16eb
+    - 0a81a754fa04874a
+    - 29639973aa092753
+    - 57b025ddb9b92a5b
+    - 6b104f6eeb169bf3
+    - 9adc1730c581f145
+    - 9ed15328a0758abb
+    - a58d1634122cec04
+    - cb0cd9d77103fd4b
 /the-start-check-and-the-identity-record/what-this-does-not-protect-against:
-  en: 9ac3eb0509e53e00
-  zh: 1c8b47cf64351cf7
+  en:
+    - b2b1e5ced70ca3d9
+    - ba497d6900885a58
+    - ea76926834f3abbc
+    - fa41dc17362ba3f9
+  zh:
+    - 143a9cf543a14e94
+    - 69b43f0e4b85b63a
+    - 92e061156cbd4f76
+    - 9680c91d6d191f93
+    - 9ac76c2c0740647d
 /the-start-check-and-the-identity-record/measurements:
-  en: d89f17771cb98e8f
-  zh: 54da9b027e667788
+  en:
+    - 0cafc50b714b8ec2
+    - 1644e8cb35cc9817
+    - 85f2b6be06b0d0e0
+    - 8a59cb33641e25d8
+    - 94c5f462326cc981
+    - 9d96ea5d9f658c54
+    - bf4f0f2650225b95
+    - c57702eb021eb354
+    - c5b3166c33eb5ea4
+    - ca7445eeddb0efff
+    - ce1df2c9becf0773
+    - d1e368500600637d
+    - d3d6b13697f21e6a
+    - e0d1f08bee0e98d1
+  zh:
+    - 1fa419818e57a1f9
+    - 25bb1c15f188c71b
+    - 2ee7ff295e579b45
+    - 3af44bc1b60e5d97
+    - 42d18845e628e44a
+    - 4f368462b6da989f
+    - 5b2b53be0a0d6516
+    - 5bb534c1a217db4b
+    - 697ecb695f38405d
+    - 7656c1e0488aaacb
+    - 8cdb0dfbeb29f8d5
+    - 911f5b184f4cf4fb
+    - b6cf95f3d1e4bbb7
+    - c92ae60fdf9f4a3f
+    - c92bf1165d7ddb86
 /the-start-check-and-the-identity-record/denial-tests:
-  en: c21412c596cb98fc
-  zh: ae52b52816c50f71
+  en:
+    - 0897bd7b92b1e0b0
+    - 436515ef24b16129
+    - 4b0c41bd2ccf08db
+    - 5fe020cb9e2df0f6
+    - 71d67ff06b929995
+    - 965cce88da03cc97
+    - a4682d4adcd7e2e0
+    - ab5a88b96f9346fd
+    - b1489be96b7b0566
+    - c49a0fe4882c4a71
+    - ca79ee68c8e6fa2b
+    - cb377b30c13d1bbc
+    - ce59d3c48ba936a4
+    - d225b39fdbd8102c
+    - d8a38d2b265d958d
+    - e2fb83a54b01a95e
+    - ecf88fc6aaaa4c33
+    - f57c3dd52677dd94
+    - f708323a67db788c
+  zh:
+    - 154db1a91c0ac285
+    - 1c3a9611ddd7c725
+    - 2c1eeced0cad94c6
+    - 31f1431c0bad8421
+    - 32722508bf0c098e
+    - 512f8975ca7cfbac
+    - 568d0d080cf90dd1
+    - 7502df2b60e42120
+    - 8336ce7a7dc0f0c7
+    - 93884c0eeb9c7f97
+    - a362f14bee051e43
+    - a92d004481b08440
+    - cf12591e18c39b5c
+    - dab7c14c521512d0
+    - de96fc16ffca0fa0
+    - df958909200f82ec
+    - e54cfc7ffe2e90a1
+    - ed5369d3ca08a74e
+    - ef4294a4d3056a6f
+    - f2449771c9a7d335
 /the-start-check-and-the-identity-record/implementation-status:
-  en: cd156e747021b719
-  zh: 873c3b90ec8041f8
+  en:
+    - 2472fd6b979684d5
+    - 779d30ea28af0522
+  zh:
+    - 0ee26dce21aa9a52
+    - 35149a440a0cc9fc

@@ -1,34 +1,125 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-update/README.md
 /:
-  en: c854e4d47f5687b8
-  zh: 8816c6bdc5e2e7db
+  en:
+    - c854e4d47f5687b8
+  zh:
+    - 8816c6bdc5e2e7db
 /delorun-plugin-update:
-  en: 9660b8eeb02fb79d
-  zh: b90dd0fa4f444e40
+  en:
+    - 9a367d4bf5f4051f
+    - ef6fd7f6d7521c3d
+  zh:
+    - 7c276a3afbd1d39c
+    - 9a367d4bf5f4051f
 /delorun-plugin-update/summary:
-  en: 0f339a98d6e6b44b
-  zh: d2f3879c5b7acf91
+  en:
+    - 30ac03ff33731529
+    - 9ddc9c85cef32291
+  zh:
+    - 562b785b40c87794
+    - f240e14408fd11cc
 /delorun-plugin-update/contents:
-  en: 97507fbd47d9921a
-  zh: b0a70e2096e2f1a9
+  en:
+    - 08c0d7c6f81844b1
+    - 1ba77341861dab46
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - a25c4f68f790d80e
+    - c0ef7f85456447ae
+    - d7a78198a5caf088
+  zh:
+    - 1b3a867f9fc6736c
+    - 3b43f79acc6b2f60
+    - 5749c73dbea983c6
+    - 6456392ab70ceba5
+    - 6e250f7996b65334
+    - 75c4ab644a66cae4
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-plugin-update/routes:
-  en: 624248563810d93e
-  zh: 582055b22830d054
+  en:
+    - 02f89717bef3de90
+    - 039d8e4a96ea8908
+    - 11e34c520fd12b3a
+    - 2df110dcc577361e
+    - 3d5500b11d3d120f
+    - 4bd6e2128fa066d2
+    - 5566dec3b4861341
+    - 5818e9920fe01cf0
+    - 5eb3a0b92d8d83c2
+    - 88f8208465fc4e0d
+    - bc99547a200ddcee
+    - e69755a3d9d7f85f
+    - f3d76e60dcfae1f8
+    - f59dd0f12ea0e425
+  zh:
+    - 00c01ff706f028c0
+    - 15e8d92aa523c529
+    - 1bf4a2de0fb9e2a0
+    - 2e9303f53dcea439
+    - 33e5628c4c40f661
+    - 373cd577f301ab27
+    - 4669a1494fe8b786
+    - 53f64e2c363df997
+    - 6d3875f4f0ead0ee
+    - 7b0288211c3c31d3
+    - 9f0a2ebc329d95f9
+    - a55f86f2b12158e8
+    - b76d6febbed973dd
+    - baa5a1eb0125f240
+    - f9a26cdd901d8ab7
 /delorun-plugin-update/who-may-use-each-control:
-  en: c6dc58694e99c548
-  zh: 45c81d76d1c40b90
+  en:
+    - 447c9f77e25d2f30
+    - 890a6889ce3d17a5
+    - 8f89f4e80feac1a0
+    - aa49b9bca309f746
+    - b76a5d5bc5bfb17c
+    - c0910c04eebd3c0e
+  zh:
+    - 10ff14b120ee3830
+    - 29e5bee8eef33070
+    - 34a97dd808f2f9dd
+    - b68487f287252fd6
+    - bfd2cbdd6d713d89
+    - e03dd4bd6e02f1c1
+    - e5632036fe45bc59
 /delorun-plugin-update/chats-stopped-for-an-update:
-  en: 4aad0972d2f0ae8f
-  zh: aded9cfe64881cff
+  en:
+    - c48c14646768ae0b
+    - f6fad85e263f5a94
+  zh:
+    - 541792c6fb1848a0
+    - 664aeb6df83a016d
+    - 99cf8f1598dc6dec
 /delorun-plugin-update/what-the-host-keeps:
-  en: ca5ef9e18d0cd028
-  zh: 42ab577cf0c8d526
+  en:
+    - 3637b846c676f8d2
+    - c41b4d50c3423517
+  zh:
+    - 6dce8a0287470d90
+    - c43444508dcaf01c
+    - e2ab682d3805834e
 /delorun-plugin-update/configuration:
-  en: cd42a11cf060c2f2
-  zh: 60503c3fd1f3caca
+  en:
+    - 04345861d07536a0
+    - 37f210b46aa90130
+    - 6cb884ebd089546d
+    - b950b93dda0aa00c
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 6db68ea721fb4d7b
+    - 884d61643b1cc930
+    - a0dfaa73ba3b2d8e
+    - ff55ecd2aa34168c
 /delorun-plugin-update/tests:
-  en: d6ee8bc71dca8618
-  zh: ff5d706e01ad2f9e
+  en:
+    - 58e9ff7767a335b2
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - 8179facc1fcdda92

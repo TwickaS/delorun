@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-10-15-node-24-runtime-floor.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-15-node-24-runtime-floor.md
 /agent-note-node-runtime-floor-and-compatibility-coverage:
-  en: 256156264ba84f11
-  zh: 29680265e82fc2c6
+  en:
+    - 5d5e0f9d1d240b2d
+    - 8eec0df3dc3d7d3a
+    - c5e98e3240f16d7c
+  zh:
+    - 9d4f43ca10c6b689
+    - a342e13ebb2fabde
+    - c5e98e3240f16d7c
 /agent-note-node-runtime-floor-and-compatibility-coverage/problem:
-  en: 1e45546d7452029f
-  zh: d99966ac42bb193f
+  en:
+    - 6cf468352299368a
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - b356fa2e0f3703a3
 /agent-note-node-runtime-floor-and-compatibility-coverage/decision:
-  en: 13b84da1ca9bbb1f
-  zh: 5bf45cf6f742cd5a
+  en:
+    - 0170128b4fe680c3
+    - 213cae88080feee6
+    - 446eabf84e6e14be
+    - 74118451849136af
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - b786e8a7e4027bb5
+    - c04fd99e39ebb65c
+    - d9f33257f56501e4
+    - ec5a871daa50cd06
 /agent-note-node-runtime-floor-and-compatibility-coverage/consequences:
-  en: 224ce4b13f297f8b
-  zh: 1bb5f8ebdf3243b3
+  en:
+    - 370dd727f448cb49
+    - 89452c3c3f042e75
+    - 94f0fd4c8ba6a951
+    - 9898f2cb5e021456
+    - a74b45a19666dd76
+  zh:
+    - 15d67422bdd37904
+    - 1637c1847eb86252
+    - 9bcad00a60c65303
+    - c5377bd3b81f66df
+    - ca66213102641ca3
 /agent-note-node-runtime-floor-and-compatibility-coverage/alternatives-considered:
-  en: 413d1133689bd55c
-  zh: fc77301991e1f425
+  en:
+    - 156abe2634358c70
+    - 6119e2aff3b6be5a
+    - 63851606a2c9a149
+    - a2b756527dc47083
+    - b13d7640569cf5ff
+  zh:
+    - 4237c596c10e1ee9
+    - 7c00ecdf67e8fed2
+    - 7e5a7dbfb971a868
+    - 8222b0369bf941a6
+    - c383f883e8c16a3e

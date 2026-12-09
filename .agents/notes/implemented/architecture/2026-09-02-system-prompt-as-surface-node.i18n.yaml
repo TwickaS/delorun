@@ -1,37 +1,154 @@
 # Bilingual-pair consistency record for 2026-09-02-system-prompt-as-surface-node.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-02-system-prompt-as-surface-node.md
 /agent-note-the-system-prompt-is-surface-node-0:
-  en: 449b745953058cff
-  zh: 4db99c7d1f06e6b9
+  en:
+    - 98e65d5f17c964c3
+    - c5e98e3240f16d7c
+    - e057c57274248a85
+  zh:
+    - 292a85fd78c78d1b
+    - 9b2776f02a3e0854
+    - c5e98e3240f16d7c
 /agent-note-the-system-prompt-is-surface-node-0/problem:
-  en: 9ff2541082426e31
-  zh: d8f0ca49d3548f9b
+  en:
+    - 69c696f2f1622df0
+    - 70a969dce3283824
+    - acb6766b3fb61e86
+    - fe1375c16b4c97ae
+  zh:
+    - 3a302d30799727e0
+    - 70a969dce3283824
+    - bba1ec0e3ff4e0fb
+    - c8fad5e0c2d33534
 /agent-note-the-system-prompt-is-surface-node-0/decision:
-  en: 3911ea80c5466d5e
-  zh: a0d6844e6f8af462
+  en:
+    - 2087b553f6bf3b17
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
+    - d8e8da14238a72a0
 /agent-note-the-system-prompt-is-surface-node-0/decision/the-event:
-  en: 35302b956efc4999
-  zh: e45ee0d001b63269
+  en:
+    - 505c80e79c7a649d
+    - c2229266945a02fd
+  zh:
+    - 472e5b8fb7ae9426
+    - a67620addde1b1b6
 /agent-note-the-system-prompt-is-surface-node-0/decision/the-operations:
-  en: a217a08932938062
-  zh: 4924d99d55d9c973
+  en:
+    - 0a1aeacfd9fa7662
+    - 17b9a4f0911ccfdf
+    - 4e2e7473b0616518
+    - 9b5ed0a3a4760d48
+    - bca70de4e65a5224
+    - e05ce60f00bbed44
+    - e84dae81106c31c7
+  zh:
+    - 061129ea84555db8
+    - 207f731c643c7b55
+    - 4ea8779f6d2e9595
+    - 5eea26506a211113
+    - 60fb1b059e0387e4
+    - 93bf9384cd155900
+    - de0a9477682c5d55
 /agent-note-the-system-prompt-is-surface-node-0/decision/ownership-in-the-loop:
-  en: a7d0d3a61d2fef04
-  zh: 29a3d5dbed2f987a
+  en:
+    - 43332d85512c1562
+    - 707d439d2828e965
+    - 8f58af1c562b55ba
+    - c1db9144330240b4
+  zh:
+    - 357ac0963d6c6d01
+    - 6c061a64f56f0cbc
+    - c84d2dbfeccb57f7
+    - eb76f81e5670777e
 /agent-note-the-system-prompt-is-surface-node-0/decision/consumers:
-  en: 39f9f4acffcccdc6
-  zh: 36b23a57e7d28950
+  en:
+    - 244d136d0efda6a5
+    - 2f48f237b09d9186
+    - 47db777607dc55b8
+    - 72600cc7f7e4ffc3
+    - 85f07df52a918697
+    - 8679341e19485bd6
+    - 95b36dbb1156a911
+    - 98dab222a8626371
+    - b67443bbd4ecfa97
+    - df12deab9abe52d7
+    - f47edbb732c31b52
+    - fae06961078017ac
+  zh:
+    - 073bc9dbef82d948
+    - 2046989ef89740a0
+    - 2bf9ea4a1f3f14b0
+    - 332a1eb87f0c3026
+    - 75faa30e032db497
+    - 91ea87779f4b2348
+    - ad91ee60bd547a2e
+    - ae4347fe79541152
+    - d7df837c2e2577ed
+    - e411a41b35916096
+    - f64cf8658235d008
+    - f85b04d64452ad0a
 /agent-note-the-system-prompt-is-surface-node-0/decision/v2-to-v3-structural-conversion:
-  en: 131ae882d0a28735
-  zh: ea4bc81f0ba5ddec
+  en:
+    - 46eb850adce66f1c
+    - 48214bdcdce17803
+    - abd7f3679c1ee44a
+    - fb268f6048a0918f
+  zh:
+    - 283c137a5e0c26e6
+    - 78b04c19d9b77903
+    - eab3abd7c5928901
+    - ee46ce3376a01545
 /agent-note-the-system-prompt-is-surface-node-0/alternatives-considered:
-  en: 067e96734ebbce89
-  zh: 9f79bc0f4942675d
+  en:
+    - 15a8aca16e1fc732
+    - 3030b2ed932a4242
+    - 45c12059fe659aae
+    - 6119e2aff3b6be5a
+    - bea5f4a13479add0
+  zh:
+    - 0524fd1909170063
+    - 0e0994e4c5443005
+    - 6119e2aff3b6be5a
+    - 81961cc43ea60359
+    - 94605bd0bc2fc0fb
 /agent-note-the-system-prompt-is-surface-node-0/consequences:
-  en: bccea8236b4c32b3
-  zh: a1150784718a6639
+  en:
+    - 254adf25e3a23189
+    - 39b48c2edf52680f
+    - 48e11d3fdff5f48b
+    - 581300093fae5c65
+    - 64eec140d3832ba5
+    - 89452c3c3f042e75
+    - d1048173f9801e0f
+    - e39700a16482df03
+  zh:
+    - 2c32e5d6874a3d21
+    - 35c4d08562feba84
+    - 89452c3c3f042e75
+    - aeab69d156965119
+    - b2d4c9bf3b80b72e
+    - c8265815c0dad43e
+    - f006df683d8d5aa9
+    - fb9f48e0b452aca4
 /agent-note-the-system-prompt-is-surface-node-0/testing:
-  en: 9a5a241ae3d0c676
-  zh: 8f3e83cc54604bcc
+  en:
+    - 134b0aec5adf1bcc
+    - 4f71abf37d664c08
+    - 5855c2c21ed1a27e
+    - 58c0e45301d54500
+    - 629c5d939602f1e3
+    - 9b6bb7e7de23fb98
+    - f60ace3530bde6e4
+  zh:
+    - 3775f81ef23625e0
+    - 58c0e45301d54500
+    - 5cdaa6ca86f9aa11
+    - 5ebdc8d2ba8cd563
+    - 6321f20d14f2b66f
+    - 8511d65d67b6220c
+    - c0a7c9d7cce487b7

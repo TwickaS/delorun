@@ -1,25 +1,80 @@
 # Bilingual-pair consistency record for 2026-10-28-plugin-install-failure-diagnostics.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-28-plugin-install-failure-diagnostics.md
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog:
-  en: dc13db49685fee98
-  zh: 65896465ceaba16a
+  en:
+    - 17b8df170660c66c
+    - 8a0aeb4494e6d8a1
+    - c5e98e3240f16d7c
+  zh:
+    - 17b8df170660c66c
+    - c5e98e3240f16d7c
+    - db1e740ff635feb2
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/problem:
-  en: 34c85dbc0fdaeeaf
-  zh: b11042edb1eb8e3b
+  en:
+    - 70a969dce3283824
+    - 799052cd0490b4a7
+  zh:
+    - 70a969dce3283824
+    - 804f38fae11e9c89
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/decision:
-  en: fa3f10f9d7502077
-  zh: c6b83153a0f5e324
+  en:
+    - 160c4afe7098656e
+    - 19fb96cbecfb539e
+    - a15c7c13f167e5ac
+    - f459bc74ddc8238a
+  zh:
+    - 2641a2cfe2e583c1
+    - 2c6a00b126086c1e
+    - 41dc2625684463ac
+    - a15c7c13f167e5ac
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/alternatives-considered:
-  en: 2616d060183a7a74
-  zh: 15179fd42ea2b6dc
+  en:
+    - 1e9cb886e558338a
+    - 6119e2aff3b6be5a
+    - 827133b705682cc7
+    - 8675cf03847fa8a9
+    - 96fcbb6c0105dabc
+    - ba2977d1aad9dd93
+  zh:
+    - 205303c283577c71
+    - 36c715d31d0d7dcd
+    - 5061fd8f1662ecd2
+    - 5634befd83b8f914
+    - 6119e2aff3b6be5a
+    - 68f2c8d6218aa387
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/consequences:
-  en: 246d2a60f856c631
-  zh: d7a552af3ad32b6f
+  en:
+    - 37de6f755f71e185
+    - 4249a73a8d277cac
+    - 89452c3c3f042e75
+    - a4ef7e730769c482
+    - fa507104f01c9d98
+    - fcfbed8ba0522468
+  zh:
+    - 0da1001b7cbf56ce
+    - 1ccf458824ddcba9
+    - 497a871eaf1098dd
+    - 7454bf61644ad82c
+    - 89452c3c3f042e75
+    - b58a3db5dbfe978f
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/related:
-  en: e0709383c16148e9
-  zh: 00765408d0ad25f1
+  en:
+    - 21e0eb7377479e3a
+    - 630a5d69a7093105
+  zh:
+    - 2b85bb018f03fa37
+    - 630a5d69a7093105
 /agent-note-install-failures-keep-their-diagnostics-in-the-dialog/testing:
-  en: 336df2ffde183519
-  zh: 86e62a8a052c1f91
+  en:
+    - 00c3c9ad76261829
+    - 58c0e45301d54500
+    - bc90126e9bf5cbda
+    - dfa9dd5242ff2a1e
+  zh:
+    - 4e4b44e57e59b5fd
+    - 58c0e45301d54500
+    - 5e3a7add41fdd810
+    - c0f5fcf1c57c2b1b

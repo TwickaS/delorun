@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-20-spawn-agent-preset-selection.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-20-spawn-agent-preset-selection.md
 /agent-note-independent-spawn-preset-selection-and-restoration:
-  en: 2c57fd9b420af1cc
-  zh: 8d0d7a53fc85f746
+  en:
+    - 9e226acf92ec9868
+    - c5e98e3240f16d7c
+    - d1c69701aa386440
+  zh:
+    - 550f9e760de56649
+    - 7e968c070f22ba1a
+    - c5e98e3240f16d7c
 /agent-note-independent-spawn-preset-selection-and-restoration/problem:
-  en: 62fa53e4befdf947
-  zh: 99956ba40cbda1ab
+  en:
+    - 0ef280f40a08467c
+    - 70a969dce3283824
+  zh:
+    - 04be3fc4f27573f5
+    - 18c61bf840a6518a
 /agent-note-independent-spawn-preset-selection-and-restoration/decision:
-  en: a321ee6871ef14c0
-  zh: 599093af0657a675
+  en:
+    - 327e1e6cd1ae236e
+    - 63ffe2a08212d487
+    - 9de09f188cf3a890
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - bcf032dd469f41a4
+    - ca7d1c8b4ccfd039
+    - f769a433c8e2fac3
 /agent-note-independent-spawn-preset-selection-and-restoration/alternatives-considered:
-  en: 82fa00b86c8d375b
-  zh: eb00a537a854dfe4
+  en:
+    - 4809da1cbd16a982
+    - 6119e2aff3b6be5a
+    - a58b272ffa370863
+    - d6ad6ca8640de029
+    - fe3f993c119d519e
+  zh:
+    - 30fcd82db72c9512
+    - 39274e7585989678
+    - 4237c596c10e1ee9
+    - 7d525e66361729f6
+    - bf9c625b0e1aa8c8
 /agent-note-independent-spawn-preset-selection-and-restoration/consequences:
-  en: 57531f2f2eb7da5b
-  zh: 206564a73e8d7193
+  en:
+    - 89452c3c3f042e75
+    - 8c22d1e74f745e44
+    - f9c15ce6dabe8620
+  zh:
+    - 8f99ffb8d153859e
+    - 9bcad00a60c65303
+    - d3d63e19862415ef

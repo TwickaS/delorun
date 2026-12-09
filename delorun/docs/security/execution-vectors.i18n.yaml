@@ -1,28 +1,168 @@
 # Bilingual-pair consistency record for execution-vectors.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/security/execution-vectors.md
 /:
-  en: 7640cc519ce3a208
-  zh: da25916b875df282
+  en:
+    - 7640cc519ce3a208
+  zh:
+    - da25916b875df282
 /trust-across-every-execution-vector:
-  en: 78f8829a106eb5b5
-  zh: cdb7f3a6866e661e
+  en:
+    - 0bee191bd661010a
+    - 11b29185486e7837
+    - 27c8c6b5db77c4d1
+    - a2076f66595cc7cd
+  zh:
+    - 00d99d7eb1659e1a
+    - 1bd03176c87b050d
+    - 388542dfcaae9081
+    - 3f907c86bf55134f
+    - 586c6a02f90bc707
 /trust-across-every-execution-vector/the-vectors:
-  en: d25e52255a9266f8
-  zh: 6744657e747034eb
+  en:
+    - 00dc2eb9df2fe443
+    - 1561985a3f0cd54f
+    - 519e9ccef3caf29b
+    - 7413f5609ade58e1
+    - 91561ba7c2f42fcb
+    - c97e8d4d840e5507
+    - d910311ffbc5356d
+    - f1daa0ea546a90ba
+    - f2b64789b0ca948a
+  zh:
+    - 443c29b4ac07ed33
+    - 91f352d87d3a5c58
+    - b1779505b8fffb8b
+    - c27c70bea11aa5c5
+    - c92f05fb6278f56a
+    - cdb7b70711733816
+    - e1a0eb9a843691e8
+    - f033efd206fcd74d
+    - fc9ec747a2c5d63d
 /trust-across-every-execution-vector/guarantees-by-command:
-  en: 91c1f70654311bae
-  zh: 3e273da6d3ae3d22
+  en:
+    - 012dcf517d288d5b
+    - 03b602d46168f7fb
+    - 24adabd92a1bde6e
+    - 2e6253ba6fbf51dd
+    - 2fcb446f02526553
+    - 322398166e422ead
+    - 34a5197a8a8d05b4
+    - 34ac3892146939b5
+    - 45680718cdd440e9
+    - 56cbd57e3015bbdb
+    - 5e9df5e9ac0d5173
+    - 78dce863be55d4b7
+    - 809d4f6c7c9f23bc
+    - 835e580ec39b49ed
+    - 8a01148a4ee4a205
+    - 9131debac3622715
+    - 9458f6739d5d2984
+    - 9bc8b30ac83fc457
+    - a531a8dcaec80b35
+    - a8091786624784d5
+    - a80b4cc2b7ce008e
+    - b7f87d3ec7d647f5
+    - e6d3f7709ea3518b
+    - fd4666524f4babec
+  zh:
+    - 09aac6a741c6a2e6
+    - 19d459cfbf4b943c
+    - 2607fbf06e7b40ad
+    - 41e7d25656823d3c
+    - 498745b33c23585c
+    - 5b03a45714ee2b41
+    - 6431db0b5c6a52bc
+    - 79882b0ff75c0b77
+    - 884414f69b8716c6
+    - 8b79fc36308e672e
+    - 8d109908dc4f3eb6
+    - b203e059c32906de
+    - b47b4a2f82eefba3
+    - bab4351a2fd16848
+    - c269d5f313cc38cf
+    - c39d49e2f4da8451
+    - c65ef7aede18ae47
+    - d58ce48b7660dd01
+    - d931452bfd554422
+    - da6455f0966c0e19
+    - dbf70dd99419cfc2
+    - dc448acacb2f908a
+    - e86fe1663e6d6c0f
+    - ea84fc97bead5487
 /trust-across-every-execution-vector/combinations:
-  en: 2983e08db7055e71
-  zh: d144d1872fba6dc1
+  en:
+    - 3b35156be42f6e8a
+    - 663ec52bba7d2ef4
+    - add89c72b9a00bc2
+    - bfc7730a31cc40d0
+    - f580c7e2879016d9
+  zh:
+    - 00f221668156e6a9
+    - 96301a9d7e779011
+    - c828106f4f1ded21
+    - d0386403fe170080
+    - fe696f12103d5e95
 /trust-across-every-execution-vector/self-hosting:
-  en: 172785835e373f2b
-  zh: 26edd32620bfd0c6
+  en:
+    - 17c6d03e827cb213
+    - 89ef7f6a3d742cd0
+    - 97fba58c9163c0ad
+    - c02fc84761662268
+    - c056b9df18e721fd
+    - c8620d5de86fe067
+  zh:
+    - 5f174c15858d680c
+    - 69d6487cbbb8499a
+    - 75d8bdebbb237110
+    - 9fa534fb9326fabf
+    - af266265a1c105a8
+    - d3690311c1e60074
 /trust-across-every-execution-vector/comparing-with-stock-dsh:
-  en: 778338d7a85de4fb
-  zh: ec53b0a98977f01d
+  en:
+    - 0a87f3a40d83043b
+    - 3ba073284b581d64
+    - 50d6ebcdb63ee5e5
+    - 60d23be69f65f2ea
+    - 728626e1eae04971
+    - 9dc8407b526212e2
+    - b423f96ada65ec50
+    - c69e9bb78541fea9
+    - c7f81c91945cb299
+    - f08b98190c561c4b
+    - fefd1ae3bed4cfa3
+  zh:
+    - 00365b609d421b0a
+    - 328a84b25daf7a14
+    - 343618a83141a417
+    - 3c877e95d71791ba
+    - 42704a05dab5cad3
+    - 4b5bfb7edfaa92a4
+    - b113e56656baf701
+    - bf1d340a51521a50
+    - c6ec612cc2dfc10c
+    - ec606813c3993864
+    - f7e9a874171be989
 /trust-across-every-execution-vector/what-no-vector-protects-against:
-  en: 982907a636351121
-  zh: 9ed87916840682ce
+  en:
+    - 0f15e1ed6169e5aa
+    - 1c5d49ff1b38953c
+    - 1c7183bed6f3dde2
+    - 650be13bd909e3dc
+    - 8bf33b3114f08eb8
+    - a929d94130f1785d
+    - b1e1c7b1389dec5d
+    - d4eb836a96fae694
+    - f7607f53b9c08c14
+  zh:
+    - 1c6cc6ff61b7ffbc
+    - 23dbec02cd77032b
+    - 34c6cef13d2b7256
+    - 50f2834c0590837e
+    - 54f68ac231709b7a
+    - 92b1af0581f4ae1b
+    - cd1023b2ebe18ec4
+    - d77b96ce8b3f5d90
+    - db04e71b9dc67b66

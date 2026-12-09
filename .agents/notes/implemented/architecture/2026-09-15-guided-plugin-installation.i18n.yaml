@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-09-15-guided-plugin-installation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-15-guided-plugin-installation.md
 /agent-note-guided-plugin-installation:
-  en: 6b8375e59efb720e
-  zh: d94f130f72639233
+  en:
+    - 58ee9e4258c2b376
+    - 934351f0a827fb83
+    - c5e98e3240f16d7c
+  zh:
+    - 03f5b8a643c06f07
+    - 16b2e8e98dd8847c
+    - c5e98e3240f16d7c
 /agent-note-guided-plugin-installation/problem:
-  en: edefff7cd986a509
-  zh: a270839fa86976a2
+  en:
+    - 23907c5ccabb3ad9
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - c39c7726884ed710
 /agent-note-guided-plugin-installation/decision:
-  en: ca0224ae08a4b383
-  zh: 780603ca24487949
+  en:
+    - 186ddacb28f80404
+    - 21a317fcffe8af35
+    - 29a2a0225f59b4ea
+    - 438c484408650450
+    - 6c05b34fd16685f8
+    - 7aa3692d0716c3e3
+    - a15c7c13f167e5ac
+    - c69a57c30b837068
+    - f56d691c39155fb6
+  zh:
+    - 186924cb3301c200
+    - 39952d29f0e79c14
+    - 4824b2eb227ad05a
+    - 53de7f5947fbe8d6
+    - 773fefbb8b195f66
+    - 8297009cba81866e
+    - ce1fe652ecb01041
+    - f2df1943e0728bcd
+    - ff261e3705c47ff0
 /agent-note-guided-plugin-installation/alternatives-considered:
-  en: be64b541f4d81e7c
-  zh: 8600531c08ab4288
+  en:
+    - 4e65ffa4f1b54335
+    - 6119e2aff3b6be5a
+    - 7db07bc0099f0d77
+    - 853ddaaf388ccb39
+    - e144658b7377ff56
+  zh:
+    - 05575e00b817ace8
+    - 0ccb5bd852b2a9bf
+    - 4237c596c10e1ee9
+    - 916b626114c6390c
+    - f5e5f077a6cf9245
 /agent-note-guided-plugin-installation/consequences:
-  en: bc1b116dd15ff420
-  zh: e886e84cc3081feb
+  en:
+    - 574c910754cc8c5f
+    - 89452c3c3f042e75
+  zh:
+    - 151b74afa598d960
+    - 9bcad00a60c65303
 /agent-note-guided-plugin-installation/testing:
-  en: 1e121dca5f7dc572
-  zh: bcdb1b6482cc1af6
+  en:
+    - 58c0e45301d54500
+    - 63fd64466697643f
+    - 748654e0c80507f9
+  zh:
+    - 1ff6510a1bca0340
+    - 21cf28c075050956
+    - 7b9fc215b23c8d37

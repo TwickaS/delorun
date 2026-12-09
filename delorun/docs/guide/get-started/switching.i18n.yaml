@@ -1,52 +1,265 @@
 # Bilingual-pair consistency record for switching.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/get-started/switching.md
 /:
-  en: d4e6b05c6c837011
-  zh: 49b29e81401558d9
+  en:
+    - d4e6b05c6c837011
+  zh:
+    - 49b29e81401558d9
 /switching-from-deepseek-harness:
-  en: 2cd1d953cea4a6ff
-  zh: db0e0d4a01b2c4fb
+  en:
+    - 3dd50d546775db3d
+    - 7d0f354909e6e502
+  zh:
+    - 00d99d7eb1659e1a
+    - 51ed701977d89394
+    - 75bac34c22d4a626
 /switching-from-deepseek-harness/summary:
-  en: c90db36f006fa4e2
-  zh: 4866daf3e078bd1c
+  en:
+    - 30ac03ff33731529
+    - 511d9f36ee0b690c
+    - 77574841a8a51f1e
+  zh:
+    - 4f2a278123ad90cc
+    - 5b94062a4f979ff4
+    - f240e14408fd11cc
 /switching-from-deepseek-harness/contents:
-  en: 6b24795c33d953bd
-  zh: b71b490d0c059a6c
+  en:
+    - 09c3b903a38e3c45
+    - 1f98262c73e7375a
+    - 29b0d53d658d04d3
+    - 3124b2b01211e6fd
+    - 355a6f68843cc7e1
+    - 4179f962a8d4917e
+    - 624e5c6774ba967b
+    - 86a905edbdadc446
+    - 8efaa8797cbbbfe4
+    - db67c751d741d99f
+    - ea03aadc1f21688c
+    - ebc00c019abe8e0e
+    - f907b2820538364e
+  zh:
+    - 0bf5e141b51a52a2
+    - 0d36954fb794dbf6
+    - 13fc3a40105c8a65
+    - 1f98262c73e7375a
+    - 43ed091be058ddae
+    - 691cf9f516db790b
+    - 95cd457f8a93557b
+    - 9fc443e9db7efdb0
+    - caab54b8ec588712
+    - d31cd8f0fc06afb4
+    - d726da1740f3e0fc
+    - d73426aa4b1ffc7b
+    - e4a2c70111229111
+    - e7ed18deb4d03ba4
 /switching-from-deepseek-harness/what-stays-the-same-and-what-is-different:
-  en: 291d163b22386c9f
-  zh: f38b177481d3d3da
+  en:
+    - 1bf07e75afa65ee0
+    - 1fc197feb82b426f
+    - 2e833191fc8ec36a
+    - 58d56f23b791be1b
+    - 65362dbbecdf4939
+    - 6d68c9cfd63b86d8
+    - 944aeffcc655ba91
+    - aab3831fbf312eba
+    - b41d3e25743ac6c5
+    - b88346f69b810f3f
+    - c600f4426b502f14
+    - df430606ffdaf815
+    - ec6fabad0c3db1ff
+    - fba994dbebecea80
+  zh:
+    - 017d41238ff1d7fb
+    - 0d28e7f4600e403e
+    - 1f8f05ac536c84b7
+    - 2e93058189bf2fd9
+    - 45642374e0d8ce78
+    - 4849cd89c1757b1e
+    - 4aad379395efd357
+    - 52192263f9f96873
+    - 590fe65636e7f9c9
+    - 703cca8ea5e5ffd4
+    - a2c9f201179c1afe
+    - a402fea275e14ad5
+    - d22ba4244e7a1787
+    - d56789b160938bfc
+    - f886307052047523
 /switching-from-deepseek-harness/before-you-import:
-  en: 4579e8b789edd35b
-  zh: dbaa604d58201f9f
+  en:
+    - 5f98c1f5565ec78e
+    - ab856c992bf17f83
+  zh:
+    - 27726a54b9a1c099
+    - 5c497ec418befefb
+    - 727a78f92591393b
 /switching-from-deepseek-harness/import-your-home:
-  en: 9b6512dd92b7bf5b
-  zh: 408c6fa4876d6f7d
+  en:
+    - 1fd55b9f1920317a
+    - 305e639c32faed16
+    - 3084ce5a6f47e658
+    - 31c3a558b271b60b
+    - 3c47ee95a4c2d4e7
+  zh:
+    - 1150b946f74da9df
+    - 36bce581c1b96a8b
+    - 3dcbb3c962eca9d5
+    - 52d6d523a21596fd
+    - 754afc6fd839bef0
+    - e2f1c4b649d09c87
 /switching-from-deepseek-harness/what-carries-over:
-  en: a57113939cd8a22a
-  zh: c5e802fc29ee0b74
+  en:
+    - 1dd0057735029b87
+    - 20b807f60d36dce1
+    - 4979f74ec72a18fd
+    - 5f37e831ea7f625d
+    - 65c00a1f99d251c8
+    - b0cb3e6211b0dfbf
+    - c0b31d4b494e555b
+    - ca98d67d8899e0e3
+    - cf8e3333d7b1debc
+    - ecf2c71f4dc9882e
+  zh:
+    - 04dd8f32d69b0ef8
+    - 0b2e6b35bc6d120f
+    - 18a7efb24cac0570
+    - 2d04a8dbbdc1dc86
+    - 37060c099aec85a7
+    - 4e13d5fe84071b8f
+    - 771c81a8aa5a2431
+    - 776a2ad7467e93af
+    - 9c15401c4251a3cd
+    - ace5ffc08af7881d
+    - be9795d7b85e91ed
 /switching-from-deepseek-harness/what-stays-behind:
-  en: 79215bf2564fcb1d
-  zh: 8aed8355cd26ad2f
+  en:
+    - 050c4dec599d81fe
+    - 2a49839f90ede67c
+    - 37e30b9c18f3803b
+    - 5e366a84c1b8b269
+    - 73d2f6af1264461c
+    - 747e40c23617322c
+    - 82f72db6aa6a36d6
+    - a15bf53e8601812f
+    - ae1e7306b612cc2e
+    - b1ed5e6b4c8bdc61
+    - b5c8aaf606991625
+    - bde80e9267151e18
+    - c64ef05674784693
+    - d8ac653e5038b838
+    - e0d02a8ee93731fc
+    - f26e7eca3d55098d
+    - ffbe02d2c4f433a2
+  zh:
+    - 0016d29a5c33df8a
+    - 005008b470dcd323
+    - 0dea0f839239f87c
+    - 17358003b33a8b89
+    - 211692f42b296e3d
+    - 23a6f16c2075943f
+    - 2bd9def750b171c6
+    - 2f6e91f3f9cfb700
+    - 5d7a1303ba6b0e7a
+    - 628cebebdf7bfbae
+    - 97381d6b92868c26
+    - a287da80a9e5eb26
+    - b30cfaff0814d73d
+    - c2be152d13faf360
+    - d3a3a2331d158e5c
+    - df5c0157322795ae
+    - e12f1e7365e9b2f3
+    - faee3c471a13ba5d
 /switching-from-deepseek-harness/chats-from-the-deepseek-website:
-  en: 773e2350b7c62778
-  zh: 213e64c17a5be71a
+  en:
+    - 653c07d4e93825ef
+    - 7802edfe76a349ad
+  zh:
+    - 3a4643769287b27f
+    - 626b58059ec4a643
+    - ad258f9e6af047f6
 /switching-from-deepseek-harness/plugins-after-the-import:
-  en: 819c373f8a15570c
-  zh: 475853be1a7e5d6d
+  en:
+    - 1a4ea7abdd04a8d9
+    - 9ee1b1909cd74196
+    - d2bc261c3c485aa4
+  zh:
+    - 0bf5360b3cb033d5
+    - 335f58bfd774ffba
+    - a06b8493292ececc
+    - b5c7db9bb4986232
 /switching-from-deepseek-harness/a-home-that-already-has-chats:
-  en: 4ccd25d480d91c75
-  zh: 4d3c2d06d4ddb9e2
+  en:
+    - 1681ab3aeffd783f
+    - 3692f3c246bea36f
+    - 954766dbb2736256
+  zh:
+    - 27b9b26ad5a2e2d9
+    - 454ca1cc79455f8b
+    - c01eb3b3a4beafe5
 /switching-from-deepseek-harness/ask-less-like-deepseek-harness:
-  en: 59ffb45ea16a5a50
-  zh: 3ec609a0be2ff9bc
+  en:
+    - 07c96e97beee7221
+    - 2f89e6a434d0b900
+    - 34e5d04cf67940d7
+    - 5c2786530ae6e399
+    - 5c6694dc4dc1d146
+    - 68d3d16e9d94ac14
+    - f92488ca43c9306e
+    - fc1b6a216bd520b8
+  zh:
+    - 17119ac22b363443
+    - 5cd8874362d8e22c
+    - 5e1405c4a23b2947
+    - 776a0702256215ce
+    - 7cf951837e376f44
+    - 83671f8f3f180d88
+    - afb3b2296a1fee90
+    - e72c2d206354b554
+    - f92488ca43c9306e
 /switching-from-deepseek-harness/going-back:
-  en: 3d9c719bd55f9190
-  zh: 4d6decf7ce8c9107
+  en:
+    - 53af99b05968fd2a
+    - 5451da605b06f81a
+    - 5bd1b402e37a5932
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8effe2372102f68f
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - c2d66cb9ab7f17d4
+    - e496e6ec93f31aa1
+  zh:
+    - 03c434a913b03e67
+    - 20a3678b09c14423
+    - 487ed6586452240a
+    - 5294d94a6cfe480b
+    - 86475a250248e70a
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - c2d43cc12065e217
+    - c5588ee2e9e40d30
+    - c63655206054363a
+    - ffbe860cfdd32f6e
 /switching-from-deepseek-harness/next:
-  en: ad02e8476a72950b
-  zh: 9077912d51cabfae
+  en:
+    - 4decc24a837621ad
+    - 88cae4fc43af79e9
+    - d367a68d0bdcbc56
+    - db7dc9aa98e8b2b1
+    - dd18cdf64f2c4e9e
+  zh:
+    - 4e83986e9c67de86
+    - c0b0c3481b5e9033
+    - cabf7805d466a200
+    - d6646dadda93a131
+    - e19b45562b59a5b3
+    - f73bccaf03366470
 /switching-from-deepseek-harness/for-the-technically-curious:
-  en: 7625de656e57da69
-  zh: 525aeb09af628d4b
+  en:
+    - 8c3b6e84bec1c848
+    - dcd954b12a596030
+  zh:
+    - 019b73fe10836a20
+    - 37ea621fc8afe6e6

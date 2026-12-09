@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/session-corpus/README.md
 /session-corpus-benchmarks:
-  en: 28ebbfcfa3ea913a
-  zh: 3ebad56e2c97c7c8
+  en:
+    - 1cf61bd491a06c0e
+    - 4c7ab3b710a4e9c1
+  zh:
+    - 47c5621591c4b2ae
+    - 6a7f382d31f24eca
 /session-corpus-benchmarks/summary:
-  en: 651a02571a0f6f42
-  zh: dcd33bbc5baa0977
+  en:
+    - 169b2ccf43ef9402
+    - 30ac03ff33731529
+  zh:
+    - 58616f0026d01208
+    - a166cd4942b3a912
 /session-corpus-benchmarks/table-of-contents:
-  en: 66a769ce60d49ff3
-  zh: 7e0bfa7c598157fa
+  en:
+    - 01d3dfeb8c90bae4
+    - 4c355a8711f968ae
+    - 6ee45050a812dd67
+    - 8f69bcfd17f83a13
+    - 9ae27396b53f3479
+  zh:
+    - 365d1cbb37b3ed9f
+    - 4c355a8711f968ae
+    - badd3e59b7f8c8c5
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /session-corpus-benchmarks/run:
-  en: c770082e58aa8194
-  zh: 339d659595a1f97d
+  en:
+    - 143a9cf543a14e94
+    - 481e203c64526e92
+    - 4e0248e4c6474fc6
+    - 765d1ec188fc52c5
+  zh:
+    - 143a9cf543a14e94
+    - 4b2ca93fd65bcf4b
+    - adce4d942736ade0
+    - eb2fb8d78c7d6bc0
 /session-corpus-benchmarks/measurements:
-  en: c357c231c3bfb588
-  zh: 3d901a2caccf2587
+  en:
+    - 0cafc50b714b8ec2
+    - 301a93b9ac020da1
+    - 39d4f5bc6aed4aac
+    - 67ce200d49f5caaa
+    - 9470c47cb48689e2
+    - bc4dd6ac6e67cabc
+    - bec427ce0f012743
+  zh:
+    - 35d616b0a7c604a3
+    - 4f368462b6da989f
+    - 56d2f4ffa421fbdd
+    - 67ce200d49f5caaa
+    - d7224672baf8c8cd
+    - ee0e8fa63f2d8e0d
+    - f7402cfcf56f5518
 /session-corpus-benchmarks/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

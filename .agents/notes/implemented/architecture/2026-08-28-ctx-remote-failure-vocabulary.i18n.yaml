@@ -1,31 +1,114 @@
 # Bilingual-pair consistency record for 2026-08-28-ctx-remote-failure-vocabulary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-28-ctx-remote-failure-vocabulary.md
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote:
-  en: 3aca057ba2c3ae29
-  zh: 3d54024d40265a2a
+  en:
+    - 1aa2ad9b4f96d342
+    - 687379edfe47ed3b
+    - c5e98e3240f16d7c
+  zh:
+    - 1aa2ad9b4f96d342
+    - c5e98e3240f16d7c
+    - eee12dbe19a2314b
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/problem:
-  en: 990d46f713fb6303
-  zh: 592cd6128a9640b1
+  en:
+    - 58b14971496b5433
+    - 6c87fde0946d4032
+    - 70a969dce3283824
+    - 8ce697f30f0e1315
+    - af8c9b5250cd3bc9
+  zh:
+    - 315b37b54eef3b42
+    - 5170a17b93c204f3
+    - 6b5b059592ecd7ab
+    - 70a969dce3283824
+    - 973f992932899c00
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/decision:
-  en: 120e2fb97ac765d8
-  zh: 5d5f110db4a9b717
+  en:
+    - 49254f2bd3a298bf
+    - 6763d521bd0bfab7
+    - a15c7c13f167e5ac
+    - d34e3c283b46450d
+  zh:
+    - 4a38d8524b607fcd
+    - a15c7c13f167e5ac
+    - db8ec93818846efb
+    - fb5d178c282525bf
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/code-ownership:
-  en: cc1d8b88f7349b77
-  zh: 70f010e3310e2667
+  en:
+    - 7a8aeea76ca54518
+    - 86efae205202546e
+    - 8800eb1e5da87e4d
+    - 991dd389e5fc2454
+    - d9fa0194d242c3f2
+    - f9ef459266eec9e0
+    - fecd758e12931c9f
+  zh:
+    - 0a9e7ff3fcf13f6f
+    - 0c8e9952f1320742
+    - 9dfc2c04f37bce3f
+    - b3c894c16afb5652
+    - c118021ab751abd2
+    - cf376e24a1fd8aca
+    - d9fa0194d242c3f2
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/discrimination-by-code:
-  en: 8ca8ea2f3236569f
-  zh: ffca80a5157af245
+  en:
+    - 4a958bee1a2b1cec
+    - 5b59241370b7db3f
+    - c3b0b5ee95e611a4
+    - ccbd455bbb3f0c35
+  zh:
+    - 06805612b15b1563
+    - 45a19cec5e75a913
+    - 4a958bee1a2b1cec
+    - 68456f621a3838ea
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/fixed-host-facts:
-  en: 0dfb0ca5cf67b296
-  zh: baaa890425996fb3
+  en:
+    - 36f81b7344a53f16
+    - 4d979461f05e4fac
+    - 7dadc85a99998e87
+  zh:
+    - 1ae37a20f2f9ce4f
+    - 47fd24ea132a2610
+    - 4d979461f05e4fac
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/what-the-wire-carries:
-  en: 346e655fe98b95bd
-  zh: 24185f170ef97811
+  en:
+    - 05562320b22d37be
+    - 305c9cfeec533d04
+    - 4e07500e994818e4
+    - 9d2a7c112aec1a14
+  zh:
+    - 05562320b22d37be
+    - 4805bdd20cabcea5
+    - 70fd25061bfc27ec
+    - f226a5690360c1d9
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/alternatives-considered:
-  en: d92f46d0827ad0d1
-  zh: 640f223d3a27559b
+  en:
+    - 03088a8258676447
+    - 6119e2aff3b6be5a
+    - 6fdb3ec44dfc2f22
+    - 89872a936431647b
+    - dd3811cf04b9559a
+  zh:
+    - 6119e2aff3b6be5a
+    - 78c6f996a849aa68
+    - 859f3551632115dc
+    - 91176fb1309adafd
+    - f34523a1c5ccd575
 /agent-note-one-remote-failure-vocabulary-for-ctx-remote/consequences:
-  en: 20d2d65d555ef680
-  zh: f8a3de3ce72058c7
+  en:
+    - 0ae49628f3aaea07
+    - 0b3c508d831c0c47
+    - 2241c8f250715f4d
+    - 7a3a8405f8caba1b
+    - 89452c3c3f042e75
+    - 91f4c240a9dda1f2
+  zh:
+    - 45611374774635ae
+    - 6532204512d60f19
+    - 89452c3c3f042e75
+    - a5c9a1c5d9b4b9c8
+    - f7e3e686002e1e3c
+    - f8f1333b815cfa0f

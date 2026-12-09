@@ -1,28 +1,79 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/installed-update/network/README.md
 /:
-  en: ff33c1d52077d4b7
-  zh: d82f73667883db1d
+  en:
+    - ff33c1d52077d4b7
+  zh:
+    - d82f73667883db1d
 /test-application-network-fault:
-  en: 4aee13c0f4d9b27b
-  zh: 925cd9bf0cc662a8
+  en:
+    - 067c74c8d1d70c41
+    - 6ceab18116b36a14
+  zh:
+    - c2723807d136093b
+    - fbef1de7b0213850
 /test-application-network-fault/summary:
-  en: 04c1e1ee9a99d15f
-  zh: b618af65f0be079c
+  en:
+    - 30ac03ff33731529
+    - dd71b9d735009151
+  zh:
+    - a059a2b5cac9c3dd
+    - f240e14408fd11cc
 /test-application-network-fault/table-of-contents:
-  en: 8cdb903f0292dff0
-  zh: 2d94d8b3d46e9d75
+  en:
+    - 01d3dfeb8c90bae4
+    - 0efcaa2d6dcd1f71
+    - 2d115003e36cf3ce
+    - 8f69bcfd17f83a13
+    - d51762c14749c417
+    - fc16e2f6ac2c5db4
+  zh:
+    - 1c9840018f992a31
+    - 3d8a3a95808eca9c
+    - d51762c14749c417
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - f53fe0751b37cc76
 /test-application-network-fault/prepare:
-  en: 013ceb8d01e604e2
-  zh: 9ca5a8d75e3db8b6
+  en:
+    - 12694ec60ad68618
+    - 3314ae9a8167b284
+    - 40a07f05e9f99f74
+    - 5f96602e11ff6441
+  zh:
+    - 40a07f05e9f99f74
+    - bdef0e4707e50e51
+    - daa022db6b4a632c
+    - fbc575f361554171
 /test-application-network-fault/block-and-restore:
-  en: 8754037c16032fca
-  zh: 844e28c5b3d2de26
+  en:
+    - 23556c549f1c49bb
+    - cced5a02e56a17ce
+    - e99c5c4a32a835ae
+    - fd88dc58c1445c7f
+  zh:
+    - 1bee1b03b3fbda9f
+    - 6c5edfbe145bb011
+    - 991d273ae86df5d9
+    - cced5a02e56a17ce
 /test-application-network-fault/evidence-and-limitations:
-  en: 0325ef6b06fd3518
-  zh: 20123cfc13fc488e
+  en:
+    - 67ce200d49f5caaa
+    - ab5812e967c09d8a
+    - db09304ebe1caa01
+    - df2abdc606553550
+  zh:
+    - 277d0bab2db889eb
+    - 67ce200d49f5caaa
+    - f3eccc3a46fec479
+    - fbd615fb6a043c21
 /test-application-network-fault/dev-note:
-  en: 10c2c43f94c40d8a
-  zh: dea0798ceb5553c1
+  en:
+    - 7410b003a5057dc2
+    - c630e01ba684f484
+  zh:
+    - db29f8d3d411ad73
+    - e844a7152fd66b97

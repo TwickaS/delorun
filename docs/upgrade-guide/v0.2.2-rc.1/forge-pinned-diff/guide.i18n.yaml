@@ -1,16 +1,45 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/forge-pinned-diff/guide.md
 /:
-  en: ad1c3c4e42227656
-  zh: 286eac73122ddbef
+  en:
+    - ad1c3c4e42227656
+  zh:
+    - 286eac73122ddbef
 /forge-diffs-read-one-head-commit:
-  en: c017d657e5d9eb08
-  zh: d0eb2aef480e7753
+  en:
+    - 04addca38e4dcad5
+    - 3d8b77fea7616835
+  zh:
+    - 82bcc22d8f250f0b
+    - b563ff0aae2e220b
 /forge-diffs-read-one-head-commit/change:
-  en: 6b6465c90a0f893e
-  zh: fb265bd706a77196
+  en:
+    - 2640bde12f281f7d
+    - 2da283da8bfd9eaf
+    - 43003e6405b55878
+    - 93bf89fb1c15520c
+    - e78d6546abd95101
+  zh:
+    - 27dfcac101a1aff6
+    - 32c5d315ee5b2586
+    - 4468ce59b58ab46c
+    - 68320496c0f53aee
+    - 8f2eda77091b5184
 /forge-diffs-read-one-head-commit/migration:
-  en: 147b16ca7c30624c
-  zh: ce246be22d7c378a
+  en:
+    - 47800dad31762bce
+    - 79b2ff404f32b4c6
+    - 8a955cd7a5219092
+    - a011df6ec2960b6f
+    - a7b3aa35ccacc6d9
+    - d710389cf27cfe1a
+  zh:
+    - 1d95bc8a671d806e
+    - 22b2827059b59470
+    - 2681c22fee0ecc90
+    - 6b2b617518b0fc95
+    - 6c046f067467e781
+    - bea6da6efa9ccdc5

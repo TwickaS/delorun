@@ -1,40 +1,140 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-packs/README.md
 /:
-  en: 24ccab312677fa07
-  zh: d10372d97aade49e
+  en:
+    - 24ccab312677fa07
+  zh:
+    - d10372d97aade49e
 /delorun-plugin-packs:
-  en: fa6aefe8c010e947
-  zh: 8881c4c0778eabf5
+  en:
+    - 2f3a5bf7f09fa498
+    - 97066f86072f1317
+  zh:
+    - 00d99d7eb1659e1a
+    - 4efa3d1e84a1422f
+    - 97066f86072f1317
 /delorun-plugin-packs/summary:
-  en: 1e19d521b687ba47
-  zh: 2c8f4e50dd1d13a1
+  en:
+    - 30ac03ff33731529
+    - 682d70ece0e3df24
+  zh:
+    - 843fa4059006ff35
+    - f240e14408fd11cc
 /delorun-plugin-packs/contents:
-  en: 933990ef4bf35e1c
-  zh: c274a312fd4275c2
+  en:
+    - 08c0d7c6f81844b1
+    - 09b7c2e6783eefd6
+    - 5f36cda70ce49ff0
+    - 6037511190be633d
+    - 624e5c6774ba967b
+    - 9bfa4bdb63b9eb27
+    - a283810eb71041e3
+    - cbfaad3b4f44cbd7
+    - f2e3772a4072b2ec
+  zh:
+    - 4a0a567ec2e3df74
+    - 75c4ab644a66cae4
+    - 7797b8f2ac441b39
+    - a18d084a5f7f44e6
+    - a759a0ccd5d375ee
+    - c73af8d6b0cf892d
+    - c80ffc21b53029ca
+    - cffaa71b8612d678
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-plugin-packs/how-an-install-runs:
-  en: cd929a54305ac791
-  zh: 6cb30c8f0d28c009
+  en:
+    - 268ff1784bb03f9c
+    - 323772e1b1761d8c
+    - 3f2f76e5496ae3dd
+    - 9f331fb54932f5ad
+    - a17199b0b0067d51
+    - d81a6b9a7c266d40
+  zh:
+    - 42bba8395d5735df
+    - 569814af8f51df5c
+    - 72c00aa042061abb
+    - 88c03e741e19b29e
+    - c70769d972767e79
+    - d085e28f71b2c4ca
+    - fc8655563aefe104
 /delorun-plugin-packs/the-routes:
-  en: f2bfb8718a702708
-  zh: 47888f2ae5e5bcc1
+  en:
+    - 049b79151850cb79
+    - 284e1e821a08e65c
+    - 2a5c82cd4fcd856a
+    - 43a33900d2399394
+    - 47a216fbef1bca5a
+    - 81e5ddd55e09734a
+    - 827e8f8b3c45cfec
+    - d175920c9c8d9bb0
+    - d511eb156b1fd566
+    - eba69b056fcdfb74
+  zh:
+    - 29aaf9bed8b3fd2d
+    - 43a33900d2399394
+    - 516f1e12dbfc4244
+    - 53f64e2c363df997
+    - 847dbc4322fb463b
+    - 8d0f4cd9bbdb6221
+    - a9d66ee65a5081db
+    - d175920c9c8d9bb0
+    - d511eb156b1fd566
+    - eba69b056fcdfb74
+    - f502033de4883324
 /delorun-plugin-packs/reading-progress:
-  en: a0dad03cd69d041e
-  zh: 5ddd0404e4d93334
+  en:
+    - 1789524b67c9c16a
+    - 4cbaeb2e94c83453
+  zh:
+    - 590779cdcbe4f772
+    - b6f0f9177dadd26e
+    - e2ab682d3805834e
 /delorun-plugin-packs/configuration:
-  en: ef0ddffc26e13ad6
-  zh: 76af853c7f4a33dc
+  en:
+    - 37f210b46aa90130
+    - bcfe5616cdc3f1fc
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 2dcf9e886303d080
+    - f4988e950f22e5b5
 /delorun-plugin-packs/phones:
-  en: 68529dc9c705f49e
-  zh: fd511d75f823ef9d
+  en:
+    - 4121cdc45d30f481
+    - a8f79dc9cefe158e
+  zh:
+    - 03bbff5fb0c64b5e
+    - b5e67343142b0756
+    - e7a64757dcc91707
 /delorun-plugin-packs/where-the-host-connects-it:
-  en: 5cb7897d2ac470d3
-  zh: 5591d3c9c4c9a4ed
+  en:
+    - 69308733040b3ee8
+    - 6dec3d731841ad20
+    - 989a6b20b55e96d9
+    - e5b9d0c780910cdf
+  zh:
+    - 077ef07eda6fdc68
+    - 7e0023fb9e5e0901
+    - 8c7d148bec221ce4
+    - cfcf8a923831dfb3
+    - fdabe0acf445e5b2
 /delorun-plugin-packs/limits:
-  en: 79eed700689e950b
-  zh: 4cd4437edd92795b
+  en:
+    - 25c8e1118033fa95
+    - 61d873116079e398
+    - 68c8d3995fdaf422
+  zh:
+    - 05019718e4cd0065
+    - 13813db5db7187f1
+    - 6db68ea721fb4d7b
+    - fb4f7870679c54c8
 /delorun-plugin-packs/tests:
-  en: 0fb841d5b1ec053c
-  zh: 57580a1de73ad69c
+  en:
+    - 8b1a2bca483ccee0
+    - b708d32657197eb3
+  zh:
+    - 470f146803bafe2f
+    - 7b9fc215b23c8d37

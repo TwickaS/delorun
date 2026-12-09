@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-09-16-host-schedule-storage.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-16-host-schedule-storage.md
 /agent-note-host-owned-scheduled-messages:
-  en: b3b0dde47f58ca48
-  zh: d4ba3a6cf1228578
+  en:
+    - 66d7a370c83d96e3
+    - a5671af8b4404b07
+    - aca092e9c5e11f6e
+    - c5e98e3240f16d7c
+  zh:
+    - 5347a957b760e13e
+    - c5e98e3240f16d7c
+    - c6e0b20728b465b6
+    - c8a4ab363d81f697
 /agent-note-host-owned-scheduled-messages/problem:
-  en: 2c774d05ae75784f
-  zh: 619ba7f281b13233
+  en:
+    - 70a969dce3283824
+    - 9555c41853ae4684
+  zh:
+    - 70a969dce3283824
+    - a5965883f25f70fb
 /agent-note-host-owned-scheduled-messages/decision:
-  en: 20dcfc8e9c44cde7
-  zh: d9609e41eb4e9bd9
+  en:
+    - 089f0a785add4d7a
+    - 0b65f257e7394f8d
+    - 49d3ab705e498d76
+    - 70399949c5ec39e6
+    - a15c7c13f167e5ac
+    - d3f5ffff3f52f9f4
+  zh:
+    - 0cdb8a9bb1dc945b
+    - 1ae00060ac0970ba
+    - 77216b7bb2e8d723
+    - a15c7c13f167e5ac
+    - acfbe755038b3937
+    - babb0f9804ba9d25
 /agent-note-host-owned-scheduled-messages/alternatives-considered:
-  en: 21d7ec9a9ff3cbf2
-  zh: 93d03b8b3012aa7e
+  en:
+    - 04068500d165b0ef
+    - 0d19525e8b216740
+    - 6119e2aff3b6be5a
+    - 7b8cf84173745e28
+    - b3bd5dad6cd5b433
+    - bee760052c8c871a
+    - c20cd3c10c2b8012
+    - fd15eaf2572c55b6
+  zh:
+    - 1fec469d38296ea9
+    - 4fa7cfa780b1c5a8
+    - 6119e2aff3b6be5a
+    - 77e2731007be188f
+    - 8d1ac78df00ddff5
+    - 8db02b1f6889c3a6
+    - bb9faa76a373b875
+    - fd00763842a5b900
 /agent-note-host-owned-scheduled-messages/consequences:
-  en: ce4ef02663cd485c
-  zh: ad8ae567c3bab8e0
+  en:
+    - 89452c3c3f042e75
+    - 96a2082360d1e33a
+  zh:
+    - 3c94ac8fb080af07
+    - 89452c3c3f042e75

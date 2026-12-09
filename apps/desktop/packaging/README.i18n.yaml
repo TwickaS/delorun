@@ -1,58 +1,337 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/packaging/README.md
 /:
-  en: 9bc7767fc1bced33
-  zh: 4f6198337a573cf4
+  en:
+    - 9bc7767fc1bced33
+  zh:
+    - 4f6198337a573cf4
 /desktop-packaging:
-  en: b35e10c88ade04fe
-  zh: a2d09add03407b91
+  en:
+    - 8a6633c282d59f42
+    - f17cdd0c1360635b
+  zh:
+    - 149558fb8c232802
+    - d1325fce5af2adfa
 /desktop-packaging/summary:
-  en: e98e516b9e1bd0f4
-  zh: 1a2abd7d89ef78a1
+  en:
+    - 30ac03ff33731529
+    - cf80856284007a5a
+  zh:
+    - 8e423045ddb63782
+    - a166cd4942b3a912
 /desktop-packaging/table-of-contents:
-  en: a6203dc2e690c7e1
-  zh: 07b516549b8e3328
+  en:
+    - 223b3777a8036087
+    - 2bcebf60b829ea41
+    - 43e25837a715a361
+    - 494347324f20c98d
+    - 4cb4a2559e37aab9
+    - 5029344005c41f21
+    - 60bb574bed894ca4
+    - 6c0d691ab5ebe1b9
+    - 708acb16b9b4f18c
+    - 828db34deb3dc7bd
+    - 8b2b9f8b897c51e5
+    - 8f69bcfd17f83a13
+    - 92c6a82120735ec8
+    - a66798f38e7c9e19
+    - fb266ee81a1733c5
+  zh:
+    - 0acbbe526ec93752
+    - 20ff1735024b3de8
+    - 47831f8472d42f09
+    - 6dca3b2e6234c636
+    - 796a4fc9b097000f
+    - 8215cbc7c9917001
+    - 828db34deb3dc7bd
+    - 8c372a6bb07b3bc0
+    - 96dc87b1799a7ca8
+    - ab55e8c5e4aab753
+    - ae9f0709d631858a
+    - c59156ce5f0262aa
+    - dc34505f84cb730c
+    - e7ed18deb4d03ba4
+    - f4a8ed2e6528e8cd
 /desktop-packaging/choose-a-build-path:
-  en: 0b35c7471c09b27a
-  zh: cc4a382b99fc3210
+  en:
+    - 252d89f7f0c64072
+    - 2ef0b4f124a44bc3
+    - 3b25234625b3bc86
+    - 5316e802df02fb65
+  zh:
+    - 2ef0b4f124a44bc3
+    - 447d5b07e96b69bb
+    - 863c1549ce453138
+    - cf63286b1e8c4674
 /desktop-packaging/release-versions:
-  en: bdee4adb7916e6cc
-  zh: 2880c3594ebab7ab
+  en:
+    - 0b1953eb12a66075
+    - 0eb6a03f5c9cc66f
+    - 25f0bc2ed1ae3801
+    - 3873c357e70aa3d7
+    - 44320efec9ff25a4
+    - 44659183ca8ce3a9
+    - 5f8a3b4f3a03dfc3
+    - 80073a065ef412a8
+    - 8357b179260cc332
+    - 92fb0f18ee060cd8
+    - a0264df7afa11f12
+    - b8567066f629005e
+    - b8b5998ed4b533ac
+    - c6f67ed4ce51dddf
+    - ff1f1455763b4a0c
+  zh:
+    - 1d3a4fe39510c950
+    - 25f0bc2ed1ae3801
+    - 2aee76667bf6000a
+    - 2f1e193244c2339a
+    - 44320efec9ff25a4
+    - 449856c7143a2eb9
+    - 471674ae2fc40ad5
+    - 80073a065ef412a8
+    - 8357b179260cc332
+    - 8578c437e519b69b
+    - 92fb0f18ee060cd8
+    - a86cc9f09644e20d
+    - c9637b89d4e3d016
+    - e13ad3ba827d6ff2
+    - fa3ec4e6341c96fa
 /desktop-packaging/configuration-and-local-builds:
-  en: 5b4f0f80a117f202
-  zh: ff05be196c181087
+  en:
+    - 0fb7118f4a56bd12
+    - 222bda5aa9c919c9
+    - 2c3d7bad3eb5f90d
+    - 5a32579ae9a1e9d9
+    - 5f6dab7633b0061c
+    - 669994ca7949a40a
+    - 6fe6a975dc0d86bb
+    - 7c9b9ca37361c846
+    - 9df07e960ebbf5d0
+    - a322e39b8f9f05fc
+    - bca311fc042b72a8
+    - c796fc2bd734cc74
+  zh:
+    - 16f4376e045dab55
+    - 2638213799c7a8e0
+    - 5b7b6cc91c044ac6
+    - 669994ca7949a40a
+    - 68ae6880d7cda615
+    - 9ab41c81bcc4e411
+    - a8a99b8633305d7d
+    - bb90a1f19a74338c
+    - c2853a8695518b95
+    - e6d0c6557ac66b12
+    - ead24540c980380c
+    - ebbf83e95232ca1a
 /desktop-packaging/windows-actions-packaging:
-  en: 681629f2482fe412
-  zh: 24eda3ae0c2e58d7
+  en:
+    - 193ee9ded9f84185
+    - 47fc58daf55712d8
+    - 59fc61362318110b
+    - 6d3723a8f5d4ef61
+    - 8de5691b7a361b35
+    - 938696966558a55e
+    - 9f3ccb37072c6526
+    - ad2e06038068cebc
+    - c1e812dacb855b0c
+    - d8f13bf088ed31a6
+    - d9600eb3ae913b1a
+  zh:
+    - 21dd2f48e928cd48
+    - 64b0d5d27dacac33
+    - 865e35c37300b6c2
+    - a77bf71ca001f6fb
+    - ad993e58d2766d71
+    - b684e9dc60ad88fa
+    - bfe0f3cd9eccf8aa
+    - d8f13bf088ed31a6
+    - edfacedac2d4c7e4
+    - fdd435366fd204cd
+    - ffd3599441f128a6
 /desktop-packaging/macos-self-hosted-packaging:
-  en: 10632bab13e8018d
-  zh: 87b13737b7053b3c
+  en:
+    - 0461b86c37de804a
+    - 0931f217eb3e4147
+    - 2750d6590ce46d2d
+    - 2e60997599deee44
+    - 348dfa386d3c0426
+    - 3748a094439d7a39
+    - 3b21dc9cbbe5226b
+    - 456f39f3ce28edd3
+    - a0b48e6f2fb1ca89
+    - f5bc31e02e46a482
+    - fdd3bd554060a4a5
+  zh:
+    - 2750d6590ce46d2d
+    - 5d3334756d49ed87
+    - 8b311cb678f40916
+    - a3da9b716ef08625
+    - a7d954b58f0ff5bf
+    - c8e32ccca636b95a
+    - cab75fa054e34d21
+    - e736e6c6eda81cf7
+    - f7c5dc5a119c466b
+    - fb8448e7343fb41f
+    - fcbfbc11b1530958
 /desktop-packaging/unsigned-windows-test-installer:
-  en: f429bc0c280e2dfa
-  zh: 4adbcc9e906bdf80
+  en:
+    - 1edc6d0668dffcad
+    - 6ae748bcc0c6f999
+    - 6b136f4d89870bf1
+    - a1ccc82a8624ce40
+    - d8a631d2c7d8a562
+  zh:
+    - 0116e9950c004786
+    - 6ae748bcc0c6f999
+    - 70192ffc21738f7d
+    - 873c671ad75c12ba
+    - e8f1e5a7c82409e6
 /desktop-packaging/local-macos-dmg-without-release-signing:
-  en: 1146bbc11be43960
-  zh: 7c13543a0513c059
+  en:
+    - 143222bbe1afb932
+    - a7e1e6dd10e6424c
+    - c394f72a4ae70577
+    - d08091b8df536730
+    - e416378c1fcaa632
+  zh:
+    - 00b9a18238900e55
+    - 14bdfb385ae12c8a
+    - 1fbca702d197d84a
+    - 53aad12db6864ae2
+    - c394f72a4ae70577
 /desktop-packaging/macos-release-signing-and-diagnostics:
-  en: a0b4aa1080ecf6fb
-  zh: 37d4b8934f89bee8
+  en:
+    - 05c6ce2f9a937468
+    - 0bac1eaf7149665e
+    - 1d4217e3d0637329
+    - 1fce77a75b3e159b
+    - 359cac343dbabfa8
+    - 378685eacaa4ceb1
+    - 3905232f485378d4
+    - 5f8edb522b3d36f5
+    - 71f5f2f13892454e
+    - 7f4fd0f793ca1b1e
+    - 9b2598b10b6a8e48
+    - 9dc6d9a31c09fd5c
+    - aa36a94fab9c3d11
+    - d4a416148fb8a3bd
+    - de3b3ee5fef55df1
+    - df38de1bca52f4cf
+  zh:
+    - 0bac1eaf7149665e
+    - 0befea8ea5ad97dc
+    - 101e27c433f33b09
+    - 1de443987d630f79
+    - 3a70409e88e41d91
+    - 6f18a9d0210f1a23
+    - 7b6065f8ad374d79
+    - a1ee53f82179cbfd
+    - a8cbed7fda14eae9
+    - a9902caeeff8108b
+    - b54eaa638ad8561d
+    - c38ddedb1423df43
+    - defe4856fcb58f27
+    - e1f4a4a914f61893
+    - ebb27db2d8b6e149
+    - f022d12570b1dd9b
 /desktop-packaging/directory-builds-and-preparation:
-  en: 5860c306375ddd63
-  zh: a76e3cdbbe25c79e
+  en:
+    - 0fdd5c566ca1fb03
+    - 3c4b55244f33b367
+    - 7d01710aaa0dab79
+    - c76a5438db210265
+    - f2da8b986a4496dd
+  zh:
+    - 0fdd5c566ca1fb03
+    - 4f9030c7a44a2102
+    - 7bdb641e8d61f8b9
+    - c6c45161e7d2c76a
+    - fab8534375a1d683
 /desktop-packaging/local-official-bundles-from-a-loopback-registry:
-  en: b42f103358d0dfd7
-  zh: a534164ad9eb00da
+  en:
+    - 0f504386fcca82e5
+    - 14eb2d593e0b5800
+    - 27283a9f5f24c0f1
+    - 451c4b99c47e47d7
+    - 69bd3ee6de689c40
+    - abaa7667d2dcbf68
+    - dda6284a0747bd0d
+  zh:
+    - 35ec72b584ff541a
+    - 3965e3f9e0ee63ba
+    - 4a9b21c8fa697ef4
+    - 69bd3ee6de689c40
+    - 6c832ea2d4b727b8
+    - f3135e4cffc5ccbc
+    - fb8594d5c70a1065
 /desktop-packaging/runtime-file-selection-and-installation-checks:
-  en: a92b8fda03ae3f19
-  zh: 5b2f0b4e1cad1745
+  en:
+    - 1e0f0bb8f43832da
+    - 21048f796e4ab3f6
+    - 26657daf481f0249
+    - 5c78c6dbd667c68e
+    - 7cab911042492684
+    - 82885adce1de02e5
+    - 85edcb0a87ebd749
+    - c9ac736c6b570f59
+    - d7fc84e154ec88c9
+    - f32280b9041ae412
+    - f68d5dca2936305a
+    - f972a92a8db36ed5
+    - fb569c124488b725
+  zh:
+    - 003fc5ea1c43f257
+    - 0ef2b9a8bc566201
+    - 26657daf481f0249
+    - 394f1e775d50321d
+    - 44cb6ddaba4d886c
+    - 583b0474eda3bc08
+    - 6da3564c44e391ce
+    - 8ce4cb6b58672fd6
+    - 9cc4c510d2b98b51
+    - a4838606bae40bff
+    - bc13763a003b9453
+    - dae230c3cf75c96d
+    - f1378f955a6d8f86
 /desktop-packaging/desktop-runtime-preparation:
-  en: 84be38ab3136fff7
-  zh: bb4ed12ee0e1dfa0
+  en:
+    - 16ac55c47bbdb3a9
+    - 2b9008bee89bd6a7
+    - 3df6256d717f2318
+    - 4cd0df09c726b450
+    - 58aabd33ebd444ec
+    - 602633c553e1e281
+    - 745f973de10554e1
+    - 818a95321112970e
+    - 8eb489f2b9ac41f4
+    - 9e4fadd0b98468de
+  zh:
+    - 091a1ae568ce4cdf
+    - 1cb67396a07dadbb
+    - 3937eb76de0d22b4
+    - 58aabd33ebd444ec
+    - 8d420ddd1827477c
+    - c78a3aa65eaf1dd5
+    - ca416b6ede54f125
+    - e0a54414f0aeb0f3
+    - e8110f29a6379632
+    - ff4cfbf72ffb0044
 /desktop-packaging/installation-and-release-verification:
-  en: eb35eb973b796643
-  zh: c1c52311632b7296
+  en:
+    - 332a7d0a46422e23
+    - 6f96ce3608007acd
+    - ca9fb129c547180b
+  zh:
+    - 24d9081bb326b1cd
+    - 41373c175e233deb
+    - aecdb5335d71ff1d
 /desktop-packaging/dev-note:
-  en: 691194744993dfaa
-  zh: e5798faf99546ff8
+  en:
+    - 7410b003a5057dc2
+    - f3b9de7fb3f3bf20
+  zh:
+    - e16aff42e91e4943
+    - e844a7152fd66b97

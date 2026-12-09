@@ -1,16 +1,61 @@
 # Bilingual-pair consistency record for responding-to-pr-review-on-a-stack.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/responding-to-pr-review-on-a-stack.md
 /responding-to-review-across-a-stacked-pr-chain:
-  en: d3cd8ce11fd10bd7
-  zh: 3a9e375862546724
+  en:
+    - 074484f809e588f6
+    - 7ce7e32e27768a83
+    - 978c76148dc1a1ee
+  zh:
+    - 18493bfefb2cef02
+    - 4f8d809493892173
+    - e95311439d5de74a
 /responding-to-review-across-a-stacked-pr-chain/ground-rules:
-  en: 5545e41aea74b5d6
-  zh: 7105f51939753a1a
+  en:
+    - 079b4f4a8efc7a88
+    - 198faa2979046c7a
+    - 3fa5acfeed8d1e07
+    - 4cf42fcd9b6f10e7
+    - 711e187744b3b6b4
+    - bb42739ed5ac46a7
+  zh:
+    - 03b20c3cf50712a7
+    - 403e8843cf2d53a4
+    - 7e4dda7571848a66
+    - 95e57675e796acbb
+    - c09d8a96529c36d6
+    - ef9456bd7ec93ef8
 /responding-to-review-across-a-stacked-pr-chain/resolve-comments-through-the-stack:
-  en: 5b78d8df5f2d4dd1
-  zh: acb09fe3bbfaa136
+  en:
+    - 3314633f1a9b0103
+    - 8d42685bf6f0d554
+    - a2e3512c2781ec73
+    - a7ebd838162d20dc
+    - cf7b892feb73990b
+    - f2f45b24de482388
+    - f3f95ce56909ae50
+    - fcb2711f0a6c6538
+  zh:
+    - 140a4d5ed09eec37
+    - 15f7d1acb6f63492
+    - 22ca9462ff363741
+    - 3697f6fd26001c2b
+    - 3ad8875695a1c85d
+    - 8616650cd819e82d
+    - 8e398ef0589ccd0b
+    - f364ed0898762fbf
 /responding-to-review-across-a-stacked-pr-chain/verify:
-  en: 07cfbae7602fc30e
-  zh: 19782f06ee3c4a74
+  en:
+    - 410e36b3cb3e523f
+    - 8678916b04af084a
+    - 9d1e095a43c4cc11
+    - 9fb6d35b9791cf61
+    - df204ba3e2111608
+  zh:
+    - 59c8deabc342fefa
+    - be32d63ea95f7e41
+    - c4ed41043a3e4f9c
+    - c8f640f29f4053ae
+    - f88454c968d631e0

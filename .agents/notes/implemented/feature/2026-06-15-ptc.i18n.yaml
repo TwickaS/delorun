@@ -1,49 +1,198 @@
 # Bilingual-pair consistency record for 2026-06-15-ptc.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-06-15-ptc.md
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry:
-  en: 9506116227b22bd0
-  zh: c2d42a9f483cfbe3
+  en:
+    - 5464a28a1ca5d6b7
+    - a8e07fcb030d9c4b
+    - c5e98e3240f16d7c
+  zh:
+    - 96a1a2a652df3cd2
+    - c5e98e3240f16d7c
+    - dc9d8e03bd674cdf
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/problem:
-  en: 4b312be894531bee
-  zh: d655648ea5843ef5
+  en:
+    - 458ceeffc07e65c7
+    - 590d18ea1be3f08d
+    - 640e9b2c8be7be5b
+    - 70a969dce3283824
+    - bbbf8f70aded96ab
+  zh:
+    - 18c61bf840a6518a
+    - 1cff4e616cfb9356
+    - 32427d4176731a13
+    - 4b75de8bf2108be7
+    - c13b6b927ad0cdfb
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision:
-  en: a1732e2b1b46cb39
-  zh: ddfc2bdcffa099a5
+  en:
+    - 1e6af0bc7a502cd2
+    - 26f3f9b9816851c6
+    - a15c7c13f167e5ac
+    - bbc7f94ee4cd4b6e
+    - c34390732484cc53
+    - f8565bb670eade21
+  zh:
+    - 5377f5b37894e278
+    - 63bcc2ef60c2f344
+    - 7c69ddc90867900f
+    - 801e90148fca5128
+    - 9ccf2cf145b2d147
+    - e194173174eb83ab
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/per-program-execution-controls:
-  en: da694641e1d009de
-  zh: 9d7492d39039af66
+  en:
+    - 6b26ddf5fedeb664
+    - b94aef09fe7fc200
+    - e6192a506d2d7f4c
+  zh:
+    - b6a2cba9b63ccd68
+    - ce358af45a1490f4
+    - e98af534956af9cc
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/the-registry-owns-the-mode:
-  en: 4cd76a34f4712e1a
-  zh: 303ef72a18644d7c
+  en:
+    - 30d6970301c14d68
+    - 39ef61e345aeb75a
+    - 619775abc1600084
+    - 8cdc566891993ac0
+    - 9d8ce7c85d86e948
+    - c08e9cb2bd2068f1
+    - eb6a3b1c01fcc6d1
+  zh:
+    - 09af2fac2af420a7
+    - 297174d0c1c03910
+    - 336da066e011947d
+    - 577854d8e0082181
+    - 7c2714a7d857ee9e
+    - be52eb463f838b26
+    - c1872c883896c2b9
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/the-run-code-tool-and-the-dispatch-bridge:
-  en: c3d079330748cd24
-  zh: 4e2cc41d00227780
+  en:
+    - 0c1d566f20efd0bd
+    - 1da7cd56c3366062
+    - 263853323c48b40b
+    - 26c16b978d7dd1ae
+    - 366e2a0355b4b86c
+    - 569223ea09c9cadb
+    - 63e21ae93e88f2f0
+    - 7886014ba2b29ac7
+    - b4d291ba13e2a6d9
+  zh:
+    - 109cd0f7868793c7
+    - 1f68642199de4a73
+    - 543d0fa519c34d52
+    - 558db8155a3d4430
+    - 871a8cb1fb6eca48
+    - bf5d25609c2dc876
+    - c6120884a1430eef
+    - d98ff86deb4e6782
+    - f5c3307f640149be
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/observability-tool-ptc-dispatch:
-  en: 5423da23d4e8d1d9
-  zh: f1198d4f224f3fe6
+  en:
+    - 264a3f1a6a529102
+    - 645d82b54c7e4f46
+    - c2312f402a7000d9
+    - f6ee5e9a76ba1be3
+  zh:
+    - 093f97e8a38cfbb6
+    - 2ec5b2446355c12c
+    - d7ec5a47bf3fbbf3
+    - ff6ee5c5f989a67f
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/the-ptc-runtime-seam:
-  en: 4c423f4e9cef6055
-  zh: 5c23a3637eb420c0
+  en:
+    - 2702cdc25eb24a14
+    - 31e49803611310e8
+    - 4b5f7fbdfb38247b
+    - e4f00b78bea84948
+  zh:
+    - 5755327943a6df0a
+    - 8dc76fc75d0d8bf8
+    - a7c5c00c1c683d00
+    - e8be7ad8ddc5a664
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/the-node-process-runtime:
-  en: 0b846ed33977e383
-  zh: e45158758d657f9a
+  en:
+    - 087f7114e3487401
+    - 1a28e1577adfbe61
+    - a3325bf1fc12263a
+  zh:
+    - 2a346f75797f13b8
+    - 8dc5f905865bb3ee
+    - e9b0300b2021686b
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/trust-posture:
-  en: d62b41a6a5c58e5f
-  zh: ef72c5a9b32b370e
+  en:
+    - 431865bc2edb91f6
+    - 92b5bf9665da7fd7
+  zh:
+    - d10aeb164cf28939
+    - fdae60905a693cc0
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/decision/what-the-model-sees:
-  en: 81c12f19f7a967c1
-  zh: 29734ca964acdec2
+  en:
+    - 7a7eacbdb6a2c080
+    - c47e36a02aa19243
+    - ede330203e55b235
+  zh:
+    - 0c4d36d4e15dde80
+    - 16ea35bbc3b3989b
+    - 1bc0bd1adc057efb
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/consequences:
-  en: 761eb6c1aeb7af18
-  zh: 5434456a3d0a1b65
+  en:
+    - 89452c3c3f042e75
+    - f36f45d0bbca7414
+  zh:
+    - 9bcad00a60c65303
+    - f9b88e86a5985ff8
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/testing:
-  en: 6e637b0970682265
-  zh: 7fed6e98f87b5f1a
+  en:
+    - 0aeb3da6bf8fb25a
+    - 58c0e45301d54500
+    - 94407e092369e6a6
+    - c50e4d3a029603d4
+    - c59d42171597008c
+    - e7c6190f557ffa1e
+  zh:
+    - 1377542280a36924
+    - 1e4c4a526fa8742d
+    - 7b9fc215b23c8d37
+    - ad8f71d6a5c11362
+    - c7a23cca5bc52968
+    - e8a8e9482de54f7d
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/alternatives-considered:
-  en: e78530994a88d14f
-  zh: 49f64c7f1421f507
+  en:
+    - 021b66a230847406
+    - 218cf4a5e1793d7f
+    - 26d11459a35e7aee
+    - 6119e2aff3b6be5a
+    - 65116609b9901517
+    - 76ca93e27eedf926
+    - b39cc19b13893f56
+    - d8d527ae9c07f707
+    - ea00439c53ec05ad
+  zh:
+    - 3d59d878ee8dd4fc
+    - 5fb6aa01fed1afb9
+    - 698021b1e2e14dbf
+    - 6d623e118ae13ea7
+    - 6f83dcf811de6c82
+    - 6fd01aae85f125cb
+    - 76136ef5249c23eb
+    - b913de15aad141bc
+    - dc771a84bd1975ab
 /agent-note-ptc-mode-the-model-writes-typescript-against-the-tool-registry/risks:
-  en: d58925bdb912de23
-  zh: d3a70237d656e5a4
+  en:
+    - 1fae90643e8d2fe5
+    - 412e6f582afad73f
+    - 47037a260d85b27a
+    - 526a223a7c7c8ec0
+    - 53c02722bad9779a
+    - 73965421dee07a3a
+    - 8981c02a71f7ca04
+    - c67c774b63be44fa
+  zh:
+    - 0202e6cac7f4501d
+    - 074291de3bb64c2d
+    - 5757b7bec7ee48bf
+    - 7c2451435dd1ded5
+    - a81adbccd9c38f0a
+    - b1b327824dfcba6b
+    - e61c03175e39374b
+    - fa26f1546c7f12d7

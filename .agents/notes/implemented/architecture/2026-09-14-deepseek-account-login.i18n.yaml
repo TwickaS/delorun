@@ -1,25 +1,98 @@
 # Bilingual-pair consistency record for 2026-09-14-deepseek-account-login.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-deepseek-account-login.md
 /agent-note-deepseek-account-browser-login:
-  en: 8328647bcdf8a666
-  zh: 445a07c7ec4bcca4
+  en:
+    - 7acfb24dcd0578db
+    - 7dbe1866ae7d3c79
+    - bf6ac5f1f1afb4d0
+    - c5e98e3240f16d7c
+  zh:
+    - 5f574bdb5918653c
+    - 7dd11e7801eb1090
+    - c5e98e3240f16d7c
+    - d07612c78940e3ec
 /agent-note-deepseek-account-browser-login/problem:
-  en: 67c00444d9dcf06d
-  zh: ef294910952ba052
+  en:
+    - 70a969dce3283824
+    - a2a2f4100e735227
+  zh:
+    - 18c61bf840a6518a
+    - 18d404e9316d8800
 /agent-note-deepseek-account-browser-login/decision:
-  en: 3b6c781b5374a8af
-  zh: 2a3fb7c63dfdaf83
+  en:
+    - 13a02eb830899cd9
+    - 3cc683c259b55723
+    - 8851041ad3da68cf
+    - a15c7c13f167e5ac
+    - abc2b2ff6854ec09
+    - d474a1ab90d2bc90
+  zh:
+    - 4ea008bfa0b4b8d1
+    - 59a357dab74b2a54
+    - 63bcc2ef60c2f344
+    - 68484948cddfc9ec
+    - 85703bba154d004d
+    - a4ca896854bd00c7
 /agent-note-deepseek-account-browser-login/alternatives-considered:
-  en: 3c2dd2c948ffb51b
-  zh: d019197df0ee3dcf
+  en:
+    - 6119e2aff3b6be5a
+    - 873a268882a43d55
+  zh:
+    - 892cb395bda23868
+    - e35d99161c2a0fcd
 /agent-note-deepseek-account-browser-login/consequences:
-  en: 3c5681b492cd34cf
-  zh: d7707fed9241f9bc
+  en:
+    - 228b1826c13798d5
+    - 27210109cdd74c48
+    - 295b6fa00724fadb
+    - 3acde4d134586bd4
+    - 41d1377866ae67fa
+    - 45c7a80df6b9a77c
+    - 60e97861656fe774
+    - 690f0c7a29d0515c
+    - 6d622e47a47a8762
+    - 816a545d7b1bae1b
+    - 89452c3c3f042e75
+    - 9b54c22d2002db24
+    - 9c25dadc32053828
+    - c1d6c4e6d1de01ec
+    - c8d16a696a1c4d1c
+    - e19a6be3147a7b42
+    - f37e99e32f5540e0
+    - fa933f7aee1babea
+  zh:
+    - 1067622c9445fd72
+    - 23ea619cc592d1ec
+    - 2e00e21f8fdd637f
+    - 32adaa01d38e3517
+    - 4b83ed7c8638c42d
+    - 4eae6695b06c0e8c
+    - 52f3910e755b08c5
+    - 5ae387cd46f6599f
+    - 8311b83b4676fca4
+    - 91e993c30b282258
+    - a36782c7692bcd21
+    - ae5a79537f7cf71e
+    - b18e49c60028cf91
+    - b8e7a87a7fa906ae
+    - bfee0af562694d1c
+    - ec07fbc1b7853de6
+    - ece56b455c66039f
+    - ed53594eb595a4b8
 /agent-note-deepseek-account-browser-login/verification:
-  en: 881edcb454b941a6
-  zh: 7dc5a9b7a066f623
+  en:
+    - 80937328f4f7b240
+    - ddb196eff780221d
+  zh:
+    - 3633efc553cef21b
+    - f88454c968d631e0
 /agent-note-deepseek-account-browser-login/related:
-  en: 3efeda0686194f07
-  zh: 9c3ddc3b8baf9381
+  en:
+    - 2ef48b25ad43d9aa
+    - 630a5d69a7093105
+  zh:
+    - aefa35039315dad5
+    - e02883dd6faca83d

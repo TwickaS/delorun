@@ -1,16 +1,51 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-sidebar-documentpreview/tests/fuzz/README.md
 /xlsx-fuzz-diagnostics:
-  en: 580750ba716b1f3d
-  zh: 8601666a216ac81e
+  en:
+    - 3c2781a02f7f8712
+    - 65fa4c0511d416aa
+    - 6d1ec15f21f94a4a
+  zh:
+    - 198460e5899e4781
+    - 9684d4e871759cd0
+    - f45c7003f4f1dce1
 /xlsx-fuzz-diagnostics/run-a-campaign:
-  en: e5260a3f702e7dd4
-  zh: b0001de8a2ef3224
+  en:
+    - 13d34bd7aae96ca3
+    - 609d3befccfa59c8
+    - 8ee14b3a854194cf
+    - d9360cf349832205
+    - f549baec34908d40
+  zh:
+    - 278fbecddca09d9d
+    - 543f240f218f382e
+    - 826e90f4913d5824
+    - 9d0d1d76035b4aca
+    - dbfdbb33e4e5e888
 /xlsx-fuzz-diagnostics/compare-an-older-adapter:
-  en: cd8b6a20d2209f1b
-  zh: 18ebe19c492e642a
+  en:
+    - 0088b50500d07888
+    - ab23abcd619a70b2
+  zh:
+    - 05b4066744aece3c
+    - f00fdf1dfadb6411
 /xlsx-fuzz-diagnostics/retained-regressions:
-  en: 006e27357ec3c841
-  zh: da85d7e9025c704f
+  en:
+    - 4a0c0e829ec837f4
+    - 4e5abe5ed75a9c26
+    - 8cf6d0c8537f8679
+    - aeb445f45f22cbfc
+    - d2e03e55496dd7ef
+    - da9fe93fe49307f8
+    - db94a5e81519afdc
+  zh:
+    - 140637a06b403a77
+    - 7a839a0cbf0305ab
+    - 8a47722495af98fe
+    - a148a5eb99696f55
+    - e2b46d94d1c3cc11
+    - e964169989671b14
+    - f8b16fe456d44b34

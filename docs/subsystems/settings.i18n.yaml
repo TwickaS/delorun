@@ -1,13 +1,30 @@
 # Bilingual-pair consistency record for settings.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/settings.md
 /plugin-configuration-forms:
-  en: 74ad41299fc3ad10
-  zh: 1c3f316e99e5ec8b
+  en:
+    - 07ab2f1058c27cc8
+    - 9e7f45f9b47aa6ff
+    - bf71f2401ebb4318
+  zh:
+    - 32c27f3fcccba573
+    - 8336545dd4de2cf8
+    - df264968eb207b08
 /plugin-configuration-forms/identity-and-values:
-  en: 7fabd502b5dcbe5b
-  zh: 5d7bfbc57f823719
+  en:
+    - 4757b128b75964bb
+    - c7bafd7844bcbd08
+  zh:
+    - 4ba257cf7f7c99d0
+    - 91e2b73773bbd79b
 /plugin-configuration-forms/edits:
-  en: 1d97c98a8634bfe7
-  zh: 70d6dbec0d9679c6
+  en:
+    - 35b6fcd68ca4d216
+    - d82ff6cc9fe1f9b5
+    - fddbc56a4b5d95d4
+  zh:
+    - 392ddb13d4bd06d3
+    - ab854668828bbced
+    - f771adc85317b2e8

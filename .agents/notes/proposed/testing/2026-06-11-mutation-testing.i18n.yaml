@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-06-11-mutation-testing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/testing/2026-06-11-mutation-testing.md
 /agent-note-mutation-testing-as-the-coverage-counterweight:
-  en: 521fac2a2df2498e
-  zh: 9a508486144b2e74
+  en:
+    - 1feb79b29ec3bc98
+    - a1523e26d530f77d
+    - f3fc11d72f858476
+  zh:
+    - 211e1ea17a25b8b1
+    - d035de90b77ba724
+    - f3fc11d72f858476
 /agent-note-mutation-testing-as-the-coverage-counterweight/problem:
-  en: bb51340cca98a1be
-  zh: ee8e9297edf623bb
+  en:
+    - 70a969dce3283824
+    - be3940a3617e3e8e
+  zh:
+    - 18c61bf840a6518a
+    - 9916f33bd2e25c6a
 /agent-note-mutation-testing-as-the-coverage-counterweight/proposal:
-  en: 4aa172d4d1c7e419
-  zh: dae8a42d5693e509
+  en:
+    - 04300c852b4840d1
+    - 23ce65b3d2c71da4
+    - 600cf8929a0c241e
+    - 986dd8097aac4d3d
+    - c9c1033901cacc81
+    - d129277a835b16d8
+  zh:
+    - 013f5d34bc4975e4
+    - 188f70bfe6d8ba82
+    - 2c89af85628555c5
+    - 52b0bb14ee79630b
+    - 6509e25365ee0e43
+    - a2d1d15931a703a0
 /agent-note-mutation-testing-as-the-coverage-counterweight/plan:
-  en: e5b6fbdf1fbdde82
-  zh: e3d050014107519f
+  en:
+    - 013a90800602d3a6
+    - 594e6a82000430ad
+    - a8d4c684a84b5691
+    - c75900971edf50ca
+  zh:
+    - 0a4f2ca3194a5b40
+    - 19360285e09ee9ce
+    - 47840c3c31d6740f
+    - a68f63307955bff2
 /agent-note-mutation-testing-as-the-coverage-counterweight/acceptance-criteria:
-  en: 3671f37e25e586f7
-  zh: e6af9b37fe92f775
+  en:
+    - 26911898ffeba8be
+    - 6400812c2783a5c9
+    - 7e21f6f4c4d0fd93
+    - 926931a6840337ce
+  zh:
+    - 23cec3d9da7c7067
+    - 6984dda297b42209
+    - ea7aec89ed052c4e
+    - f8c63d590f5fb286
 /agent-note-mutation-testing-as-the-coverage-counterweight/risks:
-  en: b1c2fce21adc8388
-  zh: b9c2292f55c3292b
+  en:
+    - 00e95fa98609df5e
+    - 1fae90643e8d2fe5
+    - 7b1edae2faf028b7
+  zh:
+    - 00e95fa98609df5e
+    - 074291de3bb64c2d
+    - dc54059241c9c28f

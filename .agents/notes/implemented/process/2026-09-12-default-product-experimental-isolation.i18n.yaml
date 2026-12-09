@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-09-12-default-product-experimental-isolation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-12-default-product-experimental-isolation.md
 /agent-note-keep-experimental-packages-outside-the-default-product:
-  en: 2d1751612781064c
-  zh: 8be0f776c4a37e11
+  en:
+    - b29a83dd011f6ca5
+    - b819d99bef171059
+    - c5e98e3240f16d7c
+  zh:
+    - 6a4238ce65f4701c
+    - c5e98e3240f16d7c
+    - e94d1ce643f79ae5
 /agent-note-keep-experimental-packages-outside-the-default-product/problem:
-  en: 6938ed9a5ca419bb
-  zh: 6d2cd6bb912b9118
+  en:
+    - 02ed2c6054598084
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 80abf1365661adc5
 /agent-note-keep-experimental-packages-outside-the-default-product/decision:
-  en: b5e4681e86cf54c1
-  zh: d04dfcda4d402754
+  en:
+    - 20bcb72666ab51fa
+    - 2f2a8b6795bebd36
+    - 72f9ca9a3960b1c3
+    - a15c7c13f167e5ac
+    - b9e0a374177235cf
+    - c6afc7bb3ca35640
+    - f2f54a7c0ca1dc5c
+    - f843794c93c54b32
+  zh:
+    - 13f44215262de63d
+    - 390ccd5141d13c38
+    - 7b235de8d9c13eab
+    - 7c9e89cf90bc6634
+    - 8aeb65fc860c4af5
+    - a15c7c13f167e5ac
+    - c36745a4f3f2ab29
+    - c412c9ab1e8ff187
 /agent-note-keep-experimental-packages-outside-the-default-product/alternatives-considered:
-  en: b8615d8d31f313d7
-  zh: 556e3b96a90f6897
+  en:
+    - 1805473a0967b615
+    - 6119e2aff3b6be5a
+    - 6eea631d2ecd2de3
+    - 75204f6a50199db8
+    - f8a3d7188ec752a2
+  zh:
+    - 1b6850658ae05ffb
+    - 6119e2aff3b6be5a
+    - 6526b28e6e92aed5
+    - 851788ce6b798d86
+    - f328d567ca6e06c1
 /agent-note-keep-experimental-packages-outside-the-default-product/consequences:
-  en: 5ffd5e60d782a0bd
-  zh: 300665f42d70f049
+  en:
+    - 89452c3c3f042e75
+    - d6f6636366239b32
+  zh:
+    - 2fda7f6e100bd825
+    - 89452c3c3f042e75

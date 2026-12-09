@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-10-26-read-guidance-line-ranges.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-26-read-guidance-line-ranges.md
 /agent-note-read-guidance-names-shell-readers-and-line-ranges:
-  en: 1926710614598539
-  zh: b0106d4a6a2d648d
+  en:
+    - 294367c91a2205f0
+    - c5e98e3240f16d7c
+    - e3e4a53f001949cd
+  zh:
+    - 10470b86ebcb3369
+    - 1bef7e4f4cc2e106
+    - c5e98e3240f16d7c
 /agent-note-read-guidance-names-shell-readers-and-line-ranges/problem:
-  en: 4189d516419d8d12
-  zh: 30d8496064dd44e3
+  en:
+    - 70a969dce3283824
+    - 9db1f3481a17b73a
+    - d5492147c3e09678
+  zh:
+    - 18c61bf840a6518a
+    - 68451267f0e011f6
+    - ee08224da008fc33
 /agent-note-read-guidance-names-shell-readers-and-line-ranges/decision:
-  en: 34f18307f7ad87af
-  zh: 21c466c6ce6c598d
+  en:
+    - 40b780ab1cd654e9
+    - a15c7c13f167e5ac
+  zh:
+    - 4c870870e6e93490
+    - 63bcc2ef60c2f344
 /agent-note-read-guidance-names-shell-readers-and-line-ranges/alternatives-considered:
-  en: aea7ffb1159ab81a
-  zh: 4842ca79dc30654d
+  en:
+    - 128bb059f3226f29
+    - 6119e2aff3b6be5a
+    - 75de6e209464ec01
+    - e0a0a2eeaace51b4
+  zh:
+    - 081b4510065c4156
+    - 1cfe61a3c61b5fc7
+    - 3ba9f69c22b82c87
+    - 4237c596c10e1ee9
 /agent-note-read-guidance-names-shell-readers-and-line-ranges/verification:
-  en: cbc16bfba4abe862
-  zh: 9a71e6c020c01f69
+  en:
+    - 338c14fea5e55fa8
+    - 484e3d0cd508a728
+    - 80937328f4f7b240
+    - f0b0d253b4dc9985
+  zh:
+    - 32219b65b8acbfa0
+    - 81e2ced3d30bbc8d
+    - e4e5135c831b5143
+    - f88454c968d631e0
 /agent-note-read-guidance-names-shell-readers-and-line-ranges/consequences:
-  en: cf55161ea197a7a9
-  zh: fa10ca413f8fd726
+  en:
+    - 5265800eb68511a4
+    - 89452c3c3f042e75
+    - 8dfdd395e15cd22a
+    - a69467d5d6db40ae
+  zh:
+    - 54685988aa351ebb
+    - 5ae387cd46f6599f
+    - 84575fb7cf9da191
+    - b874898da191c224

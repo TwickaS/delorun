@@ -1,16 +1,65 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.md
 /:
-  en: f25812af9f761878
-  zh: 3a8dbcde68ed75c9
+  en:
+    - f25812af9f761878
+  zh:
+    - 3a8dbcde68ed75c9
 /office-operation-skills-are-replaced-by-office-tools:
-  en: 6c5aaef399e15878
-  zh: 92c4ae1a8d812790
+  en:
+    - 43070ae4141199d6
+    - 7e4a1872a37bd18d
+  zh:
+    - 455b300c60652b20
+    - 4748282f5727be97
 /office-operation-skills-are-replaced-by-office-tools/change:
-  en: 1d12b14e002bcf3b
-  zh: ac844c2aeb9f9053
+  en:
+    - 14edffc4137dd30c
+    - 18964866e98c6a69
+    - 2da283da8bfd9eaf
+    - 4b47d0c1a0087a28
+    - 613fa1b554dd04e2
+    - 932d3d71310eac2f
+    - 93830933fc573cfa
+    - b2b5d459b0fc2526
+    - bc4df3e79e3eb0b9
+    - ee2e14e7c9b12ad9
+    - feea7fa0191289f9
+  zh:
+    - 04fb5fd7d96ecb77
+    - 2cecf0f5b02356dd
+    - 4468ce59b58ab46c
+    - 469a0ad659682221
+    - 47bbed7f915e6f83
+    - 4986d6fef17fd5d8
+    - 6d4cb58f1a12dadf
+    - 9ba05108c5376ba6
+    - ad78f0a76d24516c
+    - fd3603e85fcaddad
+    - feea7fa0191289f9
 /office-operation-skills-are-replaced-by-office-tools/migration:
-  en: 9646620e0c4636c3
-  zh: be896458a90937ba
+  en:
+    - 022beb6d25d90268
+    - 4ba2ed79c3ccd8ef
+    - 5a1f4a4dc79394a3
+    - 5bd24be6a3aaf1bf
+    - 69edae5e1dfb8a3b
+    - a7b3aa35ccacc6d9
+    - a925ac1546b018d0
+    - cfe63bb9e5a470fc
+    - d05790c05615e0ac
+    - e9ebea515bce1a5c
+  zh:
+    - 1b1c68a9d22bcba4
+    - 42032f7908c8d7a7
+    - 4a4b76467a98726a
+    - 6c046f067467e781
+    - 6ed31acb9134bc97
+    - 9f4ccaf883d91dff
+    - d8dc23389973a156
+    - e10a267c88cb1696
+    - f1d1b5865a580d40
+    - fc89caeb5cea4fbd

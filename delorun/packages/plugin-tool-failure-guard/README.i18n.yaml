@@ -1,28 +1,106 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-tool-failure-guard/README.md
 /:
-  en: 724448c6084e0e31
-  zh: 684e8ed8cf09d8fd
+  en:
+    - 724448c6084e0e31
+  zh:
+    - 684e8ed8cf09d8fd
 /delorun-plugin-tool-failure-guard:
-  en: f0aefb51ad3a186d
-  zh: 33473838c246bf6a
+  en:
+    - 15169fd79ad3e781
+    - fb8c669cd5e79f7a
+  zh:
+    - 00d99d7eb1659e1a
+    - 15169fd79ad3e781
+    - 3e5921b4d79f462b
 /delorun-plugin-tool-failure-guard/summary:
-  en: b6e60cf66c1f8eb3
-  zh: 1b00b08f5912d280
+  en:
+    - 0cea74b1f1606db1
+    - 30ac03ff33731529
+  zh:
+    - 0a5a31b5e46f8b56
+    - f240e14408fd11cc
 /delorun-plugin-tool-failure-guard/contents:
-  en: 73a8b921c70b4cb6
-  zh: 03d8dbbafebdd50b
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-tool-failure-guard/contract:
-  en: 9c4e10217f0bddf8
-  zh: b96f7f6588bb6895
+  en:
+    - 1a2e32bf1e3f9abb
+    - 7149f9147f0afd7a
+    - 8adc9f4266f88826
+    - 9b55179f29de34af
+    - a6a679b6345a7aff
+    - bebac533473fca16
+    - c305a8436581c05c
+    - dcc0404d9278fa7d
+  zh:
+    - 106656278c92bb5f
+    - 5b27284670f58aa4
+    - 5c6f324cf1819189
+    - 606edcd1603b3450
+    - 6dc9e91f8396a0d4
+    - 9cd17127ad0156f1
+    - c2d753725bb7fb83
+    - ceb5a014cf242c9c
+    - e2ab682d3805834e
 /delorun-plugin-tool-failure-guard/configuration:
-  en: 130a64c9c0e5bbaa
-  zh: fd505fd428f1fd11
+  en:
+    - 1d83fc3b225ab51e
+    - 37f210b46aa90130
+    - 3a60f0cd135a7d2d
+    - 3f17d060557a99b0
+    - 4b4f88f156053c44
+    - 89f3f9a28f9b994b
+    - 8f06cf8260f6b5b9
+    - c98818b54de1076e
+    - e0124e96e6e750b7
+    - ff2d153b9461e2d7
+  zh:
+    - 21e7ce1a3da1fa45
+    - 2d7d5609a9ed3cc3
+    - 34a4d57b92102d7b
+    - 42b9ced4b4157a46
+    - 597a4c5d4e108bc1
+    - 60637c29edb4fda8
+    - 6854e214502cfda5
+    - 7fe578b00f3b835d
+    - 86bd3fef40d117fb
+    - daf2229e068f285a
+    - e9a246e4a769fe49
 /delorun-plugin-tool-failure-guard/known-limitations:
-  en: a69f2915be845c4d
-  zh: ae84e368a2de5645
+  en:
+    - 14c323af5ef9c205
+    - 5e6584aba6e311b4
+    - 5fa421b3f1a6cdf8
+    - aab38d606e164af7
+  zh:
+    - 2b7b84c0c28abaf9
+    - 5e99ad11780fa6af
+    - 6db68ea721fb4d7b
+    - bd9db30a2530677d
+    - cb9d258be0d4dc3f
 /delorun-plugin-tool-failure-guard/tests:
-  en: cd2e3726b68a1fac
-  zh: c82af4104b730678
+  en:
+    - 08ca295f1ac7e9a4
+    - 72db5ebc162763bc
+    - 8b1a2bca483ccee0
+    - 8cc8e7cdfb8aec41
+  zh:
+    - 4397000aa62b8a89
+    - 7b913087ddaaeae5
+    - 7b9fc215b23c8d37
+    - 8969944e9147bfde

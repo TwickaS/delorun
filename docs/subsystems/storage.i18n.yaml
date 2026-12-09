@@ -1,28 +1,89 @@
 # Bilingual-pair consistency record for storage.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/storage.md
 /storage:
-  en: ca316310c10348c3
-  zh: 066885a031d283cc
+  en:
+    - 1ab6148f8cff4703
+    - 67b6a714570d6e26
+    - 7918d3cfdf44ceca
+    - a56823f10ae09f7d
+  zh:
+    - 172e0ca7cf794e15
+    - 199a0d4d12d13d2a
+    - a78025faf41d416b
+    - dc084a20726501e3
 /storage/the-hub-ctx-storage:
-  en: b11e06e7c0e0fd13
-  zh: 4585f26ff416cb41
+  en:
+    - 4045e75edb1c6ac0
+    - bbc49fd18075fdd2
+    - cf8fa3bb1b5610fd
+    - cf9d32bf77eb0326
+  zh:
+    - 18e2e409b2987147
+    - 470da9bbe280f495
+    - 50b69dccb10a2f61
+    - 571e9baa0e0f99ae
 /storage/the-backend-contract:
-  en: 50afeec4e9fd3e08
-  zh: e8d2892c83ad3441
+  en:
+    - 7e3ba358807e1670
+    - 850df976250ef730
+  zh:
+    - 43dc1254feb1a2cc
+    - b33d1cfe340cb1a0
 /storage/declaring-a-domain:
-  en: 0dc4302e588a5aa0
-  zh: 31294ae79bae59a0
+  en:
+    - 6f07eb0901cd9f2a
+    - 797d87d28bfca22b
+    - c5af9f95097a44d2
+    - f25d6a9aba980038
+    - ff41508f4652450a
+  zh:
+    - 54123de472e6241c
+    - 75bd772b08ef6527
+    - ab1aab1de7f4e78e
+    - ee932ad27bd0ef35
+    - f25d6a9aba980038
 /storage/domain-versioning:
-  en: 37e40cc29f3bb898
-  zh: bbd55e732bd4b83b
+  en:
+    - 04b6964b7cb2fbe0
+    - 04e1c75dd99e0b91
+    - 15e841c376861006
+    - 68c86a392cd80674
+    - 9c0a1129b8b0e9c5
+    - c6c24f2a5ab79b2c
+    - de3f8596c93befad
+    - e935aaeefb002fc9
+  zh:
+    - 10ffd14ab3a70c05
+    - 427211472a9d150c
+    - 58890c1272c9bc87
+    - 692c7c22c9a934d2
+    - 7009578a8b9345ee
+    - 7fe835e4f9608430
+    - cc123b1446cb93ce
+    - e12195dcc45a6bc4
 /storage/the-open-domain:
-  en: c0787f6a496b4c46
-  zh: f219b16ec96d6cb6
+  en:
+    - 235245e7c665f3a3
+    - 77e8b944474b6169
+  zh:
+    - f59c8013c3032d15
+    - fee8422185f25ceb
 /storage/the-domain-facility-ctx-storagedomain:
-  en: deed74fcd4506ef4
-  zh: 8e3e6e5d2dc2e989
+  en:
+    - 3c20bb5cfa97c0a3
+    - 8dfb88d5d8cc48d9
+  zh:
+    - 92949bc6434692bc
+    - cd6e12bb1fe03cff
 /storage/the-change-event-domain-changed:
-  en: 2488ccd675624561
-  zh: 6db32b6c7715e428
+  en:
+    - 006d326ac528f0e7
+    - 1ce87ef8f57d325a
+    - 5d7d4909c8a085b4
+  zh:
+    - 5a7d514892a91dc2
+    - 8d014dd14a6e5110
+    - a404bf506435af43

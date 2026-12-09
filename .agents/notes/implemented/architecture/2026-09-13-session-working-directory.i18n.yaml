@@ -1,19 +1,68 @@
 # Bilingual-pair consistency record for 2026-09-13-session-working-directory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-13-session-working-directory.md
 /agent-note-session-working-directory:
-  en: 4d5b74f6b55a2270
-  zh: 8323ea3fbdf8fd8d
+  en:
+    - 610db58bdfb4d3e4
+    - c5e98e3240f16d7c
+    - f39331a63a8e10ca
+  zh:
+    - 610db58bdfb4d3e4
+    - 9ef9339f2918301e
+    - c5e98e3240f16d7c
 /agent-note-session-working-directory/problem:
-  en: 31fba384d90ce7d2
-  zh: f8b814868f3280c3
+  en:
+    - 3e8041572a83488d
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - e49950a8fd8c411a
 /agent-note-session-working-directory/decision:
-  en: 9ccde1c5e635b9c0
-  zh: 4dc76229703d3ef7
+  en:
+    - 2f2b6de46565d3dd
+    - 42287c6bb2d0a797
+    - 44b8f7a2628bf8c5
+    - 61ae6e9481da1526
+    - 8a24f82b1c65e800
+    - 92a21c5604da7eb5
+    - 969045fb97d9e11e
+    - a15c7c13f167e5ac
+    - c55ebfda8f5763f4
+    - f83f882d0e115f44
+  zh:
+    - 0eb3c93eb12ed42d
+    - 3c9ec073a08110f1
+    - 5502da778bfc30f8
+    - 60b36cb11102eb59
+    - 60fb23a3b3f70d95
+    - 65cbd08cd5c2a778
+    - 7d96394074970dc8
+    - 9555fdbcac6f04d7
+    - a15c7c13f167e5ac
+    - cf975062804f83bd
 /agent-note-session-working-directory/alternatives-considered:
-  en: f0995feb9b6bcce8
-  zh: 97417085fd17f70f
+  en:
+    - 6119e2aff3b6be5a
+    - 6745c05bade228b4
+    - 8f81ab0764db4266
+    - c0db8e5bf13e44f1
+    - f0ff716236931486
+  zh:
+    - 20c1278aedcdd0bb
+    - 535726c18ee48204
+    - 6119e2aff3b6be5a
+    - 6e2aeb7cbe1e500b
+    - e422ae3c2c506af5
 /agent-note-session-working-directory/consequences:
-  en: 2dd3a4de72ee6d74
-  zh: be5d8a80c8eaac6e
+  en:
+    - 07644f4121e7f208
+    - 2f590499dde46498
+    - 679926cd59805b77
+    - 89452c3c3f042e75
+  zh:
+    - 24728da2fb066179
+    - 35f585bc7aeba97b
+    - 89452c3c3f042e75
+    - ce379ded6eb17048

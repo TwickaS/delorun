@@ -1,28 +1,82 @@
 # Bilingual-pair consistency record for forge.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/forge.md
 /forges:
-  en: 3990a17e12c66a23
-  zh: 4170c33e49248f8f
+  en:
+    - 55181234e9387ab4
+    - 7a0592387f7fe58f
+    - c14b3c792b83abc6
+  zh:
+    - 272dff772d416326
+    - 55181234e9387ab4
+    - ee7b67dd3d3f77d8
 /forges/providers-and-change-requests:
-  en: e5d807b29f553751
-  zh: e0b25d9e964f988e
+  en:
+    - 3121382888013368
+    - 88c40fdd5247337b
+    - c11fe08db07a6e25
+  zh:
+    - 6def7b8faec8fe28
+    - 9d225ba9c90419f3
+    - bd8c679bac6aee53
 /forges/status-polling:
-  en: 26ccfa2e342e3e67
-  zh: fe6cc2a622757c48
+  en:
+    - 869d08c7f23f88cc
+    - ffc937f8adb4c0f5
+  zh:
+    - 2a315681de0272c7
+    - b71a53257e15a386
 /forges/change-request-actions:
-  en: ae735fbdbdf2d870
-  zh: 9903fcc571104ad8
+  en:
+    - 27df7c635d28f13c
+    - 573ecf545167e7da
+    - 5e4faef7342f9105
+  zh:
+    - 2e8df8a2c3d4e514
+    - 5e0bf4d0514a1774
+    - 762ca4cf41b040dc
 /forges/review-threads:
-  en: af729af6e59e915f
-  zh: 1b7d7671ec36a5b2
+  en:
+    - 636437dfb4fdec03
+    - d04717f60abee8d0
+    - f00ea5ace32bed87
+  zh:
+    - 62d4635a03225543
+    - 65910b5336cfc818
+    - a6501d0f55ea6446
+    - f905009dceffe70c
 /forges/overview-and-viewed-marks:
-  en: fd5928603c9375b1
-  zh: 1a3bca55344ff385
+  en:
+    - 51f1400bb1670b2f
+    - 7d6d0bbbaf78e081
+    - e2ed38e49669c0ab
+  zh:
+    - 29609d49cf8842cb
+    - 9d21402132a13c53
+    - a5767fef242a8d8b
 /forges/session-bindings:
-  en: 13dfd36f2166bba0
-  zh: a369434f52f04d57
+  en:
+    - 4415b0367b9dd561
+    - 97256070ffb13bec
+  zh:
+    - 627fdca8cf1ffe44
+    - 6f948c457859a232
 /forges/panel:
-  en: 0e0348e9a38215ed
-  zh: affcc0231e15d682
+  en:
+    - 212adb03245a3417
+    - 4ca986bfd351c9e4
+    - 5388b4d10bc05141
+    - c907db105c285824
+    - dabff52e51afe883
+    - dbd5f877926a01a7
+    - e55edeff9e6e3b91
+  zh:
+    - 152642dff08d0ede
+    - 597a4983b5d8c769
+    - 91abcf309f0c0966
+    - a83bf5f8dcf5a4fd
+    - b1aff4c08d668406
+    - d0eedcdacef32792
+    - dd82416e3d266f18

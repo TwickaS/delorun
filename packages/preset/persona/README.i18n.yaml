@@ -1,64 +1,197 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/preset/persona/README.md
 /:
-  en: fca2b93080507b37
-  zh: 0a8c803deedc0731
+  en:
+    - fca2b93080507b37
+  zh:
+    - 0a8c803deedc0731
 /deepseek-ai-dsh-persona:
-  en: 743695093b8a920e
-  zh: 3784b6641780bd27
+  en:
+    - 853bc06465bbbf6e
+    - a3f2dfbe40f82e19
+  zh:
+    - a3f2dfbe40f82e19
+    - feca366c82a16d52
 /deepseek-ai-dsh-persona/summary:
-  en: c05b764e4f370ac6
-  zh: 27e6f3bf61fb651a
+  en:
+    - 30ac03ff33731529
+    - fdbcfdc3afffeab9
+  zh:
+    - 5cc7ebc6404ddd0e
+    - a166cd4942b3a912
 /deepseek-ai-dsh-persona/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-persona/use-this-package:
-  en: 9b74e4172eaf5fdd
-  zh: ab94a985d1f96523
+  en:
+    - a70ceeb907fed30c
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 74424b74ca9a2abd
 /deepseek-ai-dsh-persona/use-this-package/configuration:
-  en: 7b9e9ccc76ca6af9
-  zh: 641d20ccfbda6b91
+  en:
+    - 7a297a1715c32ca5
+    - 9aef01c57ce66a0c
+    - a1d127b439e811e2
+    - b3cd77234c0b7c7e
+    - d8a30b8ed31948ab
+    - f7b387ee83edecb2
+    - f7c02dfc289106eb
+  zh:
+    - 1fdaf8228befbc3b
+    - 320d87626f239003
+    - 4859413b33ffff35
+    - 562cf940ba8ff6da
+    - 96e908b45307111f
+    - a99f34354fdf1102
+    - ce72442a32ccd2b3
 /deepseek-ai-dsh-persona/use-this-package/persona-behavior:
-  en: c2dc9192f0658eeb
-  zh: 7ce8414d9e1a5b5a
+  en:
+    - 418e65f8fc888e20
+    - 572beef0f72e1d6a
+  zh:
+    - 47453862c33b5f95
+    - 705a66724f0669a7
 /deepseek-ai-dsh-persona/use-this-package/when-to-use-it:
-  en: 4721bb61679c0279
-  zh: 51aaa09929dd06d0
+  en:
+    - 0f7bb4ba9f8323c8
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ee0b7392688d89be
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8e4f8d0bd8900399
+    - e4179fb6283b0c19
 /deepseek-ai-dsh-persona/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: 4ed0861911abaf5d
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-persona/understand-the-implementation/how-the-row-registers:
-  en: 72eeb11ca6e5401e
-  zh: f8b036d1d0444b56
+  en:
+    - 1eef12fdb35b68e5
+    - 6376d1376c4d9c67
+  zh:
+    - 4e92a87c2e2a447c
+    - edb7646c220d6a2f
 /deepseek-ai-dsh-persona/understand-the-implementation/why-the-row-is-scope-only:
-  en: bcd57eaefa6d1ff8
-  zh: 8d7de63d2bfaa5ef
+  en:
+    - 84ae2386665dcbac
+    - de3979d9aac719ec
+  zh:
+    - e0742eefe085d821
+    - e0f362b0c39e3650
 /deepseek-ai-dsh-persona/understand-the-implementation/source-map:
-  en: 45e09ad507fbe1fb
-  zh: 006ec9c79c1771a7
+  en:
+    - 14c86dd90331b821
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - bd8b5542d6a411a3
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-persona/further-exploration:
-  en: 2636f1f672f3d32e
-  zh: f1b4a371cc90cbd1
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 81fee5f4385014a1
+    - 88787d45d4ae850d
+    - 8b20244f239a911a
+    - cff2b62f1f9c550e
+  zh:
+    - 070901d14d98df95
+    - 13b3d605a47042fd
+    - 4f9cb8050d323f99
+    - 73be087e93080f9e
+    - 945fc8bc3eb9da8a
+    - d3486131dfc52401
+    - d8e6f14d02213701
 /deepseek-ai-dsh-persona/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-persona/model-experience/the-persona-section:
-  en: 2b53c1d07ef68f24
-  zh: 33a3c17ab56adf57
+  en:
+    - 2b53c1d07ef68f24
+  zh:
+    - 33a3c17ab56adf57
 /deepseek-ai-dsh-persona/model-experience/the-persona-section/what-the-model-sees:
-  en: bf6f1c045961e762
-  zh: 2e42611e7c3ca35e
+  en:
+    - 1312b98744781f91
+    - 72f1025979538798
+  zh:
+    - 74539c1a3db3c065
+    - dce981b4ef456b44
 /deepseek-ai-dsh-persona/model-experience/the-persona-section/token-effect:
-  en: 346e80f3b7a8c7fd
-  zh: da0e19a955d56c51
+  en:
+    - 4e71aa7b033b7e13
+    - cebd4e52c730403c
+  zh:
+    - 893df3fd45e893ea
+    - b7554faa768651cb
 /deepseek-ai-dsh-persona/model-experience/the-persona-section/kv-cache-effect:
-  en: e9f96cf496c544c7
-  zh: b986f1b22d1beb70
+  en:
+    - 5d9da77b21e70486
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 6df081d8c441cd5a
 /deepseek-ai-dsh-persona/known-limitations-and-deferred-work:
-  en: 9a7dba778a006276
-  zh: 3c2030dfcfe83e34
+  en:
+    - 255a42f7124eba76
+    - 2f86da1278254596
+    - 67ce200d49f5caaa
+    - 7d25151637d272d4
+    - 8364a1003b7a0510
+    - e7e21cc7aad42a95
+  zh:
+    - 0648ce26ac325cc0
+    - 16aaed7d2e346710
+    - 67ce200d49f5caaa
+    - 6cbf7cb9d0f9ce9f
+    - 8364a1003b7a0510
+    - d298f8613117dcc3
 /deepseek-ai-dsh-persona/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

@@ -1,67 +1,220 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/attachment/attachment/README.md
 /:
-  en: c8448ea82a8ce005
-  zh: 24444a57de8c007c
+  en:
+    - c8448ea82a8ce005
+  zh:
+    - 24444a57de8c007c
 /deepseek-ai-dsh-attachment:
-  en: 564edd7bc6bd7aaa
-  zh: 6b3f7eff2ac2dbb2
+  en:
+    - 09f0a73285715985
+    - 9d783875c060d38a
+  zh:
+    - 51999ae7140df4df
+    - 9d783875c060d38a
 /deepseek-ai-dsh-attachment/summary:
-  en: ecfee6cc000f679e
-  zh: fadcee31cbd4becb
+  en:
+    - 30ac03ff33731529
+    - c4357b266f08b761
+  zh:
+    - 44bc649b0beecf3c
+    - a166cd4942b3a912
 /deepseek-ai-dsh-attachment/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-attachment/use-this-package:
-  en: f51a5528232ac43b
-  zh: 931041df996b39d2
+  en:
+    - bac937a00bfcca57
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 6bceabec98a405a5
 /deepseek-ai-dsh-attachment/use-this-package/attach-images-to-a-prompt:
-  en: b440422892839de9
-  zh: 0290b366b5a4ef88
+  en:
+    - 2a6fa9f0674d48c0
+    - d03d6b73a6bfeb2b
+  zh:
+    - 72f4652b89b62684
+    - 8042904f29889cba
 /deepseek-ai-dsh-attachment/use-this-package/attach-any-other-file-to-a-prompt:
-  en: d5019c6ae76c0bcf
-  zh: b7aeaf7e6920ff10
+  en:
+    - 90d4734c3c1b68bc
+    - cdfcf0a5a161c817
+  zh:
+    - 4eaaca3d7c7de95f
+    - 7035dc424aa2cee8
 /deepseek-ai-dsh-attachment/use-this-package/pass-attachments-to-commands:
-  en: 8a0fa64e84aa4450
-  zh: ed2ac44ef20250d4
+  en:
+    - 53b4e9822164ceb3
+    - 7f1da85381afc8e0
+  zh:
+    - aa2ecb1481b40a15
+    - bec243fe9d438331
 /deepseek-ai-dsh-attachment/use-this-package/reuse-images-across-the-session:
-  en: ede9266988e20f19
-  zh: 6264c601ec62975d
+  en:
+    - 287bfa67c1abb791
+    - 54c8c185d453d7b0
+  zh:
+    - 1022a48c14875809
+    - ed643faf91063a3d
 /deepseek-ai-dsh-attachment/use-this-package/what-can-go-wrong:
-  en: b35e2f7f17269ae1
-  zh: 57cf0ef9fee6c7e1
+  en:
+    - 1cd5f48fe4bcba25
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 5365730d00441525
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - c31f3cd9b97b8e36
 /deepseek-ai-dsh-attachment/understand-the-implementation:
-  en: 25d9c7d6c0899d23
-  zh: ad8380d14810ff1c
+  en:
+    - 0e27d62c5dc27fdb
+    - 5ea1c522f239914a
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 87883357e0d0dc0a
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-attachment/understand-the-implementation/design-decisions:
-  en: bc4586bb4ce74464
-  zh: 5ffd0a0e7261bc24
+  en:
+    - 3fba5c62bf708e2b
+    - 511c9bb200722945
+    - 6ec0872fe68a4f25
+    - 72a043c2fef05f56
+    - 7b342647c5c460a2
+    - ee56d600d5c4d2d8
+    - f09798fb7df9d50e
+  zh:
+    - 0075247834a6c557
+    - 6ef9378d5fc60a16
+    - 765c46113c2eb2f0
+    - 866ad9da25038319
+    - aa57ffdf3e104646
+    - bde4f852adf25a46
+    - cbe90efae784e4cb
 /deepseek-ai-dsh-attachment/understand-the-implementation/service-operations:
-  en: b94d13fe133d8ce6
-  zh: dd4064d20d510afc
+  en:
+    - 416dc585958e1a5d
+    - b56974c7298c6d77
+  zh:
+    - 96be0fee4ed37b49
+    - b29847521bbca6e9
 /deepseek-ai-dsh-attachment/understand-the-implementation/source-map:
-  en: 4fb4c96184c38169
-  zh: 015b06e4bfff4fcd
+  en:
+    - 20c141e618fc0c6f
+    - 439d3334ecc2284e
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 86ccd4c15c8116c6
+    - 88ac44c1aa8fc3c2
+    - 9270ab52704b9cc5
+    - cee368f075fc49eb
+    - d0ff63b3280e2767
+  zh:
+    - 00667455ee2e8c95
+    - 192b1d5de3486e27
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 871dfbef1b12995e
+    - 88ac44c1aa8fc3c2
+    - c1fadada8fca3c6b
+    - c95ea320543eaa2b
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-attachment/further-exploration:
-  en: 0f179d9ab84a962a
-  zh: 4a1d0722a3309f4a
+  en:
+    - 070901d14d98df95
+    - 14f84bc656c3cbca
+    - 1d461203ecd36077
+    - 2e7f62f142769614
+    - 52148d6ba261271b
+    - 70b7b2141b7b55f6
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 7fbf7fc350037e6d
+    - 864fe5bbacacf6f3
+    - ab05d36638b49b1b
+    - bfcda740ec7419d5
+    - d3486131dfc52401
 /deepseek-ai-dsh-attachment/model-experience:
-  en: 3a9fc2cc8896a2db
-  zh: 256ffa52315cb597
+  en:
+    - 215e7ba838619b7b
+    - 81b70ac9608b7d36
+  zh:
+    - a311da3843709f90
+    - a3633f6e8c5e42dd
 /deepseek-ai-dsh-attachment/model-experience/kv-cache-effect:
-  en: 2fcaf6d01d42da7c
-  zh: 81e61690b955dd18
+  en:
+    - b579823d7f4c71ad
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 578374a1e10f4e63
 /deepseek-ai-dsh-attachment/known-limitations-and-deferred-work:
-  en: d1ee04ac73471377
-  zh: 1abf40510951d5c2
+  en:
+    - 255a42f7124eba76
+    - 43e5aec3f59dbc2d
+    - 58b10a2dd75059b4
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b9aed37c1fac4f43
+    - f50c8ce0874d0d66
+  zh:
+    - 00bd5f1550bb40b4
+    - 0648ce26ac325cc0
+    - 10be07e8407917ee
+    - 50fc34a3dfcbd117
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - eac1e8b53b2892bf
 /deepseek-ai-dsh-attachment/known-limitations-and-deferred-work/dev-note:
-  en: d56846da29ad869c
-  zh: 41e655e01351fd1d
+  en:
+    - 049f6efa29262495
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - a8bda33c7bfc08ce
 /deepseek-ai-dsh-attachment/known-limitations-and-deferred-work/dev-note/future-reference-aware-garbage-collection:
-  en: 20c22bbf4263d41e
-  zh: f85699e18a0e5f43
+  en:
+    - 8a8d5661edd53581
+    - 903af6d81fa8aa43
+  zh:
+    - 09703a3d067dbf88
+    - f73ddaf8aa88f3b7
 /deepseek-ai-dsh-attachment/known-limitations-and-deferred-work/dev-note/future-audio-video-and-assistant-side-output:
-  en: 85353325b14af5a8
-  zh: c03fb041c2daee7e
+  en:
+    - 76f600c9c3b99bcd
+    - 88ac44c1aa8fc3c2
+    - 89b1ee2878d3c5e9
+  zh:
+    - 6ad3de5da9f3ccf6
+    - 88ac44c1aa8fc3c2
+    - ac460cf6a573fcad

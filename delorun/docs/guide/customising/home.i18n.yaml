@@ -1,37 +1,136 @@
 # Bilingual-pair consistency record for home.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/home.md
 /:
-  en: a3c27b666a97297f
-  zh: 0f09c7376b28a6f9
+  en:
+    - a3c27b666a97297f
+  zh:
+    - 0f09c7376b28a6f9
 /your-delorun-home:
-  en: 81c7c057b57b8ba4
-  zh: 881f3da93cbfc65a
+  en:
+    - b56e278f618cbc15
+    - d55cc5eebc5266ed
+  zh:
+    - 00d99d7eb1659e1a
+    - dc1191386dc43164
+    - f7695b0ce826852c
 /your-delorun-home/summary:
-  en: 3d87ea175de6bcef
-  zh: b5a10c31045ed3e5
+  en:
+    - 30ac03ff33731529
+    - bc6d32366d0ee7ff
+  zh:
+    - 7d2aac593f592d34
+    - f240e14408fd11cc
 /your-delorun-home/contents:
-  en: 1b8e25b716fc4b5a
-  zh: 4d4429c450c9985b
+  en:
+    - 2aa62a15efbcc096
+    - 5507cff15e79388c
+    - 5b63346035c9708c
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - b7d2208c3ef70d6e
+    - e0cf3772693bd54f
+    - f907b2820538364e
+  zh:
+    - 0a99f23256d3f291
+    - 0d36954fb794dbf6
+    - 129b166dee330e82
+    - 632265012845f9d7
+    - 691cf9f516db790b
+    - cf9705f5a7486651
+    - d62bbff4843cd014
+    - e4f1396649f1ce14
+    - e7ed18deb4d03ba4
 /your-delorun-home/where-the-home-is:
-  en: 629e091d28fbab41
-  zh: f64a037b11581683
+  en:
+    - 7646a69f1c241e49
+    - b65e4921ffeb7d0a
+    - fce1e6779319addc
+  zh:
+    - 1dd7576c35c4acaf
+    - 5ccac3af1512f0ec
+    - 85d12bc751397e78
+    - 87c07663f32d17ed
 /your-delorun-home/the-first-run:
-  en: 55316151ea90b17f
-  zh: 9defacd8733efb06
+  en:
+    - cf1aa0646010893a
+    - d56f40cdc4564638
+  zh:
+    - 26230b09a93475b8
+    - c6942570e4b6d4c0
+    - e24edc72026a1c5b
 /your-delorun-home/profiles:
-  en: 10cea6ee7fd6c1ff
-  zh: f541021749cf81be
+  en:
+    - 2e36e0f17ee86d41
+    - 79da8994189152fc
+    - ac3f6fe85a4d0f90
+  zh:
+    - 19838ed3d70fe8c0
+    - 22c879a47bbe63c0
+    - 9748267587271d4a
+    - aaa52908aad168b6
 /your-delorun-home/your-deepseek-harness-home:
-  en: 9d51f304dec7b025
-  zh: f0b09dcfe5e52877
+  en:
+    - 0710d42710e79458
+    - 19e8722d6d5bbc5d
+    - 24809ae367b961a1
+  zh:
+    - 5923a72cd68e2221
+    - 8d4daea86ffb90a6
+    - ca779944f911c1a1
+    - efad0f134a84e63b
 /your-delorun-home/fixing-permissions:
-  en: 0f5e05bba43d4980
-  zh: 169228ff99abc827
+  en:
+    - 1e1477311a063393
+    - 2ecc8bfcfe43d1b4
+    - 34098d89489f0341
+    - 39df52331fd7480a
+    - 4d0f6f2ff8795e78
+    - 5796bdfeda594bc6
+    - 5bdd5ba12ef41655
+    - 5f4457b7c3974b53
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8d8c2f17473acc04
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - add1677af5650f9e
+    - d16df374b74f9e50
+  zh:
+    - 2f1a15ac936fa12b
+    - 5294d94a6cfe480b
+    - 59b2d8159d5ed9cb
+    - 851933ef7168a7cb
+    - 888a3ee4ff74dc01
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8a273c07708ea2bb
+    - 8def969ba6b7c46b
+    - b7ad241d09a59d0a
+    - bbacdf9ec18b3c70
+    - c2d43cc12065e217
+    - c59544421960a482
+    - c63655206054363a
+    - e49ed707901d6eaf
+    - f09b2453df86ffaf
 /your-delorun-home/next:
-  en: 712ea11eb0db8159
-  zh: dfefc4e84e23e57c
+  en:
+    - 88cae4fc43af79e9
+    - aac597542c8a6bdf
+    - f48c4b612ea0cc8f
+    - fa187edaa5230c1e
+  zh:
+    - 076f2112093b97f4
+    - 09733f42bb0f5a13
+    - cabf7805d466a200
+    - d6646dadda93a131
+    - db2e0c99e5e3a955
 /your-delorun-home/for-the-technically-curious:
-  en: 955040798fa96068
-  zh: e2d29a01fdff6dc1
+  en:
+    - 8c3b6e84bec1c848
+    - dda15023e371fb06
+  zh:
+    - 019b73fe10836a20
+    - 49d82ac72dcb7cca

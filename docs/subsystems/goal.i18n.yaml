@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for goal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/goal.md
 /same-session-goals:
-  en: 0ee34eaeb38c55a7
-  zh: f485845efec09818
+  en:
+    - 17614a3f12c0804e
+    - 3941a3fa37c19b97
+    - d42a2191755ddbd2
+  zh:
+    - 90839643613affc1
+    - ce3de020a092fd9a
+    - dd4a2be2a4042e72
 /same-session-goals/identity-and-lifecycle:
-  en: 539925bba84c069e
-  zh: 2f8ca46c076a393d
+  en:
+    - 096b66fbe136c730
+    - 121881ed48a5157a
+    - 20eec5241eaf6204
+    - a74cbc1803024b48
+    - dd7189e32b68ace2
+  zh:
+    - 0d32f1ff8ac47aee
+    - 3ae8833d6c068af7
+    - 4cc44885b2b7667c
+    - c06c2d485a1c9a05
+    - e9bec0f2c9d5f1ff
 /same-session-goals/durable-changes:
-  en: c23e38f00f1d8a55
-  zh: 69c53f7e3ee505e1
+  en:
+    - 820f0c44a451ac08
+    - 956df123e97e34b6
+    - fe8492b38b384b7f
+  zh:
+    - 4312b6434126903a
+    - 790943ad110c8fea
+    - bf908096ebbae58a
 /same-session-goals/requests-and-notifications:
-  en: 2148e6a388284de0
-  zh: 6293130430f483c3
+  en:
+    - 35985b72b6d049c1
+    - ef01374701365da0
+  zh:
+    - 0fe6165ab85d625a
+    - 8ebf5e0dcf782e73
 /same-session-goals/service-behavior:
-  en: cf0ca472e061e794
-  zh: aa6e9ee22a6a3ee6
+  en:
+    - 3eaec89b1492cdf5
+    - de027b7821ab8575
+  zh:
+    - 5c71bd28e9da858e
+    - ee7da17b40edd1a8

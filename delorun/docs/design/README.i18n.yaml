@@ -1,19 +1,71 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/README.md
 /:
-  en: 79b00c04ca78c25f
-  zh: 9e1dccc1b663f35a
+  en:
+    - 79b00c04ca78c25f
+  zh:
+    - 9e1dccc1b663f35a
 /designs:
-  en: 57465c79c8e995aa
-  zh: 6ca0e86ff9dc0fb3
+  en:
+    - 086f7949da711e82
+    - fbbe065689b6b31e
+  zh:
+    - 00d99d7eb1659e1a
+    - 8fa3a52092f9a04e
+    - ebcb970e004587b0
 /designs/summary:
-  en: 020a808d419897cc
-  zh: 89a78a2e4486374e
+  en:
+    - 30ac03ff33731529
+    - 7b97c22c4274f6e5
+    - ac8bff4da1930586
+  zh:
+    - 7182414d5a2d63c0
+    - a9305f0c51b9e39d
+    - f240e14408fd11cc
 /designs/how-a-design-becomes-a-contract:
-  en: 8a47cd05660e30b8
-  zh: 4046178018bdb665
+  en:
+    - 00c9a316d4f7f3c0
+    - 0adc381be3bcbd7d
+    - b901482bf097bd0e
+  zh:
+    - 1bb6a182a2c8753c
+    - 4d87da646a94f764
+    - 94339668ec728b0b
 /designs/the-designs:
-  en: 5bdf25695305529d
-  zh: 679f7845ac307255
+  en:
+    - 1167c2486fffd29e
+    - 4d010f03db6902af
+    - 6c6d7c3417378400
+    - 7b4da77155062f4b
+    - 8ba93d1bfb1796fe
+    - a643f9ae894c16a1
+    - ad3da04aed4facdb
+    - c12857bee52f14ff
+    - c4537247cd07b43e
+    - c94f14edb13c55a2
+    - d503b4cfeb57b761
+    - d562f6673c344f8a
+    - e059e189775512da
+    - e0f7f9fd61a54c78
+    - ed09ad0ca39aa24a
+    - ef11976064336436
+  zh:
+    - 0d208bce64c37ad9
+    - 0e9d820a292be5ab
+    - 1127222d179d0c57
+    - 1314a2eaf41b2ee6
+    - 1fda3ecaa05eba85
+    - 2dc11f190a9a33b3
+    - 4ecc386612de2ffa
+    - 568b2e1f46cb0c32
+    - 5b67be63b78d1cc3
+    - 6c3951893a7006c1
+    - 88b8b19a6f5e735a
+    - 913dad986b1b0b10
+    - 951dbab7894792db
+    - bb3a9d4ad324a064
+    - c598231c41665d22
+    - cfd8e32d5fc30e0f

@@ -1,13 +1,39 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/benchmarks/README.md
 /delorun-benchmarks:
-  en: 6fdc2c302dae10ac
-  zh: eda43fe969aa2769
+  en:
+    - 3d7ea54c041162ce
+    - 8b3c12fa852a81b1
+    - fe980b36de8b6012
+  zh:
+    - 00d99d7eb1659e1a
+    - 34ce97567dd5cbae
+    - dafe25a927a330f8
+    - fe980b36de8b6012
 /delorun-benchmarks/modules:
-  en: 484f46bb93230a26
-  zh: 381c1d26c22cb78c
+  en:
+    - 3603fa6bed27ea1e
+    - 3dbd88619170feda
+    - 546def41acecbe26
+    - 742b4d9afeb5e5e2
+    - c204e4cec785e9f1
+    - cac23730c6677181
+    - dddc162b8cc82abf
+  zh:
+    - 2bd4e61179e546df
+    - 2fd0331c4fe343b3
+    - 641cd9897530da8d
+    - 6b0a4f0525f8c624
+    - 7521cbb529d18969
+    - d60ac6744290006f
+    - ee3123a5c05165c5
 /delorun-benchmarks/adding-a-suite:
-  en: 8bbabb5b4330395c
-  zh: 8b41ec0fdea32dee
+  en:
+    - 1ad549f856e49561
+    - 671c4f5823cdbe16
+  zh:
+    - bdae9310e2a72802
+    - d39144539aa79485

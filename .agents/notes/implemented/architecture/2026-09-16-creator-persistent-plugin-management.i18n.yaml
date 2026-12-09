@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-16-creator-persistent-plugin-management.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-16-creator-persistent-plugin-management.md
 /agent-note-creator-mode-installs-persistent-plugin-bundles:
-  en: c73c641d920a1431
-  zh: c8ee5e861cc8bad3
+  en:
+    - 5ac8f5ec7ee81940
+    - 6c0b169b4d3e56da
+    - c5e98e3240f16d7c
+  zh:
+    - 284a1b88cc0b0904
+    - c5e98e3240f16d7c
+    - e45700311a7d9da2
 /agent-note-creator-mode-installs-persistent-plugin-bundles/problem:
-  en: 44615a7a0939054e
-  zh: b8efa721321ba0d7
+  en:
+    - 70a969dce3283824
+    - c11ec8ea99f03edf
+  zh:
+    - 5e609229b869795c
+    - 70a969dce3283824
 /agent-note-creator-mode-installs-persistent-plugin-bundles/decision:
-  en: 38ecabc170c418c7
-  zh: d380f53fa508328e
+  en:
+    - 064013b8da650ae9
+    - 42fcec21cef181c8
+    - 5a603942a04d32a7
+    - a15c7c13f167e5ac
+    - c6439d92a06d13b3
+    - d59ae5c467cf508d
+    - dadcd89f3c415135
+  zh:
+    - 28b3deb49308817f
+    - 2b950f95e608f49f
+    - 48b9358a449a6d6e
+    - 8375ffb2021ee644
+    - a15c7c13f167e5ac
+    - a45b7e473a22af58
+    - bc5b1abf979a9012
 /agent-note-creator-mode-installs-persistent-plugin-bundles/alternatives-considered:
-  en: af527d8aabdfd59c
-  zh: 34388da992d2ab56
+  en:
+    - 6119e2aff3b6be5a
+    - a77883ecce4a9365
+  zh:
+    - 6119e2aff3b6be5a
+    - 947d591cdb04b9f6
 /agent-note-creator-mode-installs-persistent-plugin-bundles/consequences:
-  en: f27b9e492a6035e0
-  zh: 3d7832ad169b7daa
+  en:
+    - 31a52a0ee1d001be
+    - 4e0ca494387e21ad
+    - 89452c3c3f042e75
+  zh:
+    - 4cebe2cb2cd3ac96
+    - 89452c3c3f042e75
+    - e05c74aa67f68245

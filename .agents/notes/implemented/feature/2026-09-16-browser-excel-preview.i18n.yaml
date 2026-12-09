@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-09-16-browser-excel-preview.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-16-browser-excel-preview.md
 /agent-note-browser-excel-preview-with-saved-formula-results:
-  en: 2437d7b03a82ed8b
-  zh: 7ca514afeba1ffde
+  en:
+    - 7f3d232735bbf07b
+    - c5e98e3240f16d7c
+    - c9157de4e0307f5f
+  zh:
+    - 7931c4427d50e33d
+    - 871f107bc632ab23
+    - c5e98e3240f16d7c
 /agent-note-browser-excel-preview-with-saved-formula-results/problem:
-  en: 518507d82a9f15f5
-  zh: b857b75e0359ae6d
+  en:
+    - 2641b8d634676ac4
+    - 70a969dce3283824
+    - c972e48aee2b6a12
+  zh:
+    - 18c61bf840a6518a
+    - 687efa7963b9ee9c
+    - d07c9f811a2f9121
 /agent-note-browser-excel-preview-with-saved-formula-results/decision:
-  en: f962826fcf5e3949
-  zh: 8a9932d86332fb47
+  en:
+    - 21714584f4aff71d
+    - 29bbd87e3a5c3411
+    - 4767a9042334cd2c
+    - 950331d1fd5da6c8
+    - a15c7c13f167e5ac
+    - d5bf5e5a265e76f1
+    - ecd74b71a3bbdf79
+    - f683f0fa5b097ec5
+  zh:
+    - 16429f61997c7226
+    - 420f80522b9a77ed
+    - 52bf01282c3304f5
+    - 63bcc2ef60c2f344
+    - 8a188f2c73c661f4
+    - da5ba88fed30fcdd
+    - e2873cbed3b1c61c
+    - e7c15955c3894631
 /agent-note-browser-excel-preview-with-saved-formula-results/alternatives-considered:
-  en: 91a98713cd1316be
-  zh: 2a27af0f5b8a5e46
+  en:
+    - 20d853b25c9cac48
+    - 46b5743a671e5b22
+    - 6119e2aff3b6be5a
+    - 63875d8d1dc7c1fd
+    - 86dc2cda630fb32a
+    - 8aadbc768617468f
+  zh:
+    - 13ce0dc34ebcd2c6
+    - 2cea0760c4cab7e6
+    - 4237c596c10e1ee9
+    - b3a9b27e2166fa89
+    - cdcf85af8f24a4b3
+    - fe2f57a4b50daa4e
 /agent-note-browser-excel-preview-with-saved-formula-results/consequences:
-  en: 62595b9a9b948422
-  zh: 0618904d9ebfa7fc
+  en:
+    - 557eefcd40edd098
+    - 89452c3c3f042e75
+    - ce30e63ec93d86ec
+  zh:
+    - 008f449a5d9fc885
+    - 5ae387cd46f6599f
+    - 8ae7d5b784d3d51e

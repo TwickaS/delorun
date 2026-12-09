@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-09-19-trim-session-query-convenience-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-trim-session-query-convenience-api.md
 /agent-note-trim-unused-sessionquery-convenience-methods:
-  en: 0639096a41a3eeb4
-  zh: f5ff6ed78687b440
+  en:
+    - 3f416a835118d5f2
+    - 7f4e4799b90f3af9
+    - f3fc11d72f858476
+  zh:
+    - 282b80146c8c7631
+    - 895c65b5a10caf5c
+    - f3fc11d72f858476
 /agent-note-trim-unused-sessionquery-convenience-methods/problem:
-  en: 62f49ae402951c28
-  zh: 95985e67cbb5b6ac
+  en:
+    - 4877ed39ff49dab8
+    - 70a969dce3283824
+    - a2c0ac04d2de1812
+  zh:
+    - 0f992e15c3c5fc8c
+    - 18c61bf840a6518a
+    - cde7de4ebc8a4f54
 /agent-note-trim-unused-sessionquery-convenience-methods/proposal:
-  en: 3848c7dcdbf70815
-  zh: d2ae878e6057afc8
+  en:
+    - 7ec157d5b9f41e53
+    - 95e7b515c6e2e4ab
+    - 986dd8097aac4d3d
+    - c2d460ffb61a3fb5
+  zh:
+    - 2123f7f25eba4f43
+    - 2c89af85628555c5
+    - 3f519a82c93f8af5
+    - 9e0b8cbd94b084d0
 /agent-note-trim-unused-sessionquery-convenience-methods/alternatives-considered:
-  en: 431cc99fec52f696
-  zh: ee5bcfe54f7f703c
+  en:
+    - 377f653e4c1d0bb2
+    - 4c3cab9c304e00c4
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 4cb0e114d77fc507
+    - c00299b959a18dda
 /agent-note-trim-unused-sessionquery-convenience-methods/acceptance-criteria:
-  en: 44741d711dff0e30
-  zh: be1e6f9547dabc74
+  en:
+    - 26911898ffeba8be
+    - 51a93e14adfdd69a
+    - 857d77f63ea5ce4d
+    - ceef637fb414211f
+  zh:
+    - 1b1a5354b13d6bb6
+    - abc554b24521a7ce
+    - f8c63d590f5fb286
+    - ff5cb774da70829f
 /agent-note-trim-unused-sessionquery-convenience-methods/risks:
-  en: 2095fdf1f2beaa26
-  zh: 0152ac808e52fd08
+  en:
+    - 1fae90643e8d2fe5
+    - daa7650ad6f61eb0
+  zh:
+    - 074291de3bb64c2d
+    - 07b2e70ff7395615

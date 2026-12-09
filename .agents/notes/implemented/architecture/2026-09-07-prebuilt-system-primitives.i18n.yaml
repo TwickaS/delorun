@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-07-prebuilt-system-primitives.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-07-prebuilt-system-primitives.md
 /agent-note-prebuilt-system-primitives:
-  en: eb306b6649dcf8a0
-  zh: eab9d3d896e40603
+  en:
+    - 35435c344df774ac
+    - 3c2bc65c68763534
+    - c5e98e3240f16d7c
+  zh:
+    - 20a01cf9d7e06bc6
+    - 384b9d63064ec2f9
+    - c5e98e3240f16d7c
 /agent-note-prebuilt-system-primitives/problem:
-  en: 1d7458b11272d21a
-  zh: 534ac9709711f964
+  en:
+    - 643c3bebea55b53d
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - ceb516adea9a4a26
 /agent-note-prebuilt-system-primitives/decision:
-  en: 80093fd5aae0005f
-  zh: 56f9aa9549c03e7c
+  en:
+    - 1457dd8d8070b74d
+    - 66dd7a32c3526915
+    - a15c7c13f167e5ac
+    - aa21aa8ccc41f9d7
+    - f458dc3710545873
+  zh:
+    - 3d6df985c776fd87
+    - 8898d4c0eb6b2371
+    - 9b11ab2eef5f1281
+    - a15c7c13f167e5ac
+    - b8de1d8726762e15
 /agent-note-prebuilt-system-primitives/alternatives-considered:
-  en: 8dc5c0319fe6c7eb
-  zh: 26722ae58a788d0b
+  en:
+    - 0cb3b6b01086fc2a
+    - 232d43bac1abc881
+    - 6119e2aff3b6be5a
+    - 8f7bbbc00df2480f
+    - a6ae0e40d18c742c
+  zh:
+    - 09ae24cf0f84f015
+    - 4327582b094907f0
+    - 6119e2aff3b6be5a
+    - 6d04d9b0bb441b3f
+    - 709815183db506a9
 /agent-note-prebuilt-system-primitives/consequences:
-  en: cd0a9aa852ac178b
-  zh: 6f5376d64625da88
+  en:
+    - 86aacf4a0c3ebb0b
+    - 89452c3c3f042e75
+  zh:
+    - 5a5ac17c3a617141
+    - 89452c3c3f042e75

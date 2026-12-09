@@ -1,148 +1,685 @@
 # Bilingual-pair consistency record for ui-design-review-cases.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/ui-design-review-cases.md
 /:
-  en: 1da13fa1c536aa24
-  zh: 52ef6218c8cea359
+  en:
+    - 1da13fa1c536aa24
+  zh:
+    - 52ef6218c8cea359
 /ui-design-principles-and-review-cases:
-  en: 4be954bceeeb7940
-  zh: d91f6595cd3e85f0
+  en:
+    - 86a7d667b65745c2
+    - e685c0eff2ee2b87
+  zh:
+    - 9f3546cb17340c85
+    - d8ceff1984fc2dbc
 /ui-design-principles-and-review-cases/summary:
-  en: 75120a3fd02294c9
-  zh: 498343d7b9b30e46
+  en:
+    - 30ac03ff33731529
+    - e45487ebe16114f8
+  zh:
+    - 4511e8fafaf01eac
+    - 5c8b60b18d438fa2
 /ui-design-principles-and-review-cases/table-of-contents:
-  en: c5680dfc600a7495
-  zh: c76ec05c69f1e93c
+  en:
+    - 016322331c6d5a42
+    - 01d3dfeb8c90bae4
+    - 2f38b31750e04f82
+    - 2f3a6456a3cc4f93
+    - 3e46c9df1b15c3e7
+    - 422f4f05d3d0b908
+    - 45f271f3d218829e
+    - 46708eda9d5c67ea
+    - 5d4b803500a85216
+    - 634d1fc506125c97
+    - 69a4aa0a521baa1b
+    - 6d4e4186ddfce825
+    - 8f69bcfd17f83a13
+    - 915e79bbf42bef2f
+    - a0cb7246bc49dc2c
+    - aa906706d7ff36b7
+    - c025f3d002a85b30
+    - e445a6cb7e172a52
+  zh:
+    - 014af13fece9d712
+    - 04077aa8f7931c91
+    - 203a07a570d3c6fa
+    - 2f3a6456a3cc4f93
+    - 3d62ddbf6657fd03
+    - 553c21c022f81c30
+    - 59c1ab41ce344950
+    - 5a0fdb3efa7f41ae
+    - 870153f33ac66949
+    - 94801e44faf171d3
+    - a20d810916150c2b
+    - a8f133d703528e2c
+    - ab93118544e73c9f
+    - afb481fd99450189
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - f8c22f7c61136955
+    - f9ec0d579f3c9da8
 /ui-design-principles-and-review-cases/what-a-review-must-judge:
-  en: eeff4a5f5e487908
-  zh: 51eab38ccd10190b
+  en:
+    - 2d94ce43e911779b
+    - 4495be4091fbbe90
+    - 77919c6cb1739688
+    - a887250a0aa16c1c
+    - d8c60f9388cfa39d
+    - f983cec82f51e13f
+  zh:
+    - 3a16175096212d7a
+    - 3a5d7b0d49dde247
+    - 914bb0cdee64b5d7
+    - a887250a0aa16c1c
+    - acddad3ec7d0f3e9
+    - b4db78d9ca9bdee3
 /ui-design-principles-and-review-cases/review-the-entire-page-or-modal-as-one-unit:
-  en: 324c8d9a0ff36ebb
-  zh: 3a4c64e15b59f98f
+  en:
+    - 6144f2022e94f0ce
+    - 8316dd4002abef2a
+    - 921870468678b55b
+  zh:
+    - 53ddf516072f4f62
+    - b00bd6fa7fb060fc
+    - bceaf6f49cbed954
 /ui-design-principles-and-review-cases/review-the-entire-page-or-modal-as-one-unit/judge-the-whole-the-groups-and-the-elements:
-  en: 08450af012ed9ae9
-  zh: 7776aad3791eee79
+  en:
+    - 17d2a937ed993f0c
+    - 342e2aca3c1e75da
+    - 4bfba93cb09c8b01
+    - 789948aa9a5d9110
+    - 7faed28c833d7867
+    - 9293cc5ce031bdc3
+    - 99f856d5cce502d9
+    - 9a63fefebeffe037
+    - ac074d9ee00c2d9a
+    - e90661d65d554b33
+    - f13ca8f697059948
+  zh:
+    - 0a5801c00203a9b0
+    - 6a8819725fef0a96
+    - 7113bbd68c2262bb
+    - 9d4c28c144cbe854
+    - a83a014514520108
+    - af9734c95e36398a
+    - b37424faa063b456
+    - c6d8945861f76728
+    - d2ef1053bcd28e43
+    - effdb455c5476616
+    - fa36a1d09aa58f08
 /ui-design-principles-and-review-cases/review-the-entire-page-or-modal-as-one-unit/relate-each-finding-back-to-the-whole:
-  en: 40b5b26e5ff31ae8
-  zh: 0fdb1fdef7243c35
+  en:
+    - 20f4999042481279
+    - 4eb469055a89f810
+    - eeeeed3798f909bb
+  zh:
+    - 14625a991aa68a7c
+    - 738d47e9abbb524a
+    - efc966d7e267920a
 /ui-design-principles-and-review-cases/review-the-entire-page-or-modal-as-one-unit/use-a-relationship-inventory-to-establish-coverage:
-  en: 138392750105bf23
-  zh: 2cf34065251d93df
+  en:
+    - 0b25bf384af59b90
+    - 10376cf1c075513b
+    - 1ae68c942f619f33
+    - 5d2f129ffc38e911
+    - c10c857020f40400
+  zh:
+    - 327237bf3e2a137f
+    - 4775d62b28c465f0
+    - 58b5ba0d37421423
+    - 5d2f129ffc38e911
+    - ffc34dcc1c4f76d5
 /ui-design-principles-and-review-cases/combine-the-applicable-standards-first:
-  en: 18d2a9c1ab1cdef2
-  zh: 1cbeab9833605f37
+  en:
+    - 01afc6ae3ed76e7b
+    - 07fc0f255c59031b
+    - 375f826eae0ed0ab
+    - 62d369b8e4553e5e
+    - 62fff6ddba296ea1
+    - 6cfa399dcbfb178a
+    - 808e2d5959e1e5aa
+    - 8352e325e2a9c0e2
+    - 8f958c64c2c604d5
+    - b95846b527732acc
+    - edc4ada79e2ca616
+    - f9c38ed201e2629f
+  zh:
+    - 07fc0f255c59031b
+    - 1afc775e365b5700
+    - 28d10b7e35e65b8f
+    - 4326b0ee4b7e03e3
+    - 453f6d147888018b
+    - 466c7586ffa7209a
+    - 600ff5ab9ae8ae87
+    - 6c22a2f5c1e7488d
+    - 76a6b702a4521ffd
+    - 98032bba61c2be0f
+    - a003b4c0b7e73d4e
+    - b74eaf6502a9d309
 /ui-design-principles-and-review-cases/choose-cases-that-expose-a-design-decision:
-  en: f8b0f72251aa044f
-  zh: a8b05ce5f3da4221
+  en:
+    - 56434d7688afad09
+    - 60d9ec3c40949446
+    - dfbe53e83477f94c
+    - e53913936e7c605a
+    - fb96989d4c5dd1b9
+  zh:
+    - 3c97471e0dd1b6f5
+    - 60d9ec3c40949446
+    - 68cf673d0814b235
+    - b4d98021f128463c
+    - f4dd3d9df868983a
 /ui-design-principles-and-review-cases/principle-examples:
-  en: 7b8a8bdc5acc11d6
-  zh: 96820c11d2e61787
+  en:
+    - 000e2ac426ba66d3
+    - 132ebddeb4c6f056
+    - 17477d75ac990099
+    - 1a9b8ffe001d77f9
+    - 228eb539428a186c
+    - 2e3ea44c496ef5eb
+    - 30c354ba1bd95af4
+    - 326cec50f5dbf19e
+    - 3a65c79f9a4e00b2
+    - 3afbb5f3259c4533
+    - 4abd0d2fc58654aa
+    - 4e4751b487b17d58
+    - 5ff36e919ae4b655
+    - 6486df0719a4d126
+    - 68c6c111104f51aa
+    - 7385a6c2cd3d5934
+    - 88f190343588f48d
+    - c9f2c627fa096347
+    - ce671d19824d1e4a
+    - e830d0772451839d
+    - ec5df4fb17677475
+    - f8ca561448c3803d
+  zh:
+    - 07dfed4f096e39e8
+    - 0995674aad77a99e
+    - 127e329d698f3ff6
+    - 132ebddeb4c6f056
+    - 1f9d627d321b6690
+    - 26243214eb07e09c
+    - 2c6137c7d7130007
+    - 3016331cd6e3ebcf
+    - 43e772042eb0cc35
+    - 492e7ea29781114f
+    - 566c5a56d1589a02
+    - 60a416a36581cc61
+    - 6cf2fa8ab29b1850
+    - 82a0895a9a9cc2a5
+    - 83bb97d6a039b32f
+    - 8e6279045974e221
+    - 98b32db260c4948a
+    - b1cb37dfb21e153a
+    - b9dc17c56cdc2827
+    - d6229e4fde283a03
+    - e3a3c40fc1b0dee9
+    - f6de6a5850776448
 /ui-design-principles-and-review-cases/1-alignment:
-  en: 67fed373b3c4890b
-  zh: edb8d228486f2564
+  en:
+    - 3229697ce0e2645a
+    - 609b713f13a0b34c
+    - f1ba90d62941d012
+    - f27fdd9770ca8dac
+  zh:
+    - 0b916eab24f27517
+    - 1f398f93bf3b5c63
+    - c0961ba7e5a31a88
+    - f606af0cecf89c5f
 /ui-design-principles-and-review-cases/1-alignment/text-metrics-and-unequal-content:
-  en: 14558eb00e9b4902
-  zh: 333b28dabfccbd6c
+  en:
+    - 1d6cc39638647008
+    - 2c17ee66df2dce00
+    - 308630ac40683107
+    - 8d44aa0456b0c73a
+    - 9c0b7c5327d0893b
+    - bd334ddb8e26a8be
+    - cfbe9ce8c883a038
+    - dc0af645751d3b92
+  zh:
+    - 1d6cc39638647008
+    - 22df9314bb0604bf
+    - 251b540b856fe140
+    - 3df15276d22d06fb
+    - 58f4505e08bfb111
+    - 7adb4864c1541b18
+    - c4b0f8bec4027570
+    - e5cf6a84c894df3b
 /ui-design-principles-and-review-cases/1-alignment/example-a1-role-based-sidebar-alignment:
-  en: 593b824ab3fc6474
-  zh: 19692388cdf7da7d
+  en:
+    - 0087432bde77f79d
+    - 13ce9cbf0c215c5f
+    - 6ff21be66518afc8
+    - b44031d13f00bc75
+    - b84dadf923c32a46
+  zh:
+    - 0e2f09c036c4789a
+    - 13ce9cbf0c215c5f
+    - 19a0a80885984d6f
+    - af37fb539f0f2561
+    - d2e04042af08a52f
 /ui-design-principles-and-review-cases/1-alignment/example-a2-distinct-header-and-row-action-groups:
-  en: 81d165cc1c5c1f7e
-  zh: 4aef022e141ced64
+  en:
+    - 0eb14de9d18139d4
+    - 35185b72bc1eaf6d
+    - a098e182ad6737a5
+    - ce9e22e5f9601f10
+    - eeae0d91c6fdbcc4
+  zh:
+    - 34aca149614c93fc
+    - 6ab271032ea8ab93
+    - 9b6da44c84a7f860
+    - a098e182ad6737a5
+    - b1fc0cc07d85b00a
 /ui-design-principles-and-review-cases/1-alignment/example-a3-alignment-between-rows-and-compound-controls:
-  en: 9e7fae1a4e649ffd
-  zh: c3992d7dbedbb247
+  en:
+    - 43a12cb57f5870f3
+    - 45e92a0e166e6d0b
+    - 6957a01bdf0407fc
+    - c1ad6f39525ea282
+    - d91497fb6e7cb4ae
+  zh:
+    - 1b40114181602c6e
+    - 435aee3d6f277e72
+    - 4f168a7365ca5c45
+    - 716b3cd996d13985
+    - d91497fb6e7cb4ae
 /ui-design-principles-and-review-cases/1-alignment/example-a4-centering-a-content-group-within-its-container:
-  en: 478771b47daf2cba
-  zh: 0eee64751cff6c94
+  en:
+    - 56add751940406b5
+    - 5ad0954d3c5f7a29
+    - 752398cf96bf8c3b
+    - cb57207b6b377a8e
+    - fd81d3a1914255c9
+  zh:
+    - 0acefe8a51723c6d
+    - 256e37d17cdf18ab
+    - 86a64c2196d995d0
+    - fd0e373af43a32dc
+    - fd81d3a1914255c9
 /ui-design-principles-and-review-cases/1-alignment/example-a5-visible-size-and-center-of-peer-controls:
-  en: 376359e2a1de44e9
-  zh: 2a0b0e4472efefb7
+  en:
+    - 09d3600460975d3b
+    - 605f37d9463f530e
+    - 9564c2dba9cf7043
+    - 9ae6b31bd9d80736
+    - a4b021ed78233430
+  zh:
+    - 9564c2dba9cf7043
+    - 9b5687ffc033e349
+    - e351c28e4fd3b6c3
+    - eaf7eef7dd905251
+    - f1895c7b762e93f6
 /ui-design-principles-and-review-cases/1-alignment/example-a6-text-starts-across-triggers-and-menus:
-  en: 1afbbce3f4908bf2
-  zh: aaf54b32b90a2c82
+  en:
+    - 428d4907b3cac5e3
+    - 72419668b0f1f4bc
+    - d701a4950f9137a2
+    - d78679b003be28fc
+  zh:
+    - 684e01347d6baa7d
+    - 72419668b0f1f4bc
+    - 8e9c21e5dca03839
+    - c0bf54c7bdd0719d
 /ui-design-principles-and-review-cases/1-alignment/example-a7-choosing-the-close-control-edge:
-  en: c5e9a409c13637bc
-  zh: 37c915f187d6e9f7
+  en:
+    - 31883ed548516502
+    - 62b9e8cd1f3b08ee
+    - 93bf4c3fd87555bf
+    - b7984701f496476a
+  zh:
+    - 10f658cec6c2232d
+    - 31883ed548516502
+    - 3303bdc306451266
+    - e4080ce670364d22
 /ui-design-principles-and-review-cases/2-spatial-grouping:
-  en: bc7231707567bbed
-  zh: f6d225f438dfc3e3
+  en:
+    - 4c662fe03b55b1c0
+    - 661723e667b1f06f
+    - 8e3be44517f6e68f
+    - a9a6971f0667e396
+    - e1b353ad1361674a
+  zh:
+    - 661723e667b1f06f
+    - 85c053eaa46d3cd2
+    - 9e124c4ae0b2e41c
+    - c2f3c3e128ca9118
+    - d8b8da16a76962cf
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g1-separating-content-from-its-action-group:
-  en: a4c0b1f1ad441155
-  zh: 360ed71994a101a8
+  en:
+    - 3442a7a50351f6c7
+    - 5fb1c03570094926
+    - 7a3d8b7a308c8efa
+    - d5a52f3e906fbb1b
+  zh:
+    - 3873640e9ebba6b7
+    - 4108f0eca5d47797
+    - ae40f790b9084955
+    - d5a52f3e906fbb1b
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g2-spacing-between-complex-sections:
-  en: 2585b4f2a35bda67
-  zh: 59b6c9d987ee95bb
+  en:
+    - 19ab08a1357f860d
+    - 2665c279be7e7079
+    - 4a3a821b7f3c6781
+    - e821c7c9777c98aa
+  zh:
+    - 4a3a821b7f3c6781
+    - 86ec086876d81f47
+    - a7f9fc8f7427254f
+    - ce89ef75f6dd4ade
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g3-nested-groups-along-the-reading-order:
-  en: 4d24915951f86d97
-  zh: 4d6c348fdb7b78de
+  en:
+    - 06ec6137afb6bcc1
+    - 16c894926fead95c
+    - 6c04a37c532e4989
+  zh:
+    - 0ef4e0f3394f9e46
+    - 2fb0d5c0568213c2
+    - d40827601eb2457b
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g3-nested-groups-along-the-reading-order/primer-equal-control-widths-do-not-fix-a-broken-reading-order:
-  en: 65f62d6b2d933d6e
-  zh: 3332fa1c82053c71
+  en:
+    - 7a88a61880ed1f82
+    - 8d74c531182f893f
+    - ab6faf79a4ad3483
+    - cc348f6fd28f2515
+    - f4f38046955b2ffa
+  zh:
+    - 49fa11e546197591
+    - 90832bedb672e6b6
+    - 941ac1be96374704
+    - abe31285b8324563
+    - ec28d6da6250852e
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g3-nested-groups-along-the-reading-order/carbon-different-distances-carry-different-meanings:
-  en: 9d7e04a0314ac527
-  zh: fc654332df43d0c1
+  en:
+    - 2d07885badcecb85
+    - 67da4829291cba85
+    - 796b9266309ab648
+    - b6a73e75895c3c60
+    - bbfbe041e32a91f1
+    - dca567b0cf29782c
+  zh:
+    - 0b81d9450956cec5
+    - 535d7800602c4aa9
+    - 68c3c775d3ce7ce1
+    - 6ab44d69fa493ed4
+    - 796b9266309ab648
+    - f0fbfc0a589f729e
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g4-separating-groups-with-different-purposes:
-  en: 77bc7ec83d75ff29
-  zh: caab9079ae3e416a
+  en:
+    - 36fbf65dc949bf94
+    - 4b394856d3623993
+    - d6008f3718e02bf5
+  zh:
+    - 87e1d690ba29af91
+    - 958db5c4d9802f56
+    - 982261a7c73909e2
 /ui-design-principles-and-review-cases/2-spatial-grouping/composed-whitespace-and-responsive-grouping:
-  en: 47f8ea920c78c5be
-  zh: e64ab054666c3727
+  en:
+    - 14623306d8177bfa
+    - 1d1121420ffb253f
+    - 2511ba8d7a08721b
+    - 4b6b78ddb6a52612
+    - 7e07638076f53f6a
+    - a1fcd3a8752c636e
+    - f38df2142b01df9a
+  zh:
+    - 1d1121420ffb253f
+    - 494692103ad25edd
+    - 91eaad4e62229b19
+    - d37c8a64951df2d0
+    - f68320211fb998b5
+    - f785ad89686524b1
+    - fd794f2eb956e4e2
 /ui-design-principles-and-review-cases/3-whole-page-density:
-  en: 10fb29eddaac1951
-  zh: e05636b47e860966
+  en:
+    - 02c14e6e563cf1d3
+    - 0d86129c95b37951
+    - 2063b0178659872a
+    - 6e23bbea0f2f52df
+    - b33f517fb0579b6f
+  zh:
+    - 2edb9c6e6ce54c25
+    - 36946a49adffe239
+    - 3c39902cd8c179b5
+    - 8129c79722b0a618
+    - b33f517fb0579b6f
 /ui-design-principles-and-review-cases/4-information-hierarchy:
-  en: 1e9712e9bd71c625
-  zh: bbead4f94a4873ee
+  en:
+    - 5aea5918880f4f45
+    - 626212d6c7efafdf
+    - 82be99564780c6a4
+    - 8af4fec65779c200
+    - a37d9e1050f7f255
+    - e3a0f3018f106a05
+  zh:
+    - 2c6c4979ee90f8ed
+    - 6c779865e09443b1
+    - 82be99564780c6a4
+    - 84defc6d075f31ec
+    - d4d174dbfe51775f
+    - e1ded60fe2a0e6d2
 /ui-design-principles-and-review-cases/4-information-hierarchy/example-c1-color-emphasis-within-one-information-unit:
-  en: c17aea1873e9a1a6
-  zh: dc7a8df8a60e582d
+  en:
+    - 9c43fb6228dbb79b
+    - ab7c121e915d44c3
+    - dc66e62ca2797275
+    - fc21d9d426fa239c
+  zh:
+    - 0aadd298e527cbef
+    - 1baf315166685f13
+    - 26fb4f07132e707d
+    - fc21d9d426fa239c
 /ui-design-principles-and-review-cases/5-control-states:
-  en: d247699132b484a0
-  zh: b71e25d834ce2633
+  en:
+    - 16f30126fa32fd3c
+    - 1943c276e0a2f8ee
+    - 3a3a6edb5adda31c
+    - 6db0f88c0d9af62b
+    - 7d04ceddcb3d6155
+    - 9d44f9c1575fc387
+    - ac53a0004e308795
+    - c9f9390c8e48810d
+    - ddedf4b88c8c7c53
+    - e41f569c2f5d8811
+  zh:
+    - 0c3508c8f6f63bbf
+    - 2792643eabd19a94
+    - 3e6d136798f515a9
+    - 56cc20fa49dd0db5
+    - 6db0f88c0d9af62b
+    - 72be693091b37ee7
+    - 72e2d3ba9127da61
+    - 8378fa07a4c047ae
+    - aacdcf4bd3042628
+    - e9b01fe893ef20e3
 /ui-design-principles-and-review-cases/5-control-states/example-s1-persistent-selection-beside-temporary-hover:
-  en: 729e11936e471a67
-  zh: d1da0c090e78efb5
+  en:
+    - 66f6c521b3094704
+    - 716425f2bfa03c4b
+    - b2e3fa99ddbaf10f
+    - e9f9aa9dfecd62d5
+  zh:
+    - 0022473b353d233e
+    - 031fe58af96a89a6
+    - 9f634ee1453c6509
+    - e9f9aa9dfecd62d5
 /ui-design-principles-and-review-cases/6-component-choice:
-  en: 7a49fdd5a601aa48
-  zh: e2f9de0d5628a878
+  en:
+    - 3f9392d3a1a00ede
+    - 64bd35049cfe0827
+    - 976b113605c131e7
+    - bfaf22350c4ffbb9
+    - f389c2fcc712d0cc
+  zh:
+    - 0f45671e6af4d302
+    - 3fe6550106165763
+    - 9190cdc3b3e10d50
+    - 9d1dba68ee327aef
+    - f389c2fcc712d0cc
 /ui-design-principles-and-review-cases/7-icon-optics:
-  en: e079a3fa14e72eea
-  zh: ef9569af75dfebe3
+  en:
+    - 86e6d67cad639661
+    - d0f64f0077c131a4
+    - ee5ff3523344c97f
+  zh:
+    - 01457596702c1108
+    - cb8ad1a019ffd9d6
+    - d0f64f0077c131a4
 /ui-design-principles-and-review-cases/7-icon-optics/example-o1-optical-alignment-of-different-icon-types:
-  en: 3858a85bdf6ee111
-  zh: 9c8242a594df069f
+  en:
+    - 1979743ca2a84563
+    - 370269fd58403f3d
+    - 7ce085bbbcac642a
+    - fc0ad181d8d8fe13
+  zh:
+    - 297c82231713fbd3
+    - 331f1d3fe938d604
+    - 370269fd58403f3d
+    - b88ba0668bcfe6eb
 /ui-design-principles-and-review-cases/7-icon-optics/example-o2-shared-artwork-at-different-consumer-sizes:
-  en: 6f29eb80bfe3baf4
-  zh: eb3161af01dd752e
+  en:
+    - ae81528ff2369bf8
+    - c9a924a948e7cd71
+    - ceb8e54a1edb1042
+    - f62375400de27fdd
+  zh:
+    - 08d0dcbfd3426bb1
+    - 4b84bcec8731b6f2
+    - df101d26ab2379cf
+    - f62375400de27fdd
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships:
-  en: 262cfa8e7dfb969f
-  zh: 4987ad06db795885
+  en:
+    - 1355d6253c0513aa
+    - 7210f7d6434d9f33
+    - d0b2e07d7b60d4c4
+  zh:
+    - 6826de96b8b50251
+    - 7e6c9e3ea8cb5b52
+    - 9b09ce6769e76328
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/decide-geometry-in-this-order:
-  en: 26419c2cbae93712
-  zh: 0f72032f89169b75
+  en:
+    - 0a2235aac00c95ea
+    - 131354b8c9d57f63
+    - 1f4ead5a9e01b048
+    - 2ffe37ef329b6112
+    - 623f3008b2ede726
+    - a44791d0327b0740
+    - b2366209db1ea857
+    - ced92ae5b34094ee
+    - d91754e85a8ad9e1
+  zh:
+    - 29d31b221c42e46d
+    - 317a3b6773c0ac02
+    - 6c49fb90f781e4c7
+    - 6c9e9bff73bc8385
+    - 9a9f782eea2a415c
+    - ac0c33351c6959fe
+    - bfbe2a6df1a434c1
+    - dac8f6bbc82dc8d5
+    - eb0fc01c578b26d1
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/decide-geometry-in-this-order/fluent-the-split-button-notch-is-a-relationship-error:
-  en: ac1410636b2683ae
-  zh: c39f006a594cbc36
+  en:
+    - 3d8ee91e4b29e1b1
+    - 6ed43985a97c45a7
+    - 7ea16ac19bf65df5
+    - adf04f8c9f8f5416
+    - cc972f7de200723c
+  zh:
+    - 399e61d8e98ae7d5
+    - 73066bd8aebb2823
+    - 748763d0ef649381
+    - adf04f8c9f8f5416
+    - c8ecfac0dcff7d8c
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/example-r1-radii-across-container-and-control-roles:
-  en: d7833e6828c48bec
-  zh: 66728e53ef3221dc
+  en:
+    - 72f25c7af273ecce
+    - 8a5287b1efa3e425
+    - 988e7fe34558571a
+    - f2a0d54e4f46b775
+  zh:
+    - 6ab97f5828305e35
+    - 839bb4c73444b559
+    - 8a5287b1efa3e425
+    - 9095a49c853d270f
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/example-r2-small-selection-controls-within-a-form:
-  en: e632805e838b1d3a
-  zh: 6bda70ade710d4c0
+  en:
+    - 1a8aa854e587fdc4
+    - 5cd989225d701f00
+    - 71a940f9d6dff668
+    - cc86297744ad6f06
+  zh:
+    - 4a91d500f7a53a40
+    - 5cd989225d701f00
+    - c561c26521000f26
+    - f714341554c2c03f
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/example-r3-justified-geometry-differences-between-roles:
-  en: 5137089b3644cfb5
-  zh: e8b0da147f77a63e
+  en:
+    - 213c3007bdd1ab1b
+    - a31a2c34db90adfc
+    - cc2304e295045414
+    - d8e43d2c6b8c56ee
+  zh:
+    - 6fe6bc7383f9dcac
+    - a31a2c34db90adfc
+    - a8be8bf9cc99f3b3
+    - cfb06e62e6f1b1a7
 /ui-design-principles-and-review-cases/reproduce-and-compare:
-  en: ec1ff65e6e15cea6
-  zh: 9dc2344aadbbeea7
+  en:
+    - 8204151321c2fc86
+    - 84b0c32b76834c0a
+    - 8bea855baec0df73
+    - 937e390f148a22e8
+  zh:
+    - 11ba15de6e3535a8
+    - 377fbc3f8aa87e63
+    - 937e390f148a22e8
+    - ebffdf3714b99e79
 /ui-design-principles-and-review-cases/external-references-and-what-dsh-adopts:
-  en: 274dcca699c277ed
-  zh: ecf31d4082bbd309
+  en:
+    - 0df1e769c92329fa
+    - 2f69d8b1e9967544
+    - 34394ca99b4eceed
+    - 5c258d4498b6bc3d
+    - 65518c83db5e8237
+    - 71c4cb5120e09913
+    - 72c834855b8559a0
+    - 7d6d6ecebb67961f
+    - a08d429a6c039dcd
+    - e38d9e19f155b529
+    - efe4772bdc4cfa92
+    - ff29a9443f424162
+  zh:
+    - 0f8696daee550136
+    - 5994d84d3f6680f9
+    - 7e740aef05c93f8e
+    - 8a871ff864583ad8
+    - 8c33084cd3f1f586
+    - 8fd7fd8baff2fde5
+    - 958931704ce2d728
+    - a5674458c39887e6
+    - b4a35b249d423421
+    - cabe2268bfcb46e0
+    - f216287338046f20
+    - fdaa937f1d63c2f6
 /ui-design-principles-and-review-cases/external-references-and-what-dsh-adopts/codex-a-limited-reference-for-composition:
-  en: 38e0bfd3e40da01d
-  zh: 87aa406f9138be3e
+  en:
+    - 67ce200d49f5caaa
+    - 88fb04e2117f7238
+    - b8ed00d40e79a5c7
+    - e89bd60b92d164f1
+  zh:
+    - 67ce200d49f5caaa
+    - c62af2410903be54
+    - e9d22004153066b4
+    - f0fd0f7cb33577c9
 /ui-design-principles-and-review-cases/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

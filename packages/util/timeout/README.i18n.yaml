@@ -1,64 +1,199 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/timeout/README.md
 /:
-  en: 118428acb1b2d2e4
-  zh: e5ca5ae92e8a7e4b
+  en:
+    - 118428acb1b2d2e4
+  zh:
+    - e5ca5ae92e8a7e4b
 /deepseek-ai-dsh-timeout:
-  en: af0ef4476e8b699f
-  zh: 1071d810d1080026
+  en:
+    - 16bb623e8511d0e3
+    - 6356b0a5b11fe9b9
+  zh:
+    - 5ff06ac1b2f660bc
+    - 6356b0a5b11fe9b9
 /deepseek-ai-dsh-timeout/summary:
-  en: 13fc36a866f4ae6d
-  zh: 02a9ab4bd48e968a
+  en:
+    - 2f7293a1c37db58b
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - a5797e2a852d7fbf
 /deepseek-ai-dsh-timeout/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-timeout/use-this-package:
-  en: f000e79268bb4b39
-  zh: 82c40259b95776be
+  en:
+    - 7711d43c6c383236
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - f28c995bde2788b9
 /deepseek-ai-dsh-timeout/use-this-package/clamping-a-timeout-hint:
-  en: f8c517a0c27ebeec
-  zh: 0b6eed0130330349
+  en:
+    - 79656725e61cf3a2
+    - fc0769968ddfb1e1
+  zh:
+    - 216019b35395fe61
+    - afb0eec0280dd6e8
 /deepseek-ai-dsh-timeout/use-this-package/running-work-under-a-deadline:
-  en: 5cfa732a396484a6
-  zh: d114cd5ea1ddeb3f
+  en:
+    - 072ebccf009db234
+    - 7178655d23fe1020
+  zh:
+    - 43953a0e258584e1
+    - c06758b9a67ccd17
 /deepseek-ai-dsh-timeout/use-this-package/classifying-the-outcome:
-  en: 0c1e99daa88e0ea0
-  zh: fc92bc0add2e9a49
+  en:
+    - 362e4ef214598516
+    - f97ee0fe678a4c24
+  zh:
+    - aaaec59d29d9093f
+    - bdd680b2b259e8a5
 /deepseek-ai-dsh-timeout/use-this-package/streaming-with-an-idle-watchdog:
-  en: f464a16371ff00d1
-  zh: 3c62c560c9dbc804
+  en:
+    - 93e135841af77f5b
+    - 96bb8e1c2208a17e
+  zh:
+    - 4901bc28011c7827
+    - 4c7719fe14f3c58b
 /deepseek-ai-dsh-timeout/use-this-package/what-does-not-get-a-timeout:
-  en: 73e04894d01ddb23
-  zh: 4830e47cc55143ff
+  en:
+    - 11a51eb5de9dfbfa
+    - 73be087e93080f9e
+    - 744bea3075b9ca34
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8dc8b905b001ed44
+    - e46f10e921b1329c
 /deepseek-ai-dsh-timeout/understand-the-implementation:
-  en: 6c052aa1171a2e3b
-  zh: 2a37575eb6059cc9
+  en:
+    - 0e27d62c5dc27fdb
+    - db4c869483de0632
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 6e79039cb6e3dd28
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-timeout/understand-the-implementation/source-map:
-  en: b21d7b48571ebfba
-  zh: e31188863ece408d
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - 987af70739d29dc7
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - fce4d1d1c569b137
 /deepseek-ai-dsh-timeout/understand-the-implementation/how-a-deadline-fuses-sources:
-  en: 940080c53d1d0dac
-  zh: b86e7f51434a3f2c
+  en:
+    - 6440566ff8982402
+    - 699629a1b57b50c3
+  zh:
+    - 352144fc5f89d7ae
+    - d4c6aacb71c31ef6
 /deepseek-ai-dsh-timeout/understand-the-implementation/the-no-timeout-sentinel:
-  en: ceea0b46e6b8e15f
-  zh: de87dccf08764061
+  en:
+    - 4b03ff8409074710
+    - 99ff68f4acb724dc
+  zh:
+    - 2e25b40ef90c023c
+    - 3778cfda491d6200
 /deepseek-ai-dsh-timeout/understand-the-implementation/why-an-idle-watchdog-rearms:
-  en: f7cd0e8ba2937f0f
-  zh: d17d546c5587b04e
+  en:
+    - 3b8905960dc97f2a
+    - 73be087e93080f9e
+    - 7705a9d1e4f49435
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 6692d976f3cb4560
+    - 73be087e93080f9e
+    - 7d8784613dab669a
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-timeout/further-exploration:
-  en: 4c29a947e28047ad
-  zh: d80f5ecb50b16203
+  en:
+    - 070901d14d98df95
+    - 3d83d91da36ec7bc
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 77c2fc5ca6f57918
+    - d45df7c084327c3a
+    - e6226f3079eebb12
+    - f9ba48247a605936
+  zh:
+    - 070901d14d98df95
+    - 6c32bce9a75a5fa4
+    - 73be087e93080f9e
+    - 783662aaf9cc0216
+    - 93d355632cdb910c
+    - ce938ac97810c8e1
+    - d3486131dfc52401
+    - e6a23bdb8d77157d
 /deepseek-ai-dsh-timeout/model-experience:
-  en: 5c35c77e4625b8ac
-  zh: 8142da11ba1a6d11
+  en:
+    - 215e7ba838619b7b
+    - 4ec25f6a5a77d840
+  zh:
+    - a311da3843709f90
+    - c251558d0caea151
 /deepseek-ai-dsh-timeout/model-experience/kv-cache-effect:
-  en: 04cc18d90bf9382d
-  zh: 2c8b75063c46c620
+  en:
+    - b42fdb5893a1108a
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 500da5235c14a3b8
 /deepseek-ai-dsh-timeout/known-limitations-and-deferred-work:
-  en: cff4b9d3cfc23a97
-  zh: 9eb52fbe4c8a6c30
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 80d81bd0ff374789
+    - 8364a1003b7a0510
+    - 87ee2fc631efaa82
+    - 8970a23951a23418
+    - 8c433c788a10c117
+    - da858f65341a16dc
+  zh:
+    - 0574f3ea55888430
+    - 0648ce26ac325cc0
+    - 5223dd6996797235
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9f5fc2edd954a950
+    - ae75e4a1ebfaab05
+    - d716be363394f29e
 /deepseek-ai-dsh-timeout/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

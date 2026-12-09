@@ -1,52 +1,291 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/cua-macos/README.md
 /:
-  en: a1503331d3f35516
-  zh: fcb8e5220ff732e1
+  en:
+    - a1503331d3f35516
+  zh:
+    - fcb8e5220ff732e1
 /deepseek-ai-dsh-experimental-cua-macos:
-  en: 022ca213425e11ee
-  zh: d64631748ed91cc2
+  en:
+    - 38d5647c36f9d27a
+    - 49507cd0cb91cb4a
+  zh:
+    - 38d5647c36f9d27a
+    - c641d95334718b5c
 /deepseek-ai-dsh-experimental-cua-macos/summary:
-  en: 7ffb2f01c0b05f32
-  zh: 74dac288fa7f7690
+  en:
+    - 30ac03ff33731529
+    - 547959a0ef7cec7b
+  zh:
+    - a166cd4942b3a912
+    - d3e1b94c717d8b5d
 /deepseek-ai-dsh-experimental-cua-macos/table-of-contents:
-  en: 1777e7bf6785f986
-  zh: e3daac1074ebb74d
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 53ebc0949b360675
+    - 69b7ac5273937ca4
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 824e05b9bbb74e57
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - e34a8f09f7ee5ffa
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 3c3bc72912902bdd
+    - 5e7dc877fa8dd0c5
+    - 60fc2654bcff7a03
+    - 73be087e93080f9e
+    - 9137ba2d0ae1a327
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ea6aac431006c038
 /deepseek-ai-dsh-experimental-cua-macos/use-this-package:
-  en: a10cfa99f0152d45
-  zh: 7513cff2b6b037a4
+  en:
+    - 055da647367ce7a9
+    - 0941eb10398fdde2
+    - 0fa875544e4c47c0
+    - 122c44e2f2ef0680
+    - 20d06ea617d343d8
+    - 210be6bfe44de309
+    - 23cbadb93a14e0c8
+    - 23ee188467a0bb2a
+    - 256f7f5a6ac19823
+    - 30fdaa1d83dc4292
+    - 3ceee40802f95a4b
+    - 3d2c331b2b7ca587
+    - 430be2888c693da5
+    - 5552ddfaf4049a37
+    - 5ee9c56dc6f1bf61
+    - 6ff7c37871b70ea0
+    - 7b7c2f4facf66c8b
+    - 836a402edfbf7c4e
+    - 9130aaa738443c31
+    - 9b344994901c5710
+    - a317050787098f03
+    - a9b0c19b236f9e8a
+    - ae0a47a7b1d181a8
+    - b3cd77234c0b7c7e
+    - bbff250eba0f1b89
+    - bc7afcd4d3725380
+    - c73286761ae6bb78
+    - cdf6c37d4dc4c2f3
+    - d7dbcf5f6e18ed8c
+    - e2c2140b856703ea
+    - e495aea9293cf7d5
+    - e53a5d2c2bf7249f
+    - e841994c407b572d
+    - ea39476d62e5ed31
+    - f0663377a2e7fab6
+    - f263da54046da8b3
+    - f70c9902f74ac8e2
+  zh:
+    - 01fea95ee5cae9b4
+    - 04701698a857a735
+    - 07d3131578435d46
+    - 0a618f05cc88ee2b
+    - 0ddee8c67baf805f
+    - 118ba2fab0ead3f6
+    - 179f076e9c9273c6
+    - 1aa332c67b159def
+    - 20b94eb3406bb849
+    - 3130d8b7534f5eb5
+    - 336d1427346ca1f5
+    - 3aec2f103d1bc437
+    - 42fc03b70fd2b1d4
+    - 434d4ecce61eb7c4
+    - 45976b7315632f1e
+    - 630c77a04a2af6f3
+    - 68f6d1ccbdd68886
+    - 6edf6885c585219b
+    - 74323df91d0baab3
+    - 777a92229d987950
+    - 85153199b67a81c1
+    - 8f7a2e499d0a629a
+    - 936509c27d5046c3
+    - 9a9eafe9fb79934a
+    - a1912dd0f93f5ee4
+    - a99f34354fdf1102
+    - af36bf5475f63e75
+    - bc204387f74d757d
+    - bca0440ded733690
+    - c50f99e0d5fbe568
+    - d266516aeae7ad90
+    - dfe8f166d36fc25f
+    - e480db83ac84a901
+    - f7eef543ac378cf4
+    - f8e7d71cafab2ef5
+    - fe202345902f0ce5
+    - fe4cd0385bd44c8c
 /deepseek-ai-dsh-experimental-cua-macos/use-this-package/connect-an-external-execution-environment:
-  en: 1bf907f257ef6f90
-  zh: ed71613b8de260aa
+  en:
+    - 1ce382c753d711fd
+    - 34b3cdb89740e3e7
+    - 40ff6e7e8fd9bae4
+    - 4eb69d691b795b05
+    - 4f6e1867916b4ee6
+    - 58bd8bed8249c492
+    - 61e8b42128982b2a
+    - 63375aeb3769fc2e
+    - 65e815d5186a5eff
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - b01c54b2cf20263e
+    - b1b9e4c9f6799cf8
+    - be84658dab8e2fdc
+    - f4c01d8b3c894a78
+    - f8214790b6012368
+  zh:
+    - 0d28adb91ede2151
+    - 1808574c0691a651
+    - 31711504d224852d
+    - 3865e6920b07457a
+    - 446339f8b1190207
+    - 4803302ea6c319be
+    - 53ba8df9a9553fe3
+    - 53f52d46b833a3f4
+    - 5821285a72d493ba
+    - 5f3d781b2a075754
+    - 73be087e93080f9e
+    - 85ab4b323ac0bb1e
+    - 8ba7cbaed052d636
+    - b30c9b3cc163424b
+    - f9a4d0f47755415f
+    - fad3d096adfc17ae
 /deepseek-ai-dsh-experimental-cua-macos/understand-the-implementation:
-  en: 4e82b85a5aa72eee
-  zh: 4e004b7a205d8688
+  en:
+    - 174db25ee8b3e494
+    - 20f269634c4f3d70
+    - 2bf3204c1c1cd6c8
+    - 3a860adb3698b53c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+    - f03e75792196bb9d
+    - f194b01dc1ce8897
+  zh:
+    - 2603f61e54296d5d
+    - 35f2ae41bec0553c
+    - 558ab8c42d22ef7c
+    - 69785d4e726a1ccb
+    - 6da2ef232b1dea12
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - bba6347162b5f50b
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-cua-macos/further-exploration:
-  en: ff9fac614001a98f
-  zh: 329678941154aaea
+  en:
+    - 070901d14d98df95
+    - 1840a18370d2c088
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 85d24e062f6b617d
+    - cd8345ef61fbbbac
+  zh:
+    - 070901d14d98df95
+    - 454c62522f8d86b1
+    - 73be087e93080f9e
+    - ab281d3d50b9e462
+    - c8a5bb1549ce7266
+    - d093502c9ec2649d
 /deepseek-ai-dsh-experimental-cua-macos/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-cua-macos/model-experience/native-application-operations:
-  en: ab7cba4a42334ab9
-  zh: f77cd9d84624b6c2
+  en:
+    - ab7cba4a42334ab9
+  zh:
+    - f77cd9d84624b6c2
 /deepseek-ai-dsh-experimental-cua-macos/model-experience/native-application-operations/what-the-model-sees:
-  en: c221fa5ce647b1dd
-  zh: 9388c91a9f89e029
+  en:
+    - 1312b98744781f91
+    - 17dad74125f8e9c9
+  zh:
+    - 6d330482a6be65ac
+    - 8d1a9bf0b86bd11a
 /deepseek-ai-dsh-experimental-cua-macos/model-experience/native-application-operations/what-the-model-sees/operation-guidance-verbatim:
-  en: 2dbc22ffd1f8a717
-  zh: d4458872e75305d9
+  en:
+    - 2dbc22ffd1f8a717
+  zh:
+    - d4458872e75305d9
 /deepseek-ai-dsh-experimental-cua-macos/model-experience/native-application-operations/token-effect:
-  en: 86b0b7e406627a47
-  zh: 53ad627fb3521f28
+  en:
+    - 21e44d0d451b80c5
+    - 4e71aa7b033b7e13
+  zh:
+    - 46570738d7f52f3c
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-cua-macos/model-experience/native-application-operations/kv-cache-effect:
-  en: a2c9acb5a4320dda
-  zh: e8d1586af60215c4
+  en:
+    - 97d1fadb6b9e8976
+    - d3d420496198e5e6
+  zh:
+    - 018a91feab0a01a5
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-experimental-cua-macos/known-limitations-and-deferred-work:
-  en: 92d083f545ac9f6b
-  zh: 246aca2f2ddd0ae0
+  en:
+    - 039c9b657abce766
+    - 22fd0d527b472bf1
+    - 255a42f7124eba76
+    - 28c24be8f1ccb858
+    - 4181feba0c395e2f
+    - 56ff79d53db38916
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - 9089709766e3c624
+    - 916827d8b2ba952e
+    - 9cc31f4950b9d96e
+    - adeddbd9640f085f
+    - af14d057294d5c8d
+    - e0dbc6c1c62fed0d
+    - ea315b2cf7635240
+    - f7895fbcce3dbdad
+    - f8b1981910008d56
+    - fb0fa6ae43c04d83
+  zh:
+    - 1bafa879a51add9b
+    - 55c6d3312c1be022
+    - 579f4119b288733f
+    - 67ce200d49f5caaa
+    - 725cb4b959a10e74
+    - 73be087e93080f9e
+    - 798a2f5c7e2365b5
+    - 8364a1003b7a0510
+    - 87322d7cb9551e6b
+    - 8d5f222b2c7b8c2b
+    - 90ac9b5e51e25d3d
+    - a5732cff9a254494
+    - a6bf869ba2c9b05e
+    - ac78b7447d62d0ce
+    - b8eaa4b21335cc53
+    - c47d688a83276ef8
+    - caf8a7899bf663be
+    - eb7f9037bbd628af
+    - ee5be12aae81f568
 /deepseek-ai-dsh-experimental-cua-macos/known-limitations-and-deferred-work/dev-note:
-  en: b836f01bd0bceb4a
-  zh: 8122fa08b2aa95fa
+  en:
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+    - ec025c57b1412ce2
+  zh:
+    - 03cdb7772b70cbfa
+    - 873d8f4d26ba4d7f
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

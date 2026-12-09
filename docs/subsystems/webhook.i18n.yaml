@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for webhook.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/webhook.md
 /webhook-runtime:
-  en: c636a9ba10162b52
-  zh: 9c33989015c9fbbc
+  en:
+    - 8a2afce948aa4c4b
+    - 8c32cbfb8d190c29
+    - eda4e988984e5d5f
+  zh:
+    - 8a2afce948aa4c4b
+    - 976690e4d4762078
+    - adf25c2b90f8c839
 /webhook-runtime/shared-values:
-  en: 99af66fb4c51ecf6
-  zh: fa1f2e88c7b13e46
+  en:
+    - 292216a995f9ed95
+    - 2a3f62ec21b4fda5
+    - 7782fe5eb3c0d30e
+    - 831ca217426afe02
+    - 96071bbd912b9633
+    - 96dc64996c8988c4
+  zh:
+    - 3dee87e8fe3bdb46
+    - 4f68a3a2afa6cf0d
+    - 86397406853fd864
+    - b6d4ea5b18bee152
+    - cf107d198a6ae804
+    - db606ca28036b07a
 /webhook-runtime/fire-and-forget-dispatch:
-  en: 0e62c74b195d1c74
-  zh: d458f2b210daf6ac
+  en:
+    - 50e75ce7f1f11622
+    - 726e42c374835d61
+    - ff81e14ed466ef21
+  zh:
+    - 331cbf51c4f6ed65
+    - c9fe8197c31e5176
+    - f79e7de2fb1bf050
 /webhook-runtime/session-creation:
-  en: 2ccdbc45140f9c41
-  zh: af509a7fb0f84e18
+  en:
+    - 72e8e5d2c2a9a25e
+    - d9179c27ff3a02d9
+    - dd15fa509828c34b
+    - e6a19bd156221ba4
+  zh:
+    - 098b45067ad2053f
+    - 28ac2375c498b5bc
+    - 7a98322b9e4e12e4
+    - cfbe286a1bad9631
 /webhook-runtime/github-adapter:
-  en: ddb0522ef321a8c5
-  zh: 6f08a99848facaf3
+  en:
+    - 0646288e2a0df9ae
+    - 72d7e6fa0c635aa4
+    - b5ae82d8654fdbb2
+  zh:
+    - 05ab482aa0242717
+    - 1b7d3e14f30102b5
+    - 3fa7bcccb780ded7

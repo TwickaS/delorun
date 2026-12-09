@@ -1,31 +1,112 @@
 # Bilingual-pair consistency record for tools.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/tools.md
 /tools:
-  en: e3ecdbc9d7078226
-  zh: 82d609bfd382311e
+  en:
+    - 08f4432b2fe37189
+    - 28d31211c301f748
+    - 28d364e4638baa6e
+    - 6ae8c3fff68753ff
+  zh:
+    - 128d45d5baf24bcc
+    - 79e3733fe2b93ec3
+    - ced9f573c0a6cc39
+    - d44f2fdad4129d38
 /tools/tooldefinition-a-registered-tool:
-  en: e5ebf149f6783674
-  zh: 062aa8477376f953
+  en:
+    - 23b3f9b6932388f6
+    - 3b02d56df29a5777
+    - f4b1642ea2b3a9e1
+  zh:
+    - 0c0335c66eef5433
+    - 29229b150388f249
+    - 345a6860907e9d3d
 /tools/the-unified-json-value-schema-dsl:
-  en: 9ff354e00a1fbe91
-  zh: b302216d889f9b58
+  en:
+    - bb2c6497d05beb2d
+    - cc5a999e2a9fcde6
+    - d6f13e7ccf8fb454
+    - ea800df28aa09126
+    - f1ecd2c73b984434
+    - fb06f443edf54f8f
+  zh:
+    - 0b5edb84ed7dcef0
+    - 14e66e48355f7e65
+    - 20a4954b7060fbb6
+    - 80104dae62b05e15
+    - caae1f09a124db68
+    - d6c4c8613c62c039
 /tools/toolrestriction-one-scope-s-live-filter-over-what-it-inherits:
-  en: 8c3fc4ca26f7e314
-  zh: 2e27263cb25243b9
+  en:
+    - 015f7398edef85ca
+    - 5404d9cfcdef6359
+  zh:
+    - 9866ce77720d10a5
+    - bb7cc7fa0e27d920
 /tools/conditional-activation-step-owned-admission:
-  en: 472eefe8fab01e57
-  zh: 0b98e74f87a6c9c0
+  en:
+    - 56b31b812d570cc2
+    - e028d96d381d0fbb
+  zh:
+    - cacc65614e1a9172
+    - e0234b2ac3caf8a5
 /tools/executors-and-raw-call-batches:
-  en: 14522295539ea2fb
-  zh: 572c462f2c6b70ad
+  en:
+    - b9211886fdab541b
+    - e44dd90eede41d3e
+  zh:
+    - 124f0d8619039863
+    - 4082ef23c0ee768c
 /tools/execution-extensible-waterfalls-plus-monotonic-policy:
-  en: 0900eea6efe5a500
-  zh: 13fa6eb7dbd8c9dd
+  en:
+    - 069cd4551962b131
+    - 21bf3458fead644e
+    - 5e8083a64d36f9ed
+    - 6df9e0f12574006e
+    - 75dbc3a5985dc53d
+    - 824087ff0ef8399e
+    - 9de08b8f22992287
+    - b155be93536cf357
+    - c6d35be3f8117e63
+    - d47729bfd4cd577c
+    - e900a2d317432560
+    - f958d27319fd6de8
+    - fbe11c14129db307
+  zh:
+    - 0264776e24dc886b
+    - 3b7ff92bc8976344
+    - 7b1911119dc7241d
+    - 8b3754e23e17eed4
+    - acb605f30a0b3d00
+    - af56dfa97818c583
+    - b58f3ccfc8729329
+    - bf5a7fd0842058fd
+    - c54eb3c8ccf653b8
+    - c727c4248a337329
+    - c92cfe94ca431512
+    - d9886a4e934de158
+    - f749a3886c5f81dd
 /tools/the-enforced-raw-json-schema-subset:
-  en: 28e354bfa2f9cebb
-  zh: be1f75abccf8afdf
+  en:
+    - 21b65a0d3c8aee98
+    - d9d285790e8ae001
+  zh:
+    - 4b7ac2b9272bd914
+    - a2c8210e342f2694
 /tools/tool-presentation-ui-vocabulary:
-  en: 078fac733842b847
-  zh: e8bc6e56ad1932fe
+  en:
+    - 0a3e43279a74a22c
+    - 0bf67e3b50e4330a
+    - 12c1a5160c83e439
+    - 44bbc99e3ea48aaa
+    - ac44bae93acfab7e
+    - eb6288136c6da959
+  zh:
+    - 025b56ba58d5ae0e
+    - 6ab20db49e432c9a
+    - 6f42c806f21208a4
+    - ab4dcc676936f9a2
+    - ea81915ad338fb83
+    - f96ad698e7d6d96d

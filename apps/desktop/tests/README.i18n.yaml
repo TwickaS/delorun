@@ -1,31 +1,162 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/README.md
 /desktop-local-verification:
-  en: 5056a9b4d24c1880
-  zh: 4d0c9d8e5f69d153
+  en:
+    - 9989dfc122c33ddb
+    - d1e9df81e43de1e1
+  zh:
+    - 14ed990c005f4add
+    - f0aaacb752f43534
 /desktop-local-verification/summary:
-  en: 94559f431b0b2151
-  zh: 1a22166a2bc59686
+  en:
+    - 30ac03ff33731529
+    - 34258843c9d106ad
+    - 463bfe63dbdb79fb
+  zh:
+    - 6785dde5f91133ef
+    - a166cd4942b3a912
+    - d2aaf1121478b652
 /desktop-local-verification/table-of-contents:
-  en: fa9e3048995c0e3c
-  zh: ef30232afa4ba125
+  en:
+    - 055795727fe17591
+    - 0de91e0c12a108df
+    - 197c5f5ce830b2fe
+    - 404cc88dd7cecdec
+    - 4cfb4a237f7f9e88
+    - 70fd63bfcda3baa8
+    - 8f69bcfd17f83a13
+    - c37843f51583f1cd
+  zh:
+    - 6bae5884e5e6dbb7
+    - 81867e7a88b805be
+    - ad966a14145b1845
+    - af24c563a4efb52c
+    - c095f35d062464b4
+    - c37843f51583f1cd
+    - e7ed18deb4d03ba4
+    - f2ea8c7a2aa27444
 /desktop-local-verification/fault-report-verification:
-  en: a418eb04ce93b1ee
-  zh: 1ec04872a66ce1b7
+  en:
+    - 2843e79bbe9a185a
+    - 4353ef4fe9523d3f
+    - a5d6869eead4b378
+    - c1845c1aabc3ac9d
+    - f40a7e1764ca375d
+    - fc53655e26e7acd8
+  zh:
+    - 3c2116161a5b1ca0
+    - 58c35e26b4e5b563
+    - 610db014926daf61
+    - 72583945e1850b59
+    - 78b359a2886b2ed9
+    - b1f69f1d2e7206cf
 /desktop-local-verification/update-dialog-themes:
-  en: d086c3b38ce623f1
-  zh: 8327c31092f5f174
+  en:
+    - 638dd21cd24ea408
+    - 8b9106fb11efbaf0
+    - be56b9a07d456364
+    - c47addf8b4e46504
+  zh:
+    - 0f2a98e934555340
+    - 8b9106fb11efbaf0
+    - c15181a97b12a480
+    - da5b7a05f94ccb26
 /desktop-local-verification/native-overlay-visibility:
-  en: 6f4de4503748f3e2
-  zh: 648370375f16e463
+  en:
+    - 35ab9b7d61645f68
+    - 7c9b86eea02f0b21
+    - a1d853c48417c37b
+    - ce478db706af588f
+  zh:
+    - 35ab9b7d61645f68
+    - 926dfff0f8ec6352
+    - 92b3626da54a906a
+    - 9badb8ae5ecb7bf8
 /desktop-local-verification/manual-walkthrough:
-  en: 1f333416e5a3fef1
-  zh: fe0f30418db59cb0
+  en:
+    - 49ed7d51ea77f766
+    - 91ca63541726c3c0
+    - 95df7862e39c5810
+    - 977855950558e46d
+    - ee25a6c3307c770b
+  zh:
+    - 45465bafae9f5cec
+    - 91ca63541726c3c0
+    - b2b77cdd78407496
+    - e10feb4e8f6d3d7b
+    - fccf86f7c034fec2
 /desktop-local-verification/evidence:
-  en: dcb2473264c825d4
-  zh: cebb2832efa15974
+  en:
+    - 12dc2dd1a18975f0
+    - 171503f3af805399
+    - 2b1ca71d2c167018
+    - 4b6a242d4934606f
+    - 4f8393c3b696e383
+    - 558cefca43e970c6
+    - 67368d751645c2f9
+    - 70f56ca8ebf2b377
+    - 7886129112aee29e
+    - 8fd258a987648bc7
+    - 91fe4bd7263aa4ab
+    - a5f8315ba71f76d6
+    - b01a9a486d4b0843
+    - b1664703da525957
+    - ba71e21312420c68
+    - bb352cd3bb7f79e6
+    - c91d75cc0facabfd
+    - cc3b0288db257a8f
+    - ccc87793e2122bbd
+    - dabbe9667f2d22e9
+    - e32b7cc3d19a9e42
+    - e3de4ba191854dbb
+  zh:
+    - 15b9fb1be1734d77
+    - 1c7032739321f3c0
+    - 4c47f4911a26b14b
+    - 4e94e3eae11960b1
+    - 4f817e95770031d6
+    - 52c2b485d176bf79
+    - 61714caef9732693
+    - 653a4b989a48c77c
+    - 74db3f741e636932
+    - 87175a7f7b9f34cb
+    - 891919fa297982de
+    - 8a6b41ce721f9efc
+    - 8fc141b8edbe4b70
+    - a017082c70473e8e
+    - b800c00ae0237130
+    - bfc31ed14f8f7695
+    - d041fc80a0cf7cf9
+    - e1deb04ec28835e1
+    - e32b7cc3d19a9e42
+    - e9c41e8e0b095206
+    - eb33775c46429b49
+    - f106af025981a8ec
 /desktop-local-verification/open-verification:
-  en: 20e9ea47acb1ff50
-  zh: acce24b56d57e12c
+  en:
+    - 084f66cf61d053e2
+    - 2e042fdf35c35f1f
+    - 3c628d4a9a517823
+    - 5b76162c5ca99c13
+    - 5dfb33ecfa73f3bb
+    - 666fcc2ba085a308
+    - 696844948d462946
+    - 8e6f2b10e0ce5388
+    - b34498a376aa4fea
+    - d9758c59cc08e219
+    - e87b21ad82f631cd
+  zh:
+    - 2822042d5943930a
+    - 3d3deb6d17818820
+    - 45176d8b3b98fd38
+    - 4c72a08087b5d900
+    - 620e249a4dba6237
+    - 822dbeaddc28176c
+    - 842673df3db110a3
+    - bc3988d2495f3bf8
+    - e8f3950ef5b2b1a7
+    - f96bbe934d095937
+    - ffdf28ec534ddbdc
