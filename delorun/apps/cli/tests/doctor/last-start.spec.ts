@@ -34,7 +34,8 @@ afterEach(() => {
 interface AuditedEntry {
   readonly options: { readonly id: string, readonly name: string }
   readonly fiber?: { readonly state: number, readonly inject: Record<string, unknown>, readonly ctx: { get(name: string): unknown } }
-  readonly parent?: { readonly tree: { import(name: string): Promise<unknown> } }
+  /** What the Loader kept from the entry's failed import. */
+  readonly importError?: unknown
 }
 
 /**
@@ -54,7 +55,7 @@ async function auditText(entries: readonly AuditedEntry[]): Promise<string> {
 /** An entry whose import failed, with an error that has a stack. */
 const IMPORT_FAILED: AuditedEntry = {
   options: { id: 'acme1', name: 'acme-tools' },
-  parent: { tree: { import: () => Promise.reject(new Error('Cannot find package \'acme-tools\'')) } },
+  importError: new Error('Cannot find package \'acme-tools\''),
 }
 
 /** An entry waiting for a service no plugin provides. */

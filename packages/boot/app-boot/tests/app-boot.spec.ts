@@ -735,6 +735,7 @@ describe('auditStartupEntries', () => {
     }
     disabled?: boolean
     options: { id: string; name: string }
+    importError?: unknown
     parent?: { tree: { import(name: string): Promise<unknown> } }
   }
 
@@ -786,6 +787,17 @@ describe('auditStartupEntries', () => {
       'waiting-tool (./waiting.mjs): pending (waiting for service: missing)',
       '',
     ].join('\n'))
+  })
+
+  it('names a failed import by the error the Loader kept, without importing the module again', async () => {
+    const warn = vi.fn()
+    const kept = new Error('Cannot find package \'acme-tools\'')
+    const importAgain = vi.fn(() => Promise.reject(new Error('a second import')))
+    await auditStartupEntries(ctxWith([
+      { options: { id: 'acme', name: 'acme-tools' }, importError: kept, parent: { tree: { import: importAgain } } },
+    ]), NAME, warn)
+    expect(importAgain).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledExactlyOnceWith(`${NAME}: warning: 1 entry did not activate\nacme (acme-tools): failed to import: ${kept.stack!}\n`)
   })
 
   it.each([

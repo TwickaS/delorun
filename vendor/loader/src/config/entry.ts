@@ -47,6 +47,11 @@ export class Entry {
   public fiber?: Fiber
   /** Raw import result before export normalization; HMR updates it after a successful reload. */
   public moduleNamespace: unknown
+  /**
+   * What the last import of this entry's module threw, kept so a reader need not import the module again; cleared
+   * when an import succeeds.
+   */
+  public importError?: unknown
   public parent!: EntryGroup
   // safety: call `entry.update()` immediately after creating an entry
   public options = {} as EntryOptions
@@ -227,9 +232,11 @@ export class Entry {
     try {
       moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack)
     } catch (error) {
+      this.importError = error
       this.ctx.logger.error(error)
       return
     }
+    this.importError = undefined
     const plugin = this.loader.unwrapExports(moduleNamespace)
     await this._patchContext([])
     this.loader.showLog(this, 'apply')

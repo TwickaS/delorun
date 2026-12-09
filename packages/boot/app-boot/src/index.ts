@@ -425,9 +425,9 @@ async function recompose(
     const entry = bootstrapIncludes.get(ctx)
     if (entry === undefined) throw new Error(`${binName}: profile reload requires the root Include entry`)
     // Reading the prior state imports nothing, so plugin code does not run before the next resolution publishes.
-    const previousFailures = (await inactiveEntries(ctx, false)).map((failure): RecordedFailure => ({
+    const previousFailures = (await inactiveEntries(ctx)).map((failure): RecordedFailure => ({
       entry: failure.entry, fiber: failure.entry.fiber, options: JSON.stringify(failure.entry.options),
-      // An entry without a running fiber has no import error yet; the judgment after the update reads it.
+      // An entry without a running fiber is compared by its fiber and options alone, so the same failed import is not new.
       diagnostic: failure.entry.fiber?.uid ? reloadDiagnostic(failure) : undefined,
     }))
     // Removed entries leave the Loader store before their async disposers finish.
@@ -1204,24 +1204,23 @@ export class StartupError extends Error {
   }
 }
 
-/** The error importing an entry's module raises now, which Node returns from its cache for a module that failed before. */
-async function importFailure(entry: Entry): Promise<unknown> {
-  try {
-    await entry.parent.tree.import(entry.options.name)
-    return undefined
-  } catch (error) {
-    return error
-  }
+/**
+ * The error the entry's last import threw, which the Loader keeps on the entry. Reading it imports nothing, so a
+ * failed module is never imported a second time to name its error.
+ * @param entry - the entry.
+ * @returns the error, or undefined when the Loader recorded none.
+ */
+function importFailure(entry: Entry): unknown {
+  return entry.importError
 }
 
 /**
  * Collect Loader activation failures and disabled-expression errors. Failed
  * fibers are awaited to recover their recorded rejection reason and coalesce
  * duplicate Loader notifications through the next process rejection checkpoint.
- * An entry whose import failed reports the error importing it raises now; without
- * `importNow` nothing is imported and the entry reports a failed import without the import error.
+ * An entry whose import failed reports the error the Loader kept from that import.
  */
-async function inactiveEntries(ctx: Context, importNow = true): Promise<InactiveEntry[]> {
+async function inactiveEntries(ctx: Context): Promise<InactiveEntry[]> {
   const failures: InactiveEntry[] = []
   const rejectionReasons: unknown[] = []
   for (const entry of ctx.loader.entries()) {
@@ -1234,7 +1233,7 @@ async function inactiveEntries(ctx: Context, importNow = true): Promise<Inactive
     const fiber = entry.fiber
     // An entry whose import failed has no fiber, or keeps the disposed fiber of its previous activation.
     if (fiber === undefined || fiber.state === FIBER_DISPOSED) {
-      const error = importNow ? await importFailure(entry) : undefined
+      const error = importFailure(entry)
       failures.push({ entry, outcome: error === undefined
         ? { kind: 'failed', error: fiber === undefined ? 'failed to import' : `fiber state ${String(fiber.state)}` }
         : { kind: 'failed', error, phase: 'failed to import' } })
