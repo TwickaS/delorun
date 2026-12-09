@@ -11,12 +11,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, skipCovers, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { securityDependentSpecs, orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, skipCovers, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { ARTIFACT_READERS, artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
 import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
 import type { GateCheck } from '../src/checks/types.ts'
+import { readTree } from '../src/checks/tree.ts'
+import { pathMatcher } from '../src/security-core.ts'
 
 /** The repository's root, where the registry specs lie. */
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -320,6 +322,49 @@ describe('the gate tiers', () => {
     expect(laneKeeps(checks.find(check => check.id === 'tests:fork')!, new Set(), registry)).toBe(true)
     expect(laneKeeps(checks.find(check => check.id === 'tests:fork')!, new Set())).toBe(false)
     expect(registrySpecsFor(registry, 'jsdoc')).toEqual([])
+  })
+
+  // A security decision is often proved where it is used: fault 18 of round 1 (#323), a retired key that verifies newer
+  // releases, passed a lane tier that ran only `release-formats`' own specs while `release`'s verify spec covers it.
+  it('lane-security-dependents: runs the specs that import a security-core package the change touches, and nothing more', () => {
+    const importers = ['delorun/apps/control/tests/sign.integration.spec.ts', 'delorun/apps/cell/tests/verify.spec.ts']
+    const tree: ForkTree = {
+      ...dockerTree,
+      packages: dockerTree.packages.map(pkg => pkg.name === '@delorun/providers' ? { ...pkg, securityImporters: importers } : pkg),
+      securityCore: [pathMatcher('delorun/packages/providers/src/keys.ts')],
+    }
+    const checks = catalog(tree, HOST)
+    const lane = (path: string): Planned[] => select(checks, tree, { ...NONE, changed: { base: 'main', paths: [path] }, tier: 'lane' })
+    const scope = (plan: readonly Planned[], id: string): readonly string[] | undefined => plan.find(check => check.id === id)?.scope
+    // A change to the security-core path runs the package's own specs and its importers', each in its suite, and no other dependent's.
+    const core = lane('delorun/packages/providers/src/keys.ts')
+    expect(scope(core, 'tests:fork')).toEqual(['delorun/packages/providers/', 'delorun/apps/cell/tests/verify.spec.ts'])
+    expect(scope(core, 'tests:fork:integration')).toEqual(['delorun/packages/providers/', 'delorun/apps/control/tests/sign.integration.spec.ts'])
+    expect(securityDependentSpecs(tree, ['delorun/packages/providers/src/keys.ts', 'delorun/packages/providers/src/keys.ts'])).toEqual([...importers].sort())
+    // Denial: a change to the same package outside the security core, or to a package that holds none, adds nothing.
+    for (const path of ['delorun/packages/providers/src/index.ts', 'delorun/apps/cell/src/main.ts', 'README.md']) {
+      expect(securityDependentSpecs(tree, [path]), path).toEqual([])
+    }
+    expect(scope(lane('delorun/packages/providers/src/index.ts'), 'tests:fork')).toEqual(['delorun/packages/providers/'])
+    expect(scope(lane('delorun/packages/providers/src/index.ts'), 'tests:fork:integration')).toEqual(['delorun/packages/providers/'])
+    // The agent and merge tiers already run every dependent's specs, so the rule changes nothing there.
+    for (const tier of ['agent', 'merge'] as const) {
+      const plan = select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/providers/src/keys.ts'] }, tier })
+      expect(scope(plan, 'tests:fork'), tier).toEqual(expect.arrayContaining(['delorun/packages/providers/', 'delorun/apps/control/', 'delorun/packages/client-status/']))
+      expect(scope(plan, 'tests:fork')?.some(entry => entry.endsWith('.spec.ts')), tier).toBe(false)
+    }
+  })
+
+  it('reads the specs that import each security-core package from this tree, subpath imports included', () => {
+    const tree = readTree(REPO_ROOT)
+    const formats = tree.packages.find(pkg => pkg.name === '@delorun/release-formats')
+    // `release`'s verify spec imports `@delorun/release-formats/sign/verify`, a subpath, and proves the retired-key limit.
+    expect(formats?.securityImporters).toContain('delorun/apps/release/tests/sign/verify.integration.spec.ts')
+    expect(formats?.securityImporters?.some(spec => spec.startsWith('delorun/packages/release-formats/'))).toBe(false)
+    expect(securityDependentSpecs(tree, ['delorun/packages/release-formats/src/sign/verify.ts'])).toContain('delorun/apps/release/tests/sign/verify.integration.spec.ts')
+    // A package that holds no security-core path has no importers listed, so a change to it adds nothing.
+    expect(tree.packages.find(pkg => pkg.name === '@delorun/brand')?.securityImporters).toBeUndefined()
+    expect(securityDependentSpecs(tree, ['delorun/packages/brand/src/index.ts'])).toEqual([])
   })
 
   it('lists registry specs that exist, in the fork suites\' spec folders', () => {
