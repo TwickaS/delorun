@@ -43,6 +43,8 @@ interface Listed {
   readonly kind: string
   readonly state?: string
   readonly subject?: Readonly<Record<string, unknown>>
+  /** A change waiting in the harness's writable copy: the file it changes, relative to the runtime; it has no state. */
+  readonly file?: string
 }
 
 /**
@@ -214,7 +216,7 @@ export default scenario({
     writeFileSync(copy, `${original.trimEnd()}\n${EDIT_LINE}\n`)
 
     step('the review lists the edit of Delorun itself, and the person applies it; it waits for a restart')
-    const edit = (await changes()).find(change => change.kind === 'harness-edit' && change.state === 'pending' && change.subject?.file === HARNESS_FILE)
+    const edit = (await changes()).find(change => change.kind === 'harness-edit' && change.state === undefined && change.file === HARNESS_FILE)
     assert.ok(edit !== undefined, `the review lists no edit of ${HARNESS_FILE}: ${JSON.stringify(await changes())}`)
     person.expect('terminal', new RegExp(`^Apply ${edit.id}\\? \\[y/N\\]`, 'u')).allow()
     succeeded(await terminal(['changes', 'apply', edit.id]), `\`delorun changes apply ${edit.id}\``)
