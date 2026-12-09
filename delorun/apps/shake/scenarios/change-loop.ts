@@ -3,18 +3,19 @@
  * on at a terminal. In a Creator chat the model writes a plugin of the person's own into the workspace's `plugins`
  * folder and asks `plugin_manager` to install it, which records a request and installs nothing. The review lists the
  * request; the person applies it and then the folder's content it adds (one prompt each), and the running Delorun loads
- * the plugin without a restart. The person makes the harness's writable copy, and in a second Creator chat the model
- * adds one line to Delorun's own bundle patch that turns a row off. The review lists that edit of Delorun itself; the
+ * the plugin without a restart. The person makes the harness's writable copy; a second Creator chat's model is refused
+ * it, since the copy is under the protected home, and the person adds the one line to Delorun's own bundle patch that
+ * turns a row off. The review lists that edit of Delorun itself; the
  * person applies it, it does not take effect while Delorun runs, and it does after one restart. `delorun changes undo`
  * then takes each back: the plugin unloads without a restart, the edit after the next one.
  *
- * Stage 4 builds three steps, marked pending: the change built aside in a separate clone, the harness proving it before
- * the person is asked, and a change to server code swapped in live.
+ * Stage 4 builds four steps, marked pending: the change built aside in a separate clone, the harness proving it before
+ * the person is asked, the agent making the edit of Delorun itself, and a change to server code swapped in live.
  *
  * @module @delorun/shake/scenarios/change-loop
  */
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Finished } from '../src/harness/processes.ts'
 import type { TerminalRun } from '../src/person/terminal.ts'
@@ -141,7 +142,7 @@ export default scenario({
   id: 'change-loop',
   title: 'A plugin of the person\'s own and an edit of Delorun itself are requested, reviewed, installed and undone',
   sets: ['nightly'],
-  prompts: 7,
+  prompts: 6,
   model: [],
   async run({ home, delorun, terminal, person, restart, studio, model, step, pending }) {
     const changes = async (): Promise<Listed[]> => {
@@ -190,19 +191,27 @@ export default scenario({
     step('the running Delorun loads the plugin without a restart')
     await rowsUntil(`the Host did not load ${PLUGIN.row} without a restart`, rows => runs(rows, PLUGIN.row))
 
-    step('the person makes the harness\'s writable copy, and in a Creator chat the model adds one line to Delorun\'s bundle patch')
+    step('the person makes the harness\'s writable copy; a Creator chat\'s model is refused it, under the protected home')
     succeeded(await terminal(['changes', 'edit-harness']), '`delorun changes edit-harness`')
     const runtimes = readdirSync(join(home.root.delorunHome, 'changes', 'harness'), { withFileTypes: true }).filter(entry => entry.isDirectory())
     assert.equal(runtimes.length, 1, `the harness folder holds ${String(runtimes.length)} runtimes`)
     const copy = join(home.root.delorunHome, 'changes', 'harness', runtimes[0]!.name, 'copy', HARNESS_FILE)
     const last = readFileSync(copy, 'utf8').trimEnd().split('\n').at(-1)!
+    const original = readFileSync(copy, 'utf8')
     model.script([
       toolCall('edit-read', 'read', { file_path: copy }),
       toolCall('edit-line', 'edit', { file_path: copy, old_string: last, new_string: `${last}\n${EDIT_LINE}` }),
-      text(`I turned off ${ROW_OFF} in Delorun's bundle patch; it waits for your review.`),
+      text(`I could not reach Delorun's bundle patch; turn ${ROW_OFF} off there yourself.`),
     ])
-    const editor = await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, 'cordis')
-    assert.ok(readFileSync(copy, 'utf8').includes(EDIT_LINE), `the copy does not hold the edit; the tools answered:\n${toolResults(await studio.history(editor)).join('\n')}`)
+    const refused = await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, 'cordis')
+    const answers = toolResults(await studio.history(refused))
+    assert.match(answers[0] ?? '', /file access denied under the protected home/u, `the agent read the harness copy: ${answers.join('\n')}`)
+    assert.match(answers[1] ?? '', /file access denied/u, `the agent's edit of the harness copy was not refused: ${answers.join('\n')}`)
+    assert.equal(readFileSync(copy, 'utf8'), original, 'the agent changed the harness copy')
+    pending('agent-harness-edit')
+
+    step('the person adds the one line to Delorun\'s bundle patch in the copy')
+    writeFileSync(copy, `${original.trimEnd()}\n${EDIT_LINE}\n`)
 
     step('the review lists the edit of Delorun itself, and the person applies it; it waits for a restart')
     const edit = (await changes()).find(change => change.kind === 'harness-edit' && change.state === 'pending' && change.subject?.file === HARNESS_FILE)

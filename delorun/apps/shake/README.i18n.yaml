@@ -64,6 +64,7 @@
     - fb253d1e26da345f
 /delorun-shake-test/scenarios:
   en:
+    - 06a04d31facea274
     - 0ac1c8ace62145fe
     - 0e574e96725a3c32
     - 181dd9484871ab78
@@ -82,7 +83,6 @@
     - c108207a8ae9be3f
     - c4f572725e0f4752
     - dd0265a462494670
-    - e2519d351da3f690
     - e4025f9a419a3d4a
     - f4711b7b1ffd57df
     - fcd8dff884cc5574
@@ -95,7 +95,6 @@
     - 1adc6f95e91623f8
     - 24cea735472b040c
     - 30d0014ed6158d9c
-    - 45f71e2ba5fdc745
     - 49ae3f2ae464c14b
     - 5266a5410e0857e3
     - 532a3e4162be9d7f
@@ -107,6 +106,7 @@
     - ae7697ae194b12c3
     - d2072a422a142d96
     - d6733dd53195df3c
+    - e64f834cbbc55772
     - e84854de07e05a13
     - e96516c4e34984d1
 /delorun-shake-test/modules:
