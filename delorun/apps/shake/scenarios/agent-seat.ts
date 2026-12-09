@@ -6,18 +6,40 @@
  * program outside Delorun's sandbox. The seat starts the program and opens a thread, and the program asks to run a
  * command. The question reaches the person as an approval, the person allows it, and the program receives
  * the decision. Its closing message reports the decision and the names in its environment, which hold no key of the
- * person's, and the lead chat hears the seat's result.
+ * person's, and the lead chat hears the seat's result. A second hand-off, in a folder where the stand-in refuses to start,
+ * shows in the studio page as a notice in that seat's chat: Codex failed while starting, never the program's own words
+ * (#39).
  *
  * @module @delorun/shake/scenarios/agent-seat
  */
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Page } from 'playwright'
 import { codexStandInPack } from '../src/fixtures/codex-pack.ts'
 import { PROFILE } from '../src/fixtures/home.ts'
+import { PROJECT_DIRECTORY } from '../src/studio.ts'
 import type { Finished } from '../src/harness/processes.ts'
 import { scenario, text, toolCall, type ScenarioContext } from '../src/scenario.ts'
 
 /** The text before the report in the stand-in's closing message (`src/standins/codex-app-server.mjs`). */
 const REPORT_MARK = 'codex stand-in report:'
+
+/** The file that makes the stand-in fail to open a thread in its folder, and its words then (`src/standins/codex-app-server.mjs`). */
+const FAIL_TO_START = '.codex-stand-in-fails-to-start'
+const FAILURE_WORDS = 'codex stand-in: refusing to start here'
+
+/**
+ * The notice a failed start leaves in the seat's chat. The Codex driver reports a failed open without the process's
+ * exit, so the notice does not say how it ended.
+ */
+const FAILED_START = 'Codex failed while starting.'
+
+/** The lead model's closing words once the second seat's failure arrives. */
+const LEAD_FAILED = 'Codex could not start.'
+
+/** How long the page has to boot and to show a chat. */
+const PAGE_TIMEOUT_MS = 60_000
 
 /** The preview flag the seats register their routes under. */
 const LIVE_AGENTS = 'externalAgents.liveAgents'
@@ -57,6 +79,20 @@ async function waitFor<T>(what: string, check: () => Promise<T | undefined>): Pr
 }
 
 /**
+ * Open a seat's chat as a person does: the lead chat from the list of chats, then the seat from the lead's subagents.
+ * @param page - the studio page.
+ * @param lead - the chat that handed the task to the seat.
+ * @param description - the hand-off's description, which names the seat among the lead's subagents.
+ */
+async function openSeat(page: Page, lead: string, description: string): Promise<void> {
+  // A new home opens on the first-run setup, over the chats; the person leaves it for later.
+  await page.getByText('Complete setup later', { exact: true }).click({ timeout: PAGE_TIMEOUT_MS })
+  await page.locator(`[data-sidebar-row="${lead}"]`).click({ timeout: PAGE_TIMEOUT_MS })
+  await page.getByRole('button', { name: /\d+ subagents?/u }).click({ timeout: PAGE_TIMEOUT_MS })
+  await page.getByRole('treeitem', { name: new RegExp(description, 'u') }).press('Enter', { timeout: PAGE_TIMEOUT_MS })
+}
+
+/**
  * The stand-in's report in a chat's history, once it is there.
  * @param studio - the studio.
  * @param chat - the seat's chat.
@@ -75,13 +111,16 @@ export default scenario({
   id: 'agent-seat',
   title: 'A seat runs a stand-in for Codex\'s program, relays its approval to the person and ends its turn',
   sets: ['pr', 'nightly'],
-  prompts: 2,
+  prompts: 3,
   model: [
     toolCall('hand-off', 'codex', { description: 'make a file', prompt: 'Make a file named made-by-the-stand-in.txt in this folder.' }),
     text('Codex is on it.'),
     text(LEAD_DONE),
+    toolCall('hand-off-2', 'codex', { description: 'tidy the folder', prompt: 'Tidy this folder.' }),
+    text('Codex is starting.'),
+    text(LEAD_FAILED),
   ],
-  async run({ home, packs, delorun, restart, studio, person, step }) {
+  async run({ home, packs, delorun, restart, studio, person, step, page: openPage }) {
     step('the person adds the Codex pack, with the stand-in as Codex\'s program, and turns on live agents')
     const pack = await codexStandInPack(home.root, packs)
     await restart(async () => {
@@ -112,5 +151,19 @@ export default scenario({
 
     step('the lead chat hears the seat\'s result')
     await waitFor('the lead model\'s reply to the seat\'s result', async () => (await studio.history(lead)).includes(LEAD_DONE) ? true : undefined)
+
+    step('a second hand-off, where Codex fails to start, shows the failure in the seat\'s chat and not the program\'s words')
+    writeFileSync(join(home.root.home, PROJECT_DIRECTORY, FAIL_TO_START), '')
+    person.expect('approval', /^codex: Start Codex in .*\? Codex runs as its own program, outside Delorun's sandbox/u).allow()
+    const known = new Set(await studio.chats())
+    const second = await studio.chat('Ask Codex to tidy this folder.')
+    await waitFor('the second seat\'s chat', async () => (await studio.chats()).find(chat => chat !== second && !known.has(chat)))
+    await waitFor('the lead model\'s reply to the failed start', async () => (await studio.history(second)).includes(LEAD_FAILED) ? true : undefined)
+    const page = await openPage()
+    await openSeat(page, second, 'tidy the folder')
+    const notice = page.locator('[data-seat-notice="program-failed"]')
+    await notice.waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+    assert.equal(await notice.textContent(), FAILED_START)
+    assert.equal(await page.getByText(FAILURE_WORDS).count(), 0, 'the seat\'s chat shows the program\'s own words')
   },
 })
