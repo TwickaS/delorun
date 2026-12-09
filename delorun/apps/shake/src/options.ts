@@ -4,6 +4,7 @@
  * @module @delorun/shake/options
  */
 import { parseArgs } from 'node:util'
+import { REPLAYS_GROUP, REPLAYS_ID_PREFIX, REPLAYS_SETS } from './replays.ts'
 import { SHAKE_SETS, type Scenario } from './scenario.ts'
 
 /** The usage text. */
@@ -11,7 +12,7 @@ export const USAGE = [
   'usage: pnpm run shake -- [--set <pr|nightly|release|scenario ids>]... [--closure <dir>] [--keep] [--report <file>] [--list]',
   '       pnpm run shake -- faults ...   (the planted-fault runner; pnpm run shake -- faults --help)',
   '',
-  '  --set       a set, or scenario ids, comma-separated or repeated; pr when left out',
+  '  --set       a set, scenario ids or the replays group, comma-separated or repeated; pr when left out',
   '  --closure   install from this built runtime closure instead of the tree\'s cached one',
   '  --keep      keep the throwaway roots of failed scenarios',
   '  --report    write the JSON report here',
@@ -78,22 +79,35 @@ export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
   return { sets, ...values.closure === undefined ? {} : { closure: values.closure }, keep: values.keep, ...values.report === undefined ? {} : { report: values.report }, list: values.list, prepare: values.prepare }
 }
 
+/** What a run's `--set` values select: the scenarios, and whether the recorded-session replays run. */
+export interface ShakeSelection {
+  /** The scenarios, in the order the scenario list holds them, each once. */
+  readonly scenarios: readonly Scenario[]
+  /** Whether the {@link REPLAYS_GROUP} group runs: `--set replays`, a set it belongs to, or one of its entries' ids. */
+  readonly replays: boolean
+}
+
 /**
- * The scenarios a run's `--set` values select, in the order the scenario list holds them, each once.
- * @param sets - set names or scenario ids.
+ * What a run's `--set` values select. A value is a set, a scenario id, the replays group, or the id of one of the
+ * group's report entries (`replays:<folder>`), which selects the whole group, so a run can repeat the entry that failed.
+ * @param sets - set names, scenario ids or the group.
  * @param scenarios - every scenario.
- * @returns the selected scenarios.
- * @throws {ShakeUsageError} when a value is neither a set nor a scenario id, or the selection is empty.
+ * @returns the scenarios and whether the replays run.
+ * @throws {ShakeUsageError} when a value is none of these, or the selection is empty.
  */
-export function selectScenarios(sets: readonly string[], scenarios: readonly Scenario[]): readonly Scenario[] {
+export function selectRun(sets: readonly string[], scenarios: readonly Scenario[]): ShakeSelection {
   const ids = new Set(scenarios.map(scenario => scenario.id))
   const known: ReadonlySet<string> = new Set(SHAKE_SETS)
+  const isReplays = (value: string): boolean => value === REPLAYS_GROUP || value.startsWith(REPLAYS_ID_PREFIX)
   for (const value of sets) {
-    if (!known.has(value) && !ids.has(value)) throw new ShakeUsageError(`${JSON.stringify(value)} is neither a set (${SHAKE_SETS.join(', ')}) nor a scenario id`)
+    if (!known.has(value) && !ids.has(value) && !isReplays(value)) {
+      throw new ShakeUsageError(`${JSON.stringify(value)} is neither a set (${SHAKE_SETS.join(', ')}), a scenario id nor the ${REPLAYS_GROUP} group`)
+    }
   }
   const selected = scenarios.filter(scenario => sets.includes(scenario.id) || scenario.sets.some(set => sets.includes(set)))
-  if (selected.length === 0) throw new ShakeUsageError(`no scenario is in ${sets.join(', ')}`)
-  return selected
+  const replays = sets.some(value => isReplays(value) || REPLAYS_SETS.some(set => set === value))
+  if (selected.length === 0 && !replays) throw new ShakeUsageError(`no scenario is in ${sets.join(', ')}`)
+  return { scenarios: selected, replays }
 }
 
 /**

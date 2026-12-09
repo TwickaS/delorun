@@ -10,13 +10,17 @@
 
 `pnpm run shake` 从源码树构建运行时闭包（按提交缓存在 `.cache/delorun-shake/` 下），然后在仅限回环的网络命名空间中重新运行自身。在那里，它用一次性密钥把一个发布版本签入本地渠道，像普通用户那样用启动器把它安装到模板 home 中，并让每个选中的场景在该 home 的独立副本中、针对各自的替身模型运行。它写出一份 JSON 报告；有场景失败时退出码为 1。harness 本身失败时（渠道、模板 home 的安装、某个替身），报告状态为 `error` 并指明出错的步骤，退出码为 2，与用法错误相同。SIGINT 或 SIGTERM 会让进行中的步骤停止，停止 Delorun 和替身，删除一次性根目录，把报告写为 `interrupted` 并以 130 退出。失败的清理步骤会作为警告写入报告。替身模型收到超出脚本的回合请求或脚本中还有未用完的回复时，场景失败；studio 调用或跟随 chat 等待超过一分钟也会使场景失败。
 
-- `--set pr|nightly|release|<场景 id>` 选择场景，可用逗号分隔或重复给出；省略时为 `pr`。
+- `--set pr|nightly|release|replays|<场景 id>` 选择场景，可用逗号分隔或重复给出；省略时为 `pr`。
 - `--closure <dir>` 从别处构建的闭包安装。
 - `--keep` 保留失败场景的一次性根目录。
 - `--report <file>` 把报告写到该文件，而不是 `.cache/delorun-shake/reports/`。
 - `--list` 列出场景；`--prepare` 构建闭包后停止。
 
 从签名渠道文件夹安装（`--channel`、`--launcher`）随 #319 提供。
+
+### 录制会话回放
+
+`replays` 组属于 `nightly` 集合，按 `tests:snapshots` 检查的方式运行上游对 `snapshots/` 下已提交会话的无密钥回放（`pnpm run test:snapshot`），之前先构建该检查同样先构建的原生插件。与该测试和场景所用的闭包一样，它读取已构建的上游运行时，而从较旧提交构建的运行时会让本应通过的回放失败。所以该组先读取 `pnpm run build:artifacts` 写下的构建戳：戳指向的提交不是 HEAD，或者没有戳时，该组什么都不运行，只报告一个失败条目 `replays:runtime-build`，提示运行 `pnpm run build:artifacts`。构建戳记录的是提交，所以尚未提交的改动不会被发现。它不需要已安装的 home，也不需要隔离网络，所以在场景之前由外层进程运行。其测试指名的每个场景文件夹是同一份报告中的一个条目，id 为 `replays:<适配器>/<文件夹>`；未指名文件夹的测试，或在其测试运行前就失败的文件，按其文件记为一个条目。条目中有测试失败时，该条目即失败。vitest 跳过的测试不计入。`--set replays` 单独运行该组，不需要闭包；`--set` 给出某个条目的 id 时会再次运行整个组。回放本身、它的检查、输入和预算都不变。
 
 ## 植入的故障
 
@@ -63,7 +67,7 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 - `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包，其中一个没有 studio 的索引（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），其一次性根按发布根 3 的形状制作：版本 3，只由它自己的根密钥签名，ECDSA P-256 日志条目密钥列在第一位，已安装的 home 及在其中运行的命令，它们的 `PATH` 以根目录的 `bin` 文件夹开头，供场景放置替身可执行文件，其 studio 行只含普通值，因为重写 profile 的命令会把 `!!js` 表达式写回成文本（`home.ts`），引入的 npm 包及其记录（`registry-packages.ts`），为场景打包以供添加的 fixture 包（`packages.ts`），以及用户对 profile 的自定义，连同检查它们已加载、其文件未变的函数（`customise.ts`）。
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本作答的模型。它使用 DeepSeek Messages 协议和 OpenAI Chat Completions 协议，后者以带工具调用增量的流或一次完整回答作答；它还提供 `openai-compatible` 提供方以及引导流程查找本地服务器时请求的模型列表。除非给定一个密钥，它不要求密钥；它绑定给定的端口（例如命名空间内的 11434），并记录每个请求的协议、路径、模型、工具、工具结果以及是否带有密钥头，但从不记录密钥的值。`request-details.ts` 在两种协议上读取每个请求提供的工具及其工具结果的文本；`phone.ts`，一个带 P-256 设备密钥的替身手机，以 `tailscaled` 转发的 `Host` 发送手机浏览器的 reach 请求；`tailscale.ts`，一个放在根目录 `bin` 文件夹中的替身 `tailscale` 可执行文件，以一个开启 HTTPS 的 `ts.net` 名称登录，把 serve 配置保存在旁边的文件中，只回答 `@delorun/reach` 发出的调用（`version`、`status --json`、`serve status --json`、`serve --bg` 和 `serve … off`），其他调用一律失败并被记录；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。`codex-app-server.mjs` 是席位所运行的 Codex 程序的替身：它以 Codex 0.153.4 发送的格式回答打开线程的请求，每轮请求运行一条命令但并不运行，并报告它收到的决定及其环境变量的名称，从不报告其值。`src/fixtures/codex-pack.ts` 用它重新打包该版本自带的 Codex 包。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行及其所处阶段。
-- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/held-turns.ts` 是场景在重启或更新期间保持运行的 `bash` 调用及其读回的内容，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
+- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/replays.ts` 是录制会话回放组，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/held-turns.ts` 是场景在重启或更新期间保持运行的 `bash` 调用及其读回的内容，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `src/faults/` 存放植入故障的运行器：其命令行（`command.ts`）、一轮的流程（`runner.ts`）、它在故障 worktree 中运行的步骤（`steps.ts`），以及结果行及其计数（`results.ts`）。
 - `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
   - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
