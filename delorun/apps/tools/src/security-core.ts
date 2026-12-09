@@ -178,12 +178,35 @@ export function codeownersPattern(path: string): string {
 
 /**
  * The regular expression that matches the files a path of the list covers, by the rules GitHub applies to the
- * pattern {@link codeownersPattern} gives: a directory covers every file beneath it, a file covers itself, `*` stays
- * inside one segment, `**` spans directories, and a trailing `/**` covers everything beneath.
+ * pattern {@link codeownersPattern} gives: a directory covers every file beneath it, `*` stays inside one segment,
+ * `**` spans directories, and a trailing `/**` covers everything beneath. A path without a trailing slash covers the
+ * file it names and, read by gitignore rules as GitHub reads it, every file beneath a directory of that name (#181):
+ * `/CHARTER.md` covers `CHARTER.md/x`, and a pattern that ends in a name after `**` covers the files beneath that name.
  * @param path - a well-formed path of the list.
  * @returns the expression, anchored at both ends, over repository-relative file paths.
  */
 export function pathMatcher(path: string): RegExp {
+  const { source, beneath } = matcherSource(path)
+  return new RegExp(`${source}${beneath ? '' : '(?:/.+)?'}$`)
+}
+
+/**
+ * The regular expression that matches the files a path of the list names as written: a path without a trailing slash
+ * matches only a file, never one beneath a directory of that name. Rule 3 reads paths with it, so a directory written
+ * without its `/` fails as "not a file" though GitHub would hold it.
+ * @param path - a well-formed path of the list.
+ * @returns the expression, anchored at both ends, over repository-relative file paths.
+ */
+export function existingPathMatcher(path: string): RegExp {
+  return new RegExp(`${matcherSource(path).source}$`)
+}
+
+/**
+ * @param path - a well-formed path of the list.
+ * @returns the expression's source without its end, and whether it already covers everything beneath: a directory
+ * or a trailing `/**`.
+ */
+function matcherSource(path: string): { readonly source: string, readonly beneath: boolean } {
   const directory = path.endsWith('/')
   const segments = (directory ? path.slice(0, -1) : path).split('/')
   let source = '^'
@@ -196,7 +219,8 @@ export function pathMatcher(path: string): RegExp {
     source += segment.split('*').map((literal) => literal.replace(/[.+]/g, '\\$&')).join('[^/]*')
     if (!last) source += '/'
   }
-  return new RegExp(`${source}${directory ? '/.+' : ''}$`)
+  if (directory) source += '/.+'
+  return { source, beneath: directory || segments.at(-1) === '**' }
 }
 
 /**
@@ -267,7 +291,7 @@ export function missingPaths(list: SecurityCoreList, files: readonly string[]): 
   for (const key of LIST_KEYS) {
     for (const entry of entriesOf(list, key)) {
       for (const path of entry.paths) {
-        const matcher = pathMatcher(path)
+        const matcher = existingPathMatcher(path)
         if (files.some((file) => matcher.test(file))) continue
         const what = path.includes('*') ? 'matches no file' : path.endsWith('/') ? 'is not a directory that holds a file' : 'is not a file'
         errors.push(`${SECURITY_CORE_LIST}: ${key}: ${entry.name}: ${path} ${what}; rename it in the list, or remove it with the code it named`)
