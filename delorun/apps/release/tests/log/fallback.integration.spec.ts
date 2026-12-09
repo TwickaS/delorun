@@ -5,7 +5,7 @@
  * under the root. Every log here is a local stand-in and every key a throwaway one.
  */
 import { createPublicKey, generateKeyPairSync, randomBytes, type KeyObject } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { LogEntryKey, RootMetadata } from '@delorun/contract-release-manifest'
@@ -206,6 +206,18 @@ describe('a log that already holds the entry', () => {
     expect(bundle.entry.logIndex).toBe(0)
     expect(verifyBundle(root, manifest, '0.1.0', bundle).treeSize).toBe(1)
     expect(Buffer.from(bundle.entry.body, 'base64').equals(entryBody(JSON.parse(readFileSync(kept.manifestRequest, 'utf8')).entry))).toBe(true)
+  })
+
+  it('log-refuses-kept-request-other-bytes: refuses a kept request for other bytes before it submits anything', async (test) => {
+    const { trusted, ecdsa } = trustWith(BOTH)
+    const { request: built, channel } = await request(test, trusted, ecdsa, { lostAnswers: 1 })
+    await expect(buildLocalRelease(built)).rejects.toThrow()
+    const kept = keptLogFiles(built.state, '0.1.0')
+    // The kept request now signs another file's digest with the same listed ECDSA key.
+    writeFileSync(kept.manifestRequest, `${JSON.stringify({ signer: 0, entry: entryRequest(randomBytes(64), ecdsa, ECDSA_TYPE) }, undefined, 2)}\n`)
+    await expect(buildLocalRelease({ ...built, now: new Date(built.now.getTime() + 60_000) })).rejects.toThrow(/the kept PKIX_ECDSA_P256_SHA_256 log entry of delorun-0\.1\.0\.manifest\.json does not verify under root 1, so it was not submitted/u)
+    expect(trusted.log.submitted).toEqual([ECDSA_TYPE])
+    expect(existsSync(releaseDirectory(channel, '0.1.0'))).toBe(false)
   })
 
   it('log-refuses-409-other-entry: refuses a 409 that names an index holding another entry, and publishes nothing', async (test) => {

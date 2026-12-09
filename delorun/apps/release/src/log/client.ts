@@ -377,7 +377,9 @@ export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetada
     try {
       verifyEntryBody(root, bytes, version, entryBody(entry))
     } catch (error) {
-      throw new Error(`the ${typeOf(entry)} log entry of ${name} does not verify under root ${String(root.version)}, so it was not submitted: ${(error as Error).message}`, { cause: error })
+      // A kept request is checked as a new one is, before it is sent: a request for other bytes is never resubmitted.
+      const kept = resubmit !== undefined && entry === resubmit.entry ? 'kept ' : ''
+      throw new Error(`the ${kept}${typeOf(entry)} log entry of ${name} does not verify under root ${String(root.version)}, so it was not submitted: ${(error as Error).message}`, { cause: error })
     }
     await keep.submitting?.(entry, position)
     try {
