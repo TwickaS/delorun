@@ -232,17 +232,42 @@ function refuseProductionKeys(request: LocalReleaseRequest, roots: readonly Root
 
 /**
  * Where a signing keeps a version's logged files until the cut publishes it: beside the signer's state, as
- * `<state>.logged/<version>/`. It holds public data only, no key: each signed file that goes to the log, written before
- * its entry is submitted, and the log's answer, written before any checkpoint is asked for. A run that fails after the
- * log accepted an entry then proves that entry the next time instead of logging a second one, because every entry is
- * permanent and public.
+ * `<state>.logged/<version>/`. It holds public data only, no key: each signed file that goes to the log and the signed
+ * entry request, written before the request is submitted, and the log's answer, written before any checkpoint is asked
+ * for. A run that fails after the log accepted an entry then proves that entry the next time instead of logging a
+ * second one, because every entry is permanent and public: from the kept answer, or, when the run died before the
+ * answer was kept, by submitting the kept request again, which the log answers as an entry it already holds.
  * @param state - the signer's state file.
  * @param version - the release version.
  * @returns the directory and its files.
  */
-export function keptLogFiles(state: string, version: string): { readonly directory: string, readonly manifest: string, readonly manifestSubmitted: string, readonly packs: string, readonly packsSubmitted: string } {
+export function keptLogFiles(state: string, version: string): { readonly directory: string, readonly manifest: string, readonly manifestRequest: string, readonly manifestSubmitted: string, readonly packs: string, readonly packsRequest: string, readonly packsSubmitted: string } {
   const directory = join(`${state}.logged`, version)
-  return { directory, manifest: join(directory, 'manifest.json'), manifestSubmitted: join(directory, 'manifest.submitted.json'), packs: join(directory, 'packs.json'), packsSubmitted: join(directory, 'packs.submitted.json') }
+  return {
+    directory,
+    manifest: join(directory, 'manifest.json'),
+    manifestRequest: join(directory, 'manifest.request.json'),
+    manifestSubmitted: join(directory, 'manifest.submitted.json'),
+    packs: join(directory, 'packs.json'),
+    packsRequest: join(directory, 'packs.request.json'),
+    packsSubmitted: join(directory, 'packs.submitted.json'),
+  }
+}
+
+/** A kept request: its position and the signed request, kept before it was submitted. */
+const KeptRequest = z.strictObject({ signer: z.number().int().nonnegative(), entry: z.unknown() })
+
+/**
+ * Read a kept request, when there is one.
+ * @param path - the file.
+ * @returns the request to submit again; undefined when the file is absent.
+ * @throws Error when the file is not a kept request.
+ */
+async function readKeptRequest(path: string): Promise<LogKeep['resubmit']> {
+  if (!existsSync(path)) return undefined
+  const parsed = KeptRequest.safeParse(JSON.parse(await readFile(path, 'utf8')))
+  if (!parsed.success) throw new Error(`${path} is not a kept log request; move ${dirname(path)} aside only if you mean to log this release again`)
+  return { signer: parsed.data.signer, entry: readEntryRequest(Buffer.from(JSON.stringify(parsed.data.entry))) }
 }
 
 /** A kept answer of the log: the request's position and what the log answered. */
@@ -266,13 +291,21 @@ async function readKeptSubmission(path: string): Promise<LogKeep['resume']> {
 }
 
 /**
- * What a log step keeps and resumes: the kept answer, when an earlier run left one, is proved instead of submitting.
+ * What a log step keeps and resumes: the kept answer, when an earlier run left one, is proved instead of submitting;
+ * otherwise a kept request, when an earlier run submitted one, is submitted again as it is.
  * @param path - the kept answer's file.
+ * @param requestPath - the kept request's file.
  * @returns the {@link LogKeep}.
  */
-async function keepFor(path: string): Promise<LogKeep> {
+async function keepFor(path: string, requestPath: string): Promise<LogKeep> {
   const resume = await readKeptSubmission(path)
-  return resume === undefined ? { submitted: (submission, signer) => replaceFile(path, `${JSON.stringify({ signer, submission }, undefined, 2)}\n`) } : { resume }
+  if (resume !== undefined) return { resume }
+  const resubmit = await readKeptRequest(requestPath)
+  return {
+    ...(resubmit === undefined ? {} : { resubmit }),
+    submitting: (entry, signer) => replaceFile(requestPath, `${JSON.stringify({ signer, entry }, undefined, 2)}\n`),
+    submitted: (submission, signer) => replaceFile(path, `${JSON.stringify({ signer, submission }, undefined, 2)}\n`),
+  }
 }
 
 /**
@@ -339,8 +372,8 @@ async function replaceFile(path: string, bytes: Uint8Array | string): Promise<vo
 /**
  * Build, sign and log one release into a channel directory.
  *
- * Each signed file goes to {@link keptLogFiles} before its entry is submitted, and the log's answer before any checkpoint
- * is asked for; they stay there after the run, until the cut publishes. A later run of the same version signs with the
+ * Each signed file and its entry request go to {@link keptLogFiles} before the request is submitted, and the log's
+ * answer before any checkpoint is asked for; they stay there after the run, until the cut publishes. A later run of the same version signs with the
  * kept manifest's published time, uses a kept file only when it is byte for byte the file it signs, and proves a kept
  * entry instead of submitting another, so a failure after the log accepted an entry, such as a witness that has not
  * cosigned in time, costs a rerun rather than a second public entry.
@@ -426,7 +459,7 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
     } else {
       refuseOtherKept(kept.manifest, keptManifest, manifestBytes, 'manifest', request.version)
     }
-    const logged = await logWithFallback(request.log, newest.metadata, manifestName, manifestBytes, request.version, signers, request.logAttempts, request.logWait, 'manifest', warn, await keepFor(kept.manifestSubmitted))
+    const logged = await logWithFallback(request.log, newest.metadata, manifestName, manifestBytes, request.version, signers, request.logAttempts, request.logWait, 'manifest', warn, await keepFor(kept.manifestSubmitted, kept.manifestRequest))
     await writeFile(join(work, manifestName), manifestBytes)
     await writeFile(join(work, logEntryName(request.version)), `${JSON.stringify(logged.entry, undefined, 2)}\n`)
     await writeFile(join(work, `delorun-${request.version}.manifest.log.json`), `${JSON.stringify(logged.bundle, undefined, 2)}\n`)
@@ -438,7 +471,7 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
       const keptPacks = existsSync(kept.packs) ? await readFile(kept.packs) : undefined
       if (keptPacks === undefined) await replaceFile(kept.packs, packs)
       else refuseOtherKept(kept.packs, keptPacks, Buffer.from(packs), 'packs', request.version)
-      const packsLogged = await logWithFallback(request.log, newest.metadata, packsName(request.version), Buffer.from(packs), request.version, signers.slice(logged.signer), request.logAttempts, request.logWait, 'packs', warn, await keepFor(kept.packsSubmitted))
+      const packsLogged = await logWithFallback(request.log, newest.metadata, packsName(request.version), Buffer.from(packs), request.version, signers.slice(logged.signer), request.logAttempts, request.logWait, 'packs', warn, await keepFor(kept.packsSubmitted, kept.packsRequest))
       await writeFile(join(work, packsName(request.version)), packs)
       await writeFile(join(work, packsEntryName(request.version)), `${JSON.stringify(packsLogged.entry, undefined, 2)}\n`)
       await writeFile(join(work, packsLogName(request.version)), `${JSON.stringify(packsLogged.bundle, undefined, 2)}\n`)

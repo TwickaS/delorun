@@ -145,14 +145,15 @@
     - 762b10f087d2e49b
     - 7c2728b1b6fa6902
     - 809999d101395163
-    - 9b584ef04612f8d6
     - 9ed5a1c7a238258d
     - b4682abd15a2c239
     - b5b604c7a9b44d0a
     - d13bacf52666bfba
     - dcc0a3455a960506
+    - e8c0d6340004bec9
   zh:
     - 0ea2769768d9e520
+    - 160b5a13d7d7d0fc
     - 53806bb5ab08e084
     - 71f4f158c63f58cc
     - 75e189cecb14e2a3
@@ -161,7 +162,6 @@
     - b3de146142565389
     - bd45481023c90708
     - c3ff0a0979f6f8af
-    - d544efcd60aa3040
 /delorun-release-tooling/test-releases:
   en:
     - 0876ccfa1bba7edd

@@ -24,6 +24,21 @@ export class EntryTypeRefused extends Error {
   }
 }
 
+/** The log holds an entry with the same body, which Rekor v2 answers with HTTP 409 naming the entry's index. */
+export class EntryExists extends Error {
+  /** The index of the entry the log holds. */
+  readonly index: number
+
+  /**
+   * @param index - the index of the entry the log holds.
+   */
+  constructor(index: number) {
+    super(`an equivalent entry already exists in the transparency log with index ${String(index)}`)
+    this.name = 'EntryExists'
+    this.index = index
+  }
+}
+
 /** An in-memory log. */
 export class LogStandIn {
   readonly origin = 'log.example.test'
@@ -45,12 +60,16 @@ export class LogStandIn {
    * @param request - the request.
    * @returns the entry's index.
    * @throws EntryTypeRefused when the log does not accept the key details.
+   * @throws EntryExists when the log holds an entry with the same body, which Rekor v2 does not add again.
    */
   submit(request: HashedRekordRequest): number {
     const details: string = request.hashedRekordRequestV002.signature.verifier.keyDetails
     this.submitted.push(details)
     if (!this.accepts.has(details)) throw new EntryTypeRefused(details)
-    return this.append(entryBody(request))
+    const body = entryBody(request)
+    const held = this.bodies.findIndex(candidate => candidate.equals(body))
+    if (held !== -1) throw new EntryExists(held)
+    return this.append(body)
   }
 
   /**
