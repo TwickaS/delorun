@@ -8,7 +8,11 @@
  * a section neither side re-recorded keeps the base's. It never computes a hash, so it never confirms a translation; it
  * only carries each side's own confirmations. A section that a branch changed in one language without re-recording
  * keeps its old hashes and stays out of sync after the merge. A section both sides re-recorded differently is wrapped in
- * conflict markers, and the driver names the command that re-records the pair once its Markdown is resolved. A version
+ * conflict markers, and the driver names the command that re-records the pair once its Markdown is resolved, except in
+ * the block format: there each side's block hashes merge as counts, base plus what each side added less what each side
+ * removed, so two edits of different blocks of one section merge. The result matches the merged Markdown when its
+ * merge was clean; when it was not, the resolved text differs from the record and the check fails until it is
+ * re-recorded. A version
  * that is not a record falls back to git's line merge. Whenever the driver exits 1 the file holds conflict markers,
  * unless a version cannot be read or the result cannot be written. The rules are in the tools README.
  *
@@ -20,11 +24,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  isBlockEntry,
   parseTranslationPairingRecord,
   renderTranslationPairingRecord,
+  sameTranslationRecordEntry,
   translationPairPaths,
+  translationRecordEntryLines,
+  type TranslationBlockHashes,
   type TranslationPairingRecord,
-  type TranslationSectionHashes,
+  type TranslationRecordEntry,
 } from '../../../../scripts/translation-pairing-record.ts'
 
 /** What the driver writes to the ours file, its exit status and its messages. */
@@ -45,12 +53,12 @@ export interface TextMerge {
 
 /** One merged section: its hashes, or a conflict that keeps each side's hashes, undefined for a side that removed it. */
 type MergedSection =
-  | { readonly kind: 'value'; readonly key: string; readonly hashes: TranslationSectionHashes }
+  | { readonly kind: 'value'; readonly key: string; readonly hashes: TranslationRecordEntry }
   | {
     readonly kind: 'conflict'
     readonly key: string
-    readonly ours: TranslationSectionHashes | undefined
-    readonly theirs: TranslationSectionHashes | undefined
+    readonly ours: TranslationRecordEntry | undefined
+    readonly theirs: TranslationRecordEntry | undefined
   }
 
 /** Room for git's output well above any record's size, so a merged text is never cut short. */
@@ -104,10 +112,10 @@ export function mergeRecordTexts(
 ): RecordMerge {
   const source = pairSource(recordPath)
   const paths = translationPairPaths(source)
-  const base = baseText.trim() === '' ? new Map<string, TranslationSectionHashes>() : parseTranslationPairingRecord(baseText)
+  const base = baseText.trim() === '' ? new Map<string, TranslationRecordEntry>() : parseTranslationPairingRecord(baseText)
   const ours = parseTranslationPairingRecord(oursText)
   const theirs = parseTranslationPairingRecord(theirsText)
-  const sides: readonly { readonly side: string, readonly record: ReadonlyMap<string, TranslationSectionHashes> | undefined }[] = [{ side: 'base', record: base }, { side: 'ours', record: ours }, { side: 'theirs', record: theirs }]
+  const sides: readonly { readonly side: string, readonly record: ReadonlyMap<string, TranslationRecordEntry> | undefined }[] = [{ side: 'base', record: base }, { side: 'ours', record: ours }, { side: 'theirs', record: theirs }]
   const unreadable = sides.flatMap(({ side, record }) => record === undefined ? [side] : [])
   if (base === undefined || ours === undefined || theirs === undefined) {
     return fallback(baseText, oursText, theirsText, lineMerge, [`${recordPath}: ${unreadable.join(', ')} is not a pairing record`])
@@ -179,6 +187,9 @@ function mergeSections(base: TranslationPairingRecord, ours: TranslationPairingR
     const [ancestor, mine, yours] = [base.get(key), ours.get(key), theirs.get(key)]
     if (same(yours, ancestor) || same(mine, yours)) return mine === undefined ? [] : [{ kind: 'value', key, hashes: mine }]
     if (same(mine, ancestor)) return yours === undefined ? [] : [{ kind: 'value', key, hashes: yours }]
+    if (mine !== undefined && yours !== undefined && isBlockEntry(mine) && isBlockEntry(yours) && (ancestor === undefined || isBlockEntry(ancestor))) {
+      return [{ kind: 'value', key, hashes: mergeBlocks(ancestor ?? { en: [], zh: [] }, mine, yours) }]
+    }
     return [{ kind: 'conflict', key, ours: mine, theirs: yours }]
   })
 }
@@ -189,19 +200,43 @@ function mergeSections(base: TranslationPairingRecord, ours: TranslationPairingR
  * @param b - the second, or undefined.
  * @returns true when both are absent, or both are present with equal hashes.
  */
-function same(a: TranslationSectionHashes | undefined, b: TranslationSectionHashes | undefined): boolean {
+function same(a: TranslationRecordEntry | undefined, b: TranslationRecordEntry | undefined): boolean {
   if (a === undefined || b === undefined) return a === b
-  return a.en === b.en && a.zh === b.zh
+  return sameTranslationRecordEntry(a, b)
+}
+
+/**
+ * Merge one section's block hashes on both sides as counts: each hash the base held as many times as the base held it,
+ * plus what each side added, less what each side removed.
+ * @param base - the ancestor's hashes, empty when both sides added the section.
+ * @param ours - our side's hashes.
+ * @param theirs - their side's hashes.
+ * @returns the merged hashes, sorted.
+ */
+export function mergeBlocks(base: TranslationBlockHashes, ours: TranslationBlockHashes, theirs: TranslationBlockHashes): TranslationBlockHashes {
+  const counts = (hashes: readonly string[]): Map<string, number> => {
+    const map = new Map<string, number>()
+    for (const hash of hashes) map.set(hash, (map.get(hash) ?? 0) + 1)
+    return map
+  }
+  const side = (b: readonly string[], o: readonly string[], t: readonly string[]): string[] => {
+    const [cb, co, ct] = [counts(b), counts(o), counts(t)]
+    return [...new Set([...co.keys(), ...ct.keys()])].sort().flatMap(hash => {
+      const kept = (co.get(hash) ?? 0) + (ct.get(hash) ?? 0) - (cb.get(hash) ?? 0)
+      return Array.from({ length: Math.max(0, kept) }, () => hash)
+    })
+  }
+  return { en: side(base.en, ours.en, theirs.en), zh: side(base.zh, ours.zh, theirs.zh) }
 }
 
 /**
  * The lines of one section's entry.
  * @param key - the section's key.
  * @param hashes - its hashes.
- * @returns the three record lines.
+ * @returns the record lines.
  */
-function entryLines(key: string, hashes: TranslationSectionHashes): string[] {
-  return [`${key}:`, `  en: ${hashes.en}`, `  zh: ${hashes.zh}`]
+function entryLines(key: string, hashes: TranslationRecordEntry): string[] {
+  return translationRecordEntryLines(key, hashes)
 }
 
 /**

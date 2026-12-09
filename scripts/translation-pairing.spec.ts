@@ -9,10 +9,12 @@ import { gitIndexPaths, readGitIndexBlob } from './translation-pairing-git.ts'
 import { normalizeTranslationMarkdownLinkEdits } from './translation-links.ts'
 import {
   computeTranslationPairingRecord,
+  isBlockEntry,
   normalizedTopLevelBlocks,
   parseTranslationPairingRecord,
   renderTranslationPairingRecord,
   translationPairingRecordDiff,
+  translationPairingRecordFormat,
   translationPairPaths,
   type TranslationPairingRecord,
 } from './translation-pairing-record.ts'
@@ -362,6 +364,96 @@ describe('translation pairing records', () => {
         en.replace('Intro.', 'New intro.').replace('Event table.', 'New table.'),
         zh.replace('简介。', '新简介。').replace('事件表。', '新表。'),
       )))
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('translation pairing records in the block format', () => {
+  const paths = translationPairPaths('docs/foo.md')
+  const context = { repoRoot: process.cwd(), isTranslationPairSource: fixturePairSource, repositoryFileExists: () => true }
+  const blocks = (en: string, zh: string): TranslationPairingRecord => computeTranslationPairingRecord(paths, en, zh, context, undefined, 'blocks')
+  const en = [
+    '# Guide', '', 'Intro.', '',
+    '## Scenarios', '', 'Each scenario:', '', '- `alpha`: first.', '- `beta`: second.', '- `gamma`: third.', '',
+    '| Event | Mode |', '| --- | --- |', '| `a` | `emit` |', '| `b` | `emit` |', '',
+  ].join('\n')
+  const zh = [
+    '# 指南', '', '简介。', '',
+    '## 场景', '', '每个场景：', '', '- `alpha`：第一。', '- `beta`：第二。', '- `gamma`：第三。', '',
+    '| Event | Mode |', '| --- | --- |', '| `a` | `emit` |', '| `b` | `emit` |', '',
+  ].join('\n')
+  const add = (item: string, zhItem: string): [string, string] => [
+    en.replace('- `gamma`: third.', `- \`gamma\`: third.\n${item}`),
+    zh.replace('- `gamma`：第三。', `- \`gamma\`：第三。\n${zhItem}`),
+  ]
+
+  it('keeps one sorted hash per paragraph, list item and table row on each side', () => {
+    const record = blocks(en, zh)
+    const scenarios = record.get('/guide/scenarios')
+    expect(scenarios !== undefined && isBlockEntry(scenarios)).toBe(true)
+    // The heading, the paragraph, three items, and the table's header row and two rows; its delimiter row is no row.
+    expect(scenarios?.en).toHaveLength(8)
+    expect(scenarios?.zh).toHaveLength(8)
+    expect([...(scenarios?.en as readonly string[])]).toEqual([...(scenarios?.en as readonly string[])].sort())
+    expect(translationPairingRecordFormat(record)).toBe('blocks')
+    expect(translationPairingRecordFormat(computeTranslationPairingRecord(paths, en, zh, context))).toBe('sections')
+  })
+
+  it('round-trips through its text, and rejects unsorted, mixed and malformed entries', () => {
+    const record = blocks(en, zh)
+    const text = renderTranslationPairingRecord(paths, record)
+    expect(text).toContain('a hash of each English and Chinese block')
+    expect(parseTranslationPairingRecord(text)).toEqual(record)
+    const [low, high] = ['0'.repeat(16), 'f'.repeat(16)]
+    expect(parseTranslationPairingRecord(`/a:\n  en:\n    - ${low}\n    - ${high}\n  zh: []\n`)).toEqual(new Map([['/a', { en: [low, high], zh: [] }]]))
+    expect(parseTranslationPairingRecord(`/a:\n  en:\n    - ${high}\n    - ${low}\n  zh: []\n`)).toBeUndefined()
+    expect(parseTranslationPairingRecord(`/a:\n  en: ${low}\n  zh:\n    - ${low}\n`)).toBeUndefined()
+    expect(parseTranslationPairingRecord('/a:\n  en:\n  zh: []\n')).toBeUndefined()
+  })
+
+  it('finds a block changed, added or removed on one side, and leaves a reorder of blocks alone', () => {
+    const confirmed = blocks(en, zh)
+    expect(translationPairingRecordDiff(confirmed, blocks(en.replace('`beta`: second.', '`beta`: 2nd.'), zh)))
+      .toEqual(['section /guide/scenarios changed since confirmation (en)'])
+    expect(translationPairingRecordDiff(confirmed, blocks(en, zh.replace('| `b` | `emit` |\n', ''))))
+      .toEqual(['section /guide/scenarios changed since confirmation (zh)'])
+    expect(translationPairingRecordDiff(confirmed, blocks(...add('- `delta`: fourth.', '- `delta`：第四。'))))
+      .toEqual(['section /guide/scenarios changed since confirmation (en, zh)'])
+    // Reordering the blocks of a section, alone, keeps the same hashes: the cost of merging block by block.
+    const swapped = (text: string, a: string, b: string): string => text.replace(a, '\u0000').replace(b, a).replace('\u0000', b)
+    expect(translationPairingRecordDiff(confirmed, blocks(swapped(en, '- `alpha`: first.', '- `beta`: second.'), swapped(zh, '- `alpha`：第一。', '- `beta`：第二。'))))
+      .toEqual([])
+    // A section-format record is compared in its own format, so it still sees the reorder.
+    const sections = computeTranslationPairingRecord(paths, en, zh, context)
+    expect(translationPairingRecordDiff(sections, computeTranslationPairingRecord(paths, swapped(en, '- `alpha`: first.', '- `beta`: second.'), zh, context)))
+      .toEqual(['section /guide/scenarios changed since confirmation (en)'])
+  })
+
+  // The two items' hashes fall in different gaps of each sorted list, as most pairs of edits do; two whose hashes fall
+  // in the same gap still conflict in a line merge, and the record merge driver merges those (its own spec).
+  it('merges two edits that each add an item to one section as text, without the record merge driver, where sections conflict', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dsh-translation-pairing-blocks-'))
+    const merge = (format: 'sections' | 'blocks'): { status: number | null; stdout: string } => {
+      const text = (pair: [string, string]): string => renderTranslationPairingRecord(
+        paths,
+        computeTranslationPairingRecord(paths, pair[0], pair[1], context, undefined, format),
+      )
+      writeFileSync(join(root, 'base'), text([en, zh]))
+      writeFileSync(join(root, 'current'), text(add('- `delta`: fourth.', '- `delta`：第四。')))
+      writeFileSync(join(root, 'other'), text(add('- `zeta`: sixth.', '- `zeta`：第六。')))
+      return spawnSync('git', ['merge-file', '-p', 'current', 'base', 'other'], { cwd: root, encoding: 'utf8' })
+    }
+    try {
+      expect(merge('sections').status).not.toBe(0)
+      const merged = merge('blocks')
+      expect(merged.status).toBe(0)
+      const both: [string, string] = [
+        en.replace('- `gamma`: third.', '- `gamma`: third.\n- `delta`: fourth.\n- `zeta`: sixth.'),
+        zh.replace('- `gamma`：第三。', '- `gamma`：第三。\n- `delta`：第四。\n- `zeta`：第六。'),
+      ]
+      expect(merged.stdout).toBe(renderTranslationPairingRecord(paths, blocks(...both)))
     } finally {
       rmSync(root, { recursive: true, force: true })
     }

@@ -41,8 +41,11 @@ for (const anchor of records) {
     continue
   }
   try {
+    // A record keeps its own format; a checkout older than the block format knows only sections, and its functions ignore the argument.
+    const existing = existsSync(join(tree, paths.meta)) ? record.parseTranslationPairingRecord(readFileSync(join(tree, paths.meta), 'utf8')) : undefined
+    const format = existing !== undefined && typeof record.translationPairingRecordFormat === 'function' ? record.translationPairingRecordFormat(existing) : 'sections'
     const text = record.renderTranslationPairingRecord(paths, record.computeTranslationPairingRecord(
-      paths, readFileSync(join(tree, paths.source), 'utf8'), readFileSync(join(tree, paths.zh), 'utf8'), context,
+      paths, readFileSync(join(tree, paths.source), 'utf8'), readFileSync(join(tree, paths.zh), 'utf8'), context, undefined, format,
     ))
     writeFileSync(join(tree, paths.meta), text)
   } catch (error) {

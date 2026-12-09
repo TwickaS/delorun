@@ -18,6 +18,7 @@ import {
   parseTranslationPairingRecord,
   renderTranslationPairingRecord,
   translationPairingRecordDiff,
+  translationPairingRecordFormat,
   translationPairPaths,
 } from './translation-pairing-record.ts'
 import {
@@ -142,9 +143,13 @@ if (request.scope === 'pairs') {
   }
 }
 
-// --write: (re)record the section hashes for the requested complete pairs, creating
-// missing records. A named pair that cannot be recorded (missing counterpart)
-// fails loud; corpus scope (--all) skips pairless sources as before.
+// --write: (re)record the hashes for the requested complete pairs, creating
+// missing records, in the block format (one hash per block), so a record a
+// person writes merges block by block. A named pair is always written, which
+// moves a section-format record to blocks; corpus scope (--all) leaves a record
+// that is in sync in its own format as it is, so it never rewrites the corpus.
+// A named pair that cannot be recorded (missing counterpart) fails loud; corpus
+// scope skips pairless sources as before.
 if (writeMode) {
   let written = 0
   for (const source of sources) {
@@ -163,11 +168,18 @@ if (writeMode) {
     if (sourceContent === undefined || zhContent === undefined) throw new Error(`${source}: complete pair became unreadable`)
     let record: string
     try {
+      const existing = request.scope === 'pairs' || !existsSync(join(root, meta)) ? undefined : parseTranslationPairingRecord(readFileSync(join(root, meta), 'utf8'))
+      if (existing !== undefined) {
+        const inItsFormat = computeTranslationPairingRecord(paths, sourceContent.toString('utf8'), zhContent.toString('utf8'), recordContext, undefined, translationPairingRecordFormat(existing))
+        if (translationPairingRecordDiff(existing, inItsFormat).length === 0 && renderTranslationPairingRecord(paths, inItsFormat) === readFileSync(join(root, meta), 'utf8')) continue
+      }
       record = renderTranslationPairingRecord(paths, computeTranslationPairingRecord(
         paths,
         sourceContent.toString('utf8'),
         zhContent.toString('utf8'),
         recordContext,
+        undefined,
+        'blocks',
       ))
     } catch (error) {
       console.error(`verify-translation-pairing: cannot record ${source}: ${error instanceof Error ? error.message : String(error)}`)
@@ -230,7 +242,7 @@ for (const source of [...pairAnchors].sort()) {
   }
   const record = parseTranslationPairingRecord(metaContent.toString('utf8'))
   if (record === undefined) {
-    errors.push(`${meta}: malformed consistency record (expected \`/<section path>:\` entries, each followed by \`  en: <16-hex>\` and \`  zh: <16-hex>\`)`)
+    errors.push(`${meta}: malformed consistency record (expected \`/<section path>:\` entries, each followed by \`  en: <16-hex>\` and \`  zh: <16-hex>\`, or by \`  en:\` and \`  zh:\` each with sorted \`    - <16-hex>\` lines or \`[]\`)`)
     state.set(source, 'out-of-sync')
     continue
   }
@@ -243,7 +255,8 @@ for (const source of [...pairAnchors].sort()) {
   try {
     sourceTree = parseTranslationMarkdown(sourceText)
     zhTree = parseTranslationMarkdown(zhText)
-    current = computeTranslationPairingRecord(paths, sourceText, zhText, recordContext, { en: sourceTree, zh: zhTree })
+    const trees = { en: sourceTree, zh: zhTree }
+    current = computeTranslationPairingRecord(paths, sourceText, zhText, recordContext, trees, translationPairingRecordFormat(record))
   } catch (error) {
     errors.push(`${source} ↔ ${zh}: ${error instanceof Error ? error.message : String(error)}`)
     state.set(source, 'out-of-sync')

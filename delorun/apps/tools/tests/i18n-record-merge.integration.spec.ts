@@ -186,6 +186,30 @@ describe('mergeRecordTexts', () => {
     expect(merge.text).toContain('<<<<<<< ours\n=======\n/b:\n')
   })
 
+  it('merges a section both sides re-recorded in the block format, block by block, where a line merge conflicts', () => {
+    const en = '# Guide\n\n## Scenarios\n\n- `alpha`: first.\n- `gamma`: third.\n'
+    const zh = '# 指南\n\n## 场景\n\n- `alpha`：第一。\n- `gamma`：第三。\n'
+    const blocks = (english: string, chinese: string): string => renderTranslationPairingRecord(PATHS, computeTranslationPairingRecord(PATHS, english, chinese, CONTEXT, undefined, 'blocks'))
+    const add = (item: string, zhItem: string): [string, string] => [en.replace('third.\n', `third.\n${item}\n`), zh.replace('第三。\n', `第三。\n${zhItem}\n`)]
+    // Both new items' hashes fall in the same gap of the sorted Chinese list, so git's line merge conflicts there.
+    const ours = blocks(...add('- `delta`: fourth.', '- `delta`：第四。'))
+    const theirs = blocks(...add('- `omega`: last.', '- `omega`：最后。'))
+    expect(gitLineMerge(blocks(en, zh), ours, theirs).conflicted).toBe(true)
+    const merge = mergeRecordTexts(RECORD_PATH, blocks(en, zh), ours, theirs, noLineMerge)
+    expect(merge).toEqual({ text: blocks(en.replace('third.\n', 'third.\n- `delta`: fourth.\n- `omega`: last.\n'), zh.replace('第三。\n', '第三。\n- `delta`：第四。\n- `omega`：最后。\n')), status: 0, messages: [] })
+    // A block both sides removed goes once; one side removed and the other kept, it goes.
+    const removed = blocks(en.replace('- `alpha`: first.\n', ''), zh.replace('- `alpha`：第一。\n', ''))
+    expect(mergeRecordTexts(RECORD_PATH, blocks(en, zh), removed, theirs, noLineMerge).text)
+      .toBe(blocks(...add('- `omega`: last.', '- `omega`：最后。').map(text => text.replace(/- `alpha`[:：][^\n]*\n/u, '')) as [string, string]))
+  })
+
+  it('still marks a section re-recorded in different formats on the two sides', () => {
+    const sections = '/a:\n  en: 0000000000000001\n  zh: 0000000000000001\n'
+    const blockText = '/a:\n  en:\n    - 0000000000000002\n  zh:\n    - 0000000000000002\n'
+    const base = '/a:\n  en: 0000000000000003\n  zh: 0000000000000003\n'
+    expect(mergeRecordTexts(RECORD_PATH, base, sections, blockText, noLineMerge).status).toBe(1)
+  })
+
   it('treats an empty base as an empty record when both sides added the file', () => {
     expect(mergeRecordTexts(RECORD_PATH, '', BASE_TEXT, BASE_TEXT, noLineMerge)).toEqual({ text: BASE_TEXT, status: 0, messages: [] })
   })
