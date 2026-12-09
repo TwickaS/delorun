@@ -4100,6 +4100,36 @@
       "class": "delorun-feature",
       "feature": "fork-gates",
       "reason": "A consistency record can keep, per section and side, a sorted list of one hash per block (a heading, a paragraph, each list item, each table row) beside upstream's one hash per section (#499). `compute` takes the format, the parser reads both and refuses an unsorted list or a section mixing the two, the renderer writes the record's own format, and the diff compares a side's blocks as a multiset, so a reorder alone passes in the block format. Edits of different blocks of one section then change different record lines and merge as text, GitHub's merge included."
+    },
+    {
+      "path": "docs/persistence-changes/2026-12-09-seat-notice-params.schema.json",
+      "class": "delorun-feature",
+      "feature": "external-agents",
+      "reason": "The machine record of the persistence acknowledgement for the optional `params` field of the `external-agent/notice` Session event (#527), written by `persistence-changes --record` beside its bilingual prose: a live agent's notice records the agent, model, tool, reason, stage and exit it was worded from, so the chat words it from the locale."
+    },
+    {
+      "path": "packages/test-support/session-snapshot/src/harness.ts",
+      "class": "generic-fix",
+      "feature": "snapshot-plugin-activation",
+      "reason": "`inactiveEntriesWarning` finds the boot's `<name>: warning: N entries did not activate` warning and the lines it names in an agent's stderr (#213, #542). The boot prints it and runs on, so a scenario whose patch inserts a plugin that fails to import replayed without that plugin and failed later, if at all. Offer upstream."
+    },
+    {
+      "path": "packages/test-support/session-snapshot/src/index.ts",
+      "class": "generic-fix",
+      "feature": "snapshot-plugin-activation",
+      "reason": "Exports `inactiveEntriesWarning` from harness.ts, for an adapter's own checks (#542). Offer upstream."
+    },
+    {
+      "path": "packages/test-support/session-snapshot/src/suite.ts",
+      "class": "generic-fix",
+      "feature": "snapshot-plugin-activation",
+      "reason": "The ACP snapshot suite fails a scenario whose agent reports entries that did not activate, through `inactiveEntriesWarning` in harness.ts, so a patched plugin that fails to import is a broken scenario, not a replay without it (#213, #542). Offer upstream."
+    },
+    {
+      "path": "scripts/browser-bundled-externals.ts",
+      "class": "delorun-feature",
+      "feature": "fork-gates",
+      "reason": "The browser-input scan behind the third-party notices also reads Delorun's packages under `delorun/packages/`, private ones included since they ship in the closure or a pack, follows the `@delorun/` libraries their clients inline, and serves their stylesheets as empty modules, which the client preset compiles to text and the unbuilt tree may not hold yet (#539, #543). A package a Delorun client inlines is then listed in the notices even when only its devDependencies name it."
     }
   ],
   "retired": []
