@@ -197,7 +197,7 @@ describe('a program question on a seat child', () => {
     await expect(answer).resolves.toBe('reject')
     expect(w.waiting).toEqual([])
     expect(w.child.session.snapshotEvents().filter(event => event.type === 'external-agent/notice').map(event => event.data))
-      .toEqual([{ kind: 'question-refused', text: expect.stringContaining('no way to ask you') }])
+      .toEqual([{ kind: 'question-refused', text: expect.stringContaining('no way to ask you'), params: { tool: expect.any(String), why: 'no-relay' } }])
     w.gate.latest.emit({ kind: 'turn-end', outcome: 'completed' })
     await done
   })
@@ -212,7 +212,7 @@ describe('a program question on a seat child', () => {
     await expect(answer).resolves.toBe('reject')
     expect(w.waiting).toEqual([])
     expect(w.child.session.snapshotEvents().filter(event => event.type === 'external-agent/notice').map(event => event.data))
-      .toEqual([{ kind: 'question-refused', text: expect.stringContaining('Bash') }])
+      .toEqual([{ kind: 'question-refused', text: expect.stringContaining('Bash'), params: { tool: 'Bash', why: 'not-a-seat' } }])
     w.gate.latest.emit({ kind: 'turn-end', outcome: 'completed' })
     await done
   })

@@ -67,3 +67,4 @@
 .meter { width: 56px; height: 5px; border-radius: 3px; background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .08)); flex: none; overflow: hidden; }
 .meterFill { display: block; height: 100%; background: var(--seat-accent); }
 .card .toggle { margin-inline-start: auto; flex: none; }
+.notice { border-left: 3px solid var(--dsw-alias-label-tertiary, #8a8a8a); padding: 4px 12px; font-size: 13px; color: var(--dsw-alias-label-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }

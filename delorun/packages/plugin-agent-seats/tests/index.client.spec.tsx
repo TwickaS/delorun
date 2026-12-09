@@ -2,7 +2,7 @@
 /** `apply` mounts the banner, composer line, approval card and tool cards, each as an effect. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Context } from '@deepseek-ai/cordis'
-import { apply, inject, name, RECORD_TOOL_NAMES, SEAT_ROUTES, SLOT_ORDER } from '../src/client/index.ts'
+import { apply, inject, name, RECORD_TOOL_NAMES, SEAT_NOTICE_KIND, SEAT_ROUTES, seatNoticeDefinition, SLOT_ORDER } from '../src/client/index.ts'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -17,7 +17,9 @@ interface Options {
 
 function mount(reachService?: unknown) {
   const registered: Options[] = []
+  const definitions: unknown[] = []
   const ctx = {
+    uiConversation: { events: { register: (definition: unknown) => { definitions.push(definition); return () => undefined } } },
     effect: (fn: () => unknown) => fn(),
     locale: { register: vi.fn() },
     get: vi.fn(() => reachService),
@@ -27,13 +29,13 @@ function mount(reachService?: unknown) {
     },
   } as never as Context
   apply(ctx)
-  return { registered, ctx }
+  return { registered, definitions, ctx }
 }
 
 describe('apply', () => {
   it('names the entry and the services it needs', () => {
     expect(name).toBe('delorun-agent-seats')
-    expect(inject).toEqual(['slots', 'locale', 'uiWorkspace'])
+    expect(inject).toEqual(['slots', 'locale', 'uiWorkspace', 'uiConversation'])
     expect(SLOT_ORDER).toEqual({ banner: 0, composerNote: 0 })
   })
 
@@ -44,6 +46,12 @@ describe('apply', () => {
     expect(names).toContain('conversation.input.dock')
     expect(names).toContain('conversation.composer')
     expect(registered.filter(entry => entry.name === 'tool.call.toolview' && RECORD_TOOL_NAMES.includes(entry.key ?? ''))).toHaveLength(RECORD_TOOL_NAMES.length)
+  })
+
+  it('registers the notices\' Conversation Definition and their Chat row (#39)', () => {
+    const { registered, definitions } = mount()
+    expect(definitions).toEqual([seatNoticeDefinition])
+    expect(registered.filter(entry => entry.name === 'conversation.chat.node' && entry.key === SEAT_NOTICE_KIND)).toHaveLength(1)
   })
 
   it('elects the approval card before upstream\'s approval panel, which has priority 1 and takes every question', () => {

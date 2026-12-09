@@ -150,7 +150,7 @@ export function chooseModelRoute(options: SeatRouteOptions): SeatRoute {
       const workspace = options.workspaceOf(child)
       if (workspace === undefined) return answer(409, { error: 'the agent has no workspace to keep the pick for' })
       options.choices.set(workspace, offered.id)
-      options.records.notice(child, 'model-chosen', `${offered.label} is picked for this workspace's agent. Your next message starts it.`)
+      options.records.notice(child, 'model-chosen', `${offered.label} is picked for this workspace's agent. Your next message starts it.`, { model: offered.label })
       options.records.setStatus(child, 'idle')
       return answer(200, { ok: true })
     },

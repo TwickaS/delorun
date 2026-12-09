@@ -228,7 +228,7 @@ export class SeatRecords implements SeatStateStore {
    * @param kind - what happened.
    * @param text - the sentence the chat shows.
    */
-  notice(child: SessionId, kind: SeatNoticeKind, text: string): void {
-    this.sessionOf(child).append(SEAT_NOTICE_EVENT, { kind, text })
+  notice(child: SessionId, kind: SeatNoticeKind, text: string, params?: Readonly<Record<string, string>>): void {
+    this.sessionOf(child).append(SEAT_NOTICE_EVENT, { kind, text, ...params === undefined ? {} : { params } })
   }
 }

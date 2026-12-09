@@ -131,7 +131,8 @@ export async function mountSeats(ctx: Context, config: Config, options: SeatMoun
       const agent = ctx.get('agents')?.get(child)
       if (approver === undefined || agent === undefined) {
         try {
-          state.store.notice(child, 'question-refused', questionRefusedNotice(request.toolName, approver === undefined ? 'no-relay' : 'not-a-seat'))
+          const why = approver === undefined ? 'no-relay' : 'not-a-seat'
+          state.store.notice(child, 'question-refused', questionRefusedNotice(request.toolName, why), { tool: request.toolName, why })
         } catch (error: unknown) {
           logger.warn(`a refused question of ${child} could not be shown: ${String(error)}`)
         }

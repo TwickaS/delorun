@@ -79,8 +79,13 @@ export type SeatNoticeKind =
 export interface SeatNoticeRecordData {
   /** What happened. */
   readonly kind: SeatNoticeKind
-  /** The sentence the chat shows. */
+  /** The sentence in English, as the notice was written; the chat shows it when it cannot word the notice from `params`. */
   readonly text: string
+  /**
+   * The values the studio words the notice with in the person's language, such as the agent's name or the tool it asked
+   * for; absent in a notice written before they were recorded. Some come from the program, so they are shown as text.
+   */
+  readonly params?: Readonly<Record<string, string>>
 }
 
 declare module '@deepseek-ai/dsh-session/types' {
