@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { securityDependentSpecs, orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, skipCovers, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { laneUpstreamScope, securityDependentSpecs, orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, skipCovers, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { ARTIFACT_READERS, artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
 import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
@@ -355,6 +355,54 @@ describe('the gate tiers', () => {
     }
   })
 
+  // The lane tier ran no upstream spec at all, so #563's change to `@deepseek-ai/dsh-sandbox`'s escalation text ran neither
+  // sandbox's specs nor `tool-bash`'s and `tool-pwsh`'s, which pin that text: #557's rule read only `@delorun/` imports.
+  describe('the changed-upstream lane in the lane tier', () => {
+    const sandbox = { name: '@deepseek-ai/dsh-sandbox', dir: 'packages/sandbox/sandbox', dependencies: [], runtimeDependencies: [], specs: 4 }
+    const importers = ['packages/shell/tool-bash/tests/background.spec.ts', 'packages/shell/tool-bash/tests/tools.spec.ts', 'packages/shell/tool-pwsh/tests/background.spec.ts', 'packages/shell/tool-pwsh/tests/tools.spec.ts']
+    const forkImporter = 'delorun/apps/cell/tests/confinement.integration.spec.ts'
+    const tree: ForkTree = {
+      ...dockerTree,
+      upstream: [
+        ...dockerTree.upstream,
+        { ...sandbox, securityImporters: [forkImporter, ...importers] },
+        { name: '@deepseek-ai/dsh-tool-bash', dir: 'packages/shell/tool-bash', dependencies: [sandbox.name], runtimeDependencies: [sandbox.name], specs: 9 },
+        { name: '@deepseek-ai/dsh-tool-pwsh', dir: 'packages/shell/tool-pwsh', dependencies: [sandbox.name], runtimeDependencies: [sandbox.name], specs: 9 },
+      ],
+      securityCore: [pathMatcher('packages/sandbox/')],
+    }
+    const checks = catalog(tree, HOST)
+    const lane = (...paths: string[]): Planned[] => select(checks, tree, { ...NONE, changed: { base: 'main', paths }, tier: 'lane' })
+    const scope = (plan: readonly Planned[], id: string): readonly string[] | undefined => plan.find(check => check.id === id)?.scope
+
+    it('lane-upstream-own-specs: an upstream-only change runs the changed packages\' own specs, without their dependents', () => {
+      const plan = lane('packages/core/session/src/index.ts')
+      expect(scope(plan, 'tests:upstream-changed')).toEqual(['packages/core/session/'])
+      expect(plan.find(check => check.id === 'tests:upstream-changed')?.command.at(-1)).toBe('packages/core/session/')
+      // `agent-loop` depends on `session` directly; the lane tier leaves its specs to the other tiers.
+      expect(scope(select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['packages/core/session/src/index.ts'] }, tier: 'merge' }), 'tests:upstream-changed')).toEqual(['packages/core/session/', 'packages/core/agent-loop/'])
+      // A change outside the sandbox's security core still runs its package's own specs, and no importer.
+      expect(scope(lane('packages/shell/tool-bash/src/index.ts', 'packages/core/session/tests/a.spec.ts'), 'tests:upstream-changed')).toEqual(['packages/core/session/', 'packages/shell/tool-bash/'])
+    })
+
+    it('lane-security-upstream-importers: a security-core upstream change also runs the specs that import the package', () => {
+      // #563's case: sandbox's own specs and the four importing specs in the changed-upstream lane, and the fork importer in its suite.
+      const escalation = lane('packages/sandbox/sandbox/src/escalation.ts')
+      expect(scope(escalation, 'tests:upstream-changed')).toEqual(['packages/sandbox/sandbox/', ...importers])
+      expect(escalation.find(check => check.id === 'tests:upstream-changed')?.command.slice(-5)).toEqual(['packages/sandbox/sandbox/', ...importers])
+      expect(scope(escalation, 'tests:fork:integration')).toEqual([forkImporter])
+      // An importer inside a package the change also touches is not listed twice.
+      expect(laneUpstreamScope(tree, ['packages/sandbox/sandbox/src/escalation.ts', 'packages/shell/tool-pwsh/src/index.ts'])).toEqual(['packages/sandbox/sandbox/', 'packages/shell/tool-pwsh/', ...importers.slice(0, 2)])
+    })
+
+    it('lane-upstream-none: a fork-only change, or upstream documentation alone, runs no upstream spec', () => {
+      for (const paths of [['delorun/packages/providers/src/index.ts'], ['packages/sandbox/sandbox/README.md', 'packages/sandbox/sandbox/README.i18n.yaml'], ['README.md']]) {
+        expect(ids(lane(...paths)), paths.join(' ')).not.toContain('tests:upstream-changed')
+        expect(laneUpstreamScope(tree, paths), paths.join(' ')).toEqual([])
+      }
+    })
+  })
+
   it('reads the specs that import each security-core package from this tree, subpath imports included', () => {
     const tree = readTree(REPO_ROOT)
     const formats = tree.packages.find(pkg => pkg.name === '@delorun/release-formats')
@@ -365,6 +413,12 @@ describe('the gate tiers', () => {
     // A package that holds no security-core path has no importers listed, so a change to it adds nothing.
     expect(tree.packages.find(pkg => pkg.name === '@delorun/brand')?.securityImporters).toBeUndefined()
     expect(securityDependentSpecs(tree, ['delorun/packages/brand/src/index.ts'])).toEqual([])
+    // An upstream package inside a folder the list names (`packages/sandbox/`) holds it, and its importers are read from upstream's specs too.
+    const sandbox = tree.upstream.find(pkg => pkg.name === '@deepseek-ai/dsh-sandbox')
+    for (const spec of ['packages/shell/tool-bash/tests/tools.spec.ts', 'packages/shell/tool-pwsh/tests/tools.spec.ts']) expect(sandbox?.securityImporters, spec).toContain(spec)
+    expect(sandbox?.securityImporters?.some(spec => spec.startsWith('packages/sandbox/sandbox/'))).toBe(false)
+    expect(laneUpstreamScope(tree, ['packages/sandbox/sandbox/src/escalation.ts'])).toEqual(expect.arrayContaining(['packages/sandbox/sandbox/', 'packages/shell/tool-pwsh/tests/tools.spec.ts']))
+    expect(tree.upstream.find(pkg => pkg.name === '@deepseek-ai/dsh-session')?.securityImporters).toBeUndefined()
   })
 
   it('lists registry specs that exist, in the fork suites\' spec folders', () => {
@@ -380,13 +434,15 @@ describe('the gate tiers', () => {
     }
   })
 
-  it('keeps the mechanical rules, the typecheck of the changed packages and their dependents, and their own specs in the lane tier, and names the rest', () => {
+  it('keeps the mechanical rules, the typecheck of the changed packages and their dependents, and the own specs of the changed packages in the lane tier, and names the rest', () => {
     const checks = catalog(dockerTree, { ...HOST, gates: [gate('gates:commits', { history: true }), gate('gates:docs', { tier: 'agent' })] })
     const changed = { base: 'main', paths: ['delorun/packages/providers/src/index.ts', 'packages/core/session/src/index.ts'] }
     const lane = select(checks, dockerTree, { ...NONE, changed, tier: 'lane' })
-    expect(ids(lane)).toEqual(['gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'generate:native', 'tests:fork', 'tests:fork:integration'])
+    expect(ids(lane)).toEqual(['gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:upstream-changed'])
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(lane.find(check => check.id === id)?.scope).toEqual(['delorun/packages/providers/'])
-    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots'])
+    // The changed upstream package's own specs run; its dependents' are left for the other tiers.
+    expect(lane.find(check => check.id === 'tests:upstream-changed')?.scope).toEqual(['packages/core/session/'])
+    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'tests:docker', 'tests:closure', 'tests:snapshots'])
     // Without a changed package the lane tier runs no typecheck of Delorun's programs and no specs.
     expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['gates:commits'])
     const program = CHECKS.find(check => check.id === 'typecheck:delorun:control')
