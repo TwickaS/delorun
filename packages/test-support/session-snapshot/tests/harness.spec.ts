@@ -6,7 +6,7 @@ import { delimiter, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, it, vi, type TestContext } from 'vitest'
 import { PROTOCOL_VERSION } from '@agentclientprotocol/sdk'
-import { runScenario, snapshotSpillRoot, type AgentUnderTest, type InputStep } from '../src/harness.ts'
+import { inactiveEntriesWarning, runScenario, snapshotSpillRoot, type AgentUnderTest, type InputStep } from '../src/harness.ts'
 import { launchAcpTestAgent } from '../src/launcher.ts'
 
 const fsControl = vi.hoisted(() => ({
@@ -110,6 +110,26 @@ function environmentEcho(rawStdout: string): Record<string, unknown> {
   if (typeof text !== 'string') throw new Error('fake ACP agent did not echo its environment')
   return JSON.parse(text.slice('env:'.length)) as Record<string, unknown>
 }
+
+describe('inactiveEntriesWarning', () => {
+  it('finds the boot\'s warning for a patched plugin that failed to import, with its id, name and error (#213)', () => {
+    const warning = [
+      'dsh: warning: 1 entry did not activate',
+      'broken-fixture (file:///scenario/broken-fixture.ts): failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package \'@deepseek-ai/dsh-not-a-package\'',
+      '    at packageResolve (node:internal/modules/esm/resolve:784:25)',
+    ]
+    const stderr = ['dsh: reasoning:', 'first thought', ...warning, 'dsh: reasoning:', 'second', ''].join('\n')
+    expect(inactiveEntriesWarning(stderr)).toBe(warning.join('\n'))
+    expect(inactiveEntriesWarning(`${warning.join('\n')}\n`)).toBe(warning.join('\n'))
+  })
+
+  it('finds a warning for several entries, and none in stderr that has none', () => {
+    const warning = 'dsh: warning: 2 entries did not activate\na (./a.ts): failed to import: boom\nb (@x/b): pending (waiting for service: c)'
+    expect(inactiveEntriesWarning(`${warning}\n\nlater output\n`)).toBe(warning)
+    expect(inactiveEntriesWarning('')).toBeUndefined()
+    expect(inactiveEntriesWarning('dsh: reasoning:\nwarning: 1 entry did not activate is only quoted here\n')).toBeUndefined()
+  })
+})
 
 describe('runScenario', () => {
   it('surfaces an asynchronous child spawn failure through startup and close', async () => {
