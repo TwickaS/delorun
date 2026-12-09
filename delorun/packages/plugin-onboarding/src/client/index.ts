@@ -420,6 +420,8 @@ export function applyStudio(ctx: Context): void {
   }
   const keyBanner: KeyBannerInjected = {
     keyTest: () => keyStatus.refresh(),
+    answer: () => keyStatus.answer(),
+    subscribe: listener => keyStatus.subscribe(listener),
     // Looked up on click: `settingsShell` is not in this plugin's `inject`, so the property read does not reach the service.
     openModels: () => { ctx.get('settingsShell')?.openSection('models') },
   }

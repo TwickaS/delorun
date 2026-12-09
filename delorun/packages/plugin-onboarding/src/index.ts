@@ -257,12 +257,40 @@ export function apply(ctx: Context, config: Config): void {
  * @throws when the settings service is not mounted, so the profile cannot be read.
  */
 function credentialRef(ctx: Context, entry: { readonly settingsNs: string; readonly settingsPath: readonly string[] }): string | undefined {
+  const ref = profileField(ctx, entry, 'apiKeyEnv')
+  return ref === '' ? undefined : ref
+}
+
+/**
+ * The address and protocol a route's own profile names, for its discovery. Without a readable profile the route is asked
+ * by name alone, as a catalog route is.
+ * @param ctx - the plugin context.
+ * @param entry - the route's directory entry.
+ * @returns the profile's `baseURL` and `api` that are set, or nothing.
+ */
+function routeEndpoint(ctx: Context, entry: { readonly settingsNs: string; readonly settingsPath: readonly string[] }): { readonly baseURL?: string; readonly api?: string } {
+  if (ctx.get('settings') === undefined || !Array.isArray(entry.settingsPath)) return {}
+  const baseURL = profileField(ctx, entry, 'baseURL')
+  if (baseURL === undefined || baseURL === '') return {}
+  const api = profileField(ctx, entry, 'api')
+  return { baseURL, ...api === undefined || api === '' ? {} : { api } }
+}
+
+/**
+ * One text field of a route's settings profile, read with secrets redacted.
+ * @param ctx - the plugin context.
+ * @param entry - the route's directory entry.
+ * @param field - the field's name.
+ * @returns the field's text, or undefined when the profile sets none.
+ * @throws when the settings service is not mounted, so the profile cannot be read.
+ */
+function profileField(ctx: Context, entry: { readonly settingsNs: string; readonly settingsPath: readonly string[] }, field: string): string | undefined {
   const settings = ctx.get('settings')
-  if (settings === undefined) throw new Error('the settings service is not mounted, so the route\'s credential reference cannot be read')
+  if (settings === undefined) throw new Error(`the settings service is not mounted, so the route's ${field} cannot be read`)
   let profile: unknown = settings.describe({ redactSecrets: true }).find(row => row.ns === entry.settingsNs)?.value
   for (const key of entry.settingsPath) profile = typeof profile === 'object' && profile !== null ? Reflect.get(profile, key) : undefined
-  const ref: unknown = typeof profile === 'object' && profile !== null ? Reflect.get(profile, 'apiKeyEnv') : undefined
-  return typeof ref === 'string' && ref !== '' ? ref : undefined
+  const value: unknown = typeof profile === 'object' && profile !== null ? Reflect.get(profile, field) : undefined
+  return typeof value === 'string' ? value : undefined
 }
 
 /** The credentials service's source layers, as the wire names them. */
@@ -317,7 +345,10 @@ export function keyTestDeps(ctx: Context, timeoutMs: number, hidden: readonly st
     discover: async (settingsNs, provider, signal) => {
       const llm = ctx.get('llm')
       if (llm === undefined) throw Object.assign(new Error('no model runtime'), { code: 'NO_DISCOVERY' })
-      await llm.discoverModels(settingsNs, { provider }, signal)
+      // A route the person declared, such as the local server onboarding adds, has no catalog, so discovery asks it at
+      // the address and over the protocol its own profile names; a catalog route still answers from its catalog.
+      const entry = llm.listConfigurableProviders().find(each => each.provider === provider && each.settingsNs === settingsNs)
+      await llm.discoverModels(settingsNs, { provider, ...entry === undefined ? {} : routeEndpoint(ctx, entry) }, signal)
     },
     deepseek: async (signal) => {
       // The variable the route's own profile names, as the provider reads it; the default only where the profile names none.

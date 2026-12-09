@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { en } from '../src/client/locales.ts'
 import { bannerState, hasNoWorkingKey, KeyBanner, type KeyBannerProps } from '../src/client/KeyBanner.tsx'
+import { createKeyStatus } from '../src/client/key-status.ts'
 import type { KeyResult, KeyTestAnswer } from '../src/wire.ts'
 import { t } from './fixtures.client.ts'
 
@@ -32,14 +33,18 @@ describe('when the banner shows', () => {
   ])('%s: %s', (_, test, shows) => { expect(hasNoWorkingKey(test)).toBe(shows) })
 })
 
-/** The banner over a key test that answers from a list, one answer per ask, the last repeated. */
+/**
+ * The banner over the shared key status, as the plugin wires it, whose test answers from a list, one answer per ask, the
+ * last repeated.
+ */
 function mount(...answers: (KeyTestAnswer | undefined)[]) {
   let asks = 0
   const keyTest = vi.fn(() => Promise.resolve(answers[Math.min(asks++, answers.length - 1)]))
+  const status = createKeyStatus(keyTest, () => ({ failed: '', unverified: '', retry: '', test: '', testing: '' }))
   const openModels = vi.fn()
-  const props: KeyBannerProps = { t, keyTest, openModels }
+  const props: KeyBannerProps = { t, keyTest: () => status.refresh(), answer: () => status.answer(), subscribe: listener => status.subscribe(listener), openModels }
   const view = render(<KeyBanner {...props} />)
-  return { ...view, keyTest, openModels }
+  return { ...view, keyTest, status, openModels }
 }
 const settle = async (ms = 0) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms) }) }
 
@@ -80,7 +85,7 @@ describe('the banner', () => {
   })
 
   it('asks again only when the window regains focus, and leaves once a key is added', async () => {
-    const { keyTest, container } = mount(answer('no-key'), answer('no-key'), answer('works'))
+    const { keyTest, container } = mount(answer('no-key'), answer('works'))
     await settle()
     const asked = keyTest.mock.calls.length
     await settle(60_000)
@@ -96,10 +101,20 @@ describe('the banner', () => {
     expect(keyTest).toHaveBeenCalledTimes(after)
   })
 
+  it('leaves as soon as another screen runs the shared test and a model works, without the window regaining focus (#391)', async () => {
+    // The guide tests the keys again after it added a local model server; the banner behind it follows that answer.
+    const { status, container } = mount(answer('no-key'), answer('no-key', 'works'))
+    await settle()
+    expect(screen.getByRole('status').textContent).toBe(`${en['keyBanner.text']}${en['keyBanner.open']}`)
+    await act(async () => { await status.refresh() })
+    expect(container.textContent).toBe('')
+  })
+
   it('ignores an answer that arrives after it was removed', async () => {
     let resolve: (value: KeyTestAnswer) => void = () => {}
     const keyTest = vi.fn(() => new Promise<KeyTestAnswer>((done) => { resolve = done }))
-    const view = render(<KeyBanner {...{ t, keyTest, openModels: vi.fn() } satisfies KeyBannerProps} />)
+    const status = createKeyStatus(keyTest, () => ({ failed: '', unverified: '', retry: '', test: '', testing: '' }))
+    const view = render(<KeyBanner {...{ t, keyTest: () => status.refresh(), answer: () => status.answer(), subscribe: (listener: () => void) => status.subscribe(listener), openModels: vi.fn() } satisfies KeyBannerProps} />)
     view.unmount()
     resolve(answer('no-key'))
     await settle()
