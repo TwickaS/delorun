@@ -21,8 +21,9 @@ const version = brandString<RuntimeVersion>(versionText)
  * @returns the behaviour this process's Host has.
  */
 function successorBehaviour(behaviour: FixtureBehaviour): FixtureBehaviour {
+  if (mode === 'start') return behaviour.unhealthyStartAgain === true ? { ...behaviour, healthy: false } : behaviour
   if (mode !== 'successor') return behaviour
-  return { ...behaviour, tookOverMarker: join(home, TOOK_OVER_MARKER), ...behaviour.unhealthySuccessor === true ? { healthy: false } : {}, ...behaviour.successorDisabled === undefined ? {} : { disabled: behaviour.successorDisabled } }
+  return { ...behaviour, tookOverMarker: join(home, TOOK_OVER_MARKER), ...behaviour.unhealthySuccessor === true ? { healthy: false } : {}, ...behaviour.successorTakeoverFails === true ? { tookOverFails: true } : {}, ...behaviour.successorDisabled === undefined ? {} : { disabled: behaviour.successorDisabled } }
 }
 
 /**

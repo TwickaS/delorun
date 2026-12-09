@@ -310,6 +310,8 @@ export class HomeProcess implements HandshakeSubject {
     home.state = 'standby'
     const { handover } = pipe
     let deadline: ReturnType<typeof setTimeout> | undefined
+    // Set once the predecessor has handed the lock over and ends: from then on no process but this one runs the home.
+    let handedOver = false
     try {
       await home.checkDirectories()
       home.listenSignals()
@@ -363,6 +365,7 @@ export class HomeProcess implements HandshakeSubject {
       const committed = await pipe.committed
       const directory = runDirectory(options.home, options.profile)
       if (!committed && readHomeLock(directory)?.startId !== options.startId) throw new HomeProcessError('HEALTH_CHECK_FAILED', 'the predecessor stopped before it handed the lock over')
+      handedOver = true
       home.lock = adoptHomeLock(directory, options.startId)
       options.onExit(() => { home.cleanUpSync() })
       await home.listen()
@@ -383,6 +386,16 @@ export class HomeProcess implements HandshakeSubject {
       // A Host that may still run keeps the data in use, so a lock this successor adopted stays held until it ends.
       if (!(failure instanceof HostNotStoppedError)) home.lock?.release()
       home.releaseListeners()
+      // After the hand-over the predecessor has ended, so nothing else runs the home: a new start runs on the version
+      // handed over. An update's record is still in its health check, so that start checks the version again and,
+      // when it fails, rolls back and starts on the previous one ({@link finishInterruptedUpdate}).
+      if (handedOver && !(failure instanceof HostNotStoppedError)) {
+        options.logger.error(handover.type === 'handover' && handover.purpose !== 'rollback'
+          ? `the update to ${handover.to} committed, and this process could not take over: Delorun starts again on ${handover.to}, and goes back to ${handover.from} if ${handover.to} fails its health check`
+          : `this process could not take over: Delorun starts again on ${handover.to}`, { data: { from: handover.from, to: handover.to } })
+        home.restartOn = handover.to
+        await home.startAgain()
+      }
       throw failure
     } finally {
       clearTimeout(deadline)
@@ -895,11 +908,12 @@ export class HomeProcess implements HandshakeSubject {
     this.logger.warn('the interrupted update failed its health check; rolled back and starting on the previous runtime', { data })
   }
 
-  /** Start a home process on the version {@link restartOn} names, once this start has released the lock. */
   /**
-   * After an interrupted update was rolled back while this start held the lock, start a home process again on the
-   * version rolled back to, detached: once that version passes the check the launcher runs before a start. A version
-   * that fails it, or a spawn that fails, is logged and nothing starts; the next `delorun start` reports it.
+   * Start a home process again, detached, on the version {@link restartOn} names, once this process has released the
+   * lock: the version rolled back to, after an interrupted update was rolled back while this start held the lock, or
+   * the version handed over, after a successor could not take over. It starts once that version passes the check the
+   * launcher runs before a start. A version that fails it, or a spawn that fails, is logged and nothing starts; the
+   * next `delorun start` reports it.
    */
   private async startAgain(): Promise<void> {
     const version = this.restartOn
@@ -909,7 +923,7 @@ export class HomeProcess implements HandshakeSubject {
     try {
       await updates.store.checkLaunch(version)
     } catch (error) {
-      this.logger.error('the version rolled back to failed its check before a start, so no home process starts on it', { err: error, data: { version } })
+      this.logger.error('the version to start again on failed its check before a start, so no home process starts on it', { err: error, data: { version } })
       return
     }
     const command = updates.store.homeCommand(version, 'start')
