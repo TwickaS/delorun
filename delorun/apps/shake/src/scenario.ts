@@ -135,6 +135,14 @@ export interface Scenario {
   readonly sets: readonly ShakeSet[]
   /** The exact number of times the harness waits on the person's decision. */
   readonly prompts: number
+  /**
+   * The release the scenario's home runs when it starts: the one the channel names (`current`, the default), or one an
+   * update can start from (`previous`). The run's own channel installs `INSTALLED_VERSION` (`trust.ts`) for both, and its
+   * `serveUpdated` signs a newer one; a channel folder given with `--channel` installs its newest release for
+   * `current`, and for `previous` the release `--previous` names or the newest older one, and a scenario that installs
+   * `previous` is left out, with a warning in the report, when the channel holds none.
+   */
+  readonly installs?: 'current' | 'previous'
   /** The model's replies to the scenario's turns, in order. */
   readonly model: readonly ScriptedReply[]
   /**

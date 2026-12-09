@@ -48,7 +48,7 @@ function literal(version: string): string {
 export default scenario({
   id: 'update-rolls-back',
   title: 'An update keeps the chats, and an update that fails its health check goes back by itself',
-  sets: ['nightly', 'release'],
+  sets: ['nightly'],
   prompts: 0,
   model: [text('The first answer.'), text('The second answer.'), text('The third answer.')],
   async run({ delorun, whileHostRestarts, studio, trust, step }) {

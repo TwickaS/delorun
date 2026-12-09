@@ -10,7 +10,7 @@
 import { join } from 'node:path'
 import type { LogMode } from '@delorun/release/tests/closures/servers'
 import { tamperedArchive } from '@delorun/release/tests/closures/parts'
-import type { LocalChannel } from './fixtures/channel.ts'
+import { RUN_ROOT_VERSION, type LocalChannel } from './fixtures/channel.ts'
 import { derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 
 export type { LogMode } from '@delorun/release/tests/closures/servers'
@@ -45,6 +45,20 @@ export const TAMPERED_FILE = 'data-formats.json'
 
 /** The run's release log and channel, as a scenario changes them. */
 export interface ShakeTrust {
+  /** The release the run's channel names when a scenario starts: the one a fresh install installs. */
+  readonly current: string
+  /**
+   * Whether an install reaches the release log the channel's root names. It does for the run's own channel, whose
+   * stand-in log runs inside the run's network. It does not for a channel folder given with `--channel`, such as a
+   * release cut's, whose log is outside that network: the install records the release `unchecked`, as a person's does
+   * when the log cannot be reached, and `delorun update --yes` does not confirm it.
+   */
+  readonly logReachable: boolean
+  /** The channel's loopback origin, for reading the signed files it serves. */
+  readonly origin: string
+  /** The version of the release root the channel's releases are signed under, which an install's checklist names. */
+  readonly root: number
+
   /**
    * How the release log answers the launcher's reads from now on.
    * @param mode - `agree`, `silent` (an unreachable log) or `contradict` (a fork signed with the same key).
@@ -57,7 +71,9 @@ export interface ShakeTrust {
    */
   serveTampered(): Promise<string>
   /**
-   * Sign release {@link UPDATED_VERSION} after the installed release and serve the channel naming it.
+   * Sign release {@link UPDATED_VERSION} after the installed release and serve the channel naming it; with
+   * `--channel`, serve the channel folder, which names its newest release, newer than the previous one a scenario that
+   * installs `previous` starts from.
    * @returns the version the channel names now.
    */
   serveUpdated(): Promise<string>
@@ -115,6 +131,10 @@ export function createTrust(channel: LocalChannel, installed: string, makers: Re
   }
   const updated = async (): Promise<string> => channel.publish('updated', [await closure('updated')], installed)
   return {
+    current: INSTALLED_VERSION,
+    root: RUN_ROOT_VERSION,
+    logReachable: true,
+    origin: channel.origin,
     logMode: mode => channel.logMode(mode),
     async serveTampered() {
       channel.serve(await channel.publish('tampered', [await closure('tampered')], installed))
@@ -139,6 +159,42 @@ export function createTrust(channel: LocalChannel, installed: string, makers: Re
     reset() {
       channel.logMode('agree')
       channel.serve(installed)
+    },
+  }
+}
+
+/**
+ * The trust handle over a channel folder given with `--channel`: it serves that folder, which names its newest release,
+ * and refuses what only the run's own channel can do (switch the log, or sign a changed, unhealthy, migrated or neighbouring release),
+ * so a scenario that needs those cannot run against a release cut's channel.
+ * @param serve - serves a channel directory from the run's origin.
+ * @param origin - that origin.
+ * @param live - the channel folder.
+ * @param current - the release it names.
+ * @param root - the newest release root in the folder.
+ * @returns the handle.
+ */
+export function cutTrust(serve: (directory: string) => void, origin: string, live: string, current: string, root: number): PreparedTrust {
+  const refuse = (what: string) => async (): Promise<string> => {
+    await Promise.resolve()
+    throw new Error(`${what} needs the run's own channel; a channel folder given with --channel cannot provide it`)
+  }
+  return {
+    current,
+    logReachable: false,
+    origin,
+    root,
+    logMode: () => { throw new Error('switching the release log needs the run\'s own channel; a channel folder given with --channel has its own log') },
+    serveTampered: refuse('a release changed after signing'),
+    async serveUpdated() {
+      serve(live)
+      return current
+    },
+    serveUnhealthy: refuse('a release that fails its health check'),
+    serveMigrated: refuse('a release that raises a storage unit'),
+    serveNeighbour: refuse('a neighbouring release that carries an edit'),
+    reset() {
+      serve(live)
     },
   }
 }

@@ -37,13 +37,13 @@ function pack(name: string, platforms: readonly string[], files: readonly { path
   return { name, version: '1.0.0', experimental: false, variants: Object.fromEntries(platforms.map(platform => [platform, variant])) }
 }
 
-/** A channel directory with one root and, for each release, its manifest and, unless its packs are undefined, its packs file. */
-function releases(byVersion: Readonly<Record<string, readonly ReturnType<typeof pack>[] | undefined>>, sign: 'targets' | 'other' = 'targets'): string {
+/** A channel directory with one root, version 1 unless given, and, for each release, its manifest and, unless its packs are undefined, its packs file. */
+function releases(byVersion: Readonly<Record<string, readonly ReturnType<typeof pack>[] | undefined>>, sign: 'targets' | 'other' = 'targets', rootVersion = 1): string {
   const keys = throwawayKeys()
   const directory = mkdtempSync(join(tmpdir(), 'installed-smoke-'))
   directories.push(directory)
   mkdirSync(join(directory, 'root'))
-  writeFileSync(join(directory, 'root', '1.root.json'), rootFile(keys).bytes)
+  writeFileSync(join(directory, 'root', `${String(rootVersion)}.root.json`), rootFile(keys, { version: rootVersion }).bytes)
   for (const [version, packs] of Object.entries(byVersion)) {
     const release = join(directory, 'releases', 'download', `v${version}`)
     mkdirSync(release, { recursive: true })
@@ -106,7 +106,11 @@ describe('the offered packs', () => {
     const directory = channel([])
     await expect(offeredPacks(channelSource(directory), '0.2.0', 'linux-x64', NOW)).rejects.toThrow(/no manifest for 0\.2\.0/u)
     rmSync(join(directory, 'root'), { recursive: true })
-    await expect(offeredPacks(channelSource(directory), '0.1.0', 'linux-x64', NOW)).rejects.toThrow(/no root\/1\.root\.json/u)
+    await expect(offeredPacks(channelSource(directory), '0.1.0', 'linux-x64', NOW)).rejects.toThrow(/no root under root\//u)
+  })
+
+  it('starts the root chain at the oldest root the channel serves, such as a channel under root 3 alone', async () => {
+    await expect(offeredPacks(channelSource(releases({ '0.1.0': [pack('alpha', ['any'])] }, 'targets', 3)), '0.1.0', 'linux-x64', NOW)).resolves.toEqual(['alpha'])
   })
 
   it('filters by platform', () => {

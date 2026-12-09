@@ -21,10 +21,11 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Page } from 'playwright'
 import { closureFileNames } from '@delorun/release/closure/tree'
+import { compareReleases } from '@delorun/release/installed-smoke/previous-release'
 import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { faultsMain } from './faults/command.ts'
-import { createChannel } from './fixtures/channel.ts'
+import { channelReleases, createChannel, serveCutChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 import { copyHome, delorun, delorunEnvironment, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
 import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation.ts'
@@ -43,7 +44,7 @@ import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { liveCalls } from './live-calls.ts'
 import { connectStudio, type ShakeStudio, type ShakeStudioHandle } from './studio.ts'
-import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, NEIGHBOUR_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust, type ShakeTrust } from './trust.ts'
+import { createTrust, cutTrust, INSTALLED_VERSION, MIGRATED_VERSION, NEIGHBOUR_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust, type ShakeTrust } from './trust.ts'
 
 export { INSTALLED_VERSION } from './trust.ts'
 
@@ -194,11 +195,13 @@ export const SETTLE_AFTER_FAILURE_MS = 10_000
 /** The template home a run's scenarios copy, the launcher that installed it, and the run's channel and log. */
 export interface Prepared {
   readonly template: BenchRoot
+  /** The template home of the scenarios that install `previous`: {@link Prepared.template} itself on the run's own channel. */
+  readonly previous?: BenchRoot
   readonly launcher: string
   /** The launcher's npm package, which a scenario installs as a person does. */
   readonly launcherPackage: string
   readonly trust: PreparedTrust
-  /** The folder holding the base release's pack archives and packs file, beside its closure. */
+  /** The folder holding the installed release's pack archives and packs file: the base closure's, or with `--channel` the release's folder in it. */
   readonly packs: string
 }
 
@@ -238,7 +241,9 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
   let interrupted: Interrupted | undefined
   let logTail: readonly string[] | undefined
   const steps = async (): Promise<void> => {
-    driver.copyHome(prepared.template, root)
+    const template = scenario.installs === 'previous' ? prepared.previous : prepared.template
+    if (template === undefined) throw new Error('the run prepared no home at a previous release')
+    driver.copyHome(template, root)
     const studio = await driver.connect(await driver.start(home, env), root.home)
     handle = studio
     step = 'the person signs in'
@@ -291,10 +296,16 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         return { finished: await driver.freshInstall(home, target), home: target }
       },
       // Each call checks the scenario is still running and passes every argument through, so a method that gains one
-      // is not cut short here.
-      trust: liveCalls<ShakeTrust>(() => prepared.trust, {
-        logMode: true, serveTampered: true, serveUpdated: true, serveUnhealthy: true, serveMigrated: true, serveNeighbour: true,
-      }, live),
+      // is not cut short here; the trust handle's facts about the channel are plain values.
+      trust: {
+        ...liveCalls<Omit<ShakeTrust, 'current' | 'logReachable' | 'origin' | 'root'>>(() => prepared.trust, {
+          logMode: true, serveTampered: true, serveUpdated: true, serveUnhealthy: true, serveMigrated: true, serveNeighbour: true,
+        }, live),
+        current: prepared.trust.current,
+        logReachable: prepared.trust.logReachable,
+        origin: prepared.trust.origin,
+        root: prepared.trust.root,
+      },
       studio: liveCalls<ShakeStudio>(() => studio.studio, {
         chat: true, send: true, begin: true, prompt: true, post: true, chats: true, history: true, rows: true, remote: true,
       }, live),
@@ -457,6 +468,98 @@ function baseClosure(line: ShakeCommandLine, cache: string, commit: string): { r
 }
 
 /**
+ * Prepare a run over the tree's releases: the run's own channel and stand-in log, release {@link INSTALLED_VERSION}
+ * signed into it, and the template home installed from it, which the scenarios that install `previous` copy too.
+ * @param closure - the base closure and its cache key.
+ * @param repository - the repository root.
+ * @param cache - the shake cache.
+ * @param defer - registers a cleanup.
+ * @param step - names the step.
+ * @returns the prepared run.
+ */
+async function prepareTree(closure: { readonly base: ClosureDirectory, readonly key: string }, repository: string, cache: string, defer: (cleanup: () => unknown) => void, step: (name: string) => void): Promise<Prepared> {
+  step('create the throwaway roots')
+  const rootBase = canonical(tmpdir())
+  const work = createRoot(rootBase, realHomes())
+  defer(() => { work.dispose() })
+  const template = createRoot(rootBase, realHomes())
+  defer(() => { template.dispose() })
+  defer(() => killLeftovers(template))
+  step('start the local channel and release log, and build the launcher')
+  const scope: CleanupScope = { onTestFinished(fn) { defer(fn) } }
+  const channel = await createChannel({ repository, directory: join(work.path, 'channel'), scope })
+  step(`derive and sign release ${INSTALLED_VERSION}`)
+  const release = await derivedClosure(closure.base, closureCache(cache, closure.key), INSTALLED_VERSION, 'base')
+  const installed = await channel.publish('installed', [release])
+  channel.serve(installed)
+  step('install the template home')
+  log(`installing the template home from release ${INSTALLED_VERSION}`)
+  await installHome(template, channel.launcher, INSTALLED_VERSION)
+  // The tampered release is made only when a scenario asks for it, and once per run.
+  const closures = closureCache(cache, closure.key)
+  const trust = createTrust(channel, installed, {
+    tampered: () => tamperedRelease(closure.base, closures, work.path),
+    updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
+    unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
+    migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
+    neighbour: () => derivedClosure(closure.base, closures, NEIGHBOUR_VERSION, 'neighbour'),
+  })
+  return { template, previous: template, launcher: channel.launcher, launcherPackage: channel.launcherPackage, trust, packs: closure.base.directory }
+}
+
+/** What a run over a channel folder given with `--channel` installs from. */
+interface CutRequest {
+  /** The channel folder. */
+  readonly live: string
+  /** The folder holding its `timestamp.pem`. */
+  readonly keys: string
+  /** The release an update starts from, if the channel holds one. */
+  readonly previous: string | undefined
+  /** Whether a selected scenario installs `previous`. */
+  readonly needsPrevious: boolean
+}
+
+/**
+ * Prepare a run over a channel folder given with `--channel`: the folder served from the run's origin, a launcher built
+ * for that origin, the template home installed with the channel's newest release, and, when a scenario needs it, a
+ * second template home installed with the previous release from a snapshot whose timestamp names it. The channel's
+ * release log is outside the run's network, so both installs record their release `unchecked`.
+ * @param request - the folder, its keys and the previous release.
+ * @param repository - the repository root.
+ * @param defer - registers a cleanup.
+ * @param step - names the step.
+ * @returns the prepared run.
+ */
+async function prepareCut(request: CutRequest, repository: string, defer: (cleanup: () => unknown) => void, step: (name: string) => void): Promise<Prepared> {
+  step('create the throwaway roots')
+  const rootBase = canonical(tmpdir())
+  const work = createRoot(rootBase, realHomes())
+  defer(() => { work.dispose() })
+  const template = createRoot(rootBase, realHomes())
+  defer(() => { template.dispose() })
+  defer(() => killLeftovers(template))
+  step('serve the channel folder and build the launcher')
+  const scope: CleanupScope = { onTestFinished(fn) { defer(fn) } }
+  const channel = await serveCutChannel({ repository, directory: join(work.path, 'channel'), scope }, request.live, request.keys)
+  step('install the template home')
+  log(`installing the template home from release ${channel.current} of ${request.live}`)
+  await installHome(template, channel.launcher, channel.current)
+  let previous: BenchRoot | undefined
+  if (request.needsPrevious && request.previous !== undefined) {
+    step(`install the template home at release ${request.previous}`)
+    const home = createRoot(rootBase, realHomes())
+    defer(() => { home.dispose() })
+    defer(() => killLeftovers(home))
+    channel.serve(await channel.snapshot(request.previous))
+    log(`installing the second template home from release ${request.previous}, from a snapshot that names it`)
+    await installHome(home, channel.launcher, request.previous)
+    channel.serve(request.live)
+    previous = home
+  }
+  return { template, ...previous === undefined ? {} : { previous }, launcher: channel.launcher, launcherPackage: channel.launcherPackage, packs: join(request.live, 'releases', 'download', `v${channel.current}`), trust: cutTrust(directory => { channel.serve(directory) }, channel.origin, request.live, channel.current, channel.root) }
+}
+
+/**
  * The part that runs inside the isolated network: the channel, the template home and the scenarios, then the report.
  * @param line - the command line.
  * @param facts - the repository and commit.
@@ -465,41 +568,32 @@ function baseClosure(line: ShakeCommandLine, cache: string, commit: string): { r
  */
 async function runIsolated(line: ShakeCommandLine, facts: { readonly repository: string, readonly commit: string }, cache: string): Promise<number> {
   assertIsolated()
-  const { scenarios } = selectRun(line.sets, SCENARIOS)
   const replays = replaysFromOuter()
-  const closure = baseClosure(line, cache, facts.commit)
-  if (closure === undefined) throw new Error('no closure for this commit; run pnpm run shake -- --prepare first')
   const run: RunContext = { driver: REAL_DRIVER, interrupt: createInterrupt(), warnings: [], log }
+  let { scenarios } = selectRun(line.sets, SCENARIOS)
+  let prepare: (defer: (cleanup: () => unknown) => void, step: (name: string) => void) => Promise<Prepared>
+  if (line.channel === undefined) {
+    const closure = baseClosure(line, cache, facts.commit)
+    if (closure === undefined) throw new Error('no closure for this commit; run pnpm run shake -- --prepare first')
+    prepare = (defer, step) => prepareTree(closure, facts.repository, cache, defer, step)
+  } else {
+    const live = resolve(line.channel)
+    const releases = channelReleases(live)
+    const current = releases.at(-1)
+    if (current === undefined) throw new Error(`${live} holds no release under releases/download`)
+    const previous = line.previous ?? releases.filter(version => compareReleases(version, current) < 0).at(-1)
+    if (previous !== undefined && !(releases.includes(previous) && compareReleases(previous, current) < 0)) throw new Error(`--previous ${previous} is not a release of ${live} older than ${current}`)
+    if (previous === undefined) {
+      const left = scenarios.filter(scenario => scenario.installs === 'previous')
+      for (const scenario of left) run.warnings.push(`${scenario.id} was left out: ${live} holds no release older than ${current} for it to start from`)
+      scenarios = scenarios.filter(scenario => scenario.installs !== 'previous')
+      if (scenarios.length === 0) throw new Error(`every selected scenario starts from a release older than ${current}, and ${live} holds none`)
+    }
+    prepare = (defer, step) => prepareCut({ live, keys: resolve(line.keys!), previous, needsPrevious: scenarios.some(scenario => scenario.installs === 'previous') }, facts.repository, defer, step)
+  }
+  for (const warning of run.warnings) log(warning)
   const stopListening = interruptOnSignals(run.interrupt, log)
-  const report = await shake(scenarios, { commit: facts.commit, sets: line.sets, keep: line.keep }, async (defer, step) => {
-    step('create the throwaway roots')
-    const rootBase = canonical(tmpdir())
-    const work = createRoot(rootBase, realHomes())
-    defer(() => { work.dispose() })
-    const template = createRoot(rootBase, realHomes())
-    defer(() => { template.dispose() })
-    defer(() => killLeftovers(template))
-    step('start the local channel and release log, and build the launcher')
-    const scope: CleanupScope = { onTestFinished(fn) { defer(fn) } }
-    const channel = await createChannel({ repository: facts.repository, directory: join(work.path, 'channel'), scope })
-    step(`derive and sign release ${INSTALLED_VERSION}`)
-    const release = await derivedClosure(closure.base, closureCache(cache, closure.key), INSTALLED_VERSION, 'base')
-    const installed = await channel.publish('installed', [release])
-    channel.serve(installed)
-    step('install the template home')
-    log(`installing the template home from release ${INSTALLED_VERSION}`)
-    await installHome(template, channel.launcher, INSTALLED_VERSION)
-    // The tampered release is made only when a scenario asks for it, and once per run.
-    const closures = closureCache(cache, closure.key)
-    const trust = createTrust(channel, installed, {
-      tampered: () => tamperedRelease(closure.base, closures, work.path),
-      updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
-      unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
-      migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
-      neighbour: () => derivedClosure(closure.base, closures, NEIGHBOUR_VERSION, 'neighbour'),
-    })
-    return { template, launcher: channel.launcher, launcherPackage: channel.launcherPackage, trust, packs: closure.base.directory }
-  }, run)
+  const report = await shake(scenarios, { commit: facts.commit, sets: line.sets, keep: line.keep }, prepare, run)
   stopListening()
   return finish(line, cache, replays === undefined ? report : { ...report, startedAt: replays.startedAt, scenarios: [...replays.outcomes, ...report.scenarios] })
 }
@@ -596,7 +690,8 @@ export async function main(argv: readonly string[]): Promise<number> {
       if ('report' in replays) return finish(line, cache, replays.report)
       return finish(line, cache, { schema: REPORT_SCHEMA, commit: facts.commit, startedAt: replays.startedAt, sets: line.sets, status: 'completed', warnings: [], scenarios: [...replays.outcomes] })
     }
-    if (baseClosure(line, cache, facts.commit) === undefined) await buildBase(facts.repository, cache, facts.commit, log)
+    // A channel folder brings its own releases; only the tree's need the closure.
+    if (line.channel === undefined && baseClosure(line, cache, facts.commit) === undefined) await buildBase(facts.repository, cache, facts.commit, log)
     if (line.prepare) {
       log('the closure is ready')
       return 0

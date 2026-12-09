@@ -4,7 +4,9 @@
  * on the channel, its signature and the release log were checked, and the download matches its signed hash, before it
  * installs and starts it. `npm install --global` from the same file then puts a `delorun` command on the person's
  * `PATH`, and that command is the package's and runs the release just installed, with nothing downloaded again. It
- * folds the install half of the journey's step 1 in.
+ * folds the install half of the journey's step 1 in. At a release cut (`--channel`) the release is the cut's, under the
+ * cut's root, and its release log is outside the run's network, so the checklist warns that the log was not checked
+ * and the install records the release `unchecked`.
  *
  * @module @delorun/shake/scenarios/install-from-npm
  */
@@ -12,12 +14,10 @@ import assert from 'node:assert/strict'
 import { readFileSync, realpathSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { closureFileNames } from '@delorun/release/closure/tree'
-import { RUN_ROOT_VERSION } from '../src/fixtures/channel.ts'
 import { BENCH_PLATFORM } from '../src/fixtures/closure.ts'
 import { delorunEnvironment, installChecklist } from '../src/fixtures/home.ts'
 import type { Finished } from '../src/harness/processes.ts'
 import { scenario } from '../src/scenario.ts'
-import { INSTALLED_VERSION } from '../src/trust.ts'
 
 /** The longest an install that downloads and unpacks a release may take. */
 const INSTALL_TIMEOUT_MS = 900_000
@@ -57,7 +57,8 @@ export default scenario({
   sets: ['nightly', 'release'],
   prompts: 0,
   model: [],
-  async run({ home, command, launcherPackage, step }) {
+  async run({ home, command, launcherPackage, trust, step }) {
+    const release = trust.current
     // A Delorun home of its own, so the install is a first one, as on a computer that has none.
     const delorunHome = join(home.root.home, 'npm-home')
     const prefix = join(home.root.home, '.local')
@@ -66,21 +67,29 @@ export default scenario({
     step('npm exec installs the release from the launcher package')
     const first = await command('npm', ['exec', '--yes', '--offline', `--package=${launcherPackage}`, '--', 'delorun', '--version'], INSTALL_TIMEOUT_MS, env)
     assert.equal(first.code, 0, output(first))
-    assert.deepEqual(installChecklist(first).map(sized), [
-      `✔ Found release ${INSTALLED_VERSION} on the stable channel`,
-      `✔ Signature checked (release root ${String(RUN_ROOT_VERSION)})`,
-      '✔ Release log checked',
-      `Downloading ${closureFileNames(INSTALLED_VERSION, BENCH_PLATFORM).archive}…`,
+    const checklist = installChecklist(first).map(sized)
+    // Without the log, its step warns, on as many lines as the warning takes, until the download starts.
+    const logLine = checklist.findIndex(line => line.includes('Release log'))
+    const downloading = checklist.findIndex(line => line.startsWith('Downloading '))
+    if (!trust.logReachable) {
+      assert.match(checklist[logLine] ?? '', /^! Release log not checked \(/u, output(first))
+      assert.match(checklist.slice(logLine + 1, downloading).join(' '), /^Warning: /u, output(first))
+    }
+    assert.deepEqual(trust.logReachable ? checklist : [...checklist.slice(0, logLine + 1), ...checklist.slice(downloading)], [
+      `✔ Found release ${release} on the stable channel`,
+      `✔ Signature checked (release root ${String(trust.root)})`,
+      trust.logReachable ? '✔ Release log checked' : checklist[logLine],
+      `Downloading ${closureFileNames(release, BENCH_PLATFORM).archive}…`,
       '✔ Downloaded <size>',
       '✔ Download matches its signed hash',
       'Unpacking the runtime…',
       '✔ Unpacked the runtime (<files>)',
-      `✔ Installed release ${INSTALLED_VERSION}`,
+      `✔ Installed release ${release}`,
       '✔ Starting Delorun',
     ], output(first))
-    assert.match(stdout(first), new RegExp(`^Delorun ${INSTALLED_VERSION.replaceAll('.', '\\.')}\\nDSH \\d+\\.\\d+\\.\\d+`, 'u'))
+    assert.match(stdout(first), new RegExp(`^Delorun ${release.replaceAll('.', '\\.')}\\nDSH \\d+\\.\\d+\\.\\d+`, 'u'))
     const record = JSON.parse(readFileSync(join(delorunHome, 'trust/release-log.json'), 'utf8')) as { releases?: Record<string, { state?: string }> }
-    assert.equal(record.releases?.[INSTALLED_VERSION]?.state, 'verified', 'the install did not record the release as checked against the log')
+    assert.equal(record.releases?.[release]?.state, trust.logReachable ? 'verified' : 'unchecked', 'the install did not record the release as the log check ended')
 
     step('npm install --global puts the same launcher on PATH')
     const global = await command('npm', ['install', '--global', '--offline', '--prefix', prefix, launcherPackage], INSTALL_TIMEOUT_MS, env)
@@ -94,7 +103,7 @@ export default scenario({
     step('the global delorun runs the installed release')
     const again = await command('delorun', ['--version'], undefined, path)
     assert.equal(again.code, 0, output(again))
-    assert.match(stdout(again), new RegExp(`^Delorun ${INSTALLED_VERSION.replaceAll('.', '\\.')}\\n`, 'u'))
+    assert.match(stdout(again), new RegExp(`^Delorun ${release.replaceAll('.', '\\.')}\\n`, 'u'))
     // The release is installed already, so the command finds it and downloads nothing.
     assert.ok(!installChecklist(again).some(line => line.startsWith('Downloading ')), output(again))
   },

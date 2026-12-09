@@ -43,7 +43,7 @@ function waitingPhase(from: string, to: string): string {
 export default scenario({
   id: 'update-pauses-chats',
   title: 'An update pauses a running chat and continues it after the switch, and after a rollback',
-  sets: ['nightly', 'release'],
+  sets: ['nightly'],
   prompts: 0,
   model: [
     recordStep('step-1', true), recordStep('step-2', false), text('Done after the update.'),

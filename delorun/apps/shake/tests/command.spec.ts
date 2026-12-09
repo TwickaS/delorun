@@ -41,9 +41,19 @@ describe('the shake command line', () => {
     expect(() => parseShakeArgs(['--report', ''])).toThrow('--report names no file')
   })
 
-  it('says which issue builds the channel options', () => {
-    expect(() => parseShakeArgs(['--channel', 'dir'])).toThrow(/#319/u)
-    expect(() => parseShakeArgs(['--launcher=x.tgz'])).toThrow(/#319/u)
+  it('takes a channel folder with its keys and, optionally, the release the update starts from', () => {
+    expect(parseShakeArgs(['--set', 'release', '--channel', 'cut', '--keys', 'keys', '--previous', '0.5.0']))
+      .toEqual({ sets: ['release'], channel: 'cut', keys: 'keys', previous: '0.5.0', keep: false, list: false, prepare: false })
+    expect(parseShakeArgs(['--channel', 'cut', '--keys', 'keys'])).toEqual({ sets: ['pr'], channel: 'cut', keys: 'keys', keep: false, list: false, prepare: false })
+  })
+
+  it('refuses a channel without keys or with a closure, keys or a previous release without a channel, and a previous that is no version', () => {
+    expect(() => parseShakeArgs(['--channel', 'cut'])).toThrow(/needs --keys/u)
+    expect(() => parseShakeArgs(['--channel', 'cut', '--keys', 'k', '--closure', 'c'])).toThrow(/takes no --closure/u)
+    expect(() => parseShakeArgs(['--keys', 'k'])).toThrow(/go with --channel/u)
+    expect(() => parseShakeArgs(['--previous', '0.5.0'])).toThrow(/go with --channel/u)
+    expect(() => parseShakeArgs(['--channel', 'cut', '--keys', 'k', '--previous', 'latest'])).toThrow(/release version/u)
+    expect(() => parseShakeArgs(['--launcher', 'x.tgz'])).toThrow(ShakeUsageError)
   })
 })
 
@@ -75,6 +85,10 @@ describe('selecting scenarios', () => {
 
   it('refuses two scenarios with one id', () => {
     expect(() => checkScenarioList([list[0]!, declared('a-one', ['pr'])])).toThrow(/two scenarios have the id a-one/u)
+  })
+
+  it('runs first-chat, install-from-npm, packs and update-from-previous at a release cut, and nothing that needs the run\'s own releases', () => {
+    expect(selectScenarios(['release'], SCENARIOS).map(item => item.id).sort()).toEqual(['first-chat', 'install-from-npm', 'packs', 'update-from-previous'])
   })
 
   it('has restart-keeps-chats in the pr set', () => {

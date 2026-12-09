@@ -2,10 +2,10 @@
  * The trust handle a scenario changes the run's release log and channel through, and the plugin rows the studio lists.
  */
 import { describe, expect, it } from 'vitest'
-import type { LocalChannel } from '../src/fixtures/channel.ts'
 import { rewriteComment, type ClosureDirectory } from '../src/fixtures/closure.ts'
 import { inventoryRows } from '../src/studio.ts'
-import { createTrust, MIGRATED_VERSION, NEIGHBOUR_VERSION, TAMPERED_VERSION, UNHEALTHY_VERSION, UPDATED_VERSION, type ReleaseMakers } from '../src/trust.ts'
+import { RUN_ROOT_VERSION, type LocalChannel } from '../src/fixtures/channel.ts'
+import { createTrust, cutTrust, INSTALLED_VERSION, MIGRATED_VERSION, NEIGHBOUR_VERSION, TAMPERED_VERSION, UNHEALTHY_VERSION, UPDATED_VERSION, type ReleaseMakers } from '../src/trust.ts'
 
 /**
  * A channel that records what it was asked.
@@ -137,5 +137,32 @@ describe('the comment a carried edit and its neighbouring release rewrite', () =
   it('refuses a line that is not a comment, which an edit could make do something else', () => {
     expect(() => rewriteComment('# one\n- id: row\n', 1, 'changed')).toThrow(/line 2 .* is not a comment/u)
     expect(() => rewriteComment('# one\n', 5, 'changed')).toThrow(/line 6 .* is not a comment/u)
+  })
+})
+
+describe('the trust handle over the run\'s own channel', () => {
+  it('names the installed release, a reachable log and the channel\'s origin', () => {
+    const trust = createTrust(fakeChannel([]), '/channels/installed', makers([]))
+    expect([trust.current, trust.logReachable, trust.origin, trust.root]).toEqual([INSTALLED_VERSION, true, 'http://127.0.0.1:1', RUN_ROOT_VERSION])
+  })
+})
+
+describe('the trust handle over a channel folder given with --channel', () => {
+  it('serves the folder for an update and after each scenario, and names its release and an unreachable log', async () => {
+    const served: string[] = []
+    const trust = cutTrust(directory => { served.push(directory) }, 'http://127.0.0.1:3', '/cut', '0.5.1', 4)
+    expect([trust.current, trust.logReachable, trust.origin, trust.root]).toEqual(['0.5.1', false, 'http://127.0.0.1:3', 4])
+    expect(await trust.serveUpdated()).toBe('0.5.1')
+    trust.reset()
+    expect(served).toEqual(['/cut', '/cut'])
+  })
+
+  it('refuses what only the run\'s own channel can do', async () => {
+    const trust = cutTrust(() => {}, 'http://127.0.0.1:3', '/cut', '0.5.1', 4)
+    expect(() => { trust.logMode('silent') }).toThrow(/has its own log/u)
+    await expect(trust.serveTampered()).rejects.toThrow(/needs the run's own channel/u)
+    await expect(trust.serveUnhealthy()).rejects.toThrow(/needs the run's own channel/u)
+    await expect(trust.serveMigrated()).rejects.toThrow(/needs the run's own channel/u)
+    await expect(trust.serveNeighbour()).rejects.toThrow(/needs the run's own channel/u)
   })
 })
