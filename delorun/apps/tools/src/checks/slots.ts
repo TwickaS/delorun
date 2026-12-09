@@ -638,6 +638,22 @@ export function stepsBack(state: SlotState, pid: number, budget: SlotBudget): bo
   return overfilled.some(holders => latest(holders) === pid)
 }
 
+/** The memory variable that overrides the machine's budget, named in the refusal of a run the budget cannot hold. */
+const MEMORY_BUDGET_ENV = 'DELORUN_CHECKS_MEMORY_GIB'
+
+/**
+ * The refusal of a run that declares more memory than the whole budget, which no wait can ever grant, or undefined when
+ * the budget can hold it once the runs ahead of it finish.
+ * @param budget - the machine's budget.
+ * @param demand - what the run asks for.
+ * @returns the reason, naming the need, the budget and both ways to give the run room.
+ */
+export function overBudget(budget: SlotBudget, demand: Pick<SlotDemand, 'memoryBytes' | 'label'>): string | undefined {
+  if (demand.memoryBytes <= budget.memoryBytes) return undefined
+  const need = (demand.memoryBytes / 1024 ** 3).toFixed(1)
+  return `${demand.label} needs ${need} GiB of memory at once, and this machine's whole budget is ${(budget.memoryBytes / 1024 ** 3).toFixed(1)} GiB, so it would wait for ever; nothing was run. Give the machine more memory (in WSL, raise memory= in %UserProfile%\\.wslconfig on Windows and restart WSL; the budget is the memory the machine reports less an eighth), or, when the machine has the room, set ${MEMORY_BUDGET_ENV} to at least ${need}`
+}
+
 /**
  * Wait for a grant and hold it until the process ends.
  * @param host - the process and file system.
@@ -646,8 +662,12 @@ export function stepsBack(state: SlotState, pid: number, budget: SlotBudget): bo
  * @param demand - what the run asks for.
  * @param pressure - reads the machine's pressure for the alarm; a caller that gives none is not held by it.
  * @returns the grant.
+ * @throws Error, before anything is queued, when the run declares more memory than the whole budget ({@link overBudget}).
  */
 export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotBudget, demand: SlotDemand, pressure?: () => Pressure | undefined): Promise<SlotGrant> {
+  // Slots are clamped to the budget below; memory cannot be, because a check's figure is what it needs to run.
+  const refused = overBudget(budget, demand)
+  if (refused !== undefined) throw new Error(refused)
   const { fs } = host
   fs.ensureDir(paths.dir)
   fs.ensureDir(paths.oldQueue)
