@@ -3,7 +3,7 @@
  * agent's own builds, compiler runs and focused test runs count against the same CPUs, memory and disk-heavy places:
  *
  * ```sh
- * node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts [--slots <n>] [--disk] [--memory-gib <n>] -- <command> [args...]
+ * node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts [--slots <n>] [--disk] [--memory-gib <n>] [--yield] -- <command> [args...]
  * ```
  *
  * It waits first come, first served for `--slots` slots (default 4), takes a disk-heavy place with `--disk` (installs, builds,
@@ -13,6 +13,10 @@
  * and exits with the command's status. While a machine hold is in force
  * (`run-checks --hold`) it waits, with the hold's reason in its wait report, unless its working directory is inside an allowed
  * worktree.
+ *
+ * With `--yield` it first waits until no other run waits for slots, and only then asks: a long series of steps, such as
+ * a planted-fault round, otherwise takes the queue back between its steps, beside a run that waits for room, again and
+ * again.
  *
  * @module @delorun/tools/with-slots
  */
@@ -25,11 +29,13 @@ import { parseArgs } from 'node:util'
 import { cgroupBudget, readPressure, runMemoryBytes } from './checks/machine.ts'
 import { gatePriority, type QueueHost } from './checks/run-queue.ts'
 import { diskRotational, machineBudget, nodeSlotHost, privateSlotPaths } from './checks/slot-host.ts'
-import { GRANT_ENV, grantToEnv, takeSlots, type SlotBudget, type SlotPaths } from './checks/slots.ts'
+import { GRANT_ENV, grantToEnv, readSlots, takeSlots, type SlotBudget, type SlotPaths } from './checks/slots.ts'
 
 const GIB = 1024 ** 3
 /** The slots a command takes when `--slots` names no count. */
 const DEFAULT_SLOTS = 4
+/** How long a yielding run sleeps between looks at the waiting requests. */
+const YIELD_POLL_MS = 5_000
 
 /** What the wrapper needs from its process. */
 export interface WrapperHost {
@@ -56,18 +62,36 @@ export interface WrapperHost {
  * @throws Error on a malformed option or a missing command.
  */
 export async function withSlots(argv: readonly string[], host: WrapperHost): Promise<number> {
-  const { values, positionals } = parseArgs({ args: [...argv], allowPositionals: true, options: { 'slots': { type: 'string' }, 'disk': { type: 'boolean', default: false }, 'memory-gib': { type: 'string' } } })
+  const { values, positionals } = parseArgs({ args: [...argv], allowPositionals: true, options: { 'slots': { type: 'string' }, 'disk': { type: 'boolean', default: false }, 'memory-gib': { type: 'string' }, 'yield': { type: 'boolean', default: false } } })
   const slots = values.slots === undefined ? DEFAULT_SLOTS : Number(values.slots)
   if (!Number.isSafeInteger(slots) || slots < 1) throw new Error(`--slots takes a positive whole number, got ${String(values.slots)}`)
   const memoryGiB = values['memory-gib'] === undefined ? 0 : Number(values['memory-gib'])
   if (!(memoryGiB >= 0)) throw new Error(`--memory-gib takes a number of GiB, got ${String(values['memory-gib'])}`)
   if (positionals.length === 0) throw new Error('give the command after --, such as `-- node_modules/.bin/tsc -p delorun/apps/tools/tsconfig.json --noEmit`')
+  if (values.yield) await yieldToWaiting(host)
   const grant = await takeSlots(host.slots, host.paths, host.budget, { want: slots, min: slots, memoryBytes: memoryGiB * GIB, disk: values.disk, priority: gatePriority(host.env, false), label: `with-slots: ${positionals.join(' ').replace(/\s+/g, ' ').slice(0, 160)}`, ...host.cwd === undefined ? {} : { cwd: host.cwd } }, () => readPressure(name => readFileSync(name, 'utf8')))
   if (grant.waitedMs >= 1000) host.slots.say(`with-slots: waited ${String(Math.round(grant.waitedMs / 1000))} s for ${String(grant.slots)} slots\n`)
   // The grant goes down without a holder: it covers the whole command, which may be more than one run, and a run it starts
   // through `tsx` is not even its child, so no run shrinks it (`grantHolder`). Its memory is what the queue holds for this
   // process: the declared figure, or the slots' share of the budget when `--memory-gib` names none, never 0.
   return host.run(positionals, { ...host.env, DELORUN_SLOTS: String(grant.slots), [GRANT_ENV]: grantToEnv({ slots: grant.slots, memoryBytes: grant.memoryBytes, waitedMs: grant.waitedMs }) })
+}
+
+/**
+ * Wait until no other run waits for slots, saying once that it waits.
+ * @param host - the slot budget.
+ */
+async function yieldToWaiting(host: WrapperHost): Promise<void> {
+  const started = host.slots.now()
+  for (let said = false; ;) {
+    const waiting = readSlots(host.slots, host.paths).waiting.filter(request => request.pid !== host.slots.pid).length
+    if (waiting === 0) break
+    if (!said) host.slots.say(`with-slots: ${String(waiting)} other run(s) wait for slots; this run lets them in first\n`)
+    said = true
+    await host.slots.sleep(YIELD_POLL_MS)
+  }
+  const waitedMs = host.slots.now() - started
+  if (waitedMs >= 1000) host.slots.say(`with-slots: yielded ${String(Math.round(waitedMs / 1000))} s to waiting runs\n`)
 }
 
 /**

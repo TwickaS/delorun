@@ -26,7 +26,7 @@ A patch that does not apply, or that a commit hook changes, is recorded as `reje
 
 - `--baseline <n>` runs the unplanted base `n` times instead.
 - `--every-layer` runs the build and the sets after the checks caught a fault as well.
-- `--check-slots <n>` is the queue share the checks and the build hold, eight slots when left out, so a round leaves room for other runs.
+- `--check-slots <n>` is the queue share the checks and the build hold, eight slots when left out, so a round leaves room for other runs. Every step the round queues (the checks, the build, a set) asks with `with-slots.ts --yield`, so it first waits until no other run waits for slots.
 - `--resume` leaves out the faults the file already holds, so an interrupted round goes on where it stopped.
 - `--summary <file>` prints the round's three numbers: caught by `pr`, caught by the checks and not by `pr` (with those `pr` did not run on under the first catch beside), and landed, with the `nightly` catches of landed faults beside.
 
