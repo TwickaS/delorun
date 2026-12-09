@@ -1467,10 +1467,18 @@ describe('Windows tree termination', () => {
 })
 
 describe('Node compatibility minor', () => {
-  it('is declared for installed CLI users in the root and CLI manifests', () => {
-    for (const manifest of ['package.json', 'apps/cli/package.json']) {
+  it('is declared for installed CLI users in the CLI manifest, and the private root asks no less', () => {
+    const floor = (manifest: string): number[] => {
       const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', manifest), 'utf8')) as { engines: { node: string } }
-      expect(pkg.engines.node).toBe(`>=${BUILD_BACKED_NODE_COMPAT_VERSION}.0`)
+      const bound = /^>=(\d+)\.(\d+)\.(\d+)$/.exec(pkg.engines.node)
+      expect(bound, `${manifest} engines.node`).not.toBeNull()
+      return bound!.slice(1).map(Number)
     }
+    const compat = [...BUILD_BACKED_NODE_COMPAT_VERSION.split('.').map(Number), 0]
+    expect(floor('apps/cli/package.json')).toEqual(compat)
+    // The root is the private development workspace, which may pin a later Node 24 than installed users need (#510).
+    const root = floor('package.json')
+    const first = root.findIndex((part, index) => part !== compat[index])
+    expect(first === -1 || root[first]! > compat[first]!).toBe(true)
   })
 })
