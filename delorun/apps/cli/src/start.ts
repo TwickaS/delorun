@@ -1013,7 +1013,8 @@ const SILENT_OUTPUT: CommandOutput = { stdout: () => {}, stderr: () => {} }
 
 /**
  * The home process's Host over a booted profile: its chats counted into the home process's gate, its studio address,
- * the rows it had at boot (with the reach option a `reach.apply` since applied), C3's health check, and its two ways to stop. `close` stops it as the process stops, through
+ * its rows and the inactive ones as they are when a successor or a restart asks, not as they were at boot, since a pack
+ * added while it runs loads through a reload (#501), with the reach option a `reach.apply` since applied, C3's health check, and its two ways to stop. `close` stops it as the process stops, through
  * upstream's bounded shutdown, which may end the process when the teardown overruns its 5 seconds. `suspend` stops it
  * for an update's or a rollback's switch through the profile's own teardown, which ends no process; the home process
  * bounds that wait itself, so a slow teardown never ends the process in the middle of a switch.
@@ -1031,14 +1032,14 @@ export function runningHost(booted: BootedProfile, request: Pick<StartRequest, '
   const chats = new CountingChatGate()
   booted.watchChats(chats)
   const atBoot = booted.rows()
-  const failed = inactiveRows(atBoot)
-  let handedRows = bootRowsOf(atBoot, personRowsOf(request.home, request.profile))
   const bootReach = atBoot.find(row => row.id === REACH_ROW_ID)?.config
+  // The reach option the Host applied while it ran, outside the Loader: the rows it hands on carry that config's hash.
+  let appliedReach: TailscalePrivateRow | undefined
   const atBootProtection = bootProtectionOf(atBoot, startOnly)
   return {
     ...withDevices(booted),
     ...booted.agents === undefined ? {} : { agents: booted.agents() },
-    ...withReach(booted, request, (option) => { handedRows = withAppliedConfig(handedRows, REACH_ROW_ID, appliedReachConfig(bootReach, option)) }),
+    ...withReach(booted, request, (option) => { appliedReach = option }),
     chats,
     studio: () => {
       const address = booted.studio()
@@ -1046,8 +1047,14 @@ export function runningHost(booted: BootedProfile, request: Pick<StartRequest, '
     },
     studioLink: booted.studioLink,
     reload: () => booted.reload(),
-    failedRows: () => failed,
-    rows: () => handedRows,
+    // A successor's H3 and H4 compare its rows with these, so they are the rows as they are now: a pack added while
+    // Delorun runs loads through a reload, not a boot, and its rows, a row it ships off among them, are rows before the
+    // update as much as the boot's are (#501).
+    failedRows: () => inactiveRows(booted.rows()),
+    rows: () => {
+      const rows = bootRowsOf(booted.rows(), personRowsOf(request.home, request.profile))
+      return appliedReach === undefined ? rows : withAppliedConfig(rows, REACH_ROW_ID, appliedReachConfig(bootReach, appliedReach))
+    },
     protection: () => atBootProtection,
     check: expect => checkHealth({ rows: booted.rows, studio: booted.studio, profileDir: join(request.home, 'profiles', request.profile), verifyRuntime, ...release === undefined ? {} : { release } }, expect),
     close: async () => {

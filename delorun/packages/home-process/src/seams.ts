@@ -48,7 +48,7 @@ export interface HealthExpectations {
   /** H3, H4: the rows that were disabled or did not load on the previous release. */
   readonly previousFailures: readonly BootRow[]
   /**
-   * H3: every row the previous release's Host had at boot, by id and plugin name, so a row that is gone fails unless the
+   * H3: every row the previous release's Host had when the update asked, by id and plugin name, so a row that is gone fails unless the
    * report named it or disabled its plugin.
    */
   readonly previousRows: readonly BootRow[]
@@ -460,12 +460,14 @@ export interface RunningHost {
    */
   studioLink(port: number | undefined): StudioLinkResult
   /**
-   * The rows that were disabled or did not load at boot, which a successor's H3 and H4 allow.
+   * The rows that are disabled or did not load as the Host runs now, a row a pack added since the boot ships off among
+   * them, which a successor's H3 and H4 allow.
    * @returns the rows.
    */
   failedRows(): readonly BootRow[]
   /**
-   * Every row the Host had at boot, which a successor's H3 compares with its own. A protected row whose new config the
+   * Every row the Host has now, those a pack added since the boot among them, which a successor's H3 compares with its
+   * own. A protected row whose new config the
    * Host applied while it ran, outside the Loader, carries the hash of that config, which the successor boots with.
    * @returns their ids, plugin names and protected rows' config hashes.
    */

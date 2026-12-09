@@ -89,12 +89,12 @@ export interface HandshakeSubject {
    */
   startSuccessor(handover: HandoverLine): Successor
   /**
-   * The rows the running Host had disabled or that did not load at boot, which the successor's H3 and H4 allow.
+   * The rows the running Host has disabled or that did not load, as it runs now, which the successor's H3 and H4 allow.
    * @returns the rows, or none without a running Host.
    */
   failedRows(): readonly BootRow[]
   /**
-   * Every row the running Host had at boot, which the successor's H3 compares with its own.
+   * Every row the running Host has now, which the successor's H3 compares with its own.
    * @returns their ids and plugin names, or none without a running Host.
    */
   rows(): readonly BootRow[]
@@ -445,7 +445,7 @@ export class UpdateHandshake {
   }
 
   /**
-   * What the successor's health check holds it to: the report's expectations and what the running Host had at boot,
+   * What the successor's health check holds it to: the report's expectations and the running Host's rows as they are,
    * read while that Host still runs. An update's successor is also held to the running Host's sandbox protection; a
    * rollback's is not, because the version rolled back to may protect less than the one it replaced and must still run.
    * @param health - the report's expectations.

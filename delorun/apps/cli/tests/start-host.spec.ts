@@ -5,6 +5,8 @@
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -17,7 +19,7 @@ import { HostNotStoppedError, refuseBootedHost, type RunningHost } from '@deloru
 import type { BootedRow } from '../src/delorun-bundles.ts'
 import { sandboxOverlayPath } from '../src/sandbox-protection.ts'
 import { bootedRows, disposeOutsideReload, FIBER_STATES, runningHost, serviceProvider, type BootedProfile } from '../src/start.ts'
-import { bootRowsOf } from '../src/update/host.ts'
+import { bootRowsOf, checkHealth } from '../src/update/host.ts'
 
 
 /**
@@ -202,6 +204,16 @@ describe('runningHost', () => {
     expect(calls).toEqual(['watch', 'reload', 'end changes', 'dispose', 'end changes', 'shutdown 0'])
   })
 
+  it('hands on its rows and its inactive rows as they are when asked, not as they were at boot (#501)', () => {
+    const { booted } = profile(undefined)
+    let rows: BootedRow[] = [...booted.rows()]
+    const host = runningHost({ ...booted, rows: () => rows }, { home: '/nonexistent-home', profile: 'default' }, [], () => Promise.resolve(), () => Promise.resolve())
+    // A pack added while Delorun runs: one row it ships off, one that did not load; the row that failed at boot loads now.
+    rows = [{ id: 'mcp', name: '@x/mcp', disabled: false, state: 'active' }, { id: 'ok', name: '@x/ok', disabled: false, state: 'active' }, { id: 'pack-off', name: '@x/pack', disabled: true, state: 'active' }, { id: 'pack-failed', name: '@x/pack-two', disabled: false, state: 'failed' }]
+    expect(host.rows().map(row => row.id)).toEqual(['mcp', 'ok', 'pack-off', 'pack-failed'])
+    expect(host.failedRows()).toEqual([{ id: 'pack-off', name: '@x/pack', generated: false }, { id: 'pack-failed', name: '@x/pack-two', generated: false }])
+  })
+
   it('removes its sandbox overlay before the teardown, so one that never settles or that fails leaves no overlay behind', async () => {
     const home = mkdtempSync(join(tmpdir(), 'delorun-suspend-'))
     try {
@@ -275,5 +287,68 @@ describe('runningHost', () => {
       await host.reach?.apply()
       expect(host.rows()).toEqual(inPatch([manager, reachRow(boot)]))
     })
+  })
+})
+
+describe('an update\'s health check over a predecessor that added a pack while it ran (#501)', () => {
+  const closing: (() => void)[] = []
+  afterEach(() => {
+    for (const close of closing.splice(0)) close()
+  })
+
+  /**
+   * A studio listener whose health route answers 204.
+   * @returns its address.
+   */
+  async function healthyStudio(): Promise<{ host: string, port: number }> {
+    const server = createServer((_request, response) => { response.writeHead(204).end() })
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve) })
+    closing.push(() => { server.close() })
+    return { host: '127.0.0.1', port: (server.address() as AddressInfo).port }
+  }
+
+  /**
+   * The predecessor's expectations: a Host that booted with one row and then, through a reload, loaded a pack with a
+   * row on and a row it ships off.
+   * @returns what a successor is held to.
+   */
+  function predecessor(): Parameters<typeof checkHealth>[1] {
+    let rows: BootedRow[] = [{ id: 'ok', name: '@x/ok', disabled: false, state: 'active' }]
+    const booted: BootedProfile = {
+      configSchemas: () => [], settleSecretValues: () => Promise.resolve({ moved: [], notices: [] }), rows: () => rows, providerOf: () => undefined,
+      releaseTurns: () => {}, shutdown: () => Promise.resolve(), dispose: () => Promise.resolve(), watchChats: () => {}, watchUpdates: () => Promise.resolve(),
+      studio: () => undefined, studioLink: () => ({ kind: 'unavailable', reason: 'none' }), reload: () => Promise.resolve({ ok: true }),
+    }
+    const host = runningHost(booted, { home: '/nonexistent-home', profile: 'default' }, [], () => Promise.resolve(), () => Promise.resolve())
+    rows = [...rows, { id: 'pack-on', name: '@x/pack', disabled: false, state: 'active' }, { id: 'pack-off', name: '@x/pack-off', disabled: true, state: 'active' }]
+    return { namedRows: [], disabledPlugins: [], previousFailures: host.failedRows(), previousRows: host.rows() }
+  }
+
+  /**
+   * The successor's health check over its rows.
+   * @param rows - the successor's rows.
+   * @returns the verdict.
+   */
+  async function successor(rows: BootedRow[]): ReturnType<typeof checkHealth> {
+    const studio = await healthyStudio()
+    return checkHealth({ rows: () => rows, studio: () => studio, profileDir: '/nowhere', verifyRuntime: () => Promise.resolve() }, predecessor())
+  }
+
+  const ON: BootedRow = { id: 'ok', name: '@x/ok', disabled: false, state: 'active' }
+  const PACK_ON: BootedRow = { id: 'pack-on', name: '@x/pack', disabled: false, state: 'active' }
+  const PACK_OFF: BootedRow = { id: 'pack-off', name: '@x/pack-off', disabled: true, state: 'active' }
+
+  it('passes a successor that has the pack\'s rows as they were, the one it ships off still off', async () => {
+    expect(await successor([ON, PACK_ON, PACK_OFF])).toEqual({ passed: true })
+  })
+
+  it('fails a successor that turned off a row on before the update, unnamed, though it came from the pack', async () => {
+    expect(await successor([ON, { ...PACK_ON, disabled: true }, PACK_OFF])).toEqual({ passed: false, criterion: 'H3-only-named-disabled', detail: 'row pack-on is disabled and the report did not name it' })
+  })
+
+  it('fails a successor that lost a row the pack added after the boot, unnamed', async () => {
+    const verdict = await successor([ON, PACK_OFF])
+    expect(verdict).toMatchObject({ passed: false, criterion: 'H3-only-named-disabled' })
+    expect('detail' in verdict ? verdict.detail : '').toMatch(/^row pack-on was in the profile before the update, is gone/u)
   })
 })
