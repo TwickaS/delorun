@@ -42,7 +42,7 @@ export const KEYED_PRESENCE = /^DEEPSEEK_/
  * environment), so no key records them. `DELORUN_SLOTS` is `with-slots.ts`'s worker count for the command it wraps: a run
  * inside the wrapper fits its own runners to the grant, so a pass recorded there must serve the same check outside it.
  */
-export const RUNNER_CONTROL_ENV: readonly string[] = ['DELORUN_CHECKS_GRANT', 'DELORUN_CHECKS_SCOPE', 'DELORUN_FULL_GATE', 'DELORUN_GATE_PRIORITY', 'DELORUN_PUSH_SKIP', 'DELORUN_SLOTS', 'DELORUN_TIER']
+export const RUNNER_CONTROL_ENV: readonly string[] = ['DELORUN_CHECKS_GRANT', 'DELORUN_CHECKS_GRANT_WRAPPER', 'DELORUN_CHECKS_SCOPE', 'DELORUN_FULL_GATE', 'DELORUN_GATE_PRIORITY', 'DELORUN_PUSH_SKIP', 'DELORUN_SLOTS', 'DELORUN_TIER']
 
 /** Where a stored pass came from. */
 export type PassSource = 'local' | 'shared'

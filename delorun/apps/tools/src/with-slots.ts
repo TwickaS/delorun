@@ -29,7 +29,7 @@ import { parseArgs } from 'node:util'
 import { cgroupBudget, readPressure, runMemoryBytes } from './checks/machine.ts'
 import { gatePriority, type QueueHost } from './checks/run-queue.ts'
 import { diskRotational, machineBudget, nodeSlotHost, privateSlotPaths } from './checks/slot-host.ts'
-import { GRANT_ENV, grantToEnv, readSlots, takeSlots, type SlotBudget, type SlotPaths } from './checks/slots.ts'
+import { GRANT_ENV, GRANT_WRAPPER_ENV, grantToEnv, readSlots, takeSlots, wrapperToEnv, type SlotBudget, type SlotPaths } from './checks/slots.ts'
 
 const GIB = 1024 ** 3
 /** The slots a command takes when `--slots` names no count. */
@@ -73,8 +73,16 @@ export async function withSlots(argv: readonly string[], host: WrapperHost): Pro
   if (grant.waitedMs >= 1000) host.slots.say(`with-slots: waited ${String(Math.round(grant.waitedMs / 1000))} s for ${String(grant.slots)} slots\n`)
   // The grant goes down without a holder: it covers the whole command, which may be more than one run, and a run it starts
   // through `tsx` is not even its child, so no run shrinks it (`grantHolder`). Its memory is what the queue holds for this
-  // process: the declared figure, or the slots' share of the budget when `--memory-gib` names none, never 0.
-  return host.run(positionals, { ...host.env, DELORUN_SLOTS: String(grant.slots), [GRANT_ENV]: grantToEnv({ slots: grant.slots, memoryBytes: grant.memoryBytes, waitedMs: grant.waitedMs }) })
+  // process: the declared figure, or the slots' share of the budget when `--memory-gib` names none, never 0. This process
+  // names itself beside it, so a run started after it ended, by a shell or server the command left running with this
+  // environment, takes slots of its own rather than plan inside a grant the queue no longer holds (`wrapperHolds`).
+  const start = host.slots.startOf(host.slots.pid)
+  return host.run(positionals, {
+    ...host.env,
+    DELORUN_SLOTS: String(grant.slots),
+    [GRANT_ENV]: grantToEnv({ slots: grant.slots, memoryBytes: grant.memoryBytes, waitedMs: grant.waitedMs }),
+    [GRANT_WRAPPER_ENV]: wrapperToEnv({ pid: host.slots.pid, ...start === undefined ? {} : { start } }),
+  })
 }
 
 /**

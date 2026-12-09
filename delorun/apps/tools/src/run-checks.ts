@@ -67,8 +67,8 @@ import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, rea
 import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineShakeWithoutNamespaces, namespaceProblem, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type SkipCover, type UpstreamPackage, skipCovers, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
-import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
-import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
+import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, processAlive, processStart, SLOTS_ENV } from './checks/slot-host.ts'
+import { describeSlots, GRANT_ENV, GRANT_WRAPPER_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, wrapperFromEnv, wrapperHolds, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
 import { artifactsRefusal, staleStamp } from './checks/artifacts.ts'
 import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
@@ -458,6 +458,8 @@ export interface RunGrantOptions<T extends WithUnits> {
   readonly machine: { readonly cpus: number, readonly memoryBytes: number, readonly budget: SlotBudget, readonly scratchBytes: number }
   /** This process's id and its parent's, which decide whether a handed-down grant is the run's own (`grantHolder`). */
   readonly self: { readonly pid: number, readonly ppid: number }
+  /** Whether a process is alive and when it started, which decide whether a wrapper still holds its grant (`wrapperHolds`). */
+  readonly processes: { readonly alive: (pid: number) => boolean, readonly startOf: (pid: number) => string | undefined }
   /**
    * Wait for a grant from the queue.
    * @param running - the checks that will run.
@@ -476,6 +478,8 @@ export interface RunGrant<T extends WithUnits> {
   readonly share: RunShare<T>
   /** What the run's header says of the grant: empty without one. */
   readonly granted: string
+  /** Why a grant handed down in {@link GRANT_ENV} was set aside, when its wrapper no longer holds it. */
+  readonly ignored?: string
 }
 
 /**
@@ -486,7 +490,9 @@ export interface RunGrant<T extends WithUnits> {
  * which names none) is not sized for the run's checks, and the runner declines a check that needs more than the run's
  * memory, which fails no tier unless the check is merge-only. So such a grant is refused before any check starts when a
  * check left to run needs more than the grant leaves it and less than the whole machine would, and the refusal names the
- * `--memory-gib` that fits it. A run's own grant is never refused here.
+ * `--memory-gib` that fits it. A run's own grant is never refused here. A wrapper's grant whose wrapper, named in
+ * {@link GRANT_WRAPPER_ENV}, has ended is no longer held by anyone, as when a shell or server the wrapper's command left
+ * running starts the run: the run sets it aside and is planned as if none was handed down.
  * @param plan - the plan, before it is fitted to a grant.
  * @param options - the run's environment, kind, cache, machine and process, and how it takes slots.
  * @returns the grant, its holder, the run's share and the header's words for the grant.
@@ -494,7 +500,11 @@ export interface RunGrant<T extends WithUnits> {
  */
 export async function runGrant<T extends WithUnits>(plan: readonly T[], options: RunGrantOptions<T>): Promise<RunGrant<T>> {
   const { machine } = options
-  const inherited = grantFromEnv(options.env[GRANT_ENV])
+  const handed = grantFromEnv(options.env[GRANT_ENV])
+  const wrapper = wrapperFromEnv(options.env[GRANT_WRAPPER_ENV])
+  // Only a wrapper's grant names a wrapper; a run's own, handed to its re-execution, names its holder instead.
+  const ended = handed !== undefined && handed.holder === undefined && wrapper !== undefined && !wrapperHolds(wrapper, options.processes) ? wrapper : undefined
+  const inherited = ended === undefined ? handed : undefined
   const running = checksToRun(plan, options.cache)
   const took = inherited === undefined && !options.light && !options.preflight && running.length > 0 && !isLightPlan(running)
   const grant = took ? await options.take(running) : inherited
@@ -510,7 +520,7 @@ export async function runGrant<T extends WithUnits>(plan: readonly T[], options:
     }
   }
   const granted = grant === undefined ? '' : `; granted ${String(grant.slots)} of ${String(machine.budget.slots)} slots and ${(share.memoryBytes / GIB).toFixed(1)} GiB after waiting ${formatSeconds(grant.waitedMs / 1000)}`
-  return { grant, holder, share, granted }
+  return { grant, holder, share, granted, ...ended === undefined ? {} : { ignored: `the grant in ${GRANT_ENV} is set aside: the with-slots process ${String(ended.pid)} that held it has ended` } }
 }
 
 /**
@@ -896,15 +906,17 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // A granted run, a pre-flight inside `with-slots.ts` included, fits its test runners to its slots and its memory, and
   // schedules its checks inside that share; the holder is this process when it took the grant, or the parent that
   // re-executed it.
-  const { grant, holder, share, granted } = await runGrant(plan, {
+  const { grant, holder, share, granted, ignored } = await runGrant(plan, {
     env,
     light,
     preflight,
     cache,
     machine: { cpus, memoryBytes: memory, budget: slotBudget, scratchBytes: place.capBytes },
     self: { pid: process.pid, ppid: process.ppid },
+    processes: { alive: processAlive, startOf: pid => processStart(pid) },
     take: running => takeSlots(nodeSlotHost(line => process.stderr.write(line)), privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), slotBudget, { ...runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`, place.capBytes), cwd: process.cwd() }, () => readPressure(name => readFileSync(name, 'utf8'))),
   })
+  if (ignored !== undefined) console.log(`delorun checks: ${ignored}`)
   if (!light && !preflight && !values['no-scope'] && env[IN_SCOPE] === undefined && canScope()) {
     const [command = '', ...args] = scopeCommand([process.execPath, ...process.execArgv, ...process.argv.slice(1)], memory)
     const child = spawnSync(command, args, { stdio: [pushInput === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'], env: { ...env, [IN_SCOPE]: '1', ...grant === undefined ? {} : { [GRANT_ENV]: grantToEnv(holder === undefined ? grant : { ...grant, holder }) } }, ...pushInput === undefined ? {} : { input: pushInput } })

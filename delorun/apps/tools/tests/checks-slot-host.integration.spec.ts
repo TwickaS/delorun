@@ -12,7 +12,7 @@ import { ioPressure, overloadOf, parsePressure, pressureOf, readPressure } from 
 import type { Planned } from '../src/checks/plan.ts'
 import { budgetWarning, diskRotational, diskRunsFor, machineBudget, nodeSlotHost, privateSlotPaths, processAlive, processIsThread, processStart, processStartedAt, slotPaths } from '../src/checks/slot-host.ts'
 import { runPlan } from '../src/checks/run.ts'
-import { GRANT_ENV, grantFromEnv, takeSlots, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
+import { GRANT_ENV, GRANT_WRAPPER_ENV, grantFromEnv, takeSlots, wrapperFromEnv, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
 import type { Unit } from '../src/checks/units.ts'
 import { runGrant, type RunGrant } from '../src/run-checks.ts'
 import { runInherited, withSlots, type WrapperHost } from '../src/with-slots.ts'
@@ -26,6 +26,10 @@ afterEach(() => {
 })
 
 const check = (id: string, extra: Partial<Planned> = {}): Planned => ({ id, group: id.split(':')[0] ?? id, title: id, cwd: '', command: ['x'], needs: [], tiers: ['changed'], cpus: 1, memoryBytes: GIB, budget: { memoryGiB: 1 }, reason: 'test', ...extra })
+
+
+/** Processes as a run sees them when every wrapper it names still runs. */
+const RUNNING = { alive: () => true, startOf: () => undefined }
 
 describe('the machine\'s budget', () => {
   it('takes the CPUs and the disk\'s own count of disk-heavy places unless the environment names other counts, and refuses a count that is not one', () => {
@@ -379,7 +383,7 @@ describe('the wrapper for ad-hoc commands', () => {
   function wrapper(): { host: WrapperHost, ran: Array<{ argv: readonly string[], slots: string | undefined, grant: string | undefined }>, said: string[] } {
     const base = mkdtempSync(join(tmpdir(), 'delorun-with-slots-'))
     temporary.push(base)
-    const ran: Array<{ argv: readonly string[], slots: string | undefined, grant: string | undefined }> = []
+    const ran: Array<{ argv: readonly string[], slots: string | undefined, grant: string | undefined, wrapper: string | undefined }> = []
     const said: string[] = []
     const real = nodeSlotHost(line => { said.push(line) })
     let clock = 0
@@ -391,7 +395,7 @@ describe('the wrapper for ad-hoc commands', () => {
         paths: slotPaths(base, process.getuid?.() ?? -1),
         budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 },
         env: { KEEP: '1' },
-        run: async (argv, env) => { ran.push({ argv, slots: env['DELORUN_SLOTS'], grant: env[GRANT_ENV] }); return 3 },
+        run: async (argv, env) => { ran.push({ argv, slots: env['DELORUN_SLOTS'], grant: env[GRANT_ENV], wrapper: env[GRANT_WRAPPER_ENV] }); return 3 },
       },
     }
   }
@@ -399,7 +403,7 @@ describe('the wrapper for ad-hoc commands', () => {
   it('takes the slots, runs the command with the grant in DELORUN_SLOTS and DELORUN_CHECKS_GRANT and returns its status', async () => {
     const { host, ran, said } = wrapper()
     expect(await withSlots(['--slots', '2', '--disk', '--memory-gib', '1', '--', 'tsc', '-p', 'x\n'], host)).toBe(3)
-    expect(ran).toEqual([{ argv: ['tsc', '-p', 'x\n'], slots: '2', grant: `2:${String(GIB)}:3000` }])
+    expect(ran).toEqual([{ argv: ['tsc', '-p', 'x\n'], slots: '2', grant: `2:${String(GIB)}:3000`, wrapper: `${String(process.pid)}:${String(processStart(process.pid))}` }])
     expect(said).toEqual(['with-slots: waited 3 s for 2 slots\n'])
     expect(readFileSync(join(host.paths.dir, `held-${String(process.pid)}.json`), 'utf8')).toContain('"label":"with-slots: tsc -p x "')
   })
@@ -441,7 +445,7 @@ describe('the wrapper for ad-hoc commands', () => {
     await withSlots(['--slots', '4', '--memory-gib', '3', '--', 'node_modules/.bin/tsx', 'delorun/apps/tools/src/run-checks.ts', '--preflight'], host)
     const plan = [check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8 }), check('typecheck', { cpus: 4, memoryBytes: 2.5 * GIB })]
     let taken = 0
-    const preflight = (env: NodeJS.ProcessEnv): Promise<RunGrant<Planned>> => runGrant(plan, { env, light: false, preflight: true, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: host.budget, scratchBytes: 0 }, self: { pid: 43, ppid: 42 }, take: () => { taken += 1; return Promise.reject(new Error('a pre-flight takes no slots')) } })
+    const preflight = (env: NodeJS.ProcessEnv): Promise<RunGrant<Planned>> => runGrant(plan, { env, light: false, preflight: true, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: host.budget, scratchBytes: 0 }, self: { pid: 43, ppid: 42 }, processes: RUNNING, take: () => { taken += 1; return Promise.reject(new Error('a pre-flight takes no slots')) } })
     // A pre-flight takes no slots of its own: it plans inside the grant the wrapper handed down, and its header says so.
     const inside = await preflight({ [GRANT_ENV]: ran[0]?.grant })
     expect(inside).toMatchObject({ grant: { slots: 4, memoryBytes: 3 * GIB }, holder: undefined, share: { cpus: 4, memoryBytes: 3 * GIB }, granted: '; granted 4 of 8 slots and 3.0 GiB after waiting 3.0s' })
@@ -454,7 +458,7 @@ describe('the wrapper for ad-hoc commands', () => {
   it('takes slots from the queue only for a heavy run that inherited no grant, and then holds them itself', async () => {
     const plan = [check('build:x', { cpus: 4, memoryBytes: 4 * GIB })]
     const taken: string[][] = []
-    const options = { light: false, preflight: false, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 }, scratchBytes: 0 }, self: { pid: 7, ppid: 1 }, take: (running: readonly Planned[]) => { taken.push(running.map(each => each.id)); return Promise.resolve({ slots: 6, memoryBytes: 5 * GIB, waitedMs: 0 }) } }
+    const options = { light: false, preflight: false, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 }, scratchBytes: 0 }, self: { pid: 7, ppid: 1 }, processes: RUNNING, take: (running: readonly Planned[]) => { taken.push(running.map(each => each.id)); return Promise.resolve({ slots: 6, memoryBytes: 5 * GIB, waitedMs: 0 }) } }
     expect(await runGrant(plan, { ...options, env: {} })).toMatchObject({ grant: { slots: 6, memoryBytes: 5 * GIB }, holder: 7, share: { cpus: 6, memoryBytes: 5 * GIB } })
     expect(taken).toEqual([['build:x']])
     // A light run takes none, and neither does a run under a grant handed down to it.
@@ -463,10 +467,33 @@ describe('the wrapper for ad-hoc commands', () => {
     expect(taken).toHaveLength(1)
   })
 
+  it('sets aside a wrapper\'s grant once the wrapper has ended, and takes slots of its own', async () => {
+    const plan = [check('build:x', { cpus: 4, memoryBytes: 4 * GIB })]
+    let taken = 0
+    const options = { light: false, preflight: false, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 }, scratchBytes: 0 }, self: { pid: 7, ppid: 1 }, take: () => { taken += 1; return Promise.resolve({ slots: 6, memoryBytes: 5 * GIB, waitedMs: 0 }) } }
+    const handed = { [GRANT_ENV]: `2:${String(4 * GIB)}:0`, [GRANT_WRAPPER_ENV]: '500:1234' }
+    // The wrapper still runs, started when it named: the run plans inside its grant.
+    const held = await runGrant(plan, { ...options, env: handed, processes: { alive: pid => pid === 500, startOf: () => '1234' } })
+    expect(held).toMatchObject({ grant: { slots: 2 }, holder: undefined })
+    expect(held.ignored).toBeUndefined()
+    // A shell the wrapper's command left running starts the run after the wrapper ended: the queue no longer holds that grant.
+    const ended = await runGrant(plan, { ...options, env: handed, processes: { alive: () => false, startOf: () => undefined } })
+    expect(ended).toMatchObject({ grant: { slots: 6 }, holder: 7, ignored: 'the grant in DELORUN_CHECKS_GRANT is set aside: the with-slots process 500 that held it has ended' })
+    // Another process now has the wrapper's id.
+    expect(await runGrant(plan, { ...options, env: handed, processes: { alive: () => true, startOf: () => '9999' } })).toMatchObject({ grant: { slots: 6 }, holder: 7 })
+    expect(taken).toBe(2)
+    // A run's own grant names its holder, which grantHolder checks; the wrapper beside it does not decide.
+    expect(await runGrant(plan, { ...options, env: { ...handed, [GRANT_ENV]: `2:${String(4 * GIB)}:0:1` }, processes: { alive: () => false, startOf: () => undefined } })).toMatchObject({ grant: { slots: 2 }, holder: 1 })
+    expect(taken).toBe(2)
+    // A value that is not a wrapper is refused rather than guessed.
+    expect(() => wrapperFromEnv('x')).toThrow('DELORUN_CHECKS_GRANT_WRAPPER must be <pid>[:<start>], got x')
+    expect(wrapperFromEnv('12')).toEqual({ pid: 12 })
+  })
+
   it('refuses before any check starts a handed-down grant too small for a check left to run, and names the --memory-gib that fits it', async () => {
     const plan = [check('gates:optional-dependency-imports', { memoryBytes: 4 * GIB }), check('gates:doc-graphs', { memoryBytes: 3.5 * GIB }), check('jsdoc'), check('tests:docker', { memoryBytes: 12 * GIB, declined: 'no Docker engine' })]
     const machine = { cpus: 18, memoryBytes: 24 * GIB, budget: { slots: 18, memoryBytes: 24 * GIB, diskRuns: 2 }, scratchBytes: 0 }
-    const options = { light: false, preflight: true, cache: undefined, machine, self: { pid: 43, ppid: 42 }, take: () => Promise.reject(new Error('a pre-flight takes no slots')) }
+    const options = { light: false, preflight: true, cache: undefined, machine, self: { pid: 43, ppid: 42 }, processes: RUNNING, take: () => Promise.reject(new Error('a pre-flight takes no slots')) }
     // The runner would decline both gates rather than run them, and a declined gate fails no tier, so the run would pass
     // without them; a check declined for another reason is not counted.
     await expect(runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0` } })).rejects.toThrow('the grant handed down in DELORUN_CHECKS_GRANT leaves the run 3.0 GiB, and the run would decline what needs more: gates:optional-dependency-imports (4.0 GiB), gates:doc-graphs (3.5 GiB); give with-slots --memory-gib 4 or more, or run it outside with-slots')
