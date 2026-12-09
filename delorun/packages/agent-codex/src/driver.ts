@@ -9,13 +9,13 @@
  * @module @delorun/agent-codex/driver
  */
 import {
-  ProgramOpenError, type AccountObservation, type ExternalAgentDriver, type OfferedModel, type ProgramFailure,
+  ProgramOpenError, type AccountObservation, type ExternalAgentDriver, type OfferedModel, type ProgramExit, type ProgramFailure,
   type ProgramOpenRequest, type ProgramSpawn,
 } from '@delorun/external-agents/contract'
 import { locateCodex, type LocatedCodex } from '@delorun/external-agents/locate'
 import { observationOf, offeredModels } from './mapping.ts'
 import { TESTED_CODEX_VERSION, type ClientResult } from './protocol.ts'
-import { CodexRpc, CodexRpcError, type WireTap } from './rpc.ts'
+import { CodexClosedError, CodexRpc, CodexRpcError, type WireTap } from './rpc.ts'
 import { startHarnessServer } from './harness-server.ts'
 import { holdRunFolder } from './leftovers.ts'
 import { levelPolicy, ownApprovalPolicy, threadMatches, type SeatApprovalPolicy } from './levels.ts'
@@ -149,7 +149,10 @@ export class CodexDriver implements ExternalAgentDriver {
       return session.session
     } catch (error: unknown) {
       await session.session.close()
-      throw asFailure(error, 'open')
+      // The output ended before an answer while the gate had not aborted the open: the program ended on its own, and
+      // how it ended (#529) tells a crash from a refusal. An aborted open's process was ended by Delorun.
+      const ended = error instanceof CodexClosedError && !request.signal.aborted ? session.session.exited : undefined
+      throw asFailure(error, 'open', ended)
     } finally {
       request.signal.removeEventListener('abort', close)
     }
@@ -237,12 +240,16 @@ export class CodexDriver implements ExternalAgentDriver {
 /**
  * Any open or probe failure as a {@link ProgramOpenError}: a typed failure passes through; anything else becomes a
  * `program` failure whose detail is for the person's view only.
+ * @param error - what the open or the probe threw.
+ * @param stage - which of the two failed.
+ * @param exit - how the program ended, when it ended on its own before answering.
+ * @returns the failure.
  */
-function asFailure(error: unknown, stage: 'open' | 'probe'): ProgramOpenError {
+function asFailure(error: unknown, stage: 'open' | 'probe', exit?: ProgramExit): ProgramOpenError {
   if (error instanceof ProgramOpenError) return error
   const detail = error instanceof Error && error.name === 'TimeoutError'
     ? `Codex did not answer in time during the ${stage}.`
     : `Codex could not ${stage === 'open' ? 'start' : 'be checked'}: ${error instanceof Error ? error.message : 'no reason was given'}`
-  const failure: ProgramFailure = { category: 'program', detail }
+  const failure: ProgramFailure = { category: 'program', detail, ...exit === undefined ? {} : { exit } }
   return new ProgramOpenError(failure, { cause: error })
 }
