@@ -326,6 +326,14 @@ describe('package payload constraints', () => {
     ])
   })
 
+  it('publishes an export into the emitted client tree alone, since its siblings import unpublished stylesheets, and the whole emitted tree for an export outside it', () => {
+    const payload = ['lib/index.js', 'lib/types/**/*.d.ts', 'lib/types/**/*.d.ts.map', 'lib/**/*.js.map', 'src']
+    const leaf = { types: './lib/types/client/protocol-rules.d.ts', default: './lib/types/client/protocol-rules.js' }
+    expect(expectedDshPackageFiles({ exports: { './protocol-rules': leaf } })).toEqual(['lib/index.js', 'lib/types/client/protocol-rules.js', ...payload.slice(1)])
+    expect(expectedDshPackageFiles({ exports: { './types': { types: './lib/types/types.d.ts', default: './lib/types/types.js' }, './protocol-rules': leaf } }))
+      .toEqual(['lib/index.js', 'lib/types/**/*.js', 'lib/types/client/protocol-rules.js', ...payload.slice(1)])
+  })
+
   it('accepts the Voice Input icon payload and rejects its omission', () => {
     const dir = 'packages/experimental/voice-input-bundle'
     const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
