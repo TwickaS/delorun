@@ -68,6 +68,12 @@ export interface UpstreamChecks {
    * @throws Error for a manifest whose requirements cannot be read.
    */
   readonly incompatibility: (manifest: object, profileDir: string) => string | undefined
+  /**
+   * Upstream's admission of a bundle's `dsh.bundle.platforms` on this Host, which its activation of a new bundle runs.
+   * @param platforms - the declaration; absent admits every platform.
+   * @returns upstream's words when the declaration excludes this Host or cannot be read, otherwise undefined.
+   */
+  readonly platformRefusal: (platforms: unknown) => string | undefined
 }
 
 /** Upstream's operation, checks and the installation anchor the caller runs from. */
@@ -83,13 +89,21 @@ export interface UpstreamOperation extends UpstreamChecks {
  */
 export async function loadUpstreamChecks(): Promise<UpstreamChecks> {
   const { bundleManifest, readProfileVersionExemptions, runProfilePnpm } = await import('@deepseek-ai/dsh-plugin-manager/operations')
-  const { evaluatePluginCompatibility, pluginCompatibilityWarning } = await import('@deepseek-ai/dsh-app-boot')
+  const { assertBundlePlatform, evaluatePluginCompatibility, pluginCompatibilityWarning } = await import('@deepseek-ai/dsh-app-boot')
   return {
     runProfilePnpm,
     bundleManifest,
     incompatibility: (manifest, profileDir) => {
       const issue = evaluatePluginCompatibility(manifest, readProfileVersionExemptions(profileDir))
       return issue === undefined || issue.exempted ? undefined : pluginCompatibilityWarning(issue)
+    },
+    platformRefusal: (platforms) => {
+      try {
+        assertBundlePlatform(platforms, process.platform)
+        return undefined
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error)
+      }
     },
   }
 }
@@ -146,7 +160,19 @@ function isBundle(manifest: PluginManifest | undefined): boolean {
 }
 
 /**
- * Check the package a folder holds as `installBundle` checks an installed one.
+ * A package manifest's `dsh.bundle.platforms`.
+ * @param manifest - the manifest.
+ * @returns the declaration as written, or undefined when it has none.
+ */
+function declaredPlatforms(manifest: Readonly<Record<string, unknown>>): unknown {
+  const bundle: unknown = typeof manifest.dsh === 'object' && manifest.dsh !== null ? Reflect.get(manifest.dsh, 'bundle') : undefined
+  return typeof bundle === 'object' && bundle !== null ? Reflect.get(bundle, 'platforms') : undefined
+}
+
+/**
+ * Check the package a folder holds as `installBundle` checks an installed one, and its supported platforms as
+ * upstream's activation of a new bundle checks them: an agent's request for a folder runs upstream's operation without
+ * that activation, since the folder's content is not applied yet (#398).
  * @param folder - the folder.
  * @param profileDir - the profile's directory.
  * @param upstream - upstream's checks.
@@ -156,6 +182,8 @@ async function folderRefusal(folder: string, profileDir: string, upstream: Upstr
   try {
     const manifest = await manifestOf(folder)
     if (!isBundle(manifest)) return `the package in ${folder} is no DSH plugin bundle: its package.json declares no dsh.bundle.patch`
+    const unsupported = upstream.platformRefusal(declaredPlatforms(manifest))
+    if (unsupported !== undefined) return `the package in ${folder} cannot run here: ${unsupported}. Nothing was installed.`
     const incompatible = upstream.incompatibility(manifest, profileDir)
     return incompatible === undefined ? undefined : `${incompatible} Nothing was installed.`
   } catch (error) {
