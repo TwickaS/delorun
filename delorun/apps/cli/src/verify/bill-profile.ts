@@ -118,6 +118,8 @@ export async function listedPlugins(home: string, profile: string, reason: strin
     match: 'unknown',
     warnings: [],
     criticalAdvisories: [],
+    changedCount: 0,
+    changedFiles: [],
   })))
   return { status: 'unknown', reason, entries }
 }

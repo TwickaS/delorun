@@ -78,7 +78,7 @@ function verifiedBill(): TrustBill {
 function plugin(fields: Partial<TrustPlugin>): TrustPlugin {
   return {
     name: '@acme/delorun-plugin', source: 'registry', version: '1.2.3', integrity: `sha512-${'d'.repeat(80)}`, commit: null,
-    match: 'match', warnings: [], criticalAdvisories: [], ...fields,
+    match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [], ...fields,
   }
 }
 
@@ -308,6 +308,21 @@ describe('the panel', () => {
     for (const text of ['@acme/delorun-plugin', 'npm registry', 'Differs from its install', 'a lifecycle script ran', 'GHSA-1234']) {
       expect(within(dialog).getByText(text)).toBeTruthy()
     }
+  })
+
+  it('names the files of a changed plugin, and how many more the check did not list (#511)', () => {
+    const bill = billWith(value => ({ ...value, plugins: { status: 'known', entries: [plugin({ match: 'mismatch', changedCount: 3, changedFiles: ['node_modules/p/index.js', 'node_modules/p/lib.js'] })] } }))
+    renderBadge(storeOf(bill).store)
+    const dialog = openAdvanced()
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Plugins/ }))
+    for (const text of ['Changed since the install (3)', 'node_modules/p/index.js', 'node_modules/p/lib.js', 'and 1 more']) expect(within(dialog).getByText(text)).toBeTruthy()
+  })
+
+  it('names no changed files for a plugin that matches its install', () => {
+    renderBadge(storeOf(billWith(value => ({ ...value, plugins: { status: 'known', entries: [plugin({})] } }))).store)
+    const dialog = openAdvanced()
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Plugins/ }))
+    expect(within(dialog).queryByText(/Changed since the install/u)).toBeNull()
   })
 
   it('shows the person\'s changes as a neutral count, not as a warning', () => {

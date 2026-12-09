@@ -36,7 +36,7 @@ function bill(overrides: Partial<TrustBill> = {}): TrustBill {
 
 /** A plugin installed from npm whose files match. */
 function plugin(overrides: Partial<TrustPlugin> = {}): TrustPlugin {
-  return { name: 'delorun-plugin-notes', source: 'registry', version: '1.2.0', integrity: null, commit: null, match: 'match', warnings: [], criticalAdvisories: [], ...overrides }
+  return { name: 'delorun-plugin-notes', source: 'registry', version: '1.2.0', integrity: null, commit: null, match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [], ...overrides }
 }
 
 /** Facts for a studio with every protection on. */

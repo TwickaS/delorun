@@ -365,7 +365,7 @@ describe('key moments', () => {
     const start = bill({ checkNow: { via: 'host', reason: 'no-launcher' } })
     const { source: value, refreshes, setNext } = source(start)
     const { ctx, routes } = await mount(value)
-    const plugin = { name: 'delorun-plugin-x', source: 'registry', version: '1.0.0', integrity: null, commit: null, match: 'match', warnings: [], criticalAdvisories: [] } as const
+    const plugin = { name: 'delorun-plugin-x', source: 'registry', version: '1.0.0', integrity: null, commit: null, match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] } as const
     setNext({ ...start, generatedAt: '2026-11-23T09:05:00.000Z', plugins: { status: 'known', entries: [plugin] } })
     emit(ctx, 'loader/volatile-update')
     await vi.advanceTimersByTimeAsync(KEY_MS / 2)

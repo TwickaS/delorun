@@ -44,6 +44,8 @@ const PluginSchema: z.ZodType<TrustPlugin> = z.object({
   match: z.enum(['match', 'mismatch', 'unrecorded', 'unknown']),
   warnings: z.array(z.string()),
   criticalAdvisories: z.array(z.string()),
+  changedCount: z.number().int().nonnegative(),
+  changedFiles: z.array(z.string()),
 })
 
 const status = z.enum(['known', 'unknown'])

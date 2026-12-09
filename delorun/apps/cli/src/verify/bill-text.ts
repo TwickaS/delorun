@@ -8,7 +8,7 @@
  *
  * @module @delorun/cli/verify/bill-text
  */
-import { trustBadge, trustRows, type TrustBill, type TrustCheckResult, type TrustRowId, type TrustState } from '@delorun/bundle-local/trust-bill'
+import { trustBadge, trustRows, type TrustBill, type TrustCheckResult, type TrustPlugin, type TrustRowId, type TrustState } from '@delorun/bundle-local/trust-bill'
 import { printable } from '../terminal-text.ts'
 
 /** Contract C15's statement that every report makes about the checks' access. */
@@ -79,6 +79,18 @@ function releaseLogLine(bill: TrustBill): string {
 }
 
 /**
+ * The files of a plugin that changed since its install, as the install check listed them (#511).
+ * @param plugin - the plugin.
+ * @returns `; <n> file(s) changed since the install: <files>`, with how many more it did not list, or nothing.
+ */
+function changedFiles(plugin: TrustPlugin): string {
+  if (plugin.changedCount === 0) return ''
+  const more = plugin.changedCount - plugin.changedFiles.length
+  const listed = [...plugin.changedFiles.map(printable), ...more > 0 ? [`and ${String(more)} more`] : []]
+  return `; ${String(plugin.changedCount)} ${plugin.changedCount === 1 ? 'file' : 'files'} changed since the install: ${listed.join(', ')}`
+}
+
+/**
  * The plugin lines.
  * @param bill - the bill.
  * @returns the lines.
@@ -90,7 +102,7 @@ function pluginLines(bill: TrustBill): string[] {
     const pinned = plugin.commit === null ? `integrity ${shown(plugin.integrity, 'none recorded')}` : `commit ${printable(plugin.commit)}`
     const warnings = plugin.warnings.length === 0 ? '' : `; warnings: ${plugin.warnings.map(printable).join('; ')}`
     const advisories = plugin.criticalAdvisories.length === 0 ? '' : `; critical advisories: ${plugin.criticalAdvisories.map(printable).join(', ')}`
-    return `    ${printable(plugin.name)} ${shown(plugin.version, 'version unknown')}, source ${plugin.source}, ${pinned}, install record ${plugin.match}${warnings}${advisories}`
+    return `    ${printable(plugin.name)} ${shown(plugin.version, 'version unknown')}, source ${plugin.source}, ${pinned}, install record ${plugin.match}${changedFiles(plugin)}${warnings}${advisories}`
   })]
 }
 

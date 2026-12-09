@@ -43,6 +43,8 @@ A start and `delorun verify` write the result of their change check to `<profile
 | `plugins[].version`, `installedAt`, `installFindings` | The recorded version, installation time and number of findings shown then; `null` and 0 without a record. |
 | `problem` | Present when the profile's lockfile did not read, and `plugins` is then empty. |
 
+`delorun verify`'s bill of materials and the studio's trust bill carry each plugin's `changedCount` and `changedFiles` from this status: verify's plugin line ends with the files that changed since the install, and the studio's plugin installs section lists them, each with how many more the status did not list.
+
 ## Configuration
 
 | Field | Default | Meaning |

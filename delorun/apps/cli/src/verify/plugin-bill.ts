@@ -53,6 +53,8 @@ export function installedPluginsCheck(installAnchor: string): PluginInstallCheck
           match: matchOf(trust),
           warnings: findings.filter(finding => finding.severity === 'warning').map(finding => boundedDetail(finding.title)),
           criticalAdvisories: findings.flatMap(finding => finding.severity === 'critical' && finding.advisory !== undefined ? [finding.advisory] : []),
+          changedCount: trust?.changedCount ?? 0,
+          changedFiles: trust?.changedFiles ?? [],
         }
       }))
       return { status: 'known', entries }
