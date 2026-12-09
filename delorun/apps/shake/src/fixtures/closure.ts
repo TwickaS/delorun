@@ -6,7 +6,7 @@
  * `data-formats.json` that differs from the base's in one record of Delorun's, so an update between two derived
  * versions reports a data change and offers the session-data copy, as a release that changes a record would. A derived
  * closure can instead lack the studio's index, the journey's `studio-without-index` change, so the Host it starts never
- * passes an update's health check.
+ * passes an update's health check. A derived closure carries the base's packs under its own version.
  *
  * Building the base closure is a release build, not a measurement: `benchmark:delorun -- --prepare` runs it outside the
  * isolated network, and the measured run refuses to start without it.
@@ -14,14 +14,15 @@
  * @module @delorun/shake/fixtures/closure
  */
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { DATA_FORMATS_FILE } from '@delorun/contract-update-report'
 import { archiveClosure } from '@delorun/release/closure/archive-closure'
 import { stampDelorunVersion } from '@delorun/release/closure/delorun'
-import { closureFileNames } from '@delorun/release/closure/tree'
+import { closureFileNames, unsignedEnvelopeText } from '@delorun/release/closure/tree'
 import { CHANGES } from '@delorun/release/tests/journey/derive'
+import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { dataFormatsText, parseDataFormats } from '@delorun/update/data-formats'
 import { expectSuccess, run } from '../harness/processes.ts'
 import { removeTree } from '../harness/roots.ts'
@@ -131,7 +132,8 @@ export function closureFrom(directory: string): ClosureDirectory {
 export async function derivedClosure(base: ClosureDirectory, cache: string, version: string, variant: DataFormatVariant): Promise<ClosureDirectory> {
   const target = join(cache, `${version}-${variant}`)
   const names = closureFileNames(version, BENCH_PLATFORM)
-  if (existsSync(join(target, names.archive)) && existsSync(join(target, names.files))) return { directory: target, version }
+  const packs = existsSync(join(base.directory, `delorun-${base.version}.packs.json`)) === existsSync(join(target, `delorun-${version}.packs.json`))
+  if (packs && existsSync(join(target, names.archive)) && existsSync(join(target, names.files))) return { directory: target, version }
   const work = `${target}.building`
   removeTree(work)
   const stage = join(work, 'stage')
@@ -149,8 +151,35 @@ export async function derivedClosure(base: ClosureDirectory, cache: string, vers
   if (variant === 'unhealthy') await CHANGES['studio-without-index']!(stage)
   if (variant === 'migrated') await CHANGES['chat-states-v2']!(stage)
   await archiveClosure({ stage, outDir: out, version, platform: BENCH_PLATFORM, epoch: DERIVED_EPOCH, pins: undefined, requireLaunchFiles: true })
+  carryPacks(base, version, out)
   removeTree(target)
   renameSync(out, target)
   removeTree(work)
   return { directory: target, version }
+}
+
+/**
+ * Carry the base closure's packs into a derived closure: each pack archive, byte for byte, under the name the derived
+ * version gives it, and the unsigned packs file naming that version and those archives. A pack archive holds nothing of
+ * the release version but its file name, so the derived release offers the base's packs, signed with its own manifest.
+ * @param base - the base closure.
+ * @param version - the derived version.
+ * @param out - the derived closure's directory.
+ * @throws {Error} when the base's packs file is malformed or names an archive outside the base's pack names.
+ */
+export function carryPacks(base: ClosureDirectory, version: string, out: string): void {
+  const file = join(base.directory, `delorun-${base.version}.packs.json`)
+  if (!existsSync(file)) return
+  const { signed } = readEnvelope('packs', readFileSync(file))
+  const prefix = `delorun-${base.version}-pack-`
+  const packs = signed.packs.map(pack => ({
+    ...pack,
+    variants: Object.fromEntries(Object.entries(pack.variants).map(([platform, variant]) => {
+      if (!variant.archive.name.startsWith(prefix)) throw new Error(`${file} names the pack archive ${variant.archive.name}, which is not one of ${base.version}'s`)
+      const name = `delorun-${version}-pack-${variant.archive.name.slice(prefix.length)}`
+      copyFileSync(join(base.directory, variant.archive.name), join(out, name))
+      return [platform, { ...variant, archive: { ...variant.archive, name } }]
+    })),
+  }))
+  writeFileSync(join(out, `delorun-${version}.packs.json`), unsignedEnvelopeText({ ...signed, version, packs }))
 }
