@@ -35,7 +35,10 @@ describe('the Node versions the launcher runs on', () => {
   it('states the range the way the published package declares it, and the repository requires no older Node', async () => {
     expect(NODE_ENGINES_RANGE).toBe('>=24.9.0')
     const root = JSON.parse(await readFile(join(import.meta.dirname, '..', '..', '..', '..', 'package.json'), 'utf8')) as { engines: { node: string } }
-    expect(root.engines.node).toBe(NODE_ENGINES_RANGE)
+    // Development may pin a later Node than the launcher accepts (#510), never an earlier one.
+    const developed = /^>=(\d+\.\d+\.\d+)$/u.exec(root.engines.node)?.[1]
+    expect(developed).toBeDefined()
+    expect(nodeIsSupported(developed!)).toBe(true)
     expect(MINIMUM_NODE).toEqual([24, 9, 0])
   })
 
