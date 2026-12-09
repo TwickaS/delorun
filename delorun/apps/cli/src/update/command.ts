@@ -24,6 +24,7 @@
 import { fileURLToPath } from 'node:url'
 import { confirm, isCancel, select } from '@clack/prompts'
 import { HOME_STATUS_TIMEOUT_MS, type RuntimeVersion } from '@delorun/contract-home-layout'
+import { DRAIN_TIMEOUT_DEFAULT_S } from '@delorun/contract-home-process'
 import type { HarnessDiffNotShown, ReportItem, UpdateReport } from '@delorun/contract-update-report'
 import { queryHomeStatus, sendHomeRequest, type ResponseLine, type UnsignedRequest } from '@delorun/home-process'
 import { historyGitProblem } from '@delorun/profile-safety'
@@ -431,10 +432,16 @@ export async function runUpdate(args: readonly string[], context: CommandContext
     case 'failed':
       context.stderr(`${failedRollbackLine(report, final.reason)}\n`)
       return EXIT.failed
-    default:
-      context.stderr(`delorun update: the update ended ${String(final.outcome)}${typeof final.reason === 'string' ? ` (${final.reason})` : ''}; nothing changed.\n`)
+    case 'aborted':
+      if (final.reason !== 'DRAIN_TIMEOUT') break
+      // The apply above sends no `drainTimeoutS`, so the home process waited its default.
+      context.stderr(`delorun update: a running chat did not pause within ${DRAIN_TIMEOUT_DEFAULT_S / 60} minutes, so Delorun ${report.to.delorun} was not applied. Nothing changed, and the paused chats went on. Run delorun update again once that chat's current step has finished.\n`)
       return EXIT.failed
+    default:
+      break
   }
+  context.stderr(`delorun update: the update ended ${String(final.outcome)}${typeof final.reason === 'string' ? ` (${final.reason})` : ''}; nothing changed.\n`)
+  return EXIT.failed
 }
 
 /**

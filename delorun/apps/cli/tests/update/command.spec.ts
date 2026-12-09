@@ -578,6 +578,15 @@ describe('runUpdate', () => {
     expect(output.stderr).toBe('delorun update: the update ended aborted (chats are running); nothing changed.\n')
   })
 
+  it('says a running chat did not pause in time, and that the paused chats went on, when the wait ran out', async () => {
+    await homeAnswering({ prepare: prepared(report()), apply: [{ ok: true, outcome: 'aborted', reason: 'DRAIN_TIMEOUT' }] })
+
+    expect(await update(['--yes'])).toBe(EXIT.failed)
+
+    expect(output.stderr).toBe('delorun update: a running chat did not pause within 30 minutes, so Delorun 1.1.0 was not applied. Nothing changed, and the paused chats went on. Run delorun update again once that chat\'s current step has finished.\n')
+    expect(output.stderr).not.toContain('did not finish')
+  })
+
   it('exits 1 without a reason when an unknown outcome carries none', async () => {
     await homeAnswering({ prepare: prepared(report()), apply: [{ ok: true, outcome: 'cancelled' }] })
 

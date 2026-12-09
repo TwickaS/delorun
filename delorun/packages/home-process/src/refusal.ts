@@ -39,10 +39,13 @@ function homeProcessRefusal(error: HomeProcessError, context: RefusalContext): O
       return { lead: 'Delorun did not update: the update report is unknown or older than ten minutes.', remedies: [`Read a fresh report and confirm it: delorun update${profile}`] }
     case 'UPDATE_PENDING':
       return { lead: 'Delorun started no new turn: an update is waiting for running chats.', remedies: ['Send it again once Delorun is back.'] }
+    // Refused only while another process holds the chat data, and the detail names it; running chats end an update
+    // as its `aborted` outcome instead, which the command that asked words.
     case 'CHATS_RUNNING':
-      return { lead: 'Delorun did not go ahead: chats are running.', remedies: ['Wait for the chats to finish, then run the same command again.'] }
+      return { lead: 'Delorun did not go ahead: another program uses your chat data.', remedies: ['Stop that program, then run the same command again.'] }
+    // An update pauses running chats and a rollback waits for them to finish; either may run out of time.
     case 'DRAIN_TIMEOUT':
-      return { lead: 'Delorun did not update: running chats did not finish in time.', remedies: ['Wait for the chats to finish, then run the same command again.'] }
+      return { lead: 'Delorun did not go ahead: a running chat did not pause or finish in time, and nothing changed.', remedies: ['Run the same command again once that chat\'s current step has finished.'] }
     case 'HEALTH_CHECK_FAILED':
       return { lead: 'The new release did not pass its health check.', remedies: [recoverStatus] }
     case 'VERIFY_FAILED':

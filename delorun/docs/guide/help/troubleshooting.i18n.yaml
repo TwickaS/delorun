@@ -272,7 +272,6 @@
     - e137685ed91891e1
 /troubleshooting/updates-and-rollback:
   en:
-    - 0102c2e67717d6d0
     - 0a49a8935c485dc0
     - 0e9b54666a5d1413
     - 138e0bf3459eefb5
@@ -285,6 +284,7 @@
     - 777c8bf8140f733e
     - 81847fbafb7cbaf0
     - 8f5cf6a83aacd964
+    - 91f50f2f5feb2af0
     - 97cbf9740fdb39ac
     - a0a584fd1b7c8c58
     - a2276b70702579ec
@@ -293,6 +293,7 @@
     - c56cec4342753709
     - c76ab9eb13305f6f
     - d52bc4cea1c4f6af
+    - d9d7065673f67282
     - df5adebbb411c3b0
     - e16469d02e22ce0f
     - e3512e39e2983c1d
@@ -305,12 +306,12 @@
     - 0197342a4ebd63f7
     - 0a8adc187afffeee
     - 1101fa643c2a1c9f
+    - 18390463f092108b
     - 3a296f7e7edf6954
     - 426b16f1e881137b
     - 431a6800c97b4cc8
     - 4b5200b36d8ba7de
     - 5578adea11d8c55c
-    - 5a1da842f23254d8
     - 607acd25357063dd
     - 70d156d6961d0139
     - 79c008bd4f9c05ca
@@ -327,6 +328,7 @@
     - cd082ed43b817981
     - d1e735fb8f1c4d9a
     - da5105e22a8e411b
+    - da684a1c78171e05
     - ebae6bf3f20910ab
     - f1eec8f761cdaf3d
     - f20ea28fd95482f3

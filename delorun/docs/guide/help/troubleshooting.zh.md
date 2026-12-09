@@ -202,7 +202,8 @@ npm 启动器和 `delorun update` 在安装每个[发布版本](../../reference/
 | `HOME_NOT_WRITABLE` | Delorun 不能写入它创建暂存文件夹、下载或解压新发布版本所用的文件夹，或那块磁盘是只读的。消息写明该文件夹。 | 让运行 Delorun 的用户可以写入那个文件夹，然后再次运行 `delorun update`。 |
 | `GIT_UNAVAILABLE` | Delorun 在更新之前用 git 保存你的 [profile](../../reference/glossary.zh.md#profile)的历史，以便能够回退，而 git 在这里无法运行。 | 安装 git 并再次运行 `delorun update`。 |
 | `REPORT_EXPIRED` | 你确认的报告已超过十分钟或未知。 | 再次运行 `delorun update` 阅读新的报告。 |
-| `CHATS_RUNNING`、`DRAIN_TIMEOUT` | 有 chat 正在运行，或没有及时完成，所以更新没有开始。 | 等 chat 完成，然后再次运行命令。 |
+| `CHATS_RUNNING` | 另一个程序正在使用你的 chat 数据，所以 Delorun 没有继续。消息写明是哪个程序。 | 停止那个程序，然后再次运行命令。 |
+| `DRAIN_TIMEOUT` | 更新会暂停正在运行的 chat，并在每个 chat 暂停后继续。某个 chat 正处于无法暂停的步骤（例如耗时很长的工具、助手或后台任务），在等待时间（默认 30 分钟）内没有暂停，所以更新没有继续。没有任何改变，已暂停的 chat 继续运行。在 `delorun recover rollback` 之后出现时（它会等待 chat 完成），表示这些 chat 没有及时完成。 | 等那个 chat 当前的步骤或这些 chat 完成后，再次运行命令。 |
 | `UPDATE_IN_PROGRESS` | 已有一次更新或回退正在运行。 | 等待，然后用 `delorun status` 检查。 |
 | `DATA_COPY_NO_SPACE` | 更新所保留的 chat 数据副本在磁盘上放不下。 | 腾出空间，或运行 `delorun update --no-data-copy`。 |
 | `HEALTH_CHECK_FAILED` | 新的发布版本在启动之后没有通过它的健康检查。 | 运行 `delorun recover status` 查看 profile 所处的状态。 |
