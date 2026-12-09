@@ -8,12 +8,12 @@
  * @module @delorun/shake/trust
  */
 import { join } from 'node:path'
-import type { LogMode } from '@delorun/release/tests/journey/servers'
-import { tamperedArchive } from '@delorun/release/tests/journey/parts'
+import type { LogMode } from '@delorun/release/tests/closures/servers'
+import { tamperedArchive } from '@delorun/release/tests/closures/parts'
 import type { LocalChannel } from './fixtures/channel.ts'
 import { derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 
-export type { LogMode } from '@delorun/release/tests/journey/servers'
+export type { LogMode } from '@delorun/release/tests/closures/servers'
 
 /** The version the run's release carries, which the template home installs. */
 export const INSTALLED_VERSION = '0.5.0'

@@ -309,10 +309,10 @@ describe('the tree pass record', () => {
 
   it('covers a plan to which a stale build stamp added a build, from a record made without it, since a build is no result about the tree', async () => {
     const root = makeRepo()
-    const journey = check('journey', PASS)
+    const shake = check('shake', PASS)
     const facts = factsFor(root)
-    expect((await runAndRecord(root, [journey], facts)).recorded).toBe(true)
-    const withBuild = [check('build:artifacts', PASS, { reason: 'needed by journey' }), { ...journey, needs: ['build:artifacts'] }]
+    expect((await runAndRecord(root, [shake], facts)).recorded).toBe(true)
+    const withBuild = [check('build:artifacts', PASS, { reason: 'needed by shake' }), { ...shake, needs: ['build:artifacts'] }]
     expect(findTreePass(treesOf(root), treeState(root, 'origin/main'), selectedChecks(withBuild), facts)).toMatchObject({ hit: true })
     expect(lookup(root, withBuild, facts)).toEqual({ hit: false, reason: 'the record has no build:artifacts' })
   })

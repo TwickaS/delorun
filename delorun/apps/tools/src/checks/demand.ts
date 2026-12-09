@@ -12,7 +12,7 @@
  *
  * A run that has finished the checks its grant was sized for needs only what its remaining checks can hold at once
  * ({@link remainingNeed}), and gives the rest back to the queue (`shrinkHeld` in `slots.ts`), so a merge tier whose last
- * checks are the light, Docker-bound journey and closure lanes does not keep its whole grant to the end.
+ * checks are the light shake and closure lanes does not keep its whole grant to the end.
  *
  * @module @delorun/tools/checks/demand
  */

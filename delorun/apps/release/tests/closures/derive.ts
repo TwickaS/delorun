@@ -1,9 +1,9 @@
 /**
- * Makes one of the journey's derived releases in a process of its own, so the archiving does not hold up the spec's
+ * Makes one derived test release in a process of its own, so the archiving does not hold up the spec's
  * servers: `tsx derive.ts <base directory> <base version> <epoch> <scratch> <version> <change>`, where change names one
  * of {@link CHANGES}. It prints the directory holding the release's archive and file list.
  *
- * @module journey/derive
+ * @module closures/derive
  */
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -22,9 +22,9 @@ async function raiseChatStates(stage: string): Promise<void> {
   const plugin = 'app/node_modules/@delorun/plugin-chat-states/lib/index.js'
   await replaceInClosure(stage, plugin, /name: (["'])delorun_chat_states\1,(\s+)version: 1,/u, 'name: $1delorun_chat_states$1,$2version: 2,$2compatibleVersions: [1],')
   // The migration: one record written and removed again, which stamps the unit with version 2.
-  await replaceInClosure(stage, plugin, /(const domain = await ctx\.storageDomain\.open\(chatStatesDomain\);)/u, "$1 await domain.table('chats').put('delorun-journey-migration', {}); await domain.table('chats').delete('delorun-journey-migration');")
+  await replaceInClosure(stage, plugin, /(const domain = await ctx\.storageDomain\.open\(chatStatesDomain\);)/u, "$1 await domain.table('chats').put('delorun-test-migration', {}); await domain.table('chats').delete('delorun-test-migration');")
   const formats = JSON.parse(await readFile(join(stage, 'data-formats.json'), 'utf8')) as { delorunRecords: Record<string, number> }
-  if (formats.delorunRecords['storage:delorun_chat_states'] !== 1) throw new Error('the journey\'s fixture change no longer applies: data-formats.json does not name storage:delorun_chat_states at version 1')
+  if (formats.delorunRecords['storage:delorun_chat_states'] !== 1) throw new Error('the release\'s fixture change no longer applies: data-formats.json does not name storage:delorun_chat_states at version 1')
   formats.delorunRecords['storage:delorun_chat_states'] = 2
   await writeFile(join(stage, 'data-formats.json'), `${JSON.stringify(formats, undefined, 2)}\n`)
 }

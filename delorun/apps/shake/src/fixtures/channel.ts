@@ -13,7 +13,7 @@ import { generateKeyPairSync, type KeyObject } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
-import { serveJourneyLog, type LogMode } from '@delorun/release/tests/journey/servers'
+import { serveReleaseLog, type LogMode } from '@delorun/release/tests/closures/servers'
 import { keyFile, serveChannel, trust, type CleanupScope, type Trust } from '@delorun/release/tests/local/support'
 import { listedEntryKey, rootFile } from '@delorun/release/tests/sign/fixture'
 import { expectSuccess, run } from '../harness/processes.ts'
@@ -110,7 +110,7 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
   mkdirSync(directory, { recursive: true })
   const trusted = trust()
   const logEntry = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
-  const log = await serveJourneyLog(trusted)
+  const log = await serveReleaseLog(trusted)
   scope.onTestFinished(() => log.close())
   let served = join(directory, 'nothing-served')
   const origin = await serveChannel(scope, () => served)

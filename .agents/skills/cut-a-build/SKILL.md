@@ -1,6 +1,6 @@
 ---
 name: cut-a-build
-description: "Use when preparing, rehearsing or checking a Delorun release build from `main`: changelog fragments, the runtime closure, a local release into a scratch channel, journey and rehearsal runs, dry-run cuts. Signing and publishing stay the owner's."
+description: "Use when preparing, rehearsing or checking a Delorun release build from `main`: changelog fragments, the runtime closure, a local release into a scratch channel, shake and rehearsal runs, dry-run cuts. Signing and publishing stay the owner's."
 ---
 
 # Cut a build
@@ -9,7 +9,7 @@ The release tooling in `delorun/apps/release` turns a commit into signed, instal
 
 ## What is yours and what is the owner's
 
-You may build a closure, run the journey and the rehearsal, and run any cut command with `--dry-run`. The rehearsal tools (`local-smoke.ts`, `rehearsal.ts`) sign with keys they generate themselves, for a scratch channel. Any other signing, any real key, production and publishing need the owner first ([rule 6](../../../AGENTS.md#rules-no-check-can-enforce)), and then only a runbook the owner approved for that release applies. The tooling refuses production trust material, and you never pass a key file from a person's own folders. Secrets are never printed or copied ([conduct](../../../AGENTS.md#conduct-on-a-shared-machine)).
+You may build a closure, run shake and the rehearsal, and run any cut command with `--dry-run`. The rehearsal tools (`local-smoke.ts`, `rehearsal.ts`) sign with keys they generate themselves, for a scratch channel. Any other signing, any real key, production and publishing need the owner first ([rule 6](../../../AGENTS.md#rules-no-check-can-enforce)), and then only a runbook the owner approved for that release applies. The tooling refuses production trust material, and you never pass a key file from a person's own folders. Secrets are never printed or copied ([conduct](../../../AGENTS.md#conduct-on-a-shared-machine)).
 
 ## Before you build
 
@@ -35,7 +35,7 @@ An inner tool's default is not the caller's. `build-closure.ts` builds every rel
 
 - **Installed smoke.** `node_modules/.bin/tsx delorun/apps/release/scripts/local-smoke.ts --closure <dir> --version <v> [--previous-closure <dir> --previous-version <v>]` signs the candidate (and the previous release) with throwaway keys into a new channel and updates the previous release to the candidate through the real updater. Give it the previous release whenever one exists.
 - **Rehearsal.** `node_modules/.bin/tsx delorun/apps/release/scripts/rehearsal.ts [--work <dir>] [--closure <dir>] [--only <id>,...] [--keep]` walks install, setup, update, rollback, a tampered archive, an expired clock, repair and a by-hand install as a person would, on loopback, with no Docker machine and no model key. Each release unpacks to about 1.5 GB, so check the disk first.
-- **Journey.** `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only journey` installs a release built from the worktree in a clean container and walks a person's whole use of it. It is a merge-only check, needs Docker and a committed worktree, and takes the longest.
+- **Shake.** `pnpm run shake -- --set pr,nightly` builds the worktree's closure and runs the scenarios against a real install. It is the merge-only check `shake`.
 
 A step that fails because the product does not do what it promises is a finding to report with its output, not a flake to retry. A failure of the harness itself is [read as one](../diagnose-a-check/SKILL.md).
 

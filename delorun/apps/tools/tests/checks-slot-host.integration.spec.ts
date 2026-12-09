@@ -335,13 +335,13 @@ describe('a run that gives back its grant as its checks end', () => {
     const logDir = mkdtempSync(join(tmpdir(), 'delorun-give-back-'))
     temporary.push(logDir)
     const sleep = (milliseconds: number): string[] => [process.execPath, '-e', `setTimeout(() => {}, ${String(milliseconds)})`]
-    // A merge tier in small: a build and two gates, then the Docker lane, the journey and the closure after the build.
+    // A merge tier in small: a build and two gates, then the Docker lane, shake and the closure after the build.
     const plan = [
       check('build:artifacts', { group: 'generate', command: sleep(300), cpus: 4, memoryBytes: 4 * GIB }),
       check('gates:a', { command: sleep(100), memoryBytes: 0.5 * GIB }),
       check('gates:b', { command: sleep(400), memoryBytes: 0.5 * GIB }),
       check('tests:docker', { command: sleep(200), cpus: 2, memoryBytes: GIB, needs: ['build:artifacts'] }),
-      check('journey', { command: sleep(150), cpus: 4, memoryBytes: 6 * GIB, exclusive: true, needs: ['build:artifacts'] }),
+      check('shake', { command: sleep(150), cpus: 4, memoryBytes: 6 * GIB, exclusive: true, needs: ['build:artifacts'] }),
       check('tests:closure', { command: sleep(150), cpus: 4, memoryBytes: 4 * GIB, exclusive: true, needs: ['build:artifacts'] }),
     ]
     const scratch = GIB
@@ -365,7 +365,7 @@ describe('a run that gives back its grant as its checks end', () => {
       expect(need.memoryBytes).toBeGreaterThanOrEqual(now.reduce((sum, each) => sum + each.memoryBytes, 0) + scratch)
       if (now.some(diskHeavy)) expect(need.disk).toBe(true)
     }
-    // With the journey and the closure left, the run needs the larger of the two, and at the end the closure alone.
+    // With shake and the closure left, the run needs the larger of the two, and at the end the closure alone.
     expect(told.map(each => each.need)).toContainEqual({ slots: 4, memoryBytes: 6 * GIB + scratch, disk: false })
     expect(told.at(-1)?.need).toEqual({ slots: 4, memoryBytes: 4 * GIB + scratch, disk: false })
   })

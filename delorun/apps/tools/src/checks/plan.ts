@@ -92,7 +92,7 @@ export interface Check {
   readonly needs: readonly string[]
   /**
    * Checks it starts after when they are in the plan, without being a reason to plan them: a reader of upstream's built
-   * output waits for a `build:artifacts` that the journey's stale stamp alone brought in ({@link orderAfter}).
+   * output waits for a `build:artifacts` that a stale stamp alone brought in for shake or the closure lane ({@link orderAfter}).
    */
   readonly after?: readonly string[]
   /** Globs (git pathspecs) of the files whose content decides the result; a check without any always runs. */
@@ -195,8 +195,6 @@ export interface ForkTree {
   readonly upstream: readonly UpstreamPackage[]
   /** The web browser lane's inventory, from `checks/web.ts`; absent in a tree without one, so the lane is never reached. */
   readonly webSpecs?: readonly WebSpec[] | undefined
-  /** Whether the tree holds the journey spec, {@link JOURNEY_SPEC}; absent counts as not, and the check is not offered. */
-  readonly journey?: boolean | undefined
   /** Whether the tree holds the shake command, {@link SHAKE_COMMAND}; absent counts as not, and the check is not offered. */
   readonly shake?: boolean | undefined
   /** The whole-repository registry specs of {@link REGISTRY_SPECS} that the tree holds, which every change runs; absent counts as none. */
@@ -229,7 +227,7 @@ export interface Host {
   /** Why the build is not current: upstream packages whose runtime bundles are missing or older than their sources. Empty when it is current; lanes that run built code need `build:artifacts` while it is not. */
   readonly staleRuntime: readonly string[]
   /**
-   * Why the build stamp does not stand for HEAD: it is missing or names another commit. The journey, shake and the closure
+   * Why the build stamp does not stand for HEAD: it is missing or names another commit. Shake and the closure
    * lane build from the worktree's artifacts, which the closure build accepts only under a stamp of HEAD, so a reason here plans
    * `build:artifacts` before them, as stale bundles do. Absent when the stamp names HEAD.
    */
@@ -270,16 +268,12 @@ const FORK_CONFIG = 'delorun/vitest.config.ts'
 const DOCKER_CONFIG = 'delorun/vitest.docker.config.ts'
 /** The Docker lane's id. */
 export const DOCKER_CHECK_ID = 'tests:docker'
-/** The journey check's id. */
-export const JOURNEY_CHECK_ID = 'journey'
-/** The journey's one spec, which `delorun/vitest.docker.config.ts` runs alone under `DELORUN_JOURNEY=1` and leaves out of the Docker lane. */
-export const JOURNEY_SPEC = 'delorun/apps/release/tests/journey/journey.docker.spec.ts'
-/** The shake check's id: the `pr` set of `delorun/apps/shake`, scripted scenarios against a release built from the tree. */
+/** The shake check's id: the `pr` and `nightly` sets of `delorun/apps/shake`, scripted scenarios against a release built from the tree. */
 export const SHAKE_CHECK_ID = 'shake'
 /** The shake command, which builds the tree's closure and re-runs itself in a loopback-only network namespace. */
 export const SHAKE_COMMAND = 'delorun/apps/shake/src/run.ts'
 /** The checks that need the Docker engine of the active context, which the runner declines while none answers. */
-const ENGINE_CHECKS: readonly string[] = [DOCKER_CHECK_ID, JOURNEY_CHECK_ID]
+const ENGINE_CHECKS: readonly string[] = [DOCKER_CHECK_ID]
 // Upstream's own unit configuration, unchanged: the fork's WSL wrapper for it is not part of this tree.
 const UPSTREAM_CONFIG = 'vitest.config.ts'
 // Upstream's own default for the replay's scenarios at once. Ten at once measured 92 s against 110 s for five, bound by the largest scenario file, for 3.7 GB more memory.
@@ -527,7 +521,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
   const { workers, cacheDir } = host
   // Lanes that execute upstream's built code wait for a build when it is missing or stale, instead of failing every scenario on it.
   const built = host.staleRuntime.length > 0 ? ['build:artifacts'] : []
-  // The journey, shake and the closure lane build a release from the artifacts as they stand, under a stamp of HEAD; a stamp of
+  // Shake and the closure lane build a release from the artifacts as they stand, under a stamp of HEAD; a stamp of
   // another commit, or none, plans the build before them too, and before them only.
   const artifactsBuilt = built.length > 0 || host.staleStamp !== undefined ? ['build:artifacts'] : []
   // A build there for the stamp alone rewrites the bundles the checks that read them load, so they start after it, though
@@ -703,36 +697,17 @@ function draft(tree: ForkTree, host: Host): Draft[] {
           cpus: 2,
         } satisfies Draft]
       : [],
-    // Present only in a tree with the journey spec. It builds a release from the tree's artifacts and runs it in containers,
-    // so it waits for every build a stale tree needs and runs alone.
-    ...tree.journey === true
-      ? [{
-          id: JOURNEY_CHECK_ID,
-          mergeOnly: true,
-          group: JOURNEY_CHECK_ID,
-          title: 'The journey: a release built from the tree\'s artifacts, installed through the packed launcher in a clean container that reaches only the spec\'s servers, and walked from setup and a chat through customisation, updates, rollbacks, verify, the trash, export and import (`delorun/apps/release/tests/journey`); declined while no engine answers',
-          cwd: '',
-          // The verbose reporter names each step's outcome, `it.fails` steps included, in the check's log.
-          command: [VITEST, 'run', '--config', DOCKER_CONFIG, '--reporter=verbose'],
-          environment: { DELORUN_JOURNEY: '1' },
-          needs: [...artifactsBuilt, ...delorunBuilt],
-          inputs: ['delorun/**', ...UPSTREAM_CODE],
-          env: TEST_ENV,
-          tiers: ['changed', 'full'],
-          cpus: 4,
-        } satisfies Draft]
-      : [],
     // Present only in a tree with the shake command. Shake builds the linux-x64 closure from the tree's artifacts, signs it
-    // into a local channel, installs it into throwaway homes and runs the `pr` scenarios in a loopback-only network
-    // namespace; it runs alone, as the journey does.
+    // into a local channel, installs it into throwaway homes and runs the `pr` and `nightly` scenarios in a loopback-only
+    // network namespace; it runs alone.
     ...tree.shake === true
       ? [{
           id: SHAKE_CHECK_ID,
           mergeOnly: true,
           group: SHAKE_CHECK_ID,
-          title: 'Shake: the `pr` scenarios against a release built from the tree\'s artifacts and installed with the launcher into throwaway homes, in a loopback-only network namespace with a stand-in model (`delorun/apps/shake`); declined on a host other than linux-x64',
+          title: 'Shake: the `pr` and `nightly` scenarios against a release built from the tree\'s artifacts and installed with the launcher into throwaway homes, in a loopback-only network namespace with a stand-in model (`delorun/apps/shake`); declined on a host other than linux-x64',
           cwd: '',
-          command: ['node_modules/.bin/tsx', SHAKE_COMMAND, '--set', 'pr'],
+          command: ['node_modules/.bin/tsx', SHAKE_COMMAND, '--set', 'pr,nightly'],
           needs: [...artifactsBuilt, ...delorunBuilt],
           inputs: ['delorun/**', ...UPSTREAM_CODE, 'pnpm-lock.yaml'],
           env: TEST_ENV,
@@ -803,7 +778,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
  * Whether a change reaches what the installed release runs: Delorun code or configuration, or an upstream path that
  * changes upstream's runtime or its recorded scenarios.
  * @param path - a repository-relative changed path.
- * @returns true when the journey, shake and the closure check should run for it.
+ * @returns true when shake and the closure check should run for it.
  */
 export function affectsRuntime(path: string): boolean {
   if (path.startsWith('delorun/')) return /\.(?:tsx?|json|ya?ml)$/.test(path) && !/\.i18n\.yaml$/.test(path)
@@ -1019,9 +994,8 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     } else if (check.id === DOCKER_CHECK_ID) {
       const docker = tree.packages.find(pkg => pkg.dockerSpecs === true && (forkWide.length > 0 || reachedDirs.has(pkg.dir)))
       if (docker !== undefined) pick(check, `Docker specs of a package a change reaches (${docker.dir})`)
-    } else if (check.id === JOURNEY_CHECK_ID || check.id === SHAKE_CHECK_ID) {
-      // What the installed release runs: Delorun code and configuration, and upstream code that reaches the runtime. Shake
-      // takes the journey's rule, and its place once the journey goes.
+    } else if (check.id === SHAKE_CHECK_ID) {
+      // What the installed release runs: Delorun code and configuration, and upstream code that reaches the runtime.
       const release = paths.find(affectsRuntime)
       if (release !== undefined) pick(check, `${release.startsWith('delorun/') ? 'Delorun code' : 'upstream-owned code'} the installed release runs changed (${release})`)
     } else if (check.id === 'tests:snapshots') {
@@ -1126,8 +1100,8 @@ export function declineClosureOffHost(plan: readonly Planned[], problem: string 
 }
 
 /**
- * Decline the Docker lane and the journey while no engine answers, so a merge-tier run fails instead of passing on
- * specs that skip. Probes once, and only when the plan holds either.
+ * Decline the Docker lane while no engine answers, so a merge-tier run fails instead of passing on specs that skip.
+ * Probes once, and only when the plan holds it.
  * @param plan - the plan.
  * @param probe - asks the engine; returns why none answers, or undefined when one does.
  * @returns the plan, with each check that needs the engine declined for a host limit when the probe names a reason.

@@ -1,5 +1,5 @@
 /**
- * The built artifacts the journey, shake and the closure lane build a release from. The closure build takes the worktree's
+ * The built artifacts shake and the closure lane build a release from. The closure build takes the worktree's
  * artifacts as they stand (`build-closure.ts --artifacts existing`) and refuses them unless the build stamp names HEAD and
  * no tracked file differs from it, so a run that reached those checks with a stale stamp failed last, after the whole
  * tier had passed. A stamp of another commit, or none, now plans `build:artifacts` before them ({@link staleStamp}); a run
@@ -9,10 +9,10 @@
  */
 import type { BuildStamp } from '../../../../../scripts/build-stamp.ts'
 import { CLOSURE_CHECK_ID } from './closure.ts'
-import { JOURNEY_CHECK_ID, SHAKE_CHECK_ID } from './plan.ts'
+import { SHAKE_CHECK_ID } from './plan.ts'
 
 /** The checks that build a release from the worktree's artifacts. */
-export const ARTIFACT_READERS: readonly string[] = [JOURNEY_CHECK_ID, SHAKE_CHECK_ID, CLOSURE_CHECK_ID]
+export const ARTIFACT_READERS: readonly string[] = [SHAKE_CHECK_ID, CLOSURE_CHECK_ID]
 
 /** The check that builds the artifacts and writes the stamp. */
 export const ARTIFACTS_BUILD_ID = 'build:artifacts'
@@ -42,7 +42,7 @@ export interface ArtifactFacts {
 }
 
 /**
- * The refusal for a run whose journey or closure lane would fail on the artifacts whatever the other checks do: tracked
+ * The refusal for a run whose shake or closure lane would fail on the artifacts whatever the other checks do: tracked
  * files differ from HEAD, so the closure build refuses the artifacts and a build writes no stamp; or the stamp is stale and
  * the run does not build them, because `build:artifacts` is skipped.
  * @param running - the checks the run will start, without those a stored pass serves or the host declines.

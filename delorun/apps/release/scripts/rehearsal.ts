@@ -24,9 +24,9 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildBaseClosure, deriveInChild, launcher, publish, runTrust } from '../tests/journey/parts.ts'
+import { buildBaseClosure, deriveInChild, launcher, publish, runTrust } from '../tests/closures/parts.ts'
 import { runEntryAsync } from '../tests/local/support.ts'
-import { freeLoopbackPort, serveJourneyLog } from '../tests/journey/servers.ts'
+import { freeLoopbackPort, serveReleaseLog } from '../tests/closures/servers.ts'
 
 /** The releases: the first signed release, a later one, one whose Host never answers, one with a changed archive byte, a recovery release, and one that only a folder carries. */
 const R1 = '0.1.0-rc.1'
@@ -252,7 +252,7 @@ function names(directory: string): string[] {
 
 writeFileSync(join(work, 'clock-shim.cjs'), CLOCK_SHIM)
 const trust = await runTrust(work)
-const log = await serveJourneyLog(trust.trusted)
+const log = await serveReleaseLog(trust.trusted)
 const channel = join(work, 'channel')
 mkdirSync(channel)
 const server = channelServer(channel)

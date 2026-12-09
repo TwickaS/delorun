@@ -30,7 +30,6 @@ description: "Delorun 的设计页面：尚未构建或只构建了一部分的�
 - [安全扩展点](security-extension-points.zh.md)：插件如何添加检查、警告、确认或拒绝，以及为什么它永远不能移除或覆盖内置检查。
 - [可写工作区内的仓库设置](workspace-git-state.zh.md)：一个尚未决定的选项，即让受限命令对 `.git/config`、hooks 和 `.git/info` 只读，及其对模型自己的 `git config` 和 `git remote` 造成的代价。
 - [必需的防护措施](required-guards.zh.md)：Delorun 组合出来之后又丢失的防护措施，会拒绝它的动作而不是让它在无防护的情况下运行，并且 headless 运行会挂载需要询问人的防护措施，使每一个在那里都拒绝。
-- [旅程检查](journey-check.zh.md)：在干净容器中进行的一次端到端检查，从安装经由更新到回退，以及它不能证明什么。
 - [在每条命令和每个平台上的原生约束](native-confinement.zh.md)：Delorun 在每条启动 Host 的命令下的保护，报告每条约束规则的检查，完全访问提示，Docker Desktop 的控制套接字，Windows，以及针对命令所做写入的指令同意。
 - [导入的 chat 与定制](imported-chats.zh.md)：在使用者信任之前把导入的 chat 作为不受信任的来打开，在查看差异之后应用归档的定制，以及导入 stock DeepSeek Harness 的 home。
 - [启动检查与身份记录](start-check.zh.md)：启动时比较每个运行时文件所记录的身份而不是对全部内容做哈希，完整哈希何时仍会运行，以及这种更便宜的检查能检测和不能检测什么。
