@@ -10,7 +10,8 @@
  * @module @delorun/shake/fixtures/channel
  */
 import { generateKeyPairSync, type KeyObject } from 'node:crypto'
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { serveJourneyLog, type LogMode } from '@delorun/release/tests/journey/servers'
 import { keyFile, serveChannel, trust, type CleanupScope, type Trust } from '@delorun/release/tests/local/support'
@@ -147,8 +148,10 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
     const state = `${channel}.state.json`
     mkdirSync(join(directory, 'channels'), { recursive: true })
     if (after !== undefined) {
-      cpSync(after, channel, { recursive: true })
-      cpSync(`${after}.state.json`, state)
+      // Awaited copies: a channel holds whole release archives, and a synchronous copy would block the event loop
+      // long enough for a studio's WebSocket in this process to miss the gateway's heartbeat.
+      await cp(after, channel, { recursive: true })
+      await cp(`${after}.state.json`, state)
     }
     for (const release of releases) {
       await tool(repository, 'delorun/apps/release/src/local-release.ts', [
