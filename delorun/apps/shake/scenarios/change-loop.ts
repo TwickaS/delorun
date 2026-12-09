@@ -104,6 +104,20 @@ function runs(rows: readonly PluginRow[], id: string): boolean {
 }
 
 /**
+ * The text of each tool result in a chat's history.
+ * @param history - the chat's history, as the studio's `history` returns it.
+ * @returns each result's text blocks, joined.
+ */
+function toolResults(history: string): string[] {
+  type Message = { readonly content?: readonly { readonly type: string; readonly text?: string }[] }
+  type Entry = { readonly event?: { readonly type?: string; readonly data?: { readonly message?: Message } } }
+  const { records } = JSON.parse(history) as { records: readonly Entry[] }
+  return records.flatMap(({ event }) => event?.type === 'tool/result'
+    ? [(event.data?.message?.content ?? []).flatMap(block => block.type === 'text' && block.text !== undefined ? [block.text] : []).join('').slice(0, 600)]
+    : [])
+}
+
+/**
  * The files of the person's own plugin, as the model writes them: a bundle with one row that does nothing.
  * @returns each file's name and content.
  */
@@ -187,8 +201,8 @@ export default scenario({
       toolCall('edit-line', 'edit', { file_path: copy, old_string: last, new_string: `${last}\n${EDIT_LINE}` }),
       text(`I turned off ${ROW_OFF} in Delorun's bundle patch; it waits for your review.`),
     ])
-    await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, 'cordis')
-    assert.ok(readFileSync(copy, 'utf8').includes(EDIT_LINE), 'the copy does not hold the edit')
+    const editor = await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, 'cordis')
+    assert.ok(readFileSync(copy, 'utf8').includes(EDIT_LINE), `the copy does not hold the edit; the tools answered:\n${toolResults(await studio.history(editor)).join('\n')}`)
 
     step('the review lists the edit of Delorun itself, and the person applies it; it waits for a restart')
     const edit = (await changes()).find(change => change.kind === 'harness-edit' && change.state === 'pending' && change.subject?.file === HARNESS_FILE)
