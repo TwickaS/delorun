@@ -33,6 +33,8 @@ export interface FreshInstall {
 export interface ScenarioContext {
   /** The installed home, a copy of the run's template. */
   readonly home: InstalledHome
+  /** The folder holding the installed release's pack archives and packs file, as its build made them. */
+  readonly packs: string
   /**
    * Run `delorun <args>` through the installed launcher.
    * @param args - the arguments.

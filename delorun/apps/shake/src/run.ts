@@ -189,6 +189,8 @@ export interface Prepared {
   readonly template: BenchRoot
   readonly launcher: string
   readonly trust: PreparedTrust
+  /** The folder holding the base release's pack archives and packs file, beside its closure. */
+  readonly packs: string
 }
 
 /**
@@ -237,6 +239,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const live = (): void => { person.signal.throwIfAborted() }
     const context: ScenarioContext = {
       home,
+      packs: prepared.packs,
       delorun: async (args, timeoutMs, extra) => {
         live()
         return driver.delorun(home, args, timeoutMs, extra)
@@ -287,7 +290,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         prompt: async (sessionId, message) => { live(); return studio.studio.prompt(sessionId, message) },
         post: async (path, body) => { live(); return studio.studio.post(path, body) },
         chats: async () => { live(); return studio.studio.chats() },
-        history: async sessionId => { live(); return studio.studio.history(sessionId) },
+        history: async (sessionId, parent) => { live(); return studio.studio.history(sessionId, parent) },
         rows: async () => { live(); return studio.studio.rows() },
         remote: async (method, args) => { live(); return studio.studio.remote(method, args) },
       },
@@ -489,7 +492,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
       migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
     })
-    return { template, launcher: channel.launcher, trust }
+    return { template, launcher: channel.launcher, trust, packs: closure.base.directory }
   }, run)
   stopListening()
   for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)

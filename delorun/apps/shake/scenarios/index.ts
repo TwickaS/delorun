@@ -5,6 +5,7 @@
  */
 import { checkScenarioList } from '../src/options.ts'
 import type { Scenario } from '../src/scenario.ts'
+import agentSeat from './agent-seat.ts'
 import chatKnowsItsDelorun from './chat-knows-its-delorun.ts'
 import chatsMove from './chats-move.ts'
 import dshPlugin from './dsh-plugin.ts'
@@ -34,4 +35,5 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   updateRollback,
   updatePausesChats,
   settingsByAsking,
+  agentSeat,
 ])
