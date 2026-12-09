@@ -14,7 +14,7 @@
 - `src/changelog/check.ts` 是门禁 `gates:changelog`。它检查范围内的每个提交，以及工作树中的每个片段。
 - `src/changelog/assemble.ts` 汇总一次发布的说明、`CHANGELOG.md` 的块，以及移入的片段。
 - `src/build-closure.ts` 是运行时发行包配方的命令；`src/closure/` 存放其各步骤：配方文件（`config.ts`）、固定的下载（`sources.ts`）、原生插件的编译（`native-build.ts`）、发行包中的 Delorun 各包（`delorun.ts`）、启动器用来启动发行包的文件（`launch.ts`）、暂存目录树与运行时文件列表（`tree.ts`）、原生代码检查（`native.ts`）以及归档（`archive-closure.ts`）。
-- `src/local-release.ts` 把一次签名发布构建到按发布渠道布局的目录中；`src/local/release.ts` 存放其各步骤，`src/local/production-keys.ts` 读取生产密钥注册表（见[本地发布](#local-release)）。
+- `src/local-release.ts` 把一次签名发布构建到按发布渠道布局的目录中；`src/local/release.ts` 存放其各步骤，`src/local/production-keys.ts` 读取生产密钥注册表（见[本地发布](#local-release)）；`src/sign/refused-keys.ts` 列出每夜版以及 shake 的 `--channel` 运行所拒绝的根和密钥。
 - [`@delorun/release-formats`](../../packages/release-formats/README.zh.md) 存放本工具与已发布的验证器共用的格式：确定性的 tar、gzip 与 ZIP 写入器和读取器，以及对确定性形式的检查（`archive/`）；签名信封、规范 JSON、各签名文件的读取器与客户端验证（`sign/`）；发布日志条目、bundle、签名注记、Merkle 证明与分块（`log/`）；以及版本与摘要的品牌类型。它发布的内容不依赖本包，因此运行时发行包不含任何发布工具。
 - `src/compare-rebuild.ts` 是重建比较的命令；`src/rebuild/` 存放比较逻辑；其第一条例外所对应的 PE 规范化位于 `@delorun/release-formats/archive/pe`。
 - `src/record-rebuild.ts`、`src/sign-release.ts`、`src/sign-root.ts` 与 `src/sign-timestamp.ts` 是签名命令，`src/draft-root.ts` 写出 `sign-root.ts` 所签的根草稿；`src/rebuild/record.ts` 存放重建记录的事实，`src/sign/` 存放时间戳内容、发布来源检查（`source.ts`）、npm tarball 检查（`npm-package.ts`）与签名。

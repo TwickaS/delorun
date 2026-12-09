@@ -69,24 +69,23 @@
  *
  * @module cut-nightly
  */
-import { createHash, createPrivateKey, type KeyObject } from 'node:crypto'
+import { createHash, createPrivateKey } from 'node:crypto'
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { RUNTIME_PLATFORMS, type FileRef, type RootMetadata, type RuntimePlatform } from '@delorun/contract-release-manifest'
-import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, ROOT_DIGEST_PLACEHOLDER, type PinnedRoot, type PinnedRootKeyIds } from '@delorun/release-formats/sign/pinned-roots'
-import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
-import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
+import { RELEASE_ROOT, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { z } from 'zod'
 import { readRecipe } from '../src/closure/config.ts'
-import { PRODUCTION_KEYS_PATH, readProductionKeysFile, rootKeyIds } from '../src/local/production-keys.ts'
+import { PRODUCTION_KEYS_PATH } from '../src/local/production-keys.ts'
 import { outputRefs } from '../src/rebuild/record.ts'
+import { productionKeys, productionRoots, refusedKeyIn, refusedRootIn, SIGNING_KEY_FILES, type RefusedKey, type RefusedRoot } from '../src/sign/refused-keys.ts'
 import { readTimestampState } from '../src/sign/timestamp.ts'
-import { clearStaleStages, closureDirectory, LOG_ENTRY_ECDSA_KEY, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type RunResult, type VerifiedChannel } from './cut-rc.ts'
+import { clearStaleStages, closureDirectory, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type RunResult, type VerifiedChannel } from './cut-rc.ts'
 
 /** A nightly version; group 1 is its number. The core is fixed: nightlies lead to 1.0.0. */
 const NIGHTLY = /^1\.0\.0-nightly\.([1-9]\d*)$/u
@@ -622,30 +621,18 @@ export function stateRelease(state: string): string | undefined {
   return String(readEnvelope('timestamp', Buffer.from(timestamp.file, 'base64')).signed.channels.stable.release)
 }
 
-/** A root file digest the nightly refuses, with what that root is. */
-export interface RefusedRoot {
-  /** The SHA-256 of the root file's bytes, lowercase hex. */
-  readonly sha256: string
-  /** What the root is, for the refusal. */
-  readonly what: string
-}
-
-/** Preview root 2, the last preview root, which 0.1.0 preview launchers pin. */
-const PREVIEW_ROOT_2 = PREVIEW_ROOTS.find(root => root.version === 2)!
+export type { RefusedKey, RefusedRoot } from '../src/sign/refused-keys.ts'
 
 /**
- * The root files a nightly refuses: the release root production launchers pin (`RELEASE_ROOT`), once the key ceremony
- * sets it; preview root 2, which 0.1.0 preview launchers pin; and each production root
- * `delorun/release/production-keys.json` lists, the registry `local-release.ts` reads.
+ * The root files a nightly refuses, as {@link productionRoots} names them: the pinned release root once the key ceremony
+ * sets it, preview root 2, and each production root `delorun/release/production-keys.json` lists.
  * @param repository - the repository root.
  * @param release - the pinned release root; `RELEASE_ROOT` unless a spec supplies its own.
  * @returns the refused digests: the release root's first when it is set, then preview root 2's.
  * @throws {Error} when the registry cannot be read, as `readProductionKeysFile` throws.
  */
 export function nightlyRefusedRoots(repository: string, release: PinnedRoot = RELEASE_ROOT): RefusedRoot[] {
-  const production = [...readProductionKeysFile(join(repository, PRODUCTION_KEYS_PATH)).rootDigests].map(sha256 => ({ sha256, what: `a production root that ${PRODUCTION_KEYS_PATH} lists` }))
-  const pinned = release.sha256 === ROOT_DIGEST_PLACEHOLDER ? [] : [{ sha256: release.sha256, what: 'the release root, which production launchers trust' }]
-  return [...pinned, { sha256: PREVIEW_ROOT_2.sha256, what: 'preview root 2, which 0.1.0 preview launchers trust' }, ...production]
+  return productionRoots(repository, release)
 }
 
 /**
@@ -655,66 +642,18 @@ export function nightlyRefusedRoots(repository: string, release: PinnedRoot = RE
  * @returns the refusal naming the first refused file, or undefined when none is refused.
  */
 export function refusedRootProblem(roots: readonly { readonly path: string, readonly sha256: string }[], refused: readonly RefusedRoot[]): string | undefined {
-  for (const root of roots) {
-    const match = refused.find(candidate => candidate.sha256 === root.sha256)
-    if (match !== undefined) return `${root.path} is ${match.what} (SHA-256 ${root.sha256}); a nightly is signed under the nightly's own root only`
-  }
-  return undefined
-}
-
-/** A key id the nightly refuses, with what that key is. */
-export interface RefusedKey {
-  /** The key id: the hex SHA-256 of the raw public key. */
-  readonly keyid: string
-  /** What the key is, for the refusal. */
-  readonly what: string
+  const found = refusedRootIn(roots, refused)
+  return found === undefined ? undefined : `${found.path} is ${found.what} (SHA-256 ${found.sha256}); a nightly is signed under the nightly's own root only`
 }
 
 /**
- * The six keys of one pinned root, named for a refusal.
- * @param keyids - the root's key ids.
- * @param root - what the root is, such as "preview root 2".
- * @returns the refused key ids: the role keys' by their raw public keys, the log-entry keys' by their DER public keys.
- */
-function rootKeys(keyids: PinnedRootKeyIds, root: string): RefusedKey[] {
-  return [
-    { keyid: keyids.root, what: `${root}'s root key` },
-    { keyid: keyids.targets, what: `${root}'s active targets key` },
-    { keyid: keyids.timestamp, what: `${root}'s timestamp key` },
-    { keyid: keyids.catalogue, what: `${root}'s catalogue key` },
-    { keyid: keyids.logEntryEd25519, what: `${root}'s targets key as an Ed25519 log-entry key` },
-    { keyid: keyids.logEntryEcdsa, what: `${root}'s ECDSA P-256 log-entry key` },
-  ]
-}
-
-/**
- * The keys a nightly refuses: every key the release root lists (`RELEASE_ROOT.keyids`), once the key ceremony sets
- * it, which sign and log releases from 0.5.0, and every key preview root 2 lists (`PREVIEW_ROOT_KEY_IDS`), which signed
- * and logged the 0.1.0 previews.
+ * The keys a nightly refuses, as {@link productionKeys} names them: every key the release root lists, once the key
+ * ceremony sets it, and every key preview root 2 lists.
  * @param release - the pinned release root; `RELEASE_ROOT` unless a spec supplies its own.
  * @returns the refused key ids, the release root's first when it is set.
  */
 export function nightlyRefusedKeys(release: PinnedRoot = RELEASE_ROOT): RefusedKey[] {
-  const pinned = release.sha256 === ROOT_DIGEST_PLACEHOLDER ? [] : rootKeys(release.keyids, 'the release root')
-  return [...pinned, ...rootKeys(PREVIEW_ROOT_KEY_IDS, 'preview root 2')]
-}
-
-/** The signing key files in `--keys` whose ids are checked, each with how its id is computed. */
-const SIGNING_KEY_FILES: ReadonlyArray<{ readonly name: string, readonly required: boolean, readonly keyid: (key: KeyObject) => string }> = [
-  { name: 'targets.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
-  { name: 'timestamp.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
-  { name: LOG_ENTRY_ECDSA_KEY, required: false, keyid: ecdsaKeyId },
-]
-
-/**
- * The id of the ECDSA log-entry key file's key, as a root's `logEntryKeys` names it.
- * @param key - the key the file holds.
- * @returns the SHA-256 of its DER public key.
- * @throws Error when the key is not an EC key.
- */
-function ecdsaKeyId(key: KeyObject): string {
-  if (key.asymmetricKeyType !== 'ec') throw new Error(`the key is ${String(key.asymmetricKeyType)}, not ECDSA`)
-  return entryKeyId(key)
+  return productionKeys(release)
 }
 
 /**
@@ -726,17 +665,11 @@ function ecdsaKeyId(key: KeyObject): string {
  * @returns the refusal, or undefined when no refused key appears.
  */
 export function refusedKeyProblem(roots: readonly { readonly path: string, readonly metadata: RootMetadata }[], keys: readonly { readonly path: string, readonly keyid: string }[], refused: readonly RefusedKey[]): string | undefined {
-  for (const root of roots) {
-    for (const { keyid, where } of rootKeyIds(root.metadata)) {
-      const match = refused.find(candidate => candidate.keyid === keyid)
-      if (match !== undefined) return `${root.path} lists ${match.what} (key id ${keyid}) in ${where}; a nightly is signed under the nightly's own root and keys only`
-    }
-  }
-  for (const key of keys) {
-    const match = refused.find(candidate => candidate.keyid === key.keyid)
-    if (match !== undefined) return `${key.path} is ${match.what} (key id ${key.keyid}); a nightly is signed with the nightly's own keys only`
-  }
-  return undefined
+  const found = refusedKeyIn(roots, keys, refused)
+  if (found === undefined) return undefined
+  return found.where === undefined
+    ? `${found.path} is ${found.what} (key id ${found.keyid}); a nightly is signed with the nightly's own keys only`
+    : `${found.path} lists ${found.what} (key id ${found.keyid}) in ${found.where}; a nightly is signed under the nightly's own root and keys only`
 }
 
 /**

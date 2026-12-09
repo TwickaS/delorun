@@ -25,6 +25,7 @@ import { compareReleases } from '@delorun/release/installed-smoke/previous-relea
 import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { faultsMain } from './faults/command.ts'
+import { cutChannelRefusal, cutRefusedTrust } from './cut-guard.ts'
 import { channelReleases, createChannel, serveCutChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 import { copyHome, delorun, delorunEnvironment, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
@@ -683,6 +684,14 @@ export async function main(argv: readonly string[]): Promise<number> {
   try {
     const facts = repositoryFacts()
     const cache = join(facts.repository, '.cache', 'delorun-shake')
+    // Before anything is served, installed or signed, in the outer run and in the isolated one alike.
+    if (line.channel !== undefined) {
+      const refusal = cutChannelRefusal(resolve(line.channel), resolve(line.keys!), cutRefusedTrust(facts.repository))
+      if (refusal !== undefined) {
+        log(`shake: ${refusal}`)
+        return 2
+      }
+    }
     if (process.env[ISOLATED_ENV] === '1') return await runIsolated(line, facts, cache)
     // The replays alone need no closure and no isolated network.
     if (selection !== undefined && selection.scenarios.length === 0) {
