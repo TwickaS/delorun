@@ -106,11 +106,14 @@ export function versionJson(output: VersionOutput): string {
  * Export Delorun's version to this process and its children, as {@link DELORUN_VERSION_ENV}, before any upstream
  * module reads it.
  * @param env - the environment to change; this process's by default.
+ * @returns the version exported.
  * @throws {DelorunVersionError} when Delorun's own version cannot be read, because a Delorun that cannot say which
  * version it is must not check plugins against a version it guessed.
  */
-export function applyDelorunVersionEnvironment(env: Record<string, string | undefined> = process.env): void {
-  env[DELORUN_VERSION_ENV] = delorunVersion()
+export function applyDelorunVersionEnvironment(env: Record<string, string | undefined> = process.env): SemanticVersion {
+  const version = delorunVersion()
+  env[DELORUN_VERSION_ENV] = version
+  return version
 }
 
 /**

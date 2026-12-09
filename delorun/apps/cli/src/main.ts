@@ -48,6 +48,7 @@
  *
  * @module @delorun/cli
  */
+import { DELORUN_VERSION_ENV } from '@deepseek-ai/dsh-app-boot'
 import { DELORUN_PROFILE_ENV } from '@delorun/contract-home-layout'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandContext, type CommandResult } from './command.ts'
@@ -213,7 +214,9 @@ export async function main(argv: readonly string[], context: CommandContext = {
     // Inside a chat sandbox the home is hidden: a command that needs it stops here, before it reads or creates anything.
     const hidden = await sandboxCommandRefusal(argv, context.env)
     if (hidden !== undefined) throw hidden
-    applyDelorunVersionEnvironment()
+    // A command reads the release it runs from its environment, which names this Delorun's version and never one inherited
+    // from the process that started it: an update's successor is started by the previous release's home process (#490).
+    context = { ...context, env: { ...context.env, [DELORUN_VERSION_ENV]: applyDelorunVersionEnvironment() } }
     await pruneLogsAtStart(context, Date.now())
     if (first === undefined || first.startsWith('-')) return await bare(argv, context)
     const entry = COMMANDS.find(candidate => candidate.name === first)
