@@ -14,6 +14,7 @@ import { chmod, copyFile, cp, mkdir, open, readFile, rm, writeFile } from 'node:
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { archiveClosure } from '../../src/closure/archive-closure.ts'
 import { stampDelorunVersion } from '../../src/closure/delorun.ts'
 import { closureFileNames } from '../../src/closure/tree.ts'
@@ -228,10 +229,20 @@ export async function packFixture(source: string, destination: string, delorunRa
 const TAR_BLOCK = 512
 
 /**
+ * Run `gzip` with its output in a file, without blocking the event loop.
+ * @param args - gzip's arguments, which write to standard output.
+ * @param target - the file standard output goes to.
+ */
+async function gzip(args: readonly string[], target: string): Promise<void> {
+  await promisify(execFile)('sh', ['-c', 'gzip "$@" > "$0"', target, ...args], { timeout: 600_000 })
+}
+
+/**
  * Change one byte of one file's content inside a closure archive and keep the signed file list that describes the file
  * unchanged, as a release whose archive was altered after it was built would be. The archive is decompressed, the
  * file's last content byte is changed in place, so every length and every tar header stays as it was, and the tar is
- * compressed again with `gzip`.
+ * compressed again with `gzip`. Both `gzip` runs are awaited, never synchronous: the shake test makes this release
+ * while a studio's WebSocket is open in the same process, and a blocked event loop misses the gateway's heartbeat.
  * @param honest - the directory holding the release's archive and file list.
  * @param version - the release's version.
  * @param path - the file inside the archive, such as `data-formats.json`.
@@ -243,7 +254,7 @@ export async function tamperedArchive(honest: string, version: string, path: str
   const names = closureFileNames(version, PLATFORM)
   await mkdir(out, { recursive: true })
   const tar = join(out, 'archive.tar')
-  execFileSync('sh', ['-c', 'gzip -dc "$1" > "$2"', 'sh', join(honest, names.archive), tar], { timeout: 600_000 })
+  await gzip(['-dc', join(honest, names.archive)], tar)
   const file = await open(tar, 'r+')
   try {
     const header = Buffer.alloc(TAR_BLOCK)
@@ -263,7 +274,7 @@ export async function tamperedArchive(honest: string, version: string, path: str
   } finally {
     await file.close()
   }
-  execFileSync('sh', ['-c', 'gzip -c "$1" > "$2"', 'sh', tar, join(out, names.archive)], { timeout: 600_000 })
+  await gzip(['-c', tar], join(out, names.archive))
   await rm(tar)
   await copyFile(join(honest, names.files), join(out, names.files))
   return out
