@@ -341,9 +341,9 @@ export interface RestartSubject {
    * @returns the gate, or undefined while no Host runs.
    */
   chats(): ChatGate | undefined
-  /** @returns the rows that were disabled or did not load when the running Host booted. */
+  /** @returns the rows the running Host has disabled or that did not load, as it runs now. */
   failedRows(): readonly BootRow[]
-  /** @returns every row the running Host had at boot. */
+  /** @returns every row the running Host has now. */
   rows(): readonly BootRow[]
   /** @returns the sandbox protection the running Host booted with. */
   protection(): HostProtection | undefined

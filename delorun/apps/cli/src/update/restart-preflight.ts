@@ -26,11 +26,11 @@ const SCRATCH_PREFIX = 'restart-preflight-'
 /** The longest refusal the preflight hands on: the studio shows it, and every device with the restart grant reads it. */
 const DETAIL_LIMIT = 4000
 
-/** What the running Host booted with, which the preflight holds the composed profile to. */
+/** The running Host's rows as they are and the protection it booted with, which the preflight holds the composed profile to. */
 export interface RestartPreflightBaseline {
-  /** Every row the Host had at boot. */
+  /** Every row the Host has now. */
   readonly rows: readonly BootRow[]
-  /** The rows that were disabled or did not load at boot. */
+  /** The rows the Host has disabled or that did not load, as it runs now. */
   readonly failedRows: readonly BootRow[]
   /** The sandbox protection the Host booted with. */
   readonly protection: HostProtection | undefined
@@ -41,7 +41,7 @@ export interface RestartPreflightBaseline {
  * @param home - the resolved Delorun home.
  * @param profile - the CLI profile.
  * @param compose - the start's composition as a dry run: its overlays go in the folder it is given, and it prints nothing.
- * @param baseline - what the running Host booted with.
+ * @param baseline - the running Host's rows and protection.
  * @returns `refused` with the start's refusal or the protection the profile weakens; otherwise `passes`, naming the rows
  *   the profile disabled or removed since the Host booted.
  * @throws {Error} any other failure to compose or to make the folder; the restart then refuses, logging the error.
@@ -107,13 +107,13 @@ function weakenings(before: HostProtection | undefined, after: HostProtection | 
 }
 
 /**
- * The rows the Host loaded at boot that the composed profile disables or no longer has: the person turned them off, so
+ * The rows the Host has loaded that the composed profile disables or no longer has: the person turned them off, so
  * the successor's H3 accepts them as named. A row whose id the Loader made up is matched by plugin at H3 and is left out.
  * H3 also accepts every row whose plugin a named id equals, a protected row's changed settings among them, so a row whose
- * id is a plugin name, at boot or in the composed profile, is left out too, and so is an id two rows had at boot: the
+ * id is a plugin name, in the running Host or in the composed profile, is left out too, and so is an id two of its rows have: the
  * successor's H3 then fails for that row, and this Host boots again.
  * @param composed - the composed profile.
- * @param baseline - what the Host booted with.
+ * @param baseline - the running Host's rows and protection.
  * @returns the rows' ids.
  */
 function rowsTurnedOff(composed: ComposedStart, baseline: RestartPreflightBaseline): string[] {
