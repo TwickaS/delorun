@@ -103,7 +103,7 @@ description: "更改 Delorun 运行的内容：为什么从文件夹链接的插
 
 没有你参与就结束的会话不会批准任何东西：包括 Delorun 停止时、下次启动发现 Delorun 遗留的打开会话时，以及会话时间用完时。此时你的插件运行的是你在会话之前批准的版本，而文件夹现在的内容会像其他任何编辑一样在 `delorun changes list` 中等待你的审阅，或者在保护关闭时于下次启动时加载。
 
-`delorun plugin dev <folder>`（见[为 Delorun 编写插件](../plugin-guides/plugins.zh.md#run-it-while-you-work-on-it)）也遵循这些规则。保护关闭时，它构建的每次编辑都会实时加载。保护开启时，编辑和文件夹中的其他编辑一样等待你的审阅，在你应用它或启动 `delorun changes work <plugin>` 之前，`delorun plugin dev` 不会从该文件夹加载任何内容。
+`delorun plugin dev <folder>`（见[为 Delorun 编写插件](../plugin-guides/plugins.zh.md#run-it-while-you-work-on-it)）也遵循这些规则。保护关闭时，它构建的每次编辑都会实时加载。保护开启时，编辑和文件夹中的其他编辑一样等待你的审阅，在你应用它或启动 `delorun changes work <plugin>` 之前，`delorun plugin dev` 不会从该文件夹加载任何内容；启动之后，它构建的每次编辑都会实时加载一次。
 
 这两条命令都只在你电脑上的终端中运行；studio 的 Changes 部分在该电脑上的浏览器中做同样的事（见[在 studio 中](#in-the-studio)）。手机只有在用 [Face ID](../everyday-use/reach.zh.md#confirm-with-face-id) 或你的 PIN 确认那一个操作之后，才能开始或结束开发会话。你的 agent 不能开始或结束开发会话。
 

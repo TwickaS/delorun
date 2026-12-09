@@ -9,11 +9,15 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PROFILE_PATCH_FILENAME } from '@deepseek-ai/dsh-app-boot'
 import { activeDirectory, attestTerminal, enforceApprovedContent, finishWork, readApproved, readChangeLog, readWorkFailure, readWorkSession, reviewWork, setProtection, startWork, type ChangesContext, type ReloadHost, type ReloadOutcome, type WorkFinished } from '@delorun/changes'
 import { finishWorkWithoutPerson } from '@delorun/changes/stop'
 import type { DelorunLogger } from '@delorun/logs'
+import { DEV_BUILD_WAIT_MS, PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
 import { afterChangesBoot, startChanges } from '../src/changes/start.ts'
 import { WATCH_LIMIT_AGAIN, WORK_DEBOUNCE_MS, watchWork, type WorkWatch } from '../src/changes/work-watch.ts'
+import { registerDataUser } from '../src/home-exclusion.ts'
+import { addDevRoot } from '../src/plugin-dev.ts'
 
 const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string> }[], fail: undefined as ((path: string) => Error | undefined) | undefined }))
 
@@ -44,6 +48,8 @@ let source: string
 let logged: { readonly level: string, readonly message: string }[]
 let logger: DelorunLogger
 let open: WorkWatch[]
+/** Releases the `plugin dev` registrations a case made. */
+let devRuns: (() => void)[]
 
 beforeEach(async () => {
   base = realpathSync(mkdtempSync(join(tmpdir(), 'delorun-changes-work-')))
@@ -67,12 +73,14 @@ beforeEach(async () => {
     debug: () => {},
   }
   open = []
+  devRuns = []
   watched.calls = []
   watched.fail = undefined
 })
 
 afterEach(async () => {
   for (const watcher of open.splice(0)) await watcher.close()
+  for (const release of devRuns.splice(0)) release()
   rmSync(base, { recursive: true, force: true })
 })
 
@@ -106,11 +114,12 @@ function host(...outcomes: (ReloadOutcome | undefined)[]): { readonly reload: Re
 /**
  * Start a watcher that the spec closes afterwards.
  * @param reload - the Host's reload.
- * @param options - how it ends a session at its end time, and its clock.
+ * @param options - how it ends a session at its end time, its clock, and how long a deferred change waits for its build.
  * @returns the watcher.
  */
-function watching(reload: ReloadHost, options: { readonly expire?: () => Promise<WorkFinished | undefined>, readonly now?: () => Date } = {}): WorkWatch {
-  const watcher = watchWork({ home, profile: PROFILE, profileDir, reload, logger, debounceMs: 50, expire: options.expire ?? (async () => Promise.resolve(undefined)), ...options.now === undefined ? {} : { now: options.now } })
+function watching(reload: ReloadHost, options: { readonly expire?: () => Promise<WorkFinished | undefined>, readonly now?: () => Date, readonly buildWaitMs?: number } = {}): WorkWatch {
+  const { expire, now, buildWaitMs } = options
+  const watcher = watchWork({ home, profile: PROFILE, profileDir, reload, logger, debounceMs: 50, expire: expire ?? (async () => Promise.resolve(undefined)), ...now === undefined ? {} : { now }, ...buildWaitMs === undefined ? {} : { buildWaitMs } })
   open.push(watcher)
   return watcher
 }
@@ -167,6 +176,95 @@ describe('a work session\'s edits load live', () => {
     await vi.waitFor(() => { expect(messages('info')).toContain(`Delorun no longer watches ${source}: the work session on it ended.`) }, { timeout: 60_000, interval: 50 })
     expect(watcherHost.calls()).toBe(1)
     expect(await readWorkSession(home, PROFILE)).toBeUndefined()
+  })
+})
+
+describe('a work session on a folder `delorun plugin dev` builds loads once per save (#300)', () => {
+  const WAIT = { timeout: 60_000, interval: 50 }
+  /** Long enough for a save's events to settle and a load to run, were one to start. */
+  const QUIET_MS = 1_000
+
+  /**
+   * Make the plugin's folder one that `plugin dev` builds, or not, and open a work session on it under a watcher.
+   * @param builds - whether its package has a build script.
+   * @param running - whether the profile patch's `plugin dev` entry lists it and a `plugin dev` runs in the home: the
+   * parent of this spec's process, registered as one.
+   * @param buildWaitMs - how long a deferred change waits for its build; longer than any case by default.
+   * @returns the watcher's Host, with no load yet.
+   */
+  async function devSession(builds: boolean, running: boolean, buildWaitMs = 600_000): Promise<ReturnType<typeof host>> {
+    writeFileSync(join(source, 'package.json'), `${JSON.stringify({ name: 'plug', version: '1.0.0', ...builds ? { scripts: { build: 'tsdown' } } : {} })}\n`)
+    await enforceApprovedContent({ home, profile: PROFILE, profileDir })
+    if (running) {
+      writeFileSync(join(profileDir, PROFILE_PATCH_FILENAME), addDevRoot('[]\n', source, PROFILE_PATCH_FILENAME))
+      devRuns.push(registerDataUser(home, 'shared', PLUGIN_DEV_COMMAND, process.ppid))
+    }
+    const watcherHost = host()
+    watching(watcherHost.reload, { buildWaitMs })
+    await startWork(ctx(), 'plug', terminal(), host())
+    await vi.waitFor(() => { expect(watched.calls.map(call => call.path)).toContain(source) }, WAIT)
+    await new Promise(resolve => setTimeout(resolve, QUIET_MS))
+    expect(watcherHost.calls()).toBe(0)
+    return watcherHost
+  }
+
+  /**
+   * Save the plugin's source, as a person does under `plugin dev`.
+   * @param text - the new source.
+   */
+  function editSource(text: string): void {
+    mkdirSync(join(source, 'src'), { recursive: true })
+    writeFileSync(join(source, 'src', 'index.ts'), text)
+  }
+
+  /** @returns the text of `src/index.ts` in the plugin's active directory. */
+  function activeSource(): string {
+    return readFileSync(join(activeDirectory(home, PROFILE, 'plug'), 'src', 'index.ts'), 'utf8')
+  }
+
+  it('waits 10 seconds at most for the build, as the unreviewed watcher does', () => {
+    expect(DEV_BUILD_WAIT_MS).toBe(10_000)
+  })
+
+  it('leaves a save under src/ to the build, and the build\'s output loads once, carrying the save and ending the wait', async () => {
+    const waitMs = 1_500
+    const watcherHost = await devSession(true, true, waitMs)
+    editSource('export default "two"\n')
+    const saved = Date.now()
+    await new Promise(resolve => setTimeout(resolve, QUIET_MS))
+    expect(watcherHost.calls()).toBe(0)
+    // The build writes what the plugin loads.
+    writeFileSync(join(source, 'index.js'), 'export default "two"\n')
+    await vi.waitFor(() => { expect(watcherHost.calls()).toBe(1) }, WAIT)
+    expect(activeIndex()).toBe('export default "two"\n')
+    expect(activeSource()).toBe('export default "two"\n')
+    // The wait the save started ends with that load: past it, nothing loads again.
+    await vi.waitFor(() => { expect(Date.now() - saved).toBeGreaterThan(waitMs + QUIET_MS) }, WAIT)
+    expect(watcherHost.calls()).toBe(1)
+  })
+
+  it('loads a deferred save once the build wait ends when no build output comes: a build that failed, wrote nothing outside src/, or never ran', async () => {
+    const waitMs = 1_500
+    const watcherHost = await devSession(true, true, waitMs)
+    editSource('export default "unbuilt"\n')
+    const saved = Date.now()
+    await vi.waitFor(() => { expect(watcherHost.calls()).toBe(1) }, WAIT)
+    expect(Date.now() - saved).toBeGreaterThanOrEqual(waitMs)
+    expect(activeSource()).toBe('export default "unbuilt"\n')
+  })
+
+  it('loads a save under src/ at once when the folder has no build script or no plugin dev builds it', async () => {
+    for (const [builds, running] of [[false, true], [true, false]] as const) {
+      const watcherHost = await devSession(builds, running)
+      editSource(`export default "${String(builds)} ${String(running)}"\n`)
+      await vi.waitFor(() => { expect(watcherHost.calls()).toBe(1) }, WAIT)
+      expect(activeSource()).toBe(`export default "${String(builds)} ${String(running)}"\n`)
+      for (const watcher of open.splice(0)) await watcher.close()
+      for (const release of devRuns.splice(0)) release()
+      await finishWork(ctx(), 'plug', terminal(), { ...host(), approve: (await reviewWork(ctx(), 'plug')).folder })
+      rmSync(join(profileDir, PROFILE_PATCH_FILENAME), { force: true })
+      watched.calls = []
+    }
   })
 })
 

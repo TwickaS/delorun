@@ -23,11 +23,10 @@ import { mkdirSync, type FSWatcher } from 'node:fs'
 import { CHANGES_ENTRIES, changesDirectory, isChangesError, loadUnreviewed, unreviewedFolders, type ReloadHost, type UnreviewedSync } from '@delorun/changes'
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
 import type { DelorunLogger } from '@delorun/logs'
-import { devBuildsSource, isSourceChange } from './plugin-dev-patch.ts'
+import { DEV_BUILD_WAIT_MS, devBuildsSource, isSourceChange } from './plugin-dev-patch.ts'
 import { inGit, openWatch, openWatchUnlessLimit, watchFailureWords, WORK_DEBOUNCE_MS } from './work-watch.ts'
 
-/** How long a settled change under `src/` of a folder `plugin dev` builds waits for the build's output before it loads anyway. */
-export const DEV_BUILD_WAIT_MS = 10_000
+export { DEV_BUILD_WAIT_MS } from './plugin-dev-patch.ts'
 
 /** The profile whose linked plugins the home process reloads while protection is off. */
 export interface UnreviewedWatchOptions {

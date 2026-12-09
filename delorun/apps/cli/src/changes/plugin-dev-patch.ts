@@ -58,6 +58,12 @@ export function rootsOf(entry: YAMLMap): string[] {
 }
 
 /**
+ * How long a settled change under `src/` of a folder `plugin dev` builds waits for the build's output before it loads
+ * anyway, in the unreviewed watcher and a work session's alike.
+ */
+export const DEV_BUILD_WAIT_MS = 10_000
+
+/**
  * Whether a changed path, relative to the folder, is a source change that needs a build.
  * @param name - the path a watch event names, relative to the folder.
  * @returns true for a path under `src/`.

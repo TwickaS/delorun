@@ -89,7 +89,7 @@ If an edit fails to load, Delorun goes back to the last version of the plugin th
 
 A session that ends without you approves nothing: when Delorun stops, when the next start finds a session Delorun left open, and when its time is up. Your plugin then runs the version you approved before the session, and what the folder holds waits for your review in `delorun changes list` like any other edit, or with protection off loads at the next start.
 
-`delorun plugin dev <folder>` ([Write a plugin for Delorun](../plugin-guides/plugins.md#run-it-while-you-work-on-it)) follows these rules too. With protection off, each edit it builds loads live. With protection on, an edit waits for your review like any other edit in the folder, and `delorun plugin dev` loads nothing from the folder until you apply it or start `delorun changes work <plugin>`.
+`delorun plugin dev <folder>` ([Write a plugin for Delorun](../plugin-guides/plugins.md#run-it-while-you-work-on-it)) follows these rules too. With protection off, each edit it builds loads live. With protection on, an edit waits for your review like any other edit in the folder, and `delorun plugin dev` loads nothing from the folder until you apply it or start `delorun changes work <plugin>`, after which each edit it builds loads live, once.
 
 Both commands run only in a terminal on your computer; the studio's Changes section does the same in a browser on that computer ([In the studio](#in-the-studio)). A phone can start or end a work session only after it confirms that one action with [Face ID](../everyday-use/reach.md#confirm-with-face-id) or your PIN. Your agent cannot start or end one.
 
