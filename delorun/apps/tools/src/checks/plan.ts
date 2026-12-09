@@ -322,6 +322,8 @@ export const REGISTRY_SPECS: readonly string[] = [
   'delorun/apps/tools/tests/gates/network-requests.integration.spec.ts',
   'delorun/apps/tools/tests/gates/preview-flags.spec.ts',
   'delorun/apps/tools/tests/security-core.spec.ts',
+  // The plugin browser's data counts every plugin package's tracked files, so a file added to any plugin makes it stale.
+  'delorun/apps/website/tests/plugin-browser.spec.ts',
   'delorun/packages/changes/tests/reach.spec.ts',
   'delorun/packages/contract-home-layout/tests/home-entries.spec.ts',
   'delorun/packages/contract-host-qualified-keys/tests/persisted-keys.spec.ts',
