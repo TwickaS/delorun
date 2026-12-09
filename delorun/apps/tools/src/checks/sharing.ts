@@ -47,6 +47,7 @@ export const SHARE_RULES: Readonly<Record<string, ShareRule>> = {
   'gates:doc-pairs': { share: false, reason: 'reads the paths the range and the working tree change, and runs the pairing script over them' },
   'gates:security-digests': { share: false, security: true, reason: 'security class: holds each security ledger file to the digest the lead reviewed, read at HEAD, and reads the ledger at the range\'s merge base' },
   'gates:fundamentals': { share: false, security: true, reason: 'security class: it keeps each enforced security fundamental traceable to its code and test' },
+  'gates:security-core': { share: false, security: true, reason: 'security class: it keeps .github/CODEOWNERS what the security-core list renders, so the owner reviews every security-core path' },
   'gates:agent-pages': { share: true, note: 'reads .agents/tools and .agents/roles, which are its inputs, and its own module' },
   'jsdoc': { share: false, reason: 'resolves the built Delorun packages\' git-ignored declarations and reads git-ignored sources under src/' },
   'typecheck:upstream': { share: false, reason: 'writes the declarations that the fork\'s programs and gates read, and reads website/ and benchmarks/, which are not its inputs' },
