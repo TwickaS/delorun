@@ -1,5 +1,5 @@
 ---
-area: Compatibility
+area: Commands
 section: Fixed
 ---
 
