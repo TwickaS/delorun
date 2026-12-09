@@ -32,7 +32,7 @@ import type { SaveTextSpill, SpillRef } from '@deepseek-ai/dsh-spill'
 import { spillReadGrants } from '@deepseek-ai/dsh-spill'
 import type { ToolExecution } from '@deepseek-ai/dsh-tools'
 import { canonicalPath, classifyRunnerFailure, pathWithin, protectedReadGuard, toolReadableOnly } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, RunnerFailureRule, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { ConfinedArgv, RunnerFailureRule, SandboxNetwork, SandboxPolicy, SandboxProvider } from '@deepseek-ai/dsh-sandbox'
 import type {} from '@deepseek-ai/dsh-sandbox-policy'
 
 /**
@@ -231,6 +231,35 @@ function searchPolicy(ctx: Context, exec: ToolExecution, workdir: string): Sandb
   }
 }
 
+/** The network a confined search asks for first: none, since ripgrep only reads files. */
+const SEARCH_NETWORK: SandboxNetwork = { mode: 'off' }
+
+/**
+ * Wrap one ripgrep run with no network ({@link SEARCH_NETWORK}), whatever the session's network is (#222). Under bwrap
+ * the run then has a network namespace of its own, so neither the host's network nor its abstract Unix sockets, such as
+ * a Linux desktop's X server and session bus, are reachable from it, and the abstract-socket check of a wrap on the
+ * host's network does not apply. A runner that cannot express `off` (Landlock, Seatbelt, the Windows ACL runner)
+ * refuses that wrap with `SANDBOX_UNSUPPORTED_POLICY`; the run is then wrapped under the session's own policy, as
+ * before, so it never gets more than that policy gives, and is refused where that policy is refused, such as on the
+ * host's network while an abstract socket listens and the risk is not accepted.
+ * @param sandbox - the sandbox provider.
+ * @param argv - ripgrep's argv.
+ * @param policy - the search's policy on the session's network ({@link searchPolicy}).
+ * @param signal - cancellation before the wrap.
+ * @returns the wrapped argv.
+ */
+async function confineSearch(
+  sandbox: SandboxProvider, argv: readonly string[], policy: SandboxPolicy, signal: AbortSignal,
+): Promise<ConfinedArgv> {
+  try {
+    return await sandbox.confine(argv, { ...policy, network: SEARCH_NETWORK }, signal)
+  } catch (error: unknown) {
+    const unsupported = typeof error === 'object' && error !== null && 'code' in error && error.code === 'SANDBOX_UNSUPPORTED_POLICY'
+    if (!unsupported || policy.network?.mode === 'off') throw error
+    return sandbox.confine(argv, policy, signal)
+  }
+}
+
 /**
  * Plan the sandbox provider's protected-read check for one search, before ripgrep starts. It applies whenever the
  * provider reports protected reads, as the `read` tool's check does, so no tool row's config can leave it out; a
@@ -272,7 +301,7 @@ function searchTarget(ctx: Context, exec: ToolExecution, toolName: string, workd
     // confined run; it runs unconfined, which is safe because confined commands cannot write under the protected home.
     confine: toolReadableOnly(reads, canonicalRoot)
       ? undefined
-      : (argv, signal) => sandbox.confine(argv, searchPolicy(ctx, exec, workdir), signal),
+      : (argv, signal) => confineSearch(sandbox, argv, searchPolicy(ctx, exec, workdir), signal),
     refused,
     keep: (outputPath) => {
       const path = resolve(cwd, outputPath)

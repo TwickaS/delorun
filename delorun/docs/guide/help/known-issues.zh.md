@@ -86,6 +86,8 @@ description: "你在 Delorun 预览版中可能遇到的毛边，每条都写明
 
 **使用 Docker 时该怎么做。** 停止该 `docker` 进程，在对话询问时允许命令照常运行，或在“设置”→“安全”→“网络”中为该工作区接受风险。检查在命令启动时进行，所以已经在运行的命令不会被停止。
 
+**文件搜索。** 用 glob 或 grep 搜索文件不会被拒绝。安装了 bubblewrap 时，搜索完全不使用网络，这些套接字到达不了它。没有 bubblewrap 时，搜索会像命令一样被拒绝，解决办法相同。
+
 <a id="commands-refused-without-bubblewrap"></a>
 ## 没有 bubblewrap 时命令被拒绝
 

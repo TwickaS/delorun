@@ -7,20 +7,23 @@
  * the home is unchanged. With upstream's sandbox row, which protects no home, the same rows search the home as
  * upstream's tools do.
  *
- * Each search runs on the session's network as a person who accepted the abstract-socket risk has it, which shares the
- * host's network with the default's file protection, so an abstract socket held elsewhere on the machine, such as a
- * running `docker build`'s, neither refuses the searches nor skips them; a search on the default network is refused
- * there (#222).
+ * The sessions run on the host's network with the abstract-socket risk accepted, the widest network a session has,
+ * which shares the host's network with the default's file protection. A search asks the provider for no network
+ * whatever the session's is (#222): on the default network it runs while an abstract socket listens, as a desktop's
+ * X server and session bus do, and a command wrapped as a search reaches no server the session's own network reaches.
+ * The socket those specs hold listens in a user and network namespace of their own, since an abstract name in the
+ * machine's namespace would refuse the commands of every other run on it.
  */
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { execFile, spawn, spawnSync, type ChildProcess } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { interpolate, type EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxNetwork } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -84,15 +87,6 @@ function searchRows(entries: readonly EntryOptions[], parent: string): SearchRow
  */
 const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
 
-/** The abstract name {@link LISTENING} lists. */
-const LISTENER = '@dsh-protected-reads-listener'
-
-/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
-const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
-
-/** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
-
 /** The temporary Harness home, which is the Delorun home of the composition's `sandbox` row. */
 const base = mkdtempSync(join(tmpdir(), 'delorun-protected-reads-'))
 const home: TestHome = createTestHome(base)
@@ -139,12 +133,14 @@ afterAll(() => { rmSync(base, { recursive: true, force: true }) })
  * Mount one search row's config beside the local sandbox provider, as the composed profile mounts it.
  * @param config - the search row's composed config.
  * @param sandbox - the sandbox row's config.
+ * @param network - the session's network; `undefined` for the default's.
  */
-async function mount(config: Record<string, unknown>, sandbox: Record<string, unknown>): Promise<void> {
+async function mount(config: Record<string, unknown>, sandbox: Record<string, unknown>, network: SandboxNetwork | undefined = NETWORK): Promise<void> {
   ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
-  // The search takes its network from the session's policy; the workspace falls back to the session's directory.
-  ctx.provide('sandboxPolicy', { resolve: () => ({ network: NETWORK }) } as never)
+  // The search takes its policy from the session's; the workspace falls back to the session's directory. Without a
+  // network the policy is the default's, as a workspace on Open that did not accept the risk resolves it.
+  ctx.provide('sandboxPolicy', { resolve: () => (network === undefined ? {} : { network }) } as never)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolExecutor)
@@ -184,6 +180,68 @@ async function confinementUsable(): Promise<boolean> {
 
 /** Whether searches under the protected home can run here; they fail closed where no runner can confine them. */
 const CONFINED = await confinementUsable()
+
+/**
+ * Whether the runner chosen here can give a command no network, as bwrap can; Landlock refuses it, and a search then
+ * runs on the session's network as before.
+ * @returns true when the provider wraps a command with the network `off`.
+ */
+async function networkOffExpressed(): Promise<boolean> {
+  if (!CONFINED) return false
+  const probe = new Context()
+  await probe.plugin(LocalSandboxProvider, composedSandboxConfig())
+  try {
+    await probe.sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace, network: { mode: 'off' } })
+    return true
+  } catch (error) {
+    if ((error as { readonly code?: unknown }).code !== 'SANDBOX_UNSUPPORTED_POLICY') throw error
+    return false
+  } finally {
+    await probe.fiber.dispose()
+  }
+}
+
+/** Whether the search's own network, none, is expressed here. */
+const OFF = await networkOffExpressed()
+
+/** Whether this host lets an unprivileged process make a user and network namespace, where a socket can listen unseen. */
+const NAMESPACES = process.platform === 'linux'
+  && spawnSync('unshare', ['--user', '--map-current-user', '--net', 'true'], { stdio: 'ignore', timeout: 30_000 }).status === 0
+
+/** The abstract name the held socket listens on, without its leading `@`. */
+const HELD = 'delorun-protected-reads-x11-stand-in'
+
+/** Listens on the abstract name in `argv[1]` and says `ready`; it runs until it is stopped. */
+const HOLD = 'require("node:net").createServer().listen({ path: "\\0" + process.argv[1] }, () => { process.stdout.write("ready\\n") })'
+
+/**
+ * Hold a listening abstract Unix socket, as a desktop's X server holds `@/tmp/.X11-unix/X0`, in a user and network
+ * namespace of its own, so that no other process on this machine sees it: the issue's reproduction.
+ * @returns the holding process, once the socket listens; its `/proc/<pid>/net/unix` is its namespace's socket table.
+ */
+async function holdAbstractSocket(): Promise<ChildProcess> {
+  const holder = spawn('unshare', ['--user', '--map-current-user', '--net', process.execPath, '-e', HOLD, HELD], { stdio: ['ignore', 'pipe', 'inherit'] })
+  await new Promise<void>((resolve, reject) => {
+    holder.once('error', reject)
+    holder.once('exit', (code) => { reject(new Error(`the socket holder exited (${String(code)}) before it listened`)) })
+    holder.stdout?.on('data', (chunk: Buffer) => { if (chunk.toString().includes('ready')) resolve() })
+  })
+  return holder
+}
+
+/** Connects to `127.0.0.1` on the port in `argv[1]` and prints what the server sends, `refused` on an error, or `timeout`. */
+const CONNECT = 'const s = require("node:net").connect(Number(process.argv[1]), "127.0.0.1"); s.on("data", d => { process.stdout.write(String(d)); process.exit(0) }); s.on("error", () => { process.stdout.write("refused"); process.exit(0) }); setTimeout(() => { process.stdout.write("timeout"); process.exit(0) }, 10_000)'
+
+/**
+ * Run a wrapped argv and return what it printed.
+ * @param argv - the wrapped argv.
+ * @returns its standard output.
+ */
+async function output(argv: readonly string[]): Promise<string> {
+  const [program, ...rest] = argv
+  if (program === undefined) throw new Error('protected-reads: the provider wrapped the command to an empty argv')
+  return new Promise((resolve) => { execFile(program, rest, { timeout: 30_000 }, (_error, stdout) => { resolve(stdout) }) })
+}
 
 /** One finished tool call. */
 interface CallResult {
@@ -315,26 +373,50 @@ describe.each(rows)('the search tools of $path', ({ config }) => {
     }
   })
 
-  it.skipIf(!CONFINED)('search the workspace while the host lists a listening abstract socket, which refuses the default network, on a policy that wraps as the default does', async () => {
-    await mount(config, composedSandboxConfig())
-    if (ctx === undefined) throw new Error('no composition is mounted')
-    const sandbox = ctx.sandbox as LocalSandboxProvider
-    const confine = vi.spyOn(sandbox, 'confine')
-    sandbox.internals = { readUnixSockets: () => LISTENING }
-    await expect(sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace }))
-      .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
-    confine.mockClear()
-    expect((await call('grep', { pattern: 'needle' })).text).toContain('needle work')
-    const searched = confine.mock.calls.map(([, policy]) => policy)
-    expect(searched.length).toBeGreaterThan(0)
-    for (const policy of searched) expect(policy.network).toEqual({ mode: 'host', abstractSockets: 'accepted' })
-    sandbox.internals = { readUnixSockets: () => NO_SOCKETS }
-    const own = searched[0] as SandboxPolicy
-    const stock = Object.fromEntries(Object.entries(own).filter(([key]) => key !== 'network')) as SandboxPolicy
-    const wrapped = await sandbox.confine(['true'], own)
-    const plain = await sandbox.confine(['true'], stock)
-    expect(wrapped.argv).toEqual(plain.argv)
-    expect(wrapped.enforcement).toBe(plain.enforcement)
+  it.skipIf(!OFF || !NAMESPACES)('search the workspace on the default network while an abstract socket listens, which refuses a command there (#222)', async () => {
+    const holder = await holdAbstractSocket()
+    try {
+      await mount(config, composedSandboxConfig(), undefined)
+      if (ctx === undefined) throw new Error('no composition is mounted')
+      const sandbox = ctx.sandbox as LocalSandboxProvider
+      // The holder's namespace stands in for the host's: its socket table is the one the provider checks.
+      sandbox.internals = { readUnixSockets: () => readFileSync(`/proc/${String(holder.pid)}/net/unix`, 'utf8') }
+      await expect(sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace }))
+        .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(`@${HELD}`) })
+      const confine = vi.spyOn(sandbox, 'confine')
+      const grepped = await call('grep', { pattern: 'needle' })
+      expect(grepped.isError).not.toBe(true)
+      expect(grepped.text).toContain('needle work')
+      const globbed = await call('glob', { pattern: '*.txt' })
+      expect(globbed.isError).not.toBe(true)
+      expect(globbed.text).toContain('notes.txt')
+      expect(confine.mock.calls.length).toBeGreaterThan(0)
+      for (const [, policy] of confine.mock.calls) expect(policy.network).toEqual({ mode: 'off' })
+    } finally {
+      holder.kill()
+    }
+  })
+
+  it.skipIf(!OFF)('give ripgrep no network: a command wrapped as a search was cannot reach a server the session\'s network reaches', async () => {
+    const server = createServer((socket) => { socket.end('reached') })
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve) })
+    try {
+      const address = server.address()
+      if (address === null || typeof address === 'string') throw new Error('the loopback server has no port')
+      await mount(config, composedSandboxConfig())
+      if (ctx === undefined) throw new Error('no composition is mounted')
+      const sandbox = ctx.sandbox as LocalSandboxProvider
+      const confine = vi.spyOn(sandbox, 'confine')
+      expect((await call('grep', { pattern: 'needle' })).text).toContain('needle work')
+      const searched = confine.mock.calls[0]?.[1]
+      if (searched === undefined) throw new Error('the search wrapped nothing')
+      const attempt = [process.execPath, '-e', CONNECT, String(address.port)]
+      // The session's own network reaches the server, so the search's policy is what keeps it out.
+      expect(await output((await sandbox.confine(attempt, { mode: 'read-only', workspaceRoot: workspace, network: NETWORK })).argv)).toBe('reached')
+      expect(await output((await sandbox.confine(attempt, searched)).argv)).toBe('refused')
+    } finally {
+      await new Promise<void>((resolve) => { server.close(() => { resolve() }) })
+    }
   })
 
   it.skipIf(process.platform === 'win32')('fail closed when no runner can confine the search', async () => {

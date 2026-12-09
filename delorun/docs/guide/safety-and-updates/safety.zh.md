@@ -56,7 +56,7 @@ Delorun 不会启动其设置关闭了某项保护的 [profile](../../reference/
 
 | 你在哪里运行 Delorun | 沙箱强制执行什么 |
 | --- | --- |
-| 安装了 bubblewrap 的 Linux，包括 WSL2 | 上述每条规则。它还会隐藏你的登录会话的套接字，所以命令无法通过 `systemd-run --user`、D-Bus、tmux 或 screen 启动程序，也无法使用你的 ssh-agent、gpg-agent 或密钥环。在 WSL2 下，它还会阻止命令启动 Windows 程序。抽象套接字（例如 Linux 桌面上 X 服务器和会话总线的套接字）与网络绑定在一起，所以在网络设置为 Open 时，只要其中任何一个在监听，命令就会被拒绝（见[网络设置](#the-network-setting)）。 |
+| 安装了 bubblewrap 的 Linux，包括 WSL2 | 上述每条规则。它还会隐藏你的登录会话的套接字，所以命令无法通过 `systemd-run --user`、D-Bus、tmux 或 screen 启动程序，也无法使用你的 ssh-agent、gpg-agent 或密钥环。在 WSL2 下，它还会阻止命令启动 Windows 程序。抽象套接字（例如 Linux 桌面上 X 服务器和会话总线的套接字）与网络绑定在一起，所以在网络设置为 Open 时，只要其中任何一个在监听，命令就会被拒绝（见[网络设置](#the-network-setting)）。文件搜索不使用网络，所以不会被拒绝。 |
 | 没有 bubblewrap 的 Linux | 只有写入和读取规则。它无法隐藏你的会话的套接字，所以在有桌面或登录会话的电脑上，在你安装 bubblewrap 之前，Delorun 会拒绝运行任何命令。 |
 
 命令仍然可以触及你的用户能触及的其他一切：其他本地套接字、`~/.ssh` 和 `~/.aws` 之类的文件，以及网络（除非你加以限制，见[网络设置](#the-network-setting)）。沙箱限制写入并保护 Delorun 的 home。它不会隐藏你账户中的其余部分。
