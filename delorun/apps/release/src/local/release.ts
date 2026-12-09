@@ -348,7 +348,7 @@ async function replaceFile(path: string, bytes: Uint8Array | string): Promise<vo
  * @returns the signed manifest and the timestamp's version.
  * @throws Error when the summary is not a valid release summary, the platform list is empty or repeats a platform, a
  *   root file, a key a root lists, the targets key or the timestamp key is production trust material, the version is
- *   already in the channel, the closure build did not write its files, the targets key is not the newest root's
+ *   already in the channel, the signer's state trusts a root other than the first root passed, the closure build did not write its files, the targets key is not the newest root's
  *   active targets key, a kept signed file differs from the one this run signs or is not one, a kept log answer is
  *   not an entry of the kept file, the log gives no witnessed checkpoint, the closure files name the building user's paths without `allowBuilderPaths`, or any signed file fails the verification the client will run. The channel's timestamp is replaced last, so a failed build leaves the channel
  *   serving the release it served before.
@@ -369,6 +369,13 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
   const now = Math.floor(request.now.getTime() / 1000)
   const roots = trustRootChain(request.roots, now)
   refuseProductionKeys(request, roots.map(root => root.metadata))
+  // The timestamp is signed from the state, whose root must start the chain; checked here, before anything is built,
+  // signed or logged, so a wrong chain leaves no public log entry of a release that could not be signed.
+  const state = existsSync(request.state) ? readTimestampState(await readFile(request.state)) : initialState(roots[0]!)
+  const anchor = roots[0]!
+  if (anchor.metadata.version !== state.root.version || anchor.sha256 !== state.root.sha256) {
+    throw new Error(`the first root passed is root ${String(anchor.metadata.version)} with SHA-256 ${anchor.sha256}; the state trusts root ${String(state.root.version)} with SHA-256 ${state.root.sha256}, so the chain must start there; nothing was built, signed or logged`)
+  }
   const newest = roots.at(-1)!
   const targets = publicKeyEntry(request.targetsKey).keyid
   const active = newest.metadata.roles.targets.keys.filter(key => key.status === 'active')
@@ -436,7 +443,6 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
       await writeFile(join(work, packsEntryName(request.version)), `${JSON.stringify(packsLogged.entry, undefined, 2)}\n`)
       await writeFile(join(work, packsLogName(request.version)), `${JSON.stringify(packsLogged.bundle, undefined, 2)}\n`)
     }
-    const state = existsSync(request.state) ? readTimestampState(await readFile(request.state)) : initialState(roots[0]!)
     const manifestFile = { name: manifestName, bytes: manifestBytes }
     const content = nextTimestamp({ state, roots, first: state.timestamp === null, manifests: { stable: manifestFile, beta: manifestFile }, replaced: [], now })
     const timestamp = Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue(content), signatures: [] }, [request.timestampKey]), undefined, 2)}\n`)
