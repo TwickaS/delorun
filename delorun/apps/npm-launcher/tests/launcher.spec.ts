@@ -1181,7 +1181,14 @@ describe('the release-log check at a start', () => {
   it.each([
     ['a failed release-log check', { state: 'failed', stop: true, refusal: 'consistency-proof-invalid', detail: 'the proof does not verify' }, 'consistency-proof-invalid: the proof does not verify', 'Run delorun verify'],
     ['a missing bundle', { state: 'failed', stop: true, refusal: 'bundle-malformed', detail: 'no bundle', missingBundle: '/home/.delorun/runtimes/delorun-0.1.0.manifest.log.json' }, 'no release-log bundle is stored at /home/.delorun/runtimes/delorun-0.1.0.manifest.log.json', 'delorun recover rollback --profile default'],
-  ] as const)('answers stop, status, logs and doctor itself after %s, running no release (#289)', async (_name, result, reason, remedy) => {
+  ] as const)('answers stop, status, logs and doctor itself after %s, running no release, and still refuses every command that would run it (#289)', async (_name, result, reason, remedy) => {
+    for (const args of [[], ['start'], ['update'], ['status', '--json']]) {
+      const refused = await startWith(result, args)
+      expect(refused.status, args.join(' ')).toBe(LAUNCHER_EXIT.failed)
+      expect(refused.started, args.join(' ')).toBe(false)
+      expect(refused.printed).toContain(reason)
+      expect(refused.printed).not.toContain('The launcher answered')
+    }
     for (const [args, status] of [[['stop'], 0], [['status'], 0], [['logs'], 0], [['doctor'], 1]] as const) {
       const run = await startWith(result, args)
       expect(run.status, args[0]).toBe(status)
@@ -1514,6 +1521,24 @@ describe('a current runtime that fails its start check', () => {
     expect(sent).toEqual([])
     expect(asked.commands).toEqual([])
     expect(await homeTree(directory)).toEqual(before)
+  })
+
+  it.each(['RUNTIME_CHANGED', 'RUNTIME_INCOMPATIBLE', 'ROOT_NOT_ANCHORED'] as const)('still refuses every command that would run the release when the start check fails with %s, starting nothing (#289)', async (code) => {
+    const fixture = await fixtureRelease()
+    const directory = await home({ root: fixture.roots[0]! })
+    for (const args of [[], ['start'], ['update'], ['status', '--json']]) {
+      let err = ''
+      const started: LaunchCommand[] = []
+      expect(await runLauncher(launch({
+        home: directory, store: brokenStore({ checked: [], commands: [] }, 'none', code), roots: fixture.roots, args,
+        channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
+        spawn: (command) => { started.push(command); return Promise.resolve(0) },
+        stderr: (text) => { err += text },
+      })), args.join(' ')).toBe(LAUNCHER_EXIT.failed)
+      expect(started, args.join(' ')).toEqual([])
+      expect(err).toContain(code)
+      expect(err).not.toContain('The launcher answered')
+    }
   })
 
   it.each(['RUNTIME_INCOMPATIBLE', 'ROOT_NOT_ANCHORED'] as const)('answers status, logs and doctor itself and stops the running home process when the start check fails with %s (#289)', async (code) => {
