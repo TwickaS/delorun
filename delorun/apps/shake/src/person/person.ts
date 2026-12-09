@@ -51,7 +51,8 @@ export interface Expectation {
   deny(): Expectation
   /**
    * Answer with a value.
-   * @param value - what the channel sends.
+   * @param value - what the channel sends. A card's answer may be a promise, such as a device's code that the scenario
+   *   learns only once the device has asked: the card channel waits for it before it answers.
    */
   answer(value: unknown): Expectation
   /**

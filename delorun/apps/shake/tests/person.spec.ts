@@ -391,6 +391,24 @@ describe('the card channel', () => {
     expect(posted.map(call => call.route)).toEqual([CARD_ROUTES.devicesApprove, CARD_ROUTES.elevationRevoke, CARD_ROUTES.mcpDecline])
     person.finish(3)
   })
+
+  it('waits for a promised code, as a scenario learns it from the device\'s request, and types it', async () => {
+    const posted: { route: string; body: unknown }[] = []
+    const transport: CardTransport = {
+      get: async route => route === CARD_ROUTES.devicesPending ? routes(route) : {},
+      post: async (route, body) => { posted.push({ route, body }) },
+    }
+    const person = createPerson()
+    let give: (code: string) => void = () => {}
+    person.expect('device', /^Phone/u).answer(new Promise<string>((resolve) => { give = resolve }))
+    const polled = pollCards(transport, person, new Set())
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(posted).toEqual([])
+    give('24681357')
+    await polled
+    expect(posted).toEqual([{ route: CARD_ROUTES.devicesApprove, body: expect.objectContaining({ typedCode: '24681357' }) }])
+    person.finish(1)
+  })
 })
 
 describe('the seams', () => {

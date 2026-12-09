@@ -368,7 +368,8 @@ export async function openStudio(link: string, deadlines: StudioDeadlines = DEFA
       return { sentAt, recorder: current }
     },
     async post(path, body) {
-      const response = await fetch(`${origin}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+      // The studio page's own Origin, as its browser sends it: the device and other studio routes refuse a change that names none.
+      const response = await fetch(`${origin}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie, origin }, body: JSON.stringify(body) })
       const text = await response.text()
       let parsed: unknown = text
       try { parsed = JSON.parse(text) } catch { /* not JSON */ }

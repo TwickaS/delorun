@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@delorun/contract-update-report": "workspace:*",
+    "@delorun/home-auth": "workspace:*",
     "@delorun/release": "workspace:*",
     "@delorun/update": "workspace:*",
     "playwright": "^1.49.0"

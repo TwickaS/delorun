@@ -9,7 +9,7 @@
  *   on no one.
  *
  * Each request or review id is asked once. A card that takes the device's code is approved only with `answer(code)`;
- * `allow()` there fails the scenario and declines the card.
+ * `allow()` there fails the scenario and declines the card. A promised code is awaited before the card is answered.
  *
  * @module @delorun/shake/person/cards
  */
@@ -135,6 +135,8 @@ export async function pollCards(transport: CardTransport, person: Person, asked:
       person.fail(card.needsCode)
       decision = { kind: 'deny' }
     }
+    // A code the scenario learns only after the device asked, such as the match code its request shows.
+    if (decision.kind === 'answer' && decision.value instanceof Promise) decision = { kind: 'answer', value: await (decision.value as Promise<unknown>) }
     const call = card.answer(decision)
     await transport.post(call.route, call.body)
   }
@@ -192,7 +194,8 @@ export function studioCardTransport(origin: string, cookie: string): CardTranspo
       return response.json()
     },
     async post(route, body) {
-      const response = await fetch(`${origin}${route}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+      // The studio page's own Origin, as its browser sends it: the card routes refuse a change that names none.
+      const response = await fetch(`${origin}${route}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie, origin }, body: JSON.stringify(body) })
       if (!response.ok) throw new Error(`POST ${route} answered HTTP ${String(response.status)}: ${await response.text()}`)
     },
   }

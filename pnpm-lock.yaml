@@ -1753,6 +1753,9 @@ importers:
       '@delorun/contract-update-report':
         specifier: workspace:*
         version: link:../../packages/contract-update-report
+      '@delorun/home-auth':
+        specifier: workspace:*
+        version: link:../../packages/home-auth
       '@delorun/release':
         specifier: workspace:*
         version: link:../release

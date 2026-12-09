@@ -8,6 +8,7 @@ import type { Scenario } from '../src/scenario.ts'
 import agentSeat from './agent-seat.ts'
 import chatKnowsItsDelorun from './chat-knows-its-delorun.ts'
 import chatsMove from './chats-move.ts'
+import devicePairs from './device-pairs.ts'
 import dshPlugin from './dsh-plugin.ts'
 import firstChat from './first-chat.ts'
 import installTrust from './install-trust.ts'
@@ -29,6 +30,7 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   chatKnowsItsDelorun,
   dshPlugin,
   localModel,
+  devicePairs,
   installTrust,
   pluginsSurvive,
   moveToAnotherComputer,
