@@ -30,7 +30,14 @@ const SPECS: Readonly<Record<string, string>> = {
   'apps/web/tests/plain-load.e2e.ts': "import { launchWebScaffold } from './scaffold.ts'\n",
   'apps/web/tests/engine-matrix.e2e.ts': "import { chromium, webkit } from 'playwright'\nimport { launchWebScaffold } from './scaffold.ts'\n",
   'apps/web/tests/ui-other-badge.e2e.ts': "it('shows the badge', () => undefined)\n",
-  'apps/web/tests/unmapped-probe.e2e.ts': "it('probes', () => undefined)\n",
+  'apps/web/tests/unmapped-probe.e2e.ts': "const GOLDEN = 'expected/shared-banner'\nit('probes', () => undefined)\n",
+  // Goldens the specs compare against, in each layout: a directory and a file named for a spec, a recorded snapshot,
+  // one that no spec is named for, which a spec's source names, and one of a WebKit spec.
+  'apps/web/tests/expected/plain-load/menu.expected.md': '- button "Menu"\n',
+  'apps/web/tests/expected/status-panel.expected.md': '- status "Ready"\n',
+  'snapshots/web/session-replay/ui.expected.md': '- log "Replay"\n',
+  'apps/web/tests/expected/shared-banner/banner.expected.md': '- banner\n',
+  'apps/web/tests/expected/engine-matrix/matrix.expected.md': '- table\n',
 }
 
 const roots: string[] = []
@@ -94,7 +101,8 @@ function planFor(paths: readonly string[], webSpecs: readonly WebSpec[]): Planne
 describe('the web lane inventory', () => {
   it('maps each spec to the packages its imports and relative imports reach, and flags a WebKit spec', () => {
     const byPath = new Map(inventory().map(spec => [spec.path, spec]))
-    expect(byPath.get('apps/web/tests/status-panel.e2e.ts')).toEqual({ path: 'apps/web/tests/status-panel.e2e.ts', packages: ['apps/web', 'packages/client/ui-status'], webkit: false })
+    expect(byPath.get('apps/web/tests/status-panel.e2e.ts')).toEqual({ path: 'apps/web/tests/status-panel.e2e.ts', packages: ['apps/web', 'packages/client/ui-status'], webkit: false, goldens: [] })
+    expect(byPath.get('apps/web/tests/unmapped-probe.e2e.ts')?.goldens).toEqual(['shared-banner'])
     expect(byPath.get('apps/web/tests/plain-load.e2e.ts')?.packages).toEqual(['apps/web'])
     expect(byPath.get('apps/web/tests/engine-matrix.e2e.ts')?.webkit).toBe(true)
     expect(byPath.get('apps/web/tests/status-panel.e2e.ts')?.webkit).toBe(false)
@@ -135,6 +143,24 @@ describe('the web lane selection', () => {
     expect(quiet).toMatchObject({ reached: true, specs: [] })
     expect(quiet.declined).toContain('no web e2e spec maps to the change')
     expect(selectWebLane(inventory(), ['packages/client/ui-status/README.md'], PACKAGES, false, false)).toMatchObject({ reached: false, specs: [] })
+  })
+
+  it('selects the spec that reads a changed golden, though the golden ends in .md, and no spec its package reaches (#194)', () => {
+    const specs = inventory()
+    const select1 = (path: string): readonly string[] => selectWebLane(specs, [path], PACKAGES, false, false).specs
+    expect(select1('apps/web/tests/expected/plain-load/menu.expected.md')).toEqual(['apps/web/tests/plain-load.e2e.ts'])
+    expect(select1('apps/web/tests/expected/status-panel.expected.md')).toEqual(['apps/web/tests/status-panel.e2e.ts'])
+    expect(select1('snapshots/web/session-replay/ui.expected.md')).toEqual(['apps/web/tests/session-replay.e2e.ts'])
+    // No spec is named for it, so the spec whose source names it reads it.
+    expect(select1('apps/web/tests/expected/shared-banner/banner.expected.md')).toEqual(['apps/web/tests/unmapped-probe.e2e.ts'])
+    // A WebKit spec's golden reaches the lane and selects no other spec.
+    const webkit = selectWebLane(specs, ['apps/web/tests/expected/engine-matrix/matrix.expected.md'], PACKAGES, false, false)
+    expect(webkit).toMatchObject({ reached: true, specs: [] })
+    expect(webkit.declined).toContain('no web e2e spec maps to the change')
+    // Documentation outside the goldens still reaches nothing.
+    expect(selectWebLane(specs, ['apps/web/README.md', 'apps/web/tests/README.md'], PACKAGES, false, false)).toMatchObject({ reached: false, specs: [] })
+    // The merge tier plans the spec for a golden-only change, as #193's refresh needed.
+    expect(planFor(['apps/web/tests/expected/plain-load/menu.expected.md'], specs)?.scope).toEqual(['apps/web/tests/plain-load.e2e.ts'])
   })
 
   it('selects nothing and does not reach the lane for a change to an unrelated package', () => {
