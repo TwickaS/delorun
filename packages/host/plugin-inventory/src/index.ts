@@ -47,6 +47,19 @@ const FIBER_PHASE = {
   [FIBER_STATE.UNLOADING]: 'unloading',
 } as const satisfies Record<FiberState, PluginFiberPhase>
 
+/** The most of an import error's message the inventory carries: it can hold paths and anything the module threw. */
+export const IMPORT_ERROR_CHARS = 300
+
+/**
+ * The message of the error an entry's last import threw, as the Loader kept it, clipped to {@link IMPORT_ERROR_CHARS}.
+ * @param error - the kept error.
+ * @returns its message, or its text when it is not an Error.
+ */
+function importErrorText(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error)
+  return text.length > IMPORT_ERROR_CHARS ? `${text.slice(0, IMPORT_ERROR_CHARS - 1)}…` : text
+}
+
 /** Remote-only service exposing the Loader's current non-group entry state. */
 export class PluginInventoryGateway extends TypertRemoteService {
   static inject = ['loader']
@@ -87,10 +100,16 @@ export async function readPluginInventory(ctx: Context): Promise<PluginInventory
     const base = entry.parent.tree.ctx.baseUrl
     const meta = base === undefined ? undefined : packages?.metaOf(entry.options.name, base)
     const fiber = entry.fiber
-    const fiberPhase = fiber === undefined ? null : FIBER_PHASE[fiber.state]
+    let fiberPhase = fiber === undefined ? null : FIBER_PHASE[fiber.state]
     let diagnostic: string | undefined
     if (fiber !== undefined && fiberPhase === 'failed') {
       try { await fiber.await() } catch (error) { diagnostic = error instanceof Error ? error.message : String(error) }
+    }
+    // An enabled entry whose module failed to import has no live fiber; the Loader kept the error, so the row reads as
+    // failed with it rather than as not running, and nothing imports the module again to learn it.
+    if (fiberPhase === null && entry.importError !== undefined && !entry.disabled) {
+      fiberPhase = 'failed'
+      diagnostic = importErrorText(entry.importError)
     }
     entries.push({
       entryId: pluginEntryId(entry.id),

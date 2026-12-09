@@ -8,7 +8,7 @@ import { PluginPackages, readPluginMeta, type RuntimeResolution } from '@deepsee
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
 import type { AgentPresetRegistry } from '@deepseek-ai/dsh-agent-preset-registry'
-import PluginInventoryGateway from '../src/index.ts'
+import PluginInventoryGateway, { IMPORT_ERROR_CHARS } from '../src/index.ts'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -218,6 +218,39 @@ describe('PluginInventoryGateway', () => {
 
     ctx.loader.remove(pendingId)
     expect((await inventory.list()).entries.some(entry => entry.entryId === pendingId)).toBe(false)
+  })
+
+  it('reports an enabled entry whose module failed to import as failed, with the clipped error the Loader kept', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'dsh-inventory-import-'))
+    roots.push(root)
+    const message = `cannot load ${'/a/long/path'.repeat(40)}`
+    writeFileSync(join(root, 'broken.mjs'), `throw new Error(${JSON.stringify(message)})\n`)
+    const { ctx, inventory } = await harness(pathToFileURL(`${root}/`).href)
+    const brokenId = await ctx.loader.create({ name: './broken.mjs' })
+    const offId = await ctx.loader.create({ name: './broken.mjs', disabled: true })
+    const laterId = await ctx.loader.create({ name: './later.mjs' })
+    const entries = (await inventory.list()).entries
+    expect(entries.find(entry => entry.entryId === brokenId)).toEqual({
+      entryId: brokenId,
+      moduleName: './broken.mjs',
+      enabled: true,
+      fiberPhase: 'failed',
+      diagnostic: `${message.slice(0, IMPORT_ERROR_CHARS - 1)}…`,
+    })
+    expect(entries.find(entry => entry.entryId === offId)).toEqual({ entryId: offId, moduleName: './broken.mjs', enabled: false, fiberPhase: null })
+
+    expect(entries.find(entry => entry.entryId === laterId)).toMatchObject({ fiberPhase: 'failed', diagnostic: expect.stringContaining('later.mjs') as string })
+
+    // Once the module exists, an import that succeeds clears the kept error.
+    writeFileSync(join(root, 'later.mjs'), 'export function apply() {}\n')
+    await ctx.loader.update(laterId, { disabled: true })
+    await ctx.loader.update(laterId, { disabled: false })
+    expect((await inventory.list()).entries.find(entry => entry.entryId === laterId)).toEqual({
+      entryId: laterId,
+      moduleName: './later.mjs',
+      enabled: true,
+      fiberPhase: 'active',
+    })
   })
 
   it('carries each composed preset with root-fiber states mapped to phases', async () => {

@@ -294,8 +294,8 @@
     {
       "path": "packages/boot/app-boot/src/index.ts",
       "class": "security",
-      "reason": "Code refusal switch: `loadOptionalPatches` and `loadOverlayPatches` take the optional `refuseCode` flag a host passes beside the loader's `refuseCode`, and with it on `parsePatchList` — the parse point that runs at load — refuses `insert` rows with the same typed `RefusedCodeError` naming the patch file and the row's path, before any row is anchored or applied. The flag defaults to false, so every existing caller parses exactly as upstream does. Also exports contract C17's Delorun axis from `./plugin-compatibility.ts`: `DELORUN_VERSION_ENV`, `evaluateDelorunRequirement`, `getDelorunRuntimeVersion` and the `DelorunRequirement` type. `COMSPEC` and `PATHEXT` join `BOOTSTRAP_NAMES`, so a discovered `.env` cannot choose the Windows command shell or the extensions the `PATH` lookup tries. Lead verdict (2026-11-11): kept; COMSPEC and PATHEXT join the bootstrap-only names, so a discovered .env cannot choose the shell or the extension list a Windows start runs with. A discovered `.env` also cannot set NODE_COMPILE_CACHE, NODE_V8_COVERAGE, NODE_ICU_DATA, OPENSSL_CONF, OPENSSL_MODULES, OPENSSL_ENGINES, GCONV_PATH, LOCPATH, or any name starting with `LD_` or `DELORUN_LAUNCHER_`. Lead verdict (2026-11-13): approved; the refusal only widens, and the home `.env` rules are unchanged. Lead verdict (2026-11-23): approved; DELORUN_VERSION joins the bootstrap-only names, so a discovered .env cannot switch a plugin's engines.dsh check off; only Delorun's launcher sets it, from code. The live reload also stops a row the new generation still lists but now disables, and awaits its disposal before the replacement starts, so a bundle patch that swaps a service provider cannot register twice; and a change that turns off a row provisioning a service on CORE_SERVICES answers restart-required with the reason service-replaced instead of applying live. `readOptionalPatchFile` reads an optional patch file once and returns its text with the parsed patches, which `loadOptionalPatches` now wraps, so the boot can hand hot reload the exact text it composed from (#209).",
-      "sha256": "0f6ce3458e8ca3482e7ee9caef5e04753bd5f9bb1dc161ea9a8850f91b56d120"
+      "reason": "Code refusal switch: `loadOptionalPatches` and `loadOverlayPatches` take the optional `refuseCode` flag a host passes beside the loader's `refuseCode`, and with it on `parsePatchList` — the parse point that runs at load — refuses `insert` rows with the same typed `RefusedCodeError` naming the patch file and the row's path, before any row is anchored or applied. The flag defaults to false, so every existing caller parses exactly as upstream does. Also exports contract C17's Delorun axis from `./plugin-compatibility.ts`: `DELORUN_VERSION_ENV`, `evaluateDelorunRequirement`, `getDelorunRuntimeVersion` and the `DelorunRequirement` type. `COMSPEC` and `PATHEXT` join `BOOTSTRAP_NAMES`, so a discovered `.env` cannot choose the Windows command shell or the extensions the `PATH` lookup tries. Lead verdict (2026-11-11): kept; COMSPEC and PATHEXT join the bootstrap-only names, so a discovered .env cannot choose the shell or the extension list a Windows start runs with. A discovered `.env` also cannot set NODE_COMPILE_CACHE, NODE_V8_COVERAGE, NODE_ICU_DATA, OPENSSL_CONF, OPENSSL_MODULES, OPENSSL_ENGINES, GCONV_PATH, LOCPATH, or any name starting with `LD_` or `DELORUN_LAUNCHER_`. Lead verdict (2026-11-13): approved; the refusal only widens, and the home `.env` rules are unchanged. Lead verdict (2026-11-23): approved; DELORUN_VERSION joins the bootstrap-only names, so a discovered .env cannot switch a plugin's engines.dsh check off; only Delorun's launcher sets it, from code. The live reload also stops a row the new generation still lists but now disables, and awaits its disposal before the replacement starts, so a bundle patch that swaps a service provider cannot register twice; and a change that turns off a row provisioning a service on CORE_SERVICES answers restart-required with the reason service-replaced instead of applying live. `readOptionalPatchFile` reads an optional patch file once and returns its text with the parsed patches, which `loadOptionalPatches` now wraps, so the boot can hand hot reload the exact text it composed from (#209). The startup audit names a failed import by the error the Loader kept on the entry, instead of importing the module a second time to recover it (#213).",
+      "sha256": "85590f5a9b9d14c7156139f944f929b9cd9b30584049353956586cc92f5abae8"
     },
     {
       "path": "packages/boot/app-boot/src/plugin-compatibility.ts",
@@ -306,8 +306,8 @@
     {
       "path": "packages/boot/app-boot/tests/app-boot.spec.ts",
       "class": "security",
-      "reason": "Proves the Harness-home `.env` refusals: a 0644 file, a symbolic link and a foreign owner each stop boot, a 0600 file loads, and every existing home-layer fixture writes its file at 0600. A `.env` that sets `ComSpec` or `PATHEXT` stops launch. Lead verdict (2026-11-11): kept; the refused-name table gains a mixed-case `ComSpec` line and a `PATHEXT` line, so a discovered `.env` that sets either stops launch before anything is applied. Lead verdict (2026-11-13): kept; the refused-name table gains OpenSSL configuration, `GCONV_PATH`, `NODE_ICU_DATA` and an `LD_` prefix line, each stopping launch.",
-      "sha256": "e94681d374926382ce4b8b03125f1e56d66c0fbd41c3aa6d83df8d4081d1623d"
+      "reason": "Proves the Harness-home `.env` refusals: a 0644 file, a symbolic link and a foreign owner each stop boot, a 0600 file loads, and every existing home-layer fixture writes its file at 0600. A `.env` that sets `ComSpec` or `PATHEXT` stops launch. Lead verdict (2026-11-11): kept; the refused-name table gains a mixed-case `ComSpec` line and a `PATHEXT` line, so a discovered `.env` that sets either stops launch before anything is applied. Lead verdict (2026-11-13): kept; the refused-name table gains OpenSSL configuration, `GCONV_PATH`, `NODE_ICU_DATA` and an `LD_` prefix line, each stopping launch. A spec proves the audit names a failed import by the kept error and imports nothing (#213).",
+      "sha256": "c33152e3af2d31a4e298483acb6505d3dc5d0976117d33e8b594b71b4fec36a7"
     },
     {
       "path": "packages/boot/config-editor/src/index.ts",
@@ -1644,8 +1644,8 @@
     {
       "path": "vendor/README.md",
       "class": "security",
-      "reason": "Reach listener Content Security Policy (C4): the local-modification log records V28, the Loader's lazily compiled `!!js` evaluator, whose absence upstream keeps a policy without `'unsafe-eval'` from loading the studio. Lead verdict: keep, after the independent review round of WP5.1 PR 2 (2026-11-07); the policy text, the nonce plumbing and the lazy evaluator were reviewed line by line, and the recorded real-model GIF run exercised the reach listener end to end. Code refusal switch: the local-modifications log records the loader's `refuseCode` divergence as V29 and moves the next-entry note to V30.",
-      "sha256": "ee966f252215e5a851ae8735f6bf665159961fc875bdf1467cadfeb0f9f15ce0"
+      "reason": "Reach listener Content Security Policy (C4): the local-modification log records V28, the Loader's lazily compiled `!!js` evaluator, whose absence upstream keeps a policy without `'unsafe-eval'` from loading the studio. Lead verdict: keep, after the independent review round of WP5.1 PR 2 (2026-11-07); the policy text, the nonce plumbing and the lazy evaluator were reviewed line by line, and the recorded real-model GIF run exercised the reach listener end to end. Code refusal switch: the local-modifications log records the loader's `refuseCode` divergence as V29 and moves the next-entry note to V30. Kept import error: it records the loader's `importError` divergence as V30 and moves the next-entry note to V31 (#213).",
+      "sha256": "a87e31a849193cd3d01d8dce530c999db18df5ef7997e7401d4f9ed0896f65e2"
     },
     {
       "path": "vendor/loader/README.md",
@@ -4130,6 +4130,24 @@
       "class": "delorun-feature",
       "feature": "fork-gates",
       "reason": "The browser-input scan behind the third-party notices also reads Delorun's packages under `delorun/packages/`, private ones included since they ship in the closure or a pack, follows the `@delorun/` libraries their clients inline, and serves their stylesheets as empty modules, which the client preset compiles to text and the unbuilt tree may not hold yet (#539, #543). A package a Delorun client inlines is then listed in the notices even when only its devDependencies name it."
+    },
+    {
+      "path": "packages/host/plugin-inventory/src/index.ts",
+      "class": "generic-fix",
+      "feature": "plugin-import-errors",
+      "reason": "An enabled entry whose module failed to import, which leaves it no live fiber, reads as `failed` with the error the Loader kept, clipped to 300 characters, not as a row that is not running with no reason; the Plugins screen then shows the failure and its reason (#213). Offer upstream."
+    },
+    {
+      "path": "packages/host/plugin-inventory/src/types.ts",
+      "class": "generic-fix",
+      "feature": "plugin-import-errors",
+      "reason": "The `diagnostic` field's description includes an import error's clipped message (#213). Offer upstream."
+    },
+    {
+      "path": "vendor/loader/src/config/entry.ts",
+      "class": "generic-fix",
+      "feature": "plugin-import-errors",
+      "reason": "An entry keeps what the last import of its module threw (`importError`), cleared when an import succeeds, instead of only logging it (#213). A reader can then name the error without importing the module again, which could run a plugin's top-level code a second time. Offer upstream."
     }
   ],
   "retired": []
