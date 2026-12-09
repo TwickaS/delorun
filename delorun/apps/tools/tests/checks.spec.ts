@@ -379,6 +379,34 @@ describe('the gate tiers', () => {
     expect(ids(select(checks, TREE, NONE)).filter(id => id.startsWith('gates:'))).toEqual(['gates:quick', 'gates:slow', 'gates:heavy'])
   })
 
+  it('keeps the generated-file checks a change can make stale in the lane tier, each only for a change to what it is made from', () => {
+    // The lane tier is the only one a push runs, so a generated file it left out stayed stale on the trunk until a release.
+    const generated = ['gates:doc-graphs', 'gates:cordis-catalog', 'gates:persistence-catalog', 'gates:persistence-changes']
+    const checks = catalog(TREE, { ...HOST, gates: [...GATES] })
+    const lane = (paths: string[]): string[] => ids(select(checks, TREE, { ...NONE, changed: { base: 'main', paths }, tier: 'lane' }))
+    const upstreamChange = lane(['packages/core/session/src/index.ts'])
+    for (const id of [...generated, 'gates:repository-references']) expect(upstreamChange, id).toContain(id)
+    expect(lane(['docs/subsystems/boot.md'])).toEqual(expect.arrayContaining(generated))
+    expect(lane(['delorun/packages/bundle-local/src/update-check.ts'])).toEqual(expect.arrayContaining(generated))
+    // A Delorun-only change cannot make upstream's catalogs stale, so it does not pay for them; it still pays for the references.
+    const delorunChange = lane(['delorun/packages/providers/src/index.ts', 'delorun/docs/guide/a.md'])
+    for (const id of generated) expect(delorunChange, id).not.toContain(id)
+    expect(delorunChange).toContain('gates:repository-references')
+    expect(select(checks, TREE, { ...NONE, changed: { base: 'main', paths: ['packages/core/session/src/index.ts'] }, tier: 'lane' }).find(check => check.id === 'gates:cordis-catalog')?.reason)
+      .toBe('a file its generated output is made from changed (packages/core/session/src/index.ts)')
+    // The other tiers run them for every change, as before.
+    for (const tier of ['agent', 'merge'] as const) {
+      const plan = ids(select(checks, TREE, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/providers/src/index.ts'] }, tier }))
+      for (const id of generated) expect(plan, `${tier} ${id}`).toContain(id)
+    }
+    // The notices are checked in the lane tier when a manifest or the lockfile changes, and not otherwise.
+    expect(lane(['delorun/packages/providers/package.json'])).toContain('generated:notices')
+    expect(lane(['pnpm-lock.yaml'])).toContain('generated:notices')
+    expect(lane(['delorun/packages/providers/src/index.ts'])).not.toContain('generated:notices')
+    // Upstream's documentation checks take about a minute and a half, so they stay out of the lane tier.
+    expect(lane(['docs/subsystems/boot.md'])).not.toContain('gates:docs')
+  })
+
   it('runs each of upstream\'s gates once, through its package script or its spec files', () => {
     const upstream = GATES.filter(entry => UPSTREAM_GATES.some(gate => gate.id === entry.id))
     expect(upstream).toHaveLength(UPSTREAM_GATES.length)

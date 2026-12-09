@@ -7,11 +7,14 @@
  *
  * A gate's tier follows its cost on the reference host: a gate that takes up to about ten seconds runs in every tier, one
  * that takes up to about a minute is left out of the lane tier, and one that takes longer, builds a site or reads
- * upstream's built output runs in the merge tier only. `budgets.json` records the memory of each gate that needs more
+ * upstream's built output runs in the merge tier only. A generated-file gate that takes up to about thirty seconds stays in
+ * the lane tier, which is the only one a push runs, so that a change cannot leave its output stale on the trunk; where its
+ * inputs are known it runs there only for a change to one of them. `budgets.json` records the memory of each gate that needs more
  * than the gates' default. A gate that fails on the integration branch keeps its tier and is listed in `debt.json`.
  *
  * @module @delorun/tools/checks/gates/upstream
  */
+import { UPSTREAM_CODE } from '../plan.ts'
 import type { GateCheck } from '../types.ts'
 
 const VITEST = 'node_modules/.bin/vitest'
@@ -39,7 +42,16 @@ interface UpstreamGate {
   readonly builtArtifacts?: true
   /** Variables the runner sets for the gate's command. */
   readonly environment?: Readonly<Record<string, string>>
+  /** The files its generated output is made from, for the lane tier ({@link GateCheck.laneFeeds}). */
+  readonly laneFeeds?: readonly string[]
 }
+
+/**
+ * What upstream's generated catalogs and graphs are made from: upstream's code and configuration, its documentation (a
+ * generated region lives in the pages it updates), and the one Delorun module upstream's path aliases map into its
+ * programs (`tsconfig.base.json`). A Delorun-only change cannot make them stale.
+ */
+const UPSTREAM_GENERATED_FROM = [...UPSTREAM_CODE, 'docs/**', 'delorun/packages/bundle-local/src/**']
 
 /**
  * The argv of a spec gate: `vitest run`, the per-test timeout when the gate sets one, then its spec files.
@@ -53,11 +65,11 @@ function specsCommand(run: SpecsRun): string[] {
 
 /** The upstream gates, in the order of upstream's `doc-sync`, `hygiene` and CI static lists. */
 const UPSTREAM: readonly UpstreamGate[] = [
-  { id: 'doc-graphs', title: 'Upstream\'s generated dependency and capability-seam graphs are current', run: { script: 'verify-doc-graphs' }, tier: 'agent' },
+  { id: 'doc-graphs', title: 'Upstream\'s generated dependency and capability-seam graphs are current', run: { script: 'verify-doc-graphs' }, laneFeeds: UPSTREAM_GENERATED_FROM },
   // Upstream's `run-gates` gives the generator one child at a time; at the runner's default the 30 s per-child limit failed under load.
   { id: 'cli-help', title: 'The paired CLI help references match the shipped launcher\'s help', run: { script: 'verify-cli-help' }, environment: { DSH_CLI_HELP_CONCURRENCY: '1' } },
   { id: 'type-equivalence', title: 'Upstream\'s `type-equiv` documentation blocks match their source declarations', run: { script: 'verify-type-equiv' } },
-  { id: 'cordis-catalog', title: 'Upstream\'s generated Cordis service and event reference is current', run: { script: 'verify-cordis-catalog' }, tier: 'agent' },
+  { id: 'cordis-catalog', title: 'Upstream\'s generated Cordis service and event reference is current', run: { script: 'verify-cordis-catalog' }, laneFeeds: UPSTREAM_GENERATED_FROM },
   { id: 'cordis-inspect-catalog', title: 'Upstream\'s generated Cordis inspect catalog is current', run: { script: 'verify-cordis-inspect-catalog' }, tier: 'agent' },
   { id: 'workflow-guest', title: 'The bundled workflow guest source module is current', run: { script: 'verify-workflow-guest' } },
   { id: 'mermaid', title: 'Every repository Mermaid fence parses with Mermaid', run: { script: 'verify-mermaid' }, tier: 'agent' },
@@ -67,13 +79,13 @@ const UPSTREAM: readonly UpstreamGate[] = [
   { id: 'config-catalog', title: 'Upstream\'s generated configuration catalog is current', run: { script: 'verify-config-catalog' } },
   { id: 'plugin-packages', title: 'The loadable-plugin package list in the composition skill is current', run: { script: 'verify-plugin-packages' } },
   { id: 'dependency-catalog', title: 'The README npx dependency catalog is current', run: { script: 'verify-dependency-catalog' } },
-  { id: 'persistence-catalog', title: 'Upstream\'s generated persistence catalog and schema are current', run: { script: 'verify-persistence-catalog' }, tier: 'agent' },
-  { id: 'persistence-changes', title: 'Persistence type changes are acknowledged in the schema history', run: { script: 'verify-persistence-changes' }, tier: 'agent' },
+  { id: 'persistence-catalog', title: 'Upstream\'s generated persistence catalog and schema are current', run: { script: 'verify-persistence-catalog' }, laneFeeds: UPSTREAM_GENERATED_FROM },
+  { id: 'persistence-changes', title: 'Persistence type changes are acknowledged in the schema history', run: { script: 'verify-persistence-changes' }, laneFeeds: UPSTREAM_GENERATED_FROM },
   { id: 'persistence-releases', title: 'The pinned prerelease persistence archive verifies', run: { script: 'verify-persistence-releases' } },
   { id: 'persistence-formats', title: 'The archived Session format references verify through the current writer', run: { script: 'verify-persistence-formats' } },
   { id: 'session-format-catalog', title: 'The Session format catalog is current', run: { script: 'verify-session-format-catalog' } },
   { id: 'public-repository-links', title: 'No tracked file references an unavailable legacy repository', run: { script: 'verify-public-repository-links' } },
-  { id: 'repository-references', title: 'No maintained reference to a repository commit or the disallowed organization URL', run: { script: 'verify-repository-references' }, tier: 'agent' },
+  { id: 'repository-references', title: 'No maintained reference to a repository commit or the disallowed organization URL', run: { script: 'verify-repository-references' } },
   { id: 'concrete-terms', title: 'No tracked file carries the banned ambiguous origin label', run: { script: 'verify-concrete-terms' } },
   { id: 'release-tense', title: 'No release-status phrase in the English Markdown under `delorun/`', run: { script: 'verify-release-tense' } },
   { id: 'british-english', title: 'No curated US spelling in the English Markdown and source strings under `delorun/`', run: { script: 'verify-british-english' } },
@@ -145,4 +157,5 @@ export const UPSTREAM_GATES: readonly GateCheck[] = UPSTREAM.map(gate => ({
   ...gate.tier === undefined ? {} : { tier: gate.tier },
   ...gate.builtArtifacts === true ? { builtArtifacts: true } : {},
   ...gate.environment === undefined ? {} : { environment: gate.environment },
+  ...gate.laneFeeds === undefined ? {} : { laneFeeds: gate.laneFeeds },
 }))

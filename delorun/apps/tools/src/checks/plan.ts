@@ -6,6 +6,7 @@
  *
  * @module @delorun/tools/checks/plan
  */
+import { matchesGlob } from 'node:path'
 import { selectWebLane, WEB_CHECK_ID, WEB_LANE_MODULE, type WebSelection, type WebSpec } from './web.ts'
 import { CLOSURE_CHECK_ID, CLOSURE_LANE_MODULE } from './closure.ts'
 import type { GateCheck } from './types.ts'
@@ -35,12 +36,13 @@ export type Tier = 'pre-commit' | 'changed' | 'full'
 export type GateTier = 'lane' | 'agent' | 'merge'
 
 /**
- * Whether the lane tier keeps a check: the JSDoc rules, every repository gate but the ones marked
- * {@link Check.laneLeftOut} or {@link Check.mergeOnly}, the typecheck of a Delorun program in a package the change reaches
- * (a changed package or one that depends on it, as the other tiers select them), and the fork suite when a package
- * changed. A type a change alters breaks its dependents at compile time, and the merge tier runs only at a release, so
- * their typecheck cannot wait for it. Every other check is left to the agent and merge tiers; a kept check's needs are
- * still planned.
+ * Whether the lane tier keeps a check: the JSDoc rules, the third-party notices' check, every repository gate but the
+ * ones marked {@link Check.laneLeftOut} or {@link Check.mergeOnly} (a gate with {@link Check.laneFeeds} then runs only for
+ * a change to a file it reads), the typecheck of a Delorun program in a package the change reaches (a changed package or
+ * one that depends on it, as the other tiers select them), and the fork suite when a package changed. A type a change
+ * alters breaks its dependents at compile time, and the merge tier runs only at a release, so their typecheck cannot wait
+ * for it; nor can a generated file the change made stale, which would otherwise stay stale on the trunk until a release.
+ * Every other check is left to the agent and merge tiers; a kept check's needs are still planned.
  * @param check - the check.
  * @param touchedDirs - the fork package directories a path of the change lies in.
  * @param registry - the whole-repository registry specs ({@link REGISTRY_SPECS}), which keep a fork suite that has one.
@@ -48,7 +50,7 @@ export type GateTier = 'lane' | 'agent' | 'merge'
  * @returns true when the lane tier runs it.
  */
 export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = [], reachedDirs: ReadonlySet<string> = touchedDirs): boolean {
-  if (check.id === 'jsdoc') return true
+  if (check.id === 'jsdoc' || check.id === NOTICES_ID) return true
   if (check.group === 'gates') return check.laneLeftOut !== true && check.mergeOnly !== true
   if (check.group === 'typecheck') {
     const dir = packageDirOf(String(check.command[check.command.indexOf('-p') + 1]))
@@ -108,6 +110,8 @@ export interface Check {
   readonly mergeOnly?: true
   /** A repository gate that takes minutes rather than seconds, which the lane tier leaves to the agent and merge tiers. */
   readonly laneLeftOut?: true
+  /** The files a generated-file gate reads; the lane tier runs it only for a change to one of them ({@link GateCheck.laneFeeds}). */
+  readonly laneFeeds?: readonly string[]
   /** The tiers that select the check by default. */
   readonly tiers: readonly Tier[]
   /** The CPUs it keeps busy, which the runner budgets. */
@@ -351,7 +355,7 @@ const FORK_WIDE = ['delorun/vitest.', 'delorun/apps/tools/src/checks/', 'tsconfi
 /** Fork TypeScript and configuration: what a fork program or the fork suite can compile or import. */
 const DELORUN_CODE = ['delorun/**/*.ts', 'delorun/**/*.tsx', 'delorun/**/*.json']
 /** Upstream code and configuration the upstream and fork compilers and specs read; documentation is left out. */
-const UPSTREAM_CODE = ['packages/**', 'apps/**', 'vendor/**', 'native/**', 'scripts/**', 'snapshots/**', '*.json', '*.ts', '*.mjs', '*.yaml']
+export const UPSTREAM_CODE = ['packages/**', 'apps/**', 'vendor/**', 'native/**', 'scripts/**', 'snapshots/**', '*.json', '*.ts', '*.mjs', '*.yaml']
 /** Everything the fork's programs and specs can read. */
 const FORK_CODE = [...DELORUN_CODE, ...UPSTREAM_CODE]
 /** The variables the fork and upstream test lanes read, through their locale and time zone. */
@@ -551,6 +555,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       ...gate.history === true ? { history: true } : {},
       ...gate.environment === undefined ? {} : { environment: gate.environment },
       ...gate.tier === 'agent' ? { laneLeftOut: true } : {},
+      ...gate.laneFeeds === undefined ? {} : { laneFeeds: gate.laneFeeds },
       ...gate.tier === 'merge' ? { mergeOnly: true } : {},
       tiers: gate.staged === true ? ['pre-commit', 'changed', 'full'] : ['changed', 'full'],
       cpus: 1,
@@ -992,7 +997,11 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     if (!check.tiers.includes('changed')) continue
     if (check.mergeOnly === true && (selection.tier === 'agent' || selection.tier === 'lane')) continue
     if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry, reachedDirs)) continue
-    if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
+    if (check.group === 'gates' && selection.tier === 'lane' && check.laneFeeds !== undefined && selection.changed !== undefined) {
+      const feeds = check.laneFeeds
+      const fed = paths.find(path => feeds.some(glob => matchesGlob(path, glob)))
+      if (fed !== undefined) pick(check, `a file its generated output is made from changed (${fed})`)
+    } else if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
     else if (check.id === 'jsdoc' && (touchedDirs.size > 0 || forkWide.length > 0)) pick(check, 'a fork package\'s sources may have changed')
     else if (check.id === 'typecheck:upstream') {
       if (forkWide.length > 0) pick(check, `a fork-wide change (${forkWide[0] ?? ''})`)
