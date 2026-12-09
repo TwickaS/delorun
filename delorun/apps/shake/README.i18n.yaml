@@ -15,6 +15,7 @@
     - 5e9d1565faecbf7f
 /delorun-shake-test/running-it:
   en:
+    - 03c54c865a0eb062
     - 1aa54fb238fd9022
     - 45e122ce32fec7d1
     - 658086ce1408a0e4
@@ -22,15 +23,14 @@
     - 8004de622bc30e54
     - 84b442c903a7bfb1
     - 8ab8fe107dc2e59f
-    - e86caae61d27e5a0
   zh:
     - 1766a619db45ff04
     - 4dbb36196acb0e13
-    - 4fbf1cae93b33448
     - 72632f8e1a342f29
     - ac2bd6527bc31a1e
     - eb2fb8d78c7d6bc0
     - ed6bea273e9ca85e
+    - f1f922af92eb9664
     - f23aca8040e32a92
 /delorun-shake-test/running-it/the-recorded-session-replays:
   en:

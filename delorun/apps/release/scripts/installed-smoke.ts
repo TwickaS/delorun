@@ -15,6 +15,10 @@
  * `HOME`, `DELORUN_HOME`, `TMPDIR` and the npm cache inside the scratch directory, no model key. The launcher build
  * runs with the same environment.
  *
+ * Before anything runs, with `--keys` and a channel directory, it refuses a keys folder that is not beside the channel
+ * and production or preview trust in either, as `src/sign/run-keys.ts` names it (exit 1): step 6 signs a snapshot with
+ * `--keys`' `timestamp.pem`, which under a production root would be a validly signed rollback.
+ *
  * Steps, each named on failure: 1 install and start (it fails when the release does not offer both packs), 2 add the
  * Claude Code and Codex packs, 3 wait for the installs and check each pack's plugins are loaded, 4 stop and start with a
  * clean home log, 5 create a chat, 6 upgrade the previous release, installed with the Claude Code and Codex packs and holding one chat, to this one with `delorun update --yes --data-copy` and check both packs still load, their changes were closed by the update, none waiting, and the chat is still listed (needs `--keys`, whose `timestamp.pem` signs a snapshot of the channel that names the previous release; skipped, with its reason, without it, for a channel origin, or for a channel with no older release), 7 clean up. Step 6 starts from the newest release older than `--version` in the channel directory, or from `--previous <version>`, which must be in the channel and older (step 1 fails otherwise); each pack's change must be applied by the update exactly when the two releases' signed files for it differ. The scratch
@@ -49,6 +53,7 @@ import { writeSnapshot } from '../src/installed-smoke/snapshot.ts'
 import { signIn, type StudioClient } from '../src/installed-smoke/studio.ts'
 import { installsState, loadProblems } from '../src/installed-smoke/packs.ts'
 import { BundleList, ChatList, PacksResult, PacksSnapshot, PluginList, readAnswer, type QueueItem } from '../src/installed-smoke/wire.ts'
+import { runKeysRefusal, runRefusedTrust } from '../src/sign/run-keys.ts'
 
 /** The ports the smoke uses by default: the team's scratch range, away from every Host a person runs. */
 const DEFAULT_PORTS = { channel: 18981, studio: 18982 } as const
@@ -201,6 +206,14 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
   if (!(RUNTIME_PLATFORMS as readonly string[]).includes(platform)) {
     say(`installed smoke: Delorun publishes no runtime for ${platform}`)
     return 1
+  }
+  // The upgrade step signs a snapshot with --keys' timestamp.pem: only a run's own channel and throwaway keys, never production's.
+  if (request.keys !== undefined && !/^https?:\/\//u.test(request.channel)) {
+    const refusal = runKeysRefusal(request.channel, request.keys, runRefusedTrust(repository), 'the installed smoke')
+    if (refusal !== undefined) {
+      say(`installed smoke: refused: ${refusal}`)
+      return 1
+    }
   }
   mkdirSync(dirname(request.log), { recursive: true })
   writeFileSync(request.log, `installed smoke of ${request.version} from ${request.channel}\n`)

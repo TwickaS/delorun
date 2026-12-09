@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createHash, generateKeyPairSync } from 'node:crypto'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -18,7 +18,7 @@ import { updateChangeProblems } from '../../src/installed-smoke/changes-log.ts'
 import { BENIGN_LOG_LINES, FORBIDDEN_LOG_LINES, logProblems } from '../../src/installed-smoke/home-log.ts'
 import { channelSource, offeredPacks, packsChangedBetween, packsForPlatform } from '../../src/installed-smoke/offered-packs.ts'
 import { installsState, loadProblems } from '../../src/installed-smoke/packs.ts'
-import { HOME_LOG_TAIL_LINES, parseSmokeArgs, redactTokens, smokeEnvironment, stopLeftover, tailLines } from '../../scripts/installed-smoke.ts'
+import { HOME_LOG_TAIL_LINES, parseSmokeArgs, redactTokens, runSmoke, smokeEnvironment, stopLeftover, tailLines } from '../../scripts/installed-smoke.ts'
 import { PacksSnapshot, readAnswer } from '../../src/installed-smoke/wire.ts'
 import { manifestContent, rootFile, throwawayKeys } from '../sign/fixture.ts'
 
@@ -345,5 +345,36 @@ describe('the change log after an update', () => {
   it('names a change waiting for review, for a changed and for an equal pack', () => {
     expect(updateChangeProblems(log(entry('b', 'applied', 'update'), entry('b', 'pending')), ['b'], changed('b'))).toEqual(['b: a change waits for review after the update'])
     expect(updateChangeProblems(log(entry('c', 'pending')), ['c'], changed())).toEqual(['c: a change waits for review after the update'])
+  })
+})
+
+describe('the installed smoke refuses production trust before it runs', () => {
+  const PREVIEW_ROOT_2_FILE = join(import.meta.dirname, '../../../install/tests/preview-root-2.root.json')
+
+  /**
+   * A run folder with a channel and keys beside it, its root the given file.
+   * @param root - the root file to serve as the channel's root.
+   * @param keys - where the keys folder is, relative to the run folder.
+   * @returns the request's channel, keys and log.
+   */
+  function runFolder(root: Buffer | string, keys = 'keys'): { readonly channel: string, readonly keys: string, readonly log: string } {
+    const run = mkdtempSync(join(tmpdir(), 'smoke-refusal-'))
+    directories.push(run)
+    mkdirSync(join(run, 'channel', 'root'), { recursive: true })
+    if (typeof root === 'string') copyFileSync(root, join(run, 'channel', 'root', '2.root.json'))
+    else writeFileSync(join(run, 'channel', 'root', '1.root.json'), root)
+    mkdirSync(join(run, keys), { recursive: true, mode: 0o700 })
+    writeFileSync(join(run, keys, 'timestamp.pem'), throwawayKeys().timestamp.export({ type: 'pkcs8', format: 'pem' }).toString(), { mode: 0o600 })
+    return { channel: join(run, 'channel'), keys: join(run, keys), log: join(run, 'smoke.log') }
+  }
+
+  it('refuses a channel serving preview root 2, and keys not beside the channel, before it writes or serves anything', async () => {
+    for (const run of [runFolder(PREVIEW_ROOT_2_FILE), runFolder(rootFile(throwawayKeys()).bytes, 'elsewhere/keys')]) {
+      const said: string[] = []
+      const code = await runSmoke(parseSmokeArgs(['--channel', run.channel, '--version', '0.5.1', '--keys', run.keys, '--log', run.log]), line => said.push(line))
+      expect(code).toBe(1)
+      expect(said.join('\n')).toMatch(/^installed smoke: refused: .*the installed smoke takes only a channel signed for one run and that run's throwaway keys/u)
+      expect(existsSync(run.log)).toBe(false)
+    }
   })
 })
