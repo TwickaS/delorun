@@ -48,7 +48,7 @@ export const en = {
   'pending.unread': 'The plugins\' folders could not be read.',
   'pending.check': 'Read the folders again',
 
-  'requests.heading': 'Asked for in a chat',
+  'requests.heading': 'Plugin installs and removals',
   'requests.terminal': 'Applying it installs, updates or removes a plugin. Apply it here, or in a terminal:',
   'requests.command': 'Command',
 
@@ -211,6 +211,7 @@ export const en = {
   'second.body': 'The checks found that this change:',
   'second.notShown': 'Not shown in the diff:',
   'second.request': 'The agent asked for this: {summary}. Delorun cannot show what it installs before it runs. This change:',
+  'second.request.person': 'You asked for this: {summary}. Delorun cannot show what it installs before it runs. This change:',
   'second.apply': 'Apply anyway',
   'second.approve': 'Approve anyway',
 
@@ -360,7 +361,7 @@ export const zh: typeof en = {
   'pending.unread': '无法读取插件文件夹。',
   'pending.check': '重新读取文件夹',
 
-  'requests.heading': '对话中提出的请求',
+  'requests.heading': '插件的安装和移除',
   'requests.terminal': '应用它会安装、更新或移除插件。可以在这里应用，也可以在终端中应用：',
   'requests.command': '命令',
 
@@ -523,6 +524,7 @@ export const zh: typeof en = {
   'second.body': '检查发现此变更：',
   'second.notShown': '差异中未显示：',
   'second.request': '这是智能体请求的：{summary}。Delorun 无法在运行前显示它要安装的内容。此变更：',
+  'second.request.person': '这是你请求的：{summary}。Delorun 无法在运行前显示它要安装的内容。此变更：',
   'second.apply': '仍然应用',
   'second.approve': '仍然批准',
 

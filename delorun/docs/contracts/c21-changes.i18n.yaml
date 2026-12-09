@@ -523,7 +523,6 @@
     - 29dd95ca6f3a3f64
     - 300a9034f05861f9
     - 3621a79e0f24785b
-    - 3d2faddb646afa1f
     - 3fbaae9b29cf445d
     - 4d164add2300af76
     - 61f41aceeaa57c96
@@ -533,6 +532,7 @@
     - 9cd6f98191c71496
     - a5d9b63243f4e5d3
     - c078cf9445c101cc
+    - ee7ee8dadfb92525
     - f491a5b171ca3ce5
     - fb8cd373becb4aff
   zh:
@@ -547,7 +547,6 @@
     - 5153f04d125f854b
     - 57d8e96fa24f9cf1
     - 5a2a632c18a900fb
-    - 680c882d26a6b7af
     - 6e1c4161dd5d14a8
     - 737c18c71331bccc
     - 834afb96cc275cf4
@@ -555,14 +554,15 @@
     - 90f67f6b44f03edd
     - a11199f74c2d9b92
     - b7720b6c608d32c5
+    - bda6b7dc271c6b4e
     - c222e844f2a1f2b2
     - d5719864d3b61ced
     - e604014b38c16637
     - f8785bde6360d16c
 /c21-changes/the-studio-s-changes-section:
   en:
-    - 0334d6ffa9cf398f
     - 2431549b5508a4ea
+    - 245e117dba14c3da
     - 3d81ddc762bd4e97
     - 5a733ad2355cbc93
     - 5e490f8bad677332
@@ -577,7 +577,6 @@
     - 0dcac50d33d157e5
     - 28c99937846299b2
     - 3abd64d6c941c5f1
-    - 440c3017e8e5de86
     - 673245e6a4a8d01d
     - 71a9c5018c97303d
     - 742949fc2a17d0da
@@ -587,11 +586,13 @@
     - b92dd3ed1c2ba0b1
     - cb08fa6e27d67d1b
     - d07c826132f5504e
+    - f85d2a196796e0a4
 /c21-changes/commands:
   en:
     - 13846cd57f70e237
     - 1766149dc6cd15e8
     - 339cbb65447063c9
+    - 36aff74f4bd1acfd
     - 36cd3f2bb454f575
     - 3d2121d5738e5d43
     - 462f90285a945751
@@ -600,7 +601,6 @@
     - 7404e58112c6d4e3
     - 7576795aa0013341
     - 8dbb223aaec11156
-    - 94d415d2f04041ac
     - 97ab3281133edfb8
     - a1931a4aade82959
     - aa878327d8cc1faf
@@ -615,11 +615,11 @@
     - 2f73802067d55f44
     - 32a44551982f2484
     - 3e61f9488f7bae14
+    - 5240b34eacfc528d
     - 6991ada1deb7bc00
     - 6c974251178f3a0c
     - 705d1c6a9bad0f96
     - 768083b0ef84539a
-    - 7ccb3532c13a6570
     - 879b073c8c49d0ca
     - 8c4a2cb4236cffd7
     - 9a5d665bdbb7338b

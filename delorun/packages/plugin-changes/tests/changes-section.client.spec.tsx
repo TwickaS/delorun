@@ -713,6 +713,17 @@ describe('the Changes section', () => {
     await waitFor(() => { expect(screen.queryByRole('region', { name: en['requests.heading'] })).toBeNull() })
   })
 
+  it('says in the second confirmation that the person asked for a request they made themselves (#42)', async () => {
+    const request = logged({ id: 'c0000000006', kind: 'plugin-install', state: 'pending', summary: 'You asked to install left-pad@1.3.0', requestedBy: 'person', undoable: false })
+    const { fake } = await openSection(emptyState({ requests: [request] }))
+    fireEvent.click(within(screen.getByRole('region', { name: en['requests.heading'] })).getByRole('button', { name: en['review.apply'] }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: en['review.apply'] }))
+    await waitFor(() => { expect(fake.callsTo(ACTION_PATHS.apply)).toEqual([{ id: 'c0000000006' }]) })
+    const dialog = await screen.findByRole('dialog', { name: en['confirm.applyRequest.title'] })
+    expect(within(dialog).getByText(en['second.request.person'].replace('{summary}', 'You asked to install left-pad@1.3.0'))).toBeTruthy()
+    expect(within(dialog).queryByText(en['second.request'].replace('{summary}', 'You asked to install left-pad@1.3.0'))).toBeNull()
+  })
+
   it.each([
     [{ kind: 'not-running' }, en['toast.notRunning']],
     [{ kind: 'failed', failure: 'Error: no' }, en['toast.installNotLoaded'].replace('{failure}', 'Error: no')],

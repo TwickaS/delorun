@@ -156,6 +156,7 @@ describe('the agent\'s plugin requests in the studio', () => {
     const server = await serveRoutes(ctx, { operationResult: { exitCode: 1, failure: 'plug is needed' } })
     const removal = await recordPluginRequest(ctx, { action: 'remove', spec: 'plug' })
     expect(json(await post(server.port, ACTION_PATHS.apply, { id: removal.id }))).toEqual({ code: 'CONFIRM_RISK', message: 'This removes plug, which the agent asked for. Confirm again to apply it.', kinds: ['dependency-or-build'], notShown: [] })
+    expect(json(await get(server.port, STATE_PATH)).requests).toMatchObject([{ id: removal.id, requestedBy: 'agent' }])
     const failed = await post(server.port, ACTION_PATHS.apply, { id: removal.id, confirmedRisk: true })
     expect(failed.status).toBe(409)
     expect(json(failed)).toMatchObject({ code: 'OPERATION_FAILED', message: `Change ${removal.id} was not applied: plug is needed` })
@@ -164,6 +165,25 @@ describe('the agent\'s plugin requests in the studio', () => {
     expect(json(await post(server.port, ACTION_PATHS.discard, { id: removal.id }))).toMatchObject({ entry: { id: removal.id, state: 'discarded' } })
     expect(json(await get(server.port, STATE_PATH)).requests).toEqual([])
     expect(server.reloads()).toBe(0)
+  })
+
+  it('says the person asked for a request they made themselves, in the second confirmation and the state (#42)', async () => {
+    const { ctx } = await approvedPlugin()
+    const server = await serveRoutes(ctx)
+    const install = await recordPluginRequest(ctx, { action: 'install', spec: 'left-pad@1.3.0', by: 'person' })
+    const removal = await recordPluginRequest(ctx, { action: 'remove', spec: 'plug', by: 'person' })
+    expect(json(await get(server.port, STATE_PATH)).requests).toMatchObject([
+      { id: install.id, requestedBy: 'person', summary: 'You asked to install left-pad@1.3.0' },
+      { id: removal.id, requestedBy: 'person', summary: 'You asked to remove plug' },
+    ])
+    expect(json(await post(server.port, ACTION_PATHS.apply, { id: install.id }))).toEqual({
+      code: 'CONFIRM_RISK',
+      message: 'This installs left-pad@1.3.0, which you asked for, as pnpm resolves it; Delorun does not show its content before it runs. A plugin\'s code can do anything Delorun can. Confirm again to apply it.',
+      kinds: ['dependency-or-build', 'not-shown'],
+      notShown: ['left-pad@1.3.0'],
+    })
+    expect(json(await post(server.port, ACTION_PATHS.apply, { id: removal.id }))).toEqual({ code: 'CONFIRM_RISK', message: 'This removes plug, which you asked for. Confirm again to apply it.', kinds: ['dependency-or-build'], notShown: [] })
+    expect(server.operations).toEqual([])
   })
 
   it('names the change that holds a folder\'s content after applying a request for a folder', async () => {

@@ -1,31 +1,118 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-changes/README.md
 /:
-  en: 16553dd3955492ae
-  zh: 35f82dbcb66bae61
+  en:
+    - 16553dd3955492ae
+  zh:
+    - 35f82dbcb66bae61
 /delorun-plugin-changes:
-  en: bbb89265a2aa886b
-  zh: 54debc19cb7ce2b8
+  en:
+    - 439357582bed952a
+    - a18fb5eeff4cbc9a
+  zh:
+    - 00d99d7eb1659e1a
+    - 439357582bed952a
+    - 9a8eda2816743859
 /delorun-plugin-changes/summary:
-  en: 04def796da066a92
-  zh: 825413afb1f4e158
+  en:
+    - 30ac03ff33731529
+    - b1a966c48337bda3
+  zh:
+    - f03814d52d8dbf0c
+    - f240e14408fd11cc
 /delorun-plugin-changes/contents:
-  en: 133dca7d71db6e2f
-  zh: 0b875c62fca01843
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+    - f7bc366fa7e0074c
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - 8dde21b574772eb7
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-changes/contract:
-  en: 109f90ba3b864e2d
-  zh: 1ff0daa4628ff522
+  en:
+    - 25fa2d9c55ab25c6
+    - 322d192b6db58be1
+    - 34da2a9f6f13e8fb
+    - 57832b66e215c8ab
+    - 57cfd223574808f4
+    - 640a4d506325c863
+    - 68998b2eacc6d593
+    - 82a49a92d3694b3a
+    - a6a679b6345a7aff
+    - d693b1b4a23d67e7
+    - df05b605b0d88a60
+    - eb2a7886659786ae
+    - f6a879edce962737
+  zh:
+    - 41de9100a3426750
+    - 47850e105b407286
+    - 5153f04d125f854b
+    - 66a76684edb706aa
+    - 78e8612e1090e437
+    - 9cd17127ad0156f1
+    - ab9c8bc95122f416
+    - c7ce9b06a2971af2
+    - e866e302afa7062b
+    - f00f60dc6cd7344c
+    - f2606a2c88eb1d6c
+    - f58e3a937259ab8d
+    - fa54057513fdf5a3
+    - ffce608ae7a25cba
 /delorun-plugin-changes/the-studio-s-changes-section:
-  en: 9b0155d86651350a
-  zh: 789b75eda30a5ba5
+  en:
+    - 2431549b5508a4ea
+    - 39962243949900cc
+    - 57f382852046d92d
+    - b2b9bc8839dd9ef9
+    - c178ba5fd55a3221
+    - d41a123c1877fb13
+    - dacf4721aa156127
+  zh:
+    - 25be66752a051ba7
+    - 2683103eb9053a3b
+    - 3b2d1af4a8d75236
+    - 5c0e2cc590f29457
+    - 612cbca8cf9b4485
+    - b48e246cec8c0d25
+    - d0bc2f54d1c7f470
+    - e2ab682d3805834e
 /delorun-plugin-changes/configuration:
-  en: 2de48e005643ac47
-  zh: 2844400fe0cb550c
+  en:
+    - 15b25c1115b015f8
+    - 37f210b46aa90130
+    - b3cd77234c0b7c7e
+    - c359c56c37611138
+    - d122c6ccea16c475
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 42b9ced4b4157a46
+    - 660a19aebd064d9b
+    - a99f34354fdf1102
+    - d618482e23655838
+    - edc06d12dc7b7d46
 /delorun-plugin-changes/known-limitations:
-  en: bd5f51a2ecceef7d
-  zh: dd58061fecfa881a
+  en:
+    - 9b2e44fc3d96e8c7
+    - aab38d606e164af7
+  zh:
+    - 2b7b84c0c28abaf9
+    - 6db68ea721fb4d7b
+    - 7cfded09c267990f
 /delorun-plugin-changes/tests:
-  en: f650efa88e6e9470
-  zh: 15e49c7e96b18e62
+  en:
+    - 3c16c03e57c3ad1c
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - d618a4d3dfe2abcc
