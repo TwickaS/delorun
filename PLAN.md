@@ -235,7 +235,7 @@ The private repository keeps the secrets map, key and release runbooks and priva
 
 ## 7. The shake test
 
-One command runs scripted scenarios against a real install in a scratch home with a stand-in model. Adding a scenario is cheap, and a failure met in a nightly becomes one. A subset runs on every pull request, all of it nightly on every platform. Today's journey check, installed smoke and recorded-session replays fold into it. Each scenario asserts its prompt count.
+One command runs scripted scenarios against a real install in a scratch home with a stand-in model. Adding a scenario is cheap, and a failure met in a nightly becomes one. A subset runs on every pull request, all of it nightly on every platform. Shake has replaced the journey check, and installed smoke and recorded-session replays fold into it. Each scenario asserts its prompt count.
 
 | Scenario | Exists from |
 |---|---|

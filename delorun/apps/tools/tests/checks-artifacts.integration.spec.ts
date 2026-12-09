@@ -1,5 +1,5 @@
 /**
- * The runner against this checkout: a build stamp that does not name HEAD plans `build:artifacts` before the journey, and a
+ * The runner against this checkout: a build stamp that does not name HEAD plans `build:artifacts` before shake, and a
  * run that skips that build stops before it asks for slots, which its plan says. The runs read a git directory of the
  * spec's own, whose HEAD is a commit no build stamp can name, so the result does not depend on what this worktree last built.
  */
@@ -69,10 +69,10 @@ describe('a build stamp that does not name HEAD', () => {
     return { status: run.status, stdout: run.stdout, stderr: run.stderr }
   }
 
-  it('plans build:artifacts before the journey, naming the stamp', () => {
-    const run = runner(['--plan', '--only', 'journey'])
+  it('plans build:artifacts before shake, naming the stamp', () => {
+    const run = runner(['--plan', '--only', 'shake'])
     expect(run.status, run.stderr).toBe(0)
-    expect(run.stdout).toMatch(/\n {2}journey \(after [^)]*build:artifacts/)
+    expect(run.stdout).toMatch(/\n {2}shake \(after [^)]*build:artifacts/)
     expect(run.stdout).toMatch(new RegExp(`\\n {2}build:artifacts: .*(the build stamp names [0-9a-f]{40}, not HEAD ${own.head}|no build stamp)`))
     expect(run.stdout).not.toContain('stops before it starts')
   }, RUN_MS + 30_000)

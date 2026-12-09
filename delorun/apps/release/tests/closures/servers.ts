@@ -1,21 +1,16 @@
 /**
- * The journey's servers, all in the spec's process on this computer's loopback address: the release channel, a static
- * server over the channel directory as GitHub Pages and GitHub Releases serve one; the release log, a stand-in that the
- * spec switches between agreeing, staying silent and contradicting the release, behind one origin because the launcher
- * reads the log at an origin fixed when it is built; and the model, upstream's `llm-mock-server` with a scripted
- * sequence. The containers reach each one through the forwarders of `machine.ts`, on the same port number.
+ * The servers test releases are made and installed against, in the caller's process on this computer's loopback
+ * address: the release log, a stand-in that the caller switches between agreeing, staying silent and contradicting the
+ * release, behind one origin because the launcher reads the log at an origin fixed when it is built; and a free port.
  */
-import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createTcpServer, type AddressInfo } from 'node:net'
-import { join, resolve } from 'node:path'
-import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import type { LogEndpoints } from '../../src/log/client.ts'
 import { readEntryRequest } from '@delorun/release-formats/log/entry'
 import { LogStandIn } from '../log/standin.ts'
 import type { Trust } from '../local/support.ts'
 
-/** A server the journey started, with its port and the way to stop it. */
+/** A server that was started, with its port and the way to stop it. */
 export interface Running {
   readonly port: number
   readonly origin: string
@@ -40,29 +35,12 @@ async function listen(server: Server): Promise<Running> {
   }
 }
 
-/**
- * Serve a channel directory read-only.
- * @param directory - the channel directory `local-release.ts` writes.
- * @returns the server.
- */
-export function serveChannel(directory: string): Promise<Running> {
-  const root = resolve(directory)
-  return listen(createServer((request, response) => {
-    const path = join(root, new URL(request.url ?? '/', 'http://channel').pathname)
-    if (!path.startsWith(`${root}/`) || !existsSync(path) || !statSync(path).isFile()) {
-      response.writeHead(404).end()
-      return
-    }
-    response.writeHead(200, { 'content-length': statSync(path).size })
-    createReadStream(path).pipe(response)
-  }))
-}
 
 /** How the log answers the launcher. */
 export type LogMode = 'agree' | 'silent' | 'contradict'
 
-/** The release log the spec runs. */
-export interface JourneyLog extends Running {
+/** A release log on this computer. */
+export interface ReleaseLog extends Running {
   /** The endpoints `local-release.ts` submits to; they always reach the agreeing log. */
   readonly endpoints: LogEndpoints
   /** How the log answers reads from now on. */
@@ -105,7 +83,7 @@ function answerLog(log: LogStandIn, trusted: Trust, request: IncomingMessage, bo
  * @param trusted - the throwaway keys, the log and the witness.
  * @returns the log, in mode `agree`.
  */
-export async function serveJourneyLog(trusted: Trust): Promise<JourneyLog> {
+export async function serveReleaseLog(trusted: Trust): Promise<ReleaseLog> {
   const fork = Object.assign(new LogStandIn(), { key: trusted.log.key })
   for (let entry = 0; entry < 8; entry++) fork.append(Buffer.from(`an entry of a fork that never held a Delorun release: ${String(entry)}`))
   const state = { mode: 'agree' as LogMode }
@@ -124,17 +102,6 @@ export async function serveJourneyLog(trusted: Trust): Promise<JourneyLog> {
     get mode() { return state.mode },
     set mode(next: LogMode) { state.mode = next },
   }
-}
-
-/** The text the scripted model answers every chat with, which the spec finds in the chat on disk. */
-export const MODEL_REPLY = 'The journey model answers: the release under test is installed and talking.'
-
-/**
- * Start upstream's mock model server, which answers every request with {@link MODEL_REPLY}.
- * @returns the server; `requests` records what it was asked.
- */
-export function serveModel(): Promise<MockLlmServer> {
-  return startMockLlmServer({ host: '127.0.0.1', port: 0, sequence: ['success'], repeatLast: true, successText: MODEL_REPLY })
 }
 
 /**

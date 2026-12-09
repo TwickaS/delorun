@@ -64,13 +64,12 @@ import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
-import { catalog, criticalPath, JOURNEY_CHECK_ID, orderAfter, selectedChecks, declineClosureOffHost, declineShakeWithoutNamespaces, namespaceProblem, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
+import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineShakeWithoutNamespaces, namespaceProblem, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
-import { sweepBeforeJourney } from './checks/journey-orphans.ts'
 import { artifactsRefusal, staleStamp } from './checks/artifacts.ts'
 import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
 import { gateFailure, logTail, probeDocker, runPlan, type Outcome, type Result } from './checks/run.ts'
@@ -753,9 +752,9 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // DELORUN_RANGE_BASE names another base.
   const trunkAtStart = rangeBaseOverridden(env) ? commitOf(root, 'origin/main') ?? 'origin/main' : rangeRef
   const tree = readTree(root)
-  // The journey and the closure lane build from the artifacts under a stamp of HEAD; a stale stamp plans their build.
+  // Shake and the closure lane build from the artifacts under a stamp of HEAD; a stale stamp plans their build.
   const headRun = runGit(root, ['rev-parse', '--verify', '-q', 'HEAD'])
-  // A repository with no commit yet has no HEAD to build, and no journey to run.
+  // A repository with no commit yet has no HEAD to build, and no release to make.
   const head = headRun.status === 0 ? headRun.stdout.trim() : undefined
   const stamp = head === undefined ? undefined : staleStamp(head, readBuildStamp(root))
   const checks = catalog(tree, { workers: { ...workers, fork: forkWorkers }, cacheDir: CACHE_DIR, budgets, staleRuntime: staleRuntime(root, tree.upstream), ...stamp === undefined ? {} : { staleStamp: stamp }, staleDelorunBuilds: staleDelorunBuilds(tree.packages, { exists: path => existsSync(join(root, path)), newestOutput: dir => newestFile(join(root, dir, 'lib'), true), newestSource: dir => newestFile(join(root, dir, 'src'), false) }), gates: gatesFor(rangeRef) })
@@ -827,7 +826,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     ? createPassCache({ root, dir: join(root, CACHE_DIR, 'pass'), env, nodeVersion: process.version, pnpmVersion: () => pnpmVersionOf(root), platform: `${process.platform}-${process.arch}`, policy, shared, strict: use.strict, warn: line => { console.warn(line) } })
     : undefined
 
-  // The refusal for a run whose journey or closure lane cannot build from the artifacts; a plan prints it, a run stops on it.
+  // The refusal for a run whose shake or closure lane cannot build from the artifacts; a plan prints it, a run stops on it.
   const artifactsRefusalOf = (running: readonly Planned[]): string | undefined => head === undefined ? undefined : artifactsRefusal(running, { head, stale: stamp, trackedClean: () => git(root, ['status', '--porcelain', '--untracked-files=no']).trim() === '' })
 
   if (values.plan) {
@@ -879,7 +878,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // what will really run.
   // The checks that read upstream's built output then start after a build that is still in the plan (`orderAfter`).
   plan = orderAfter(withoutIdleNeeds(plan, checksToRun(plan, cache)))
-  // A run whose journey or closure lane cannot build from the artifacts stops here, before it waits for slots, not last.
+  // A run whose shake or closure lane cannot build from the artifacts stops here, before it waits for slots, not last.
   const refusal = artifactsRefusalOf(checksToRun(plan, cache))
   if (refusal !== undefined) throw new Error(`run-checks: ${refusal}`)
   const slotBudget = machineBudget(cpus, memory, env, diskRotational(tmpdir()))
@@ -940,11 +939,6 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     }
     if (shrunk !== undefined) console.log(`delorun checks: the checks left (${left.map(check => check.id).slice(0, 6).join(', ')}${left.length > 6 ? ', ...' : ''}) need less than the grant; the run now holds ${String(shrunk.slots)} of ${String(slotBudget.slots)} slots and ${(shrunk.memoryBytes / GIB).toFixed(1)} GiB${shrunk.disk ? '' : ' and no disk-heavy place'}`)
   })
-
-  // A journey stopped by SIGKILL, or whose teardown failed, left its containers; their owner's pid tells them from a live run's.
-  if (plan.some(check => check.id === JOURNEY_CHECK_ID)) {
-    sweepBeforeJourney(args => execFileSync('docker', [...args], { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim(), line => { console.log(line) })
-  }
 
   const started = performance.now()
   const durations = readDurations(root)

@@ -22,7 +22,7 @@ Read the gate's own refusal line before suspecting the hook, the queue or GitHub
 
 Stale build output lies. Some checks fail, or report old signatures, until the artifacts are rebuilt at the commit under test. A rebase, a pull or a branch switch can leave `lib/` folders and the build stamp from another commit.
 
-A spec that needs a build fails with "missing file" in an unbuilt tree; treat that as build state first. The runner's own message names the fix: a spec never builds a package, and one that finds a built package missing names `--only build:delorun`. Rebuild with `--only build:artifacts` for upstream's bundles and `--only build:delorun` for Delorun's packages, then rerun the failing check. The build stamp is `.dsh-build/build-stamp.json`; `journey` and `tests:closure` accept a build only when it names `HEAD` and no tracked file differs. Only when the failure survives a build at the current commit is it a code failure.
+A spec that needs a build fails with "missing file" in an unbuilt tree; treat that as build state first. The runner's own message names the fix: a spec never builds a package, and one that finds a built package missing names `--only build:delorun`. Rebuild with `--only build:artifacts` for upstream's bundles and `--only build:delorun` for Delorun's packages, then rerun the failing check. The build stamp is `.dsh-build/build-stamp.json`; `tests:closure` accepts a build only when it names `HEAD` and no tracked file differs. Only when the failure survives a build at the current commit is it a code failure.
 
 ## Sandbox specs fail together
 

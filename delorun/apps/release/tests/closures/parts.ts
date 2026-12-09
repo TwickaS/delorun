@@ -1,6 +1,6 @@
 /**
- * The journey's parts on this computer: the throwaway trust, the runtime closures and the releases signed from them,
- * the fixture plugin, and the launcher.
+ * Test releases on this computer, which shake and the release rehearsal (`scripts/rehearsal.ts`) make: the throwaway
+ * trust, the runtime closures and the releases signed from them, and the launcher.
  *
  * Every release comes from one closure that `build-closure.ts --artifacts existing` builds from the worktree's built
  * artifacts at its commit, as release 1. The other releases are that closure extracted, given another version with the
@@ -10,8 +10,8 @@
  * minutes more.
  */
 import { execFile, execFileSync } from 'node:child_process'
-import { chmod, copyFile, cp, mkdir, open, readFile, rm, writeFile } from 'node:fs/promises'
-import { existsSync, readFileSync } from 'node:fs'
+import { chmod, copyFile, mkdir, open, readFile, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -21,39 +21,13 @@ import { closureFileNames } from '../../src/closure/tree.ts'
 import { buildLauncher, type BuiltLauncher } from '../../../npm-launcher/src/build.ts'
 import { keyFile, runEntryAsync, trust, type Trust } from '../local/support.ts'
 import { REPO } from '../support.ts'
-import type { JourneyLog } from './servers.ts'
+import type { ReleaseLog } from './servers.ts'
 
-/** The only platform the journey's machine runs. */
+/** The only platform the test releases are built for. */
 const PLATFORM = 'linux-x64'
 
-/** The pinned toolchain and image base the release tooling reads, for the journey's image. */
-interface Pins {
-  readonly nodeTarball: string
-  /** The pinned pnpm package, which the runtime closure carries too. */
-  readonly pnpmTarball: string
-  readonly base: string
-}
-
-/**
- * The pinned Node distribution and pnpm package, from the release tooling's download cache, and the pinned Debian base
- * of the images.
- * @param cache - the release tooling's cache, which the closure build fills.
- * @returns the tarballs' paths and the base reference.
- * @throws Error when the cache lacks a tarball.
- */
-export function pins(cache: string): Pins {
-  const toolchain = JSON.parse(readFileSync(join(REPO, 'delorun/apps/release/toolchain.json'), 'utf8')) as { node: { distributions: Record<string, { sha256: string }> }, pnpm: { integrity: string } }
-  const images = JSON.parse(readFileSync(join(REPO, 'delorun/apps/release/images.json'), 'utf8')) as { base: string }
-  const nodeTarball = join(cache, `sha256-${toolchain.node.distributions[PLATFORM]!.sha256}`)
-  const pnpmTarball = join(cache, `sha512-${Buffer.from(toolchain.pnpm.integrity.replace(/^sha512-/u, ''), 'base64').toString('hex')}`)
-  for (const [what, path] of [['Node for linux-x64', nodeTarball], ['pnpm', pnpmTarball]] as const) {
-    if (!existsSync(path)) throw new Error(`the release cache ${cache} holds no pinned ${what}; the closure build downloads it`)
-  }
-  return { nodeTarball, pnpmTarball, base: images.base }
-}
-
 /** Where the release tooling caches its pinned downloads. */
-export const RELEASE_CACHE = join(homedir(), '.cache', 'delorun-release')
+const RELEASE_CACHE = join(homedir(), '.cache', 'delorun-release')
 
 /**
  * Run a release entry point with its output in a log file, and fail with the log's end when it fails.
@@ -129,7 +103,7 @@ export async function deriveClosure(base: BaseClosure, scratch: string, version:
 
 /**
  * Replace one match in a file of an extracted closure, failing when the pattern does not match exactly once: a fixture
- * change that no longer applies stops the journey with that message rather than releasing an unchanged closure.
+ * change that no longer applies stops the run with that message rather than releasing an unchanged closure.
  * @param stage - the extracted closure.
  * @param path - the file, relative to the closure's root.
  * @param from - the pattern, without the global flag.
@@ -139,7 +113,7 @@ export async function replaceInClosure(stage: string, path: string, from: RegExp
   const file = join(stage, path)
   const text = await readFile(file, 'utf8')
   const found = [...text.matchAll(new RegExp(from.source, `${from.flags}g`))].length
-  if (found !== 1) throw new Error(`the journey's fixture change no longer applies: ${path} matches ${String(from)} ${String(found)} times, not once`)
+  if (found !== 1) throw new Error(`the release's fixture change no longer applies: ${path} matches ${String(from)} ${String(found)} times, not once`)
   await chmod(file, 0o644)
   await writeFile(file, text.replace(from, to))
 }
@@ -182,9 +156,9 @@ export async function runTrust(scratch: string): Promise<RunTrust> {
  * @param version - the release's version.
  * @param closures - the directory holding its archive and unsigned file list.
  */
-export async function publish(trust: RunTrust, log: JourneyLog, channel: string, version: string, closures: string): Promise<void> {
+export async function publish(trust: RunTrust, log: ReleaseLog, channel: string, version: string, closures: string): Promise<void> {
   const signed = await runEntryAsync('local-release.ts', [
-    '--version', version, '--summary', `Journey release ${version}`, '--out', channel, '--root', trust.rootPath,
+    '--version', version, '--summary', `Test release ${version}`, '--out', channel, '--root', trust.rootPath,
     '--targets-key', trust.targetsKey, '--timestamp-key', trust.timestampKey, '--state', trust.state,
     '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles,
     '--log-poll-seconds', '0', '--closures-from', closures, '--allow-builder-paths',
@@ -201,28 +175,7 @@ export async function publish(trust: RunTrust, log: JourneyLog, channel: string,
  * @returns the packed launcher.
  */
 export function launcher(trust: RunTrust, scratch: string, channelOrigin: string, logOrigin: string): Promise<BuiltLauncher> {
-  return buildLauncher({ roots: [trust.rootPath], out: join(scratch, 'launcher'), constants: { channelOrigin, logOrigin }, version: '0.0.1-journey' })
-}
-
-/**
- * Pack a fixture package directory with `npm pack`.
- * @param source - the package directory, under this spec's `fixtures/`.
- * @param destination - the directory the tarball is written to.
- * @param delorunRange - the Delorun range the packed copy's `engines.delorun` states instead of the fixture's own, so
- *   its range follows the releases this run installs rather than the version the fixture was written for.
- * @returns the tarball's file name.
- */
-export async function packFixture(source: string, destination: string, delorunRange?: string): Promise<string> {
-  const copy = join(destination, `.pack-${String(Date.now())}`)
-  await cp(source, copy, { recursive: true })
-  if (delorunRange !== undefined) {
-    const manifest = JSON.parse(await readFile(join(copy, 'package.json'), 'utf8')) as { engines?: Record<string, string> }
-    manifest.engines = { ...manifest.engines, delorun: delorunRange }
-    await writeFile(join(copy, 'package.json'), `${JSON.stringify(manifest, undefined, 2)}\n`)
-  }
-  const name = execFileSync('npm', ['pack', '--silent', '--pack-destination', destination], { cwd: copy, encoding: 'utf8', timeout: 120_000 }).trim().split('\n').at(-1)!
-  await rm(copy, { recursive: true, force: true })
-  return name
+  return buildLauncher({ roots: [trust.rootPath], out: join(scratch, 'launcher'), constants: { channelOrigin, logOrigin }, version: '0.0.1-test' })
 }
 
 /** The size of a tar block, which holds one header or a part of one entry's content. */
@@ -290,7 +243,7 @@ export async function tamperedArchive(honest: string, version: string, path: str
  */
 export function deriveInChild(base: BaseClosure, scratch: string, version: string, change: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(join(REPO, 'node_modules/.bin/tsx'), [join(REPO, 'delorun/apps/release/tests/journey/derive.ts'), base.directory, base.version, String(base.epoch), scratch, version, change], { cwd: REPO, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(join(REPO, 'node_modules/.bin/tsx'), [join(REPO, 'delorun/apps/release/tests/closures/derive.ts'), base.directory, base.version, String(base.epoch), scratch, version, change], { cwd: REPO, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error === null) resolve(stdout.trim())
       else reject(new Error(`making release ${version} (${change}) failed: ${stderr.trim() || String(error)}`))
     })

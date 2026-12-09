@@ -60,7 +60,7 @@ description: "Delorun 更新与回退的设计：更新报告的数据项、默�
 4. 当数据不同时，条目的操作是 `copy-session-data`（默认）和 `continue-without-copy`。`delorun update --yes` 会进行副本。拒绝需要 `--no-data-copy` 或提示的第二个选项，并且报告会在该选项旁边说明：“Without the copy, Delorun cannot go back to `<from>` after `<to>` first starts.”当没有任何不同时，不提供副本，而 `--data-copy` 仍然会进行一份。
 5. 在此人看到该条目并对副本做出选择之前，不应用任何数据有差异的更新。
 6. 副本把 home 的 `sessions/` 和 `storages/` 作为真正的副本保存（文件系统提供克隆时使用文件系统克隆，否则完整复制），绝不使用硬链接。`attachments/` 保留在原处，因为没有任何东西会从中删除，而 `cache/` 被略去并会重建。
-7. Delorun 自己在 `secrets/` 之下的记录从不被复制或恢复，因为恢复设备列表会再次信任已被移除的设备。取而代之的是，上一个发布版本读取当前发布版本写下的每一条记录，[旅程检查](journey-check.zh.md)的回退步骤对此进行测试。
+7. Delorun 自己在 `secrets/` 之下的记录从不被复制或恢复，因为恢复设备列表会再次信任已被移除的设备。取而代之的是，上一个发布版本读取当前发布版本写下的每一条记录，[shake](../../apps/shake/README.zh.md) 的 update-rollback 场景对此进行测试。
 8. 副本写入 `data-copies/<to version>/`，旁边是 `copy.json`，它记录两个发布版本的 `data-formats.json`、文件数和字节总数。它在 chat 门报告没有 chat 在运行并且 Host 已停止之后、在持有 home 锁期间、以临时名称写入，该名称在运行时切换之前被重命名并同步。报告显示副本的大小和可用空间；放不下的副本会以 `DATA_COPY_NO_SPACE` 拒绝更新，除非此人选择在没有它的情况下继续。
 9. 只保留一份副本。以后更新的副本，或此人通过 `delorun recover` 的操作，会移除较旧的那一份。
 

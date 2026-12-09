@@ -1265,8 +1265,8 @@ describe('the reserve across the holders', () => {
 })
 
 const BUDGETS = JSON.parse(readFileSync(new URL('../src/checks/budgets.json', import.meta.url), 'utf8')) as Budgets
-/** The real catalogue's checks of a tree with the journey spec, with their budgets from `budgets.json`. */
-const CATALOGUE = catalog({ packages: [], programs: [], upstream: [], journey: true }, { workers: { fork: 12, upstream: 18 }, cacheDir: 'node_modules/.cache/delorun-checks', budgets: BUDGETS, staleRuntime: ['apps/cli'], gates: [] })
+/** The real catalogue's checks of a tree with the shake command, with their budgets from `budgets.json`. */
+const CATALOGUE = catalog({ packages: [], programs: [], upstream: [], shake: true }, { workers: { fork: 12, upstream: 18 }, cacheDir: 'node_modules/.cache/delorun-checks', budgets: BUDGETS, staleRuntime: ['apps/cli'], gates: [] })
 const byId = (id: string): Check => {
   const found = CATALOGUE.find(check => check.id === id)
   if (found === undefined) throw new Error(`the catalogue has no ${id}`)
@@ -1274,18 +1274,18 @@ const byId = (id: string): Check => {
 }
 
 describe('a run that needs less than it holds', () => {
-  const journey = byId('journey')
+  const shake = byId('shake')
   const closure = byId('tests:closure')
 
-  it('needs for a merge tier\'s journey and closure tail only the larger of the two, since each runs alone', () => {
-    expect([journey.exclusive, closure.exclusive]).toEqual([true, true])
-    const need = remainingNeed([journey, closure])
-    expect(need).toEqual({ slots: Math.max(journey.cpus, closure.cpus), memoryBytes: Math.max(journey.memoryBytes, closure.memoryBytes), disk: false })
-    // Today's budgets: 4 CPUs each, 8.25 GiB for the journey and 4.25 GiB for the closure.
-    expect(need).toEqual({ slots: 4, memoryBytes: 8.25 * GIB, disk: false })
+  it('needs for a merge tier\'s shake and closure tail only the larger of the two, since each runs alone', () => {
+    expect([shake.exclusive, closure.exclusive]).toEqual([true, true])
+    const need = remainingNeed([shake, closure])
+    expect(need).toEqual({ slots: Math.max(shake.cpus, closure.cpus), memoryBytes: Math.max(shake.memoryBytes, closure.memoryBytes), disk: false })
+    // Today's budgets: 4 CPUs each, 2.5 GiB for shake and 4.25 GiB for the closure.
+    expect(need).toEqual({ slots: 4, memoryBytes: 4.25 * GIB, disk: false })
     // Checks that run together count summed beside the largest that runs alone, and a build keeps the disk-heavy place.
     const build = byId('build:artifacts')
-    expect(remainingNeed([journey, build, byId('jsdoc')])).toEqual({ slots: Math.max(journey.cpus, build.cpus + 1), memoryBytes: Math.max(journey.memoryBytes, build.memoryBytes + byId('jsdoc').memoryBytes), disk: true })
+    expect(remainingNeed([shake, build, byId('jsdoc')])).toEqual({ slots: Math.max(shake.cpus, build.cpus + 1), memoryBytes: Math.max(shake.memoryBytes, build.memoryBytes + byId('jsdoc').memoryBytes), disk: true })
     expect(remainingNeed([])).toEqual({ slots: 0, memoryBytes: 0, disk: false })
   })
 
@@ -1297,10 +1297,10 @@ describe('a run that needs less than it holds', () => {
     const merge = await takeSlots(machine.host(1), paths, devbox, { want: 18, min: 4, memoryBytes: MODELLED_MERGE_MEMORY, disk: true, priority: 1, label: 'merge tier' })
     expect(merge).toEqual({ slots: 10, memoryBytes: MODELLED_MERGE_MEMORY, waitedMs: 0 })
     // The merge tier re-executes itself in a memory scope; the re-executed run gives back the grant its parent recorded
-    // once only the journey and the closure are left.
+    // once only shake and the closure are left.
     const child = machine.host(2)
     machine.onSleep = (count) => {
-      if (count === 2) expect(shrinkHeld(child, paths, 1, remainingNeed([journey, closure]))).toMatchObject({ pid: 1, slots: 4, memoryBytes: 8.25 * GIB, disk: false })
+      if (count === 2) expect(shrinkHeld(child, paths, 1, remainingNeed([shake, closure]))).toMatchObject({ pid: 1, slots: 4, memoryBytes: 4.25 * GIB, disk: false })
     }
     const small = await takeSlots(machine.host(3), paths, devbox, { want: 2, min: 2, memoryBytes: 4 * GIB, disk: false, priority: 1, label: 'with-slots: vitest' })
     expect(machine.sleeps).toBe(2)
@@ -1308,17 +1308,17 @@ describe('a run that needs less than it holds', () => {
     expect(machine.said[0]).toMatch(/: 0 of 18 slots are free and it needs 2;/)
     // The merge tier's file records the tail's need beside the other merge tier and the small run.
     const state = readSlots(machine.host(4), paths)
-    expect(state.holders.map(each => [each.pid, each.slots, each.memoryBytes / GIB, each.disk]).sort((a, b) => Number(a[0]) - Number(b[0]))).toEqual([[1, 4, 8.25, false], [3, 2, 4, false], [7, 8, 10.5, true]])
+    expect(state.holders.map(each => [each.pid, each.slots, each.memoryBytes / GIB, each.disk]).sort((a, b) => Number(a[0]) - Number(b[0]))).toEqual([[1, 4, 4.25, false], [3, 2, 4, false], [7, 8, 10.5, true]])
   })
 
   it('starts the waiting small requests once the tail is all that is left of both merge tiers', () => {
     const before: SlotState = { oldWaiting: [], holders: [holding(1, 10, MODELLED_MERGE_MEMORY, { disk: true }), holding(2, 8, MODELLED_MERGE_MEMORY, { disk: true })], waiting: smalls(20) }
     expect(granted(before, devbox)).toEqual([])
-    const tail = remainingNeed([journey, closure])
+    const tail = remainingNeed([shake, closure])
     const after: SlotState = { ...before, holders: [holding(1, tail.slots, tail.memoryBytes), holding(2, tail.slots, tail.memoryBytes)] }
-    // 10 slots and 7.5 GiB are free: two small requests start in order, and the third (8 GiB) does not fit and heads the
-    // queue, with too little memory left beside it for the backfill rule to start another.
-    expect(granted(after, devbox)).toEqual([[100, 2], [101, 2]])
+    // 10 slots and 15.5 GiB are free: three small requests start in order, and the queue's reserve of a quarter of the
+    // slots keeps the fourth at the head of the queue.
+    expect(granted(after, devbox)).toEqual([[100, 2], [101, 2], [102, 4]])
   })
 
   it('never grows a grant, keeps at least one slot, and keeps the disk-heavy place only while a check left needs it', () => {

@@ -54,7 +54,7 @@ delorun recover rollback
 
 在首个公开版本之前演练一次这份预案，并在发布流程变化之后再演练一次：
 
-1. 按[发布工具 README](../../apps/release/README.zh.md)中本地发布渠道一节的说明提供一个测试渠道，并从中安装一个版本。本地发布使用的根文件会指明它提交到的日志，所以生产密钥和公开日志不能用于演练。请使用一次性密钥、基于它们的根文件和一个替身发布日志（由 `delorun/apps/release` 中的 `tests/journey/parts.ts` 和 `tests/journey/servers.ts` 构建），以及为该根、渠道和日志构建的启动器。
+1. 按[发布工具 README](../../apps/release/README.zh.md)中本地发布渠道一节的说明提供一个测试渠道，并从中安装一个版本。本地发布使用的根文件会指明它提交到的日志，所以生产密钥和公开日志不能用于演练。请使用一次性密钥、基于它们的根文件和一个替身发布日志（由 `delorun/apps/release` 中的 `tests/closures/parts.ts` 和 `tests/closures/servers.ts` 构建），以及为该根、渠道和日志构建的启动器。
 2. 向该渠道发布第二个版本，然后把第二个版本当作“有问题”的版本。渠道只接受递增的版本号，所以三个版本可以是 `0.1.0-rc.5`（正常）、`0.1.0-rc.6`（有问题）和 `0.1.0-rc.7`（修复）；`local-release.ts --closures-from` 会为你此前构建好的闭包签名，所以演练不需要重新构建。
 3. 走一遍上面的步骤：在已安装的副本上运行 `delorun update` 取得有问题的版本，运行该命令，确认安装最终停在上一个版本，并且 `delorun update --check` 会再次提供有问题的版本。然后发布修复的第三个版本，确认 `delorun update` 能到达它。使用独立的 `DELORUN_HOME` 和独立的工作室端口。
 4. 写下任何不清楚的地方，并修订本页。npm 和 GitHub 的步骤不做演练：检查命令格式正确（`npm deprecate --help`、`npm dist-tag --help`），并且指向正确的版本。
