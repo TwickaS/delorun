@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { TRUST_BILL_SCHEMA, trustBadge, trustRows, type TrustBill, type TrustChecks, type TrustPlugin } from '../src/client/trust-bill.ts'
 
-const PLUGIN: TrustPlugin = { name: 'delorun-plugin-x', source: 'registry', version: '1.0.0', integrity: 'sha512-x', commit: null, match: 'match', warnings: [], criticalAdvisories: [] }
+const PLUGIN: TrustPlugin = { name: 'delorun-plugin-x', source: 'registry', version: '1.0.0', integrity: 'sha512-x', commit: null, match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] }
 
 /** A bill in which everything verified and the person has no changes. */
 const VERIFIED: TrustBill = {

@@ -181,10 +181,10 @@ describe('plugins', { timeout: 30_000 }, () => {
     expect(plugins.status).toBe('unknown')
     expect(plugins.reason).toBe(NO_INSTALL_CHECK)
     expect(plugins.entries).toEqual([
-      { name: '../escape', source: 'registry', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [] },
-      { name: '@scope/b', source: 'git', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [] },
-      { name: 'delorun-plugin-a', source: 'registry', version: '1.2.3', integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [] },
-      { name: 'linked', source: 'link', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [] },
+      { name: '../escape', source: 'registry', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] },
+      { name: '@scope/b', source: 'git', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] },
+      { name: 'delorun-plugin-a', source: 'registry', version: '1.2.3', integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] },
+      { name: 'linked', source: 'link', version: null, integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] },
     ])
   })
 
@@ -198,7 +198,7 @@ describe('plugins', { timeout: 30_000 }, () => {
     const failed = (await startBill(context(fixture, {}, { plugins: failing }))).plugins
     expect(failed.status).toBe('unknown')
     expect(failed.reason).toContain('the plugin install check failed: install records are unreadable')
-    const passing: PluginInstallCheck = { check: () => Promise.resolve({ status: 'known', entries: [{ name: 'a', source: 'registry', version: '1.0.0', integrity: 'sha512-x', commit: null, match: 'match', warnings: [], criticalAdvisories: [] }] }) }
+    const passing: PluginInstallCheck = { check: () => Promise.resolve({ status: 'known', entries: [{ name: 'a', source: 'registry', version: '1.0.0', integrity: 'sha512-x', commit: null, match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] }] }) }
     expect((await startBill(context(fixture, {}, { plugins: passing }))).plugins.status).toBe('known')
   })
 })
@@ -320,14 +320,24 @@ describe('the printed bill', () => {
   it('escapes control characters in plugin names, paths and reasons', () => {
     const bill: TrustBill = {
       ...verifiedBill(),
-      plugins: { status: 'unknown', reason: 'reason\u001b[2J', entries: [{ name: 'evil\u001b[31m‮plugin', source: 'registry', version: '1.0.0\r', integrity: null, commit: null, match: 'unknown', warnings: ['warn\u0007'], criticalAdvisories: ['GHSA\u001b[0m'] }] },
+      plugins: { status: 'unknown', reason: 'reason\u001b[2J', entries: [{ name: 'evil\u001b[31m‮plugin', source: 'registry', version: '1.0.0\r', integrity: null, commit: null, match: 'unknown', warnings: ['warn\u0007'], criticalAdvisories: ['GHSA\u001b[0m'], changedCount: 1, changedFiles: ['node_modules/evil/a\u001b[2K.js'] }] },
       patches: { status: 'known', rows: [{ layer: '/home/p\u001b]0;x\u0007/cordis.patch.yml', id: 'row\n', name: null }], jsValues: 1 },
       skills: { roots: [{ path: '/skills\u001b[1A', source: 'custom' }] },
       mcp: { status: 'known', servers: [{ name: 'srv\u009b', transport: 'stdio' }] },
     }
     const text = billLines(bill)
     expect(text).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f‮]/u)
-    for (const escaped of ['evil\\u001b[31m\\u202eplugin', '1.0.0\\u000d', 'warn\\u0007', 'reason\\u001b[2J', '/home/p\\u001b]0;x\\u0007/cordis.patch.yml', 'row\\u000a', '/skills\\u001b[1A', 'srv\\u009b', 'GHSA\\u001b[0m']) expect(text).toContain(escaped)
+    for (const escaped of ['evil\\u001b[31m\\u202eplugin', '1.0.0\\u000d', 'warn\\u0007', 'reason\\u001b[2J', '/home/p\\u001b]0;x\\u0007/cordis.patch.yml', 'row\\u000a', '/skills\\u001b[1A', 'srv\\u009b', 'GHSA\\u001b[0m', 'node_modules/evil/a\\u001b[2K.js']) expect(text).toContain(escaped)
+  })
+
+  it('names the files of a plugin that changed since its install, and how many it did not list (#511)', () => {
+    const plugin = { name: 'p', source: 'registry', version: '1.0.0', integrity: null, commit: null, match: 'mismatch', warnings: [], criticalAdvisories: [] } as const
+    const one = billLines({ ...verifiedBill(), plugins: { status: 'known', entries: [{ ...plugin, changedCount: 1, changedFiles: ['node_modules/p/index.js'] }] } })
+    expect(one).toContain('    p 1.0.0, source registry, integrity none recorded, install record mismatch; 1 file changed since the install: node_modules/p/index.js\n')
+    const many = billLines({ ...verifiedBill(), plugins: { status: 'known', entries: [{ ...plugin, changedCount: 23, changedFiles: ['node_modules/p/a.js', 'node_modules/p/b.js'] }] } })
+    expect(many).toContain('install record mismatch; 23 files changed since the install: node_modules/p/a.js, node_modules/p/b.js, and 21 more\n')
+    const unchanged = billLines({ ...verifiedBill(), plugins: { status: 'known', entries: [{ ...plugin, match: 'match', changedCount: 0, changedFiles: [] }] } })
+    expect(unchanged).toContain('install record match\n')
   })
 
   it('prints the block, the access statement and the summary after the check lines', () => {

@@ -26,6 +26,6 @@ describe('the bill\'s plugin install check', () => {
     const plugins = await installedPluginsCheck(join(home, 'no-such-anchor', 'package.json')).check(home, 'default')
     expect(plugins.status).toBe('unknown')
     expect(plugins.reason).toBe('the plugin install check is switched off for this profile')
-    expect(plugins.entries).toEqual([{ name: 'good-plugin', source: 'registry', version: '1.2.3', integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [] }])
+    expect(plugins.entries).toEqual([{ name: 'good-plugin', source: 'registry', version: '1.2.3', integrity: null, commit: null, match: 'unknown', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] }])
   })
 })

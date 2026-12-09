@@ -49,7 +49,7 @@ describe('the bill\'s plugin install check over install records', () => {
     const home = await profileWith(['good-plugin'], [], ['good-plugin'])
     const plugins = await installedPluginsCheck(join(home, 'package.json')).check(home, 'default')
     expect(plugins.status).toBe('known')
-    expect(plugins.entries).toEqual([{ name: 'good-plugin', source: 'registry', version: '1.0.0', integrity: INTEGRITY, commit: 'abc123', match: 'match', warnings: [], criticalAdvisories: [] }])
+    expect(plugins.entries).toEqual([{ name: 'good-plugin', source: 'registry', version: '1.0.0', integrity: INTEGRITY, commit: 'abc123', match: 'match', warnings: [], criticalAdvisories: [], changedCount: 0, changedFiles: [] }])
   })
 
   it('reports a mismatch when an installed file differs from its record, and unrecorded for a plugin without one', async () => {

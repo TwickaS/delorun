@@ -5,9 +5,10 @@
  * loads the plugin's client half with no page error, and after a restart the tool still runs.
  *
  * At the end one installed file of the plugin is changed in place. `delorun verify` then reports the plugin's install
- * record as a mismatch and names the file, the trust record it writes counts that one file and names it, and the
- * studio's trust check, which its plugin installs section and overview show, reports the plugin as changed (fault 12 of
- * the stage 2 fault round). Before the change both report a match, so neither assertion holds by default.
+ * record as a mismatch and names the file on its bill line and in its warning, the trust record it writes counts that
+ * one file and names it, and the studio's trust check, which its plugin installs section and overview show, reports the
+ * plugin as changed and names the file (fault 12 of the stage 2 fault round). Before the change both report a match, so
+ * neither assertion holds by default.
  *
  * The scenario declares that the install asks the person nothing (`prompts: 0`); counting the prompts a run meets is
  * #309's. Today the package runs no install script, so no build is refused and asked about, and the install check's
@@ -247,15 +248,15 @@ function trustRecord(home: InstalledHome): { readonly state: unknown, readonly c
 /**
  * The plugin's install record state as the studio's trust check reports it.
  * @param studio - the studio.
- * @returns the bill entry's \`match\`.
+ * @returns the bill entry's \`match\`, \`changedCount\` and \`changedFiles\`, which the studio's plugin item shows.
  */
-async function studioMatch(studio: ShakeStudio): Promise<unknown> {
+async function studioMatch(studio: ShakeStudio): Promise<{ readonly match: unknown, readonly changedCount: unknown, readonly changedFiles: unknown }> {
   const answer = await studio.post(TRUST_CHECK_PATH, {})
   assert.equal(answer.status, 200, `${TRUST_CHECK_PATH} answered HTTP ${String(answer.status)}: ${JSON.stringify(answer.body).slice(0, 500)}`)
   const entries: unknown = field(field(field(answer.body, 'bill'), 'plugins'), 'entries')
   const entry: unknown = Array.isArray(entries) ? entries.find(each => field(each, 'name') === PLUGIN.name) : undefined
   assert.ok(entry !== undefined, `${TRUST_CHECK_PATH}'s bill lists no ${PLUGIN.name}: ${JSON.stringify(answer.body).slice(0, 500)}`)
-  return field(entry, 'match')
+  return { match: field(entry, 'match'), changedCount: field(entry, 'changedCount'), changedFiles: field(entry, 'changedFiles') }
 }
 
 export default scenario({
@@ -296,16 +297,17 @@ export default scenario({
       step('delorun verify and the studio\'s trust check find the plugin as installed')
       assert.equal(verifiedMatch(await delorun(['verify', '--offline'])), 'match')
       assert.equal(trustRecord(home).state, 'unchanged')
-      assert.equal(await studioMatch(studio), 'match')
+      assert.deepEqual(await studioMatch(studio), { match: 'match', changedCount: 0, changedFiles: [] })
       step('one installed file of the plugin changes: delorun verify names the plugin changed and the file')
       const changed = recordedFile(home)
       changeInPlace(changed.path)
       const verified = await delorun(['verify', '--offline'])
       assert.equal(verifiedMatch(verified), 'mismatch', `delorun verify did not report ${PLUGIN.name} changed:\n${outputOf(verified)}`)
       assert.ok(outputOf(verified).includes(`1 file of the plugin ${PLUGIN.name} in the profile ${PROFILE} changed since it was installed, such as ${changed.reported}`), `delorun verify did not name ${changed.reported}:\n${outputOf(verified)}`)
+      assert.ok(outputOf(verified).includes(`install record mismatch; 1 file changed since the install: ${changed.reported}`), `delorun verify's bill did not name ${changed.reported}:\n${outputOf(verified)}`)
       assert.deepEqual(trustRecord(home), { state: 'changed', changedCount: 1, changedFiles: [changed.reported] })
-      step('the studio\'s trust check reports the plugin changed')
-      assert.equal(await studioMatch(studio), 'mismatch')
+      step('the studio\'s trust check reports the plugin changed and names the file')
+      assert.deepEqual(await studioMatch(studio), { match: 'mismatch', changedCount: 1, changedFiles: [changed.reported] })
     } finally {
       await registry.close()
     }

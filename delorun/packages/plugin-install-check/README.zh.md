@@ -49,6 +49,8 @@ description: "Delorun 的插件安装检查与安装记录，供维护者修改�
 | `plugins[].version`、`installedAt`、`installFindings` | 记录的版本、安装时间与当时显示的发现数；没有记录时为 `null` 与 0。 |
 | `problem` | profile 的锁文件无法读取时出现，此时 `plugins` 为空。 |
 
+`delorun verify` 的物料清单和 studio 的信任清单从这一状态中带上每个插件的 `changedCount` 与 `changedFiles`：verify 的插件行以安装后更改过的文件结尾，studio 的插件安装部分列出它们，两者都写明状态未列出的还有多少个。
+
 <a id="configuration"></a>
 
 ## 配置

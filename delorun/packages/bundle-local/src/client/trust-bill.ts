@@ -124,6 +124,10 @@ export interface TrustPlugin {
   readonly warnings: readonly string[]
   /** The ids of critical advisories that affect the installed version; empty when none is known. */
   readonly criticalAdvisories: readonly string[]
+  /** How many installed files differ from the install record, were added or are gone; 0 unless `match` is `mismatch`. */
+  readonly changedCount: number
+  /** Up to 20 of them, as `<package dir>/<file>` under the profile, as the install check lists them. */
+  readonly changedFiles: readonly string[]
 }
 
 /** The profile's plugins; `status: 'unknown'` when the install check is not available or failed. */

@@ -594,6 +594,14 @@ function PluginItem({ t, plugin }: { readonly t: Translate, readonly plugin: Tru
           ? <Field label={t('plugin.integrity')}>{known(t, plugin.integrity)}</Field>
           : <Field label={t('plugin.commit')}><LongValue value={plugin.commit} /></Field>}
         <Field label={t('plugin.match')}>{t(MATCHES[plugin.match])}</Field>
+        {plugin.changedCount > 0 && (
+          <Field label={t('plugin.changed', { count: plugin.changedCount })}>
+            <ul className={css.list}>
+              {plugin.changedFiles.map(file => <li key={file} className={css.wrap}>{file}</li>)}
+              {plugin.changedCount > plugin.changedFiles.length && <li className={css.wrap}>{t('plugin.changed-more', { count: plugin.changedCount - plugin.changedFiles.length })}</li>}
+            </ul>
+          </Field>
+        )}
         {plugin.criticalAdvisories.length > 0 && (
           <Field label={t('plugin.advisories')}>
             <ul className={css.list}>{plugin.criticalAdvisories.map(advisory => <li key={advisory} className={css.wrap}>{advisory}</li>)}</ul>
