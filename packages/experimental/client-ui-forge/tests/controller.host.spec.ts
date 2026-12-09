@@ -537,8 +537,13 @@ describe('forgePanel local changes', () => {
     await expect(outside.ctx.forgePanel.diffBases(outside.session, '', signal)).rejects.toMatchObject({ code: 'forgePanel/not-a-checkout' })
   })
 
-  // Real Git work over three scratch repositories takes up to 23 s alone, beyond the default limit under a loaded run.
-  it('lists the commits of the branch scope and reads chosen ones', async () => {
+  /**
+   * A checkout on a branch of three commits past `origin/main`, with a branch `topic` one commit behind it and an
+   * untracked file, opened with a two-commit listing limit. Each panel call spawns several Git children, and run from
+   * source each child starts its runner under tsx, about half a second; so the branch-scope cases are split to stay
+   * well inside the per-test limit of a loaded run.
+   */
+  async function branchScope(): Promise<{ repo: string; opened: Bench }> {
     // The panel's Git inherits HOME, so a scratch home keeps the person's Git configuration out of the run.
     const home = await plain()
     vi.stubEnv('HOME', home)
@@ -553,14 +558,22 @@ describe('forgePanel local changes', () => {
     }
     await git(repo, 'branch', 'topic', 'HEAD~1')
     await writeFile(join(repo, 'notes.md'), 'hello\n')
-    const opened = await open(repo, { maxCommits: 2 })
+    return { repo, opened: await open(repo, { maxCommits: 2 }) }
+  }
 
+  it('lists the commits of the branch scope, from its fork point or a chosen base', async () => {
+    const { repo, opened } = await branchScope()
     const listed = await opened.ctx.forgePanel.localCommits(opened.session, null, signal)
     expect(listed).toMatchObject({ truncated: true, headSha: await git(repo, 'rev-parse', 'HEAD') })
     expect(listed.commits.map(commit => commit.title)).toEqual(['two', 'three'])
     await expect(opened.ctx.forgePanel.localCommits(opened.session, 'refs/heads/topic', signal))
       .resolves.toMatchObject({ truncated: false, commits: [{ title: 'three' }] })
-    const [two, three] = listed.commits.map(commit => commit.sha)
+    await expect(opened.ctx.forgePanel.localCommits(opened.session, 'refs/heads/gone', signal)).rejects.toMatchObject({ code: 'forgePanel/base-missing' })
+  })
+
+  it('reads chosen commits of the branch scope, and refuses commits outside a chosen base\'s scope', async () => {
+    const { repo, opened } = await branchScope()
+    const [two, three] = (await git(repo, 'rev-list', '--reverse', 'HEAD~2..HEAD')).split('\n')
     const chosen = await opened.ctx.forgePanel.localDiff(opened.session,
       { kind: 'branch', base: null, commits: { from: two ?? '', to: three ?? '' } }, signal)
     expect(chosen.files.map(file => file.path)).toEqual(['three.txt', 'two.txt'])
@@ -569,7 +582,10 @@ describe('forgePanel local changes', () => {
     await expect(opened.ctx.forgePanel.localDiff(opened.session,
       { kind: 'branch', base: 'refs/heads/topic', commits: { from: two ?? '', to: three ?? '' } }, signal))
       .rejects.toMatchObject({ code: 'forgePanel/commits-missing' })
-    await expect(opened.ctx.forgePanel.localCommits(opened.session, 'refs/heads/gone', signal)).rejects.toMatchObject({ code: 'forgePanel/base-missing' })
+  })
+
+  it('refuses a run of commits across a merged side branch', async () => {
+    const { repo, opened } = await branchScope()
     // A merged side branch lists its commit beside the branch's own, so a run across them is refused.
     await git(repo, 'checkout', '--quiet', '-b', 'side', 'origin/main')
     await writeFile(join(repo, 'side.txt'), 'side\n')
@@ -582,13 +598,15 @@ describe('forgePanel local changes', () => {
     await expect(opened.ctx.forgePanel.localDiff(opened.session,
       { kind: 'branch', base: null, commits: { from: order[leaving - 1]?.[0] ?? '', to: order[leaving]?.[0] ?? '' } }, signal))
       .rejects.toMatchObject({ code: 'forgePanel/commits-not-linear' })
+  })
 
+  it('lists no commits without a fork point or outside a checkout', async () => {
     const unrelated = await project()
     const lonely = await open(unrelated.repo)
     await expect(lonely.ctx.forgePanel.localCommits(lonely.session, null, signal)).rejects.toMatchObject({ code: 'forgePanel/no-fork-point' })
     const outside = await open(await plain())
     await expect(outside.ctx.forgePanel.localCommits(outside.session, null, signal)).rejects.toMatchObject({ code: 'forgePanel/not-a-checkout' })
-  }, 60_000)
+  })
 
   it('lists more refs than other Git output may print, up to maxDiffBytes', async () => {
     const { repo } = await project()
