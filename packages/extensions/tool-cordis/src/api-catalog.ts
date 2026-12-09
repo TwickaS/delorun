@@ -419,6 +419,18 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         throws: ['when no turn is open or either audit event fails before the session append commit point.'],
       },
       {
+        signature: 'refuseUnasked(req: ApprovalRequestEvent): \'rejected\'',
+        description: 'Refuse a request by a fixed rule, without asking anyone. An answerer that decides for a program or by a setting, not by putting the question to a person, returns this in place of `\'rejected\'`, so the asker can say that nobody was asked (refusedBy). It can only refuse: there is no matching allow.',
+        parameters: [{ name: 'req', description: 'the request the answerer was given.' }],
+        returns: '`\'rejected\'`.',
+      },
+      {
+        signature: 'refusedBy(req: ApprovalRequest): ApprovalRefuser | undefined',
+        description: 'Who refused a settled `\'rejected\'` request when no person did. The asker reads it with the same request object it passed to request, after that call settled, to word the refusal: a request a person may have refused, or one whose outcome was not `\'rejected\'`, reads `undefined`. An answerer that runs after another refused by rule, and passes that refusal on, keeps it.',
+        parameters: [{ name: 'req', description: 'the request passed to {@link request}.' }],
+        returns: '`\'policy\'` or `\'rule\'`, or undefined.',
+      },
+      {
         signature: 'effectivePolicy(session: Session): ApprovalPolicy',
         description: 'The session\'s effective policy: its projected override, else the configured default (the schema already defaulted an omitted policy to `\'ask\'`; the `??` only narrows the optional-input TYPE).',
         parameters: [{ name: 'session', description: 'the exact accepted session whose policy applies.' }],
@@ -6301,6 +6313,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ApprovalPolicy',
     declaration: 'export type ApprovalPolicy = \'ask\' | \'never\';',
+  },
+  {
+    name: 'ApprovalRefuser',
+    declaration: 'export type ApprovalRefuser = \'policy\' | \'rule\';',
   },
   {
     name: 'ApprovalRequest',

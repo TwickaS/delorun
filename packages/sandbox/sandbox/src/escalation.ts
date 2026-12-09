@@ -210,6 +210,13 @@ export interface EscalationApprover<A = object, C = string> {
     escalatesTo?: 'workspace-write' | 'danger-full-access'
     signal?: AbortSignal
   }): Promise<EscalationOutcome>
+  /**
+   * Who refused a settled `'rejected'` request when no person did: the session's `never` policy or an answerer's fixed
+   * rule. Absent on a requester that cannot tell, whose rejections read as the person's.
+   * @param req - the request object passed to {@link request}.
+   * @returns `'policy'` or `'rule'`, or undefined when a person may have refused.
+   */
+  refusedBy?(req: object): 'policy' | 'rule' | undefined
 }
 
 /**
@@ -286,7 +293,7 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approv
   // and the target mode is part of the grant's identity.
   // The note belongs to a full-access ask only; a chat-scoped allow is not offered after a fault (no `escalatesTo`).
   const afterFault = faulted.delete(approval.agent as object) && mode === 'danger-full-access'
-  const outcome = await approval.approver.request({
+  const asked: Parameters<EscalationApprover<A, C>['request']>[0] = {
     agent: approval.agent,
     toolName: approval.toolName,
     callId: approval.callId,
@@ -297,22 +304,35 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approv
     // Only command and operation escalations offer the chat-scoped choice; other subjects keep upstream's buttons.
     ...!afterFault && (subject === 'command' || subject === 'operation') && (mode === 'workspace-write' || mode === 'danger-full-access') ? { escalatesTo: mode } : {},
     ...approval.signal ? { signal: approval.signal } : {},
-  })
+  }
+  const outcome = await approval.approver.request(asked)
   switch (outcome) {
     // The schema enum already pinned `mode` to the closed target vocabulary;
     // the check above proved it is strictly wider.
     case 'allowed-once': return mode as SandboxMode
-    case 'rejected':
+    case 'rejected': {
+      // A rejection the session's policy or an answerer's fixed rule made never reads as the person's (#469).
+      const refuser = approval.approver.refusedBy?.(asked)
+      if (refuser !== undefined) {
+        throw new SandboxEscalationError(
+          refuser === 'policy'
+            ? `escalating this ${subject} to "${mode}" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone; it stays denied, so do not request escalation again`
+            : `escalating this ${subject} to "${mode}" requires approval, and an automatic answerer refused it by a fixed rule, without asking anyone; it stays denied, so stop and explain instead of working around it`,
+          'SANDBOX_ESCALATION_REJECTED',
+        )
+      }
+      // Otherwise any answerer may have refused it, a person or a program, so the text says neither.
       if (afterFault) {
         throw new SandboxEscalationError(
-          `the user declined running this ${subject} without the sandbox, whose fault was temporary; run the same ${subject} again without sandbox_permissions, or use a tool that needs no shell`,
+          `running this ${subject} without the sandbox, whose fault was temporary, was refused; run the same ${subject} again without sandbox_permissions, or use a tool that needs no shell`,
           'SANDBOX_ESCALATION_REJECTED',
         )
       }
       throw new SandboxEscalationError(
-        `the user rejected escalating this ${subject} to "${mode}"; it stays denied, so stop and explain instead of working around it`,
+        `escalating this ${subject} to "${mode}" was refused; it stays denied, so stop and explain instead of working around it`,
         'SANDBOX_ESCALATION_REJECTED',
       )
+    }
     case 'cancelled':
       // A cancelled call keeps its own cancellation so the registry records it as aborted.
       approval.signal?.throwIfAborted()

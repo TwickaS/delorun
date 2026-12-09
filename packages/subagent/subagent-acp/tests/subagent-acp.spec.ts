@@ -15,7 +15,7 @@ import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import type { SubprocessHandle, SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
 import * as acp from '../src/index.ts'
 import * as acpRun from '../src/run.ts'
-import { acpStopReason, acpContentText, DEFAULT_DISPOSE_EOF_GRACE_MS, DEFAULT_DISPOSE_GRACE_MS, disposeAcpChild, startAcpRun, toAcpPrompt, type AcpRunSpec } from '../src/run.ts'
+import { acpStopReason, acpContentText, DEFAULT_DISPOSE_EOF_GRACE_MS, DEFAULT_DISPOSE_GRACE_MS, disposeAcpChild, UNATTENDED_META, startAcpRun, toAcpPrompt, type AcpRunSpec } from '../src/run.ts'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import { spawnSubprocess } from '@deepseek-ai/dsh-subprocess-local/src/spawn.ts'
 
@@ -1040,6 +1040,20 @@ describe('dsh-subagent-acp', () => {
     expect(result.stopReason).toBe('aborted')
     expect(result.diagnostic).toBe(expectedPermission('allow', 'unknown', 'denied'))
     await run.dispose()
+  })
+
+  // #469: a refusal by the fixed `reject` setting is marked as nobody's, so a Delorun child (dsh-acp) tells its model
+  // that no one was asked; an allow carries no mark.
+  it('rule-refusal-mark: marks each refusal by its fixed setting as unattended in the response _meta', async () => {
+    const refused = await setup({ MOCK_PERMISSION: '1', MOCK_PERMISSION_IGNORE_DECISION: '1', MOCK_ECHO_PERMISSION_META: '1' }, 'reject')
+    const run = await startExternalActivation(refused, 'acp', request())
+    expect(text((await run.result).output)).toBe(JSON.stringify({ [UNATTENDED_META]: true }))
+    await run.dispose()
+    const allowed = await setup({ MOCK_PERMISSION: '1', MOCK_ECHO_PERMISSION_META: '1' }, 'allow')
+    const second = await startExternalActivation(allowed, 'acp', request())
+    expect(text((await second.result).output)).toBe('null')
+    await second.dispose()
+    expect(UNATTENDED_META).toBe('deepseek-harness/unattended')
   })
 
   it('appends a rejected permission fact to a later remote failure', async () => {

@@ -809,7 +809,7 @@ it('routes one browser-authored Auto request through the same model and asks the
   expect(reviewInput).toContain(targetPath)
   expect(approvalReasons).toEqual([`Auto review denied tool "bash": ${AUTO_RAW_REASON}`])
   const finalModelInput = JSON.stringify(finalMain?.messages)
-  expect(finalModelInput).toContain('the user rejected tool \\"bash\\"')
+  expect(finalModelInput).toContain('approval for tool \\"bash\\" was refused')
   expect(finalModelInput).not.toContain('direct user authorized inspection only')
   expect(finalModelInput).not.toContain('TEST_ONLY_SECRET_')
 
@@ -827,7 +827,7 @@ it('routes one browser-authored Auto request through the same model and asks the
   ))
   expect(result?.data.error).toEqual({ name: 'ApprovalError', code: 'APPROVAL_REJECTED' })
   const durableModelResult = JSON.stringify(result?.data.message)
-  expect(durableModelResult).toContain('the user rejected tool \\"bash\\"')
+  expect(durableModelResult).toContain('approval for tool \\"bash\\" was refused')
   expect(durableModelResult).not.toContain('direct user authorized inspection only')
   expect(durableModelResult).not.toContain('TEST_ONLY_SECRET_')
   expect(events.some(event => (

@@ -95,6 +95,9 @@ const HANG = process.env.MOCK_HANG === '1'
 const WANT_PERMISSION = process.env.MOCK_PERMISSION === '1'
 const IGNORE_PERMISSION_DECISION = process.env.MOCK_PERMISSION_IGNORE_DECISION === '1'
 const NO_ALLOW = process.env.MOCK_NO_ALLOW === '1'
+/** Answer with the permission response's `_meta`, as JSON, in place of the canned text. */
+const ECHO_PERMISSION_META = process.env.MOCK_ECHO_PERMISSION_META === '1'
+let permissionMeta: unknown
 const THOUGHT = process.env.MOCK_THOUGHT === '1'
 const CRASH_ON_INITIALIZE = process.env.MOCK_CRASH_ON_INITIALIZE === '1'
 const CRASH_ON_CANCEL = process.env.MOCK_CRASH_ON_CANCEL === '1'
@@ -176,6 +179,7 @@ function makeAgent() {
           },
           options,
         }) as RequestPermissionResponse
+        permissionMeta = decision._meta ?? null
         if (decision.outcome.outcome === 'cancelled' && !IGNORE_PERMISSION_DECISION) {
           return { stopReason: 'cancelled' }
         }
@@ -194,7 +198,7 @@ function makeAgent() {
         sessionId: params.sessionId,
         update: {
           sessionUpdate: 'agent_message_chunk',
-          content: { type: 'text', text: ECHO_CWD ? `${process.cwd()}\n${sessionCwd ?? ''}` : TEXT },
+          content: { type: 'text', text: ECHO_PERMISSION_META ? JSON.stringify(permissionMeta) : ECHO_CWD ? `${process.cwd()}\n${sessionCwd ?? ''}` : TEXT },
         },
       })
       if (CRASH_AFTER_CHUNK) {

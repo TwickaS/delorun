@@ -947,7 +947,8 @@ describe('ToolRuntime', () => {
       expect(result.content[0]).toMatchObject({ text: 'Error: the user rejected tool "echo"' })
     })
 
-    it('denies with the user-rejection reason on rejected', async () => {
+    // #469: an answerer's plain rejection may be a person's or a program's, so the text claims neither.
+    it('denies with a neutral refusal on rejected, naming neither the user nor a rule', async () => {
       const ctx = await approvalSetup()
       const seen: ApprovalRequest[] = []
       ctx.on('approval/request', (req) => {
@@ -958,9 +959,23 @@ describe('ToolRuntime', () => {
 
       const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: ToolCallId('c1'), name: 'echo', arguments: {}, agent: fakeAgent() })
       expect(result.isError).toBe(true)
-      expect(result.content[0]).toMatchObject({ text: 'Error: the user rejected tool "echo"' })
+      expect(result.content[0]).toMatchObject({ text: 'Error: approval for tool "echo" was refused' })
+      expect(JSON.stringify(result.content)).not.toMatch(/user|rule|without asking/u)
       expect(result.error?.info).toEqual({ name: 'ApprovalError', code: 'APPROVAL_REJECTED' })
       expect(seen[0]).not.toHaveProperty('grants')
+    })
+
+    // #469: an answerer that refuses by a fixed rule, through refuseUnasked, is never reported as the user.
+    it('rule-refusal-text: says an automatic answerer refused by rule, never the user, when no one was asked', async () => {
+      const ctx = await approvalSetup()
+      ctx.on('approval/request', req => Promise.resolve(ctx.approval.refuseUnasked(req)))
+      ctx.on('tools/pre-execute', async (_exec, _next): Promise<PreToolDecision> => ({ kind: 'ask' }))
+
+      const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: ToolCallId('c1'), name: 'echo', arguments: {}, agent: fakeAgent() })
+      expect(result.isError).toBe(true)
+      expect(result.content[0]).toMatchObject({ text: 'Error: tool "echo" requires approval, and an automatic answerer refused it by a fixed rule, without asking anyone' })
+      expect(JSON.stringify(result.content)).not.toMatch(/user rejected/u)
+      expect(result.error?.info).toEqual({ name: 'ApprovalError', code: 'APPROVAL_REJECTED' })
     })
 
     it('denies with the cancellation reason on cancelled', async () => {

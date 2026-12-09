@@ -57,6 +57,13 @@ import { AcpSession } from './session.ts'
 const DEFAULT_SESSION_LIST_PAGE_SIZE = 100
 
 export const name = 'acp'
+
+/**
+ * The `_meta` key of a permission response that a client set by a fixed setting, without asking a person:
+ * `dsh-subagent-acp` sets it to `true` on each refusal. The bridge then refuses through the approval service's
+ * `refuseUnasked`, so the model is not told the user rejected the call (#469). It can only refuse.
+ */
+export const UNATTENDED_META = 'deepseek-harness/unattended'
 /** Core services required by the standard automation controls. */
 export const inject = ['agents', 'llm', 'sessionPersistence', 'sessions']
 
@@ -172,9 +179,12 @@ export function apply(ctx: Context, config: AcpConfig): void {
         ],
       }
       return conn.request(methods.client.session.requestPermission, params)
-    }).then(({ outcome }) => {
+    }).then(({ outcome, _meta }) => {
+      const allowed = outcome.outcome === 'selected' && outcome.optionId === 'allow-once'
+      // A client answering by its fixed setting refused without asking anyone; the mark never turns a refusal into an allow.
+      if (!allowed && _meta?.[UNATTENDED_META] === true) return ctx.get('approval')?.refuseUnasked(request) ?? 'rejected'
       if (outcome.outcome === 'cancelled') return 'cancelled'
-      return outcome.optionId === 'allow-once' ? 'allowed-once' : 'rejected'
+      return allowed ? 'allowed-once' : 'rejected'
     })
   })
 

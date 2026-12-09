@@ -288,6 +288,51 @@ describe('ApprovalService.request', () => {
     await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('unavailable')
   })
 
+  // #469: the asker can tell a refusal no person made from one a person may have made.
+  it('rule-refusal-seam: reports who refused only for a rule refusal or the never policy, per request', async () => {
+    const ctx = await mounted()
+    const { agent, appended } = fakeAgent(ctx)
+    const answers: Array<(req: ApprovalRequest) => ApprovalOutcome> = []
+    ctx.on('approval/request', req => Promise.resolve(answers.shift()?.(req as ApprovalRequest) ?? 'unavailable'))
+
+    const byRule = requestOf(agent)
+    answers.push(req => ctx.approval.refuseUnasked(req))
+    await expect(ctx.approval.request(byRule)).resolves.toBe('rejected')
+    expect(ctx.approval.refusedBy(byRule)).toBe('rule')
+    // The audit pair is unchanged: the outcome is still the closed 'rejected'.
+    expect(appended.at(-1)).toMatchObject({ type: 'approval/decided', data: { outcome: 'rejected' } })
+    // A plain rejection may be the person's, and asking again with the same object clears the earlier answer.
+    answers.push(() => 'rejected')
+    await expect(ctx.approval.request(byRule)).resolves.toBe('rejected')
+    expect(ctx.approval.refusedBy(byRule)).toBeUndefined()
+    // A listener ahead that turns a rule refusal into another outcome leaves no refuser behind.
+    const overridden = requestOf(agent)
+    const dispose = ctx.on('approval/request', async (_req, next) => (await next()) === 'rejected' ? 'cancelled' : 'unavailable', { prepend: true })
+    answers.push(req => ctx.approval.refuseUnasked(req))
+    await expect(ctx.approval.request(overridden)).resolves.toBe('cancelled')
+    expect(ctx.approval.refusedBy(overridden)).toBeUndefined()
+    dispose()
+    // Denial: refuseUnasked only refuses. It returns 'rejected', and a listener ahead that turns its answer into an
+    // allow leaves no refuser; a mark made before the request was dispatched does not count for it.
+    expect(ctx.approval.refuseUnasked(requestOf(agent))).toBe('rejected')
+    const allowedAhead = requestOf(agent)
+    const allow = ctx.on('approval/request', async (_req, next) => { await next(); return 'allowed-once' }, { prepend: true })
+    answers.push(req => ctx.approval.refuseUnasked(req))
+    await expect(ctx.approval.request(allowedAhead)).resolves.toBe('allowed-once')
+    expect(ctx.approval.refusedBy(allowedAhead)).toBeUndefined()
+    allow()
+    const premarked = requestOf(agent)
+    ctx.approval.refuseUnasked(premarked)
+    answers.push(() => 'rejected')
+    await expect(ctx.approval.request(premarked)).resolves.toBe('rejected')
+    expect(ctx.approval.refusedBy(premarked)).toBeUndefined()
+    // The never policy refuses before any answerer.
+    setApprovalPolicy(agent.session, 'never')
+    const unasked = requestOf(agent)
+    await expect(ctx.approval.request(unasked)).resolves.toBe('rejected')
+    expect(ctx.approval.refusedBy(unasked)).toBe('policy')
+  })
+
   it('settles cancelled immediately on an already-aborted signal without asking anyone', async () => {
     const ctx = await mounted()
     const { agent, appended } = fakeAgent(ctx)

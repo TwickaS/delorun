@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for approval.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/approval.md
 /user-approval:
-  en: 490b0cce7f1ceed5
-  zh: 1126f2d7261b490a
+  en:
+    - 3c58aae4dca3caba
+    - 50a9fb66988774fd
+    - 7b7aa8fd57625374
+    - 9b4065abbebd1beb
+  zh:
+    - 589b8821557e2eb0
+    - ca26577dd82e8c81
+    - e49be534a325acb0
+    - ff4213b41402ec3a
 /user-approval/identity-and-outcome:
-  en: 3dd2094e3bd0f10f
-  zh: 0a56f3add2e1fc57
+  en:
+    - 5150f1db15fbc980
+    - 6de23f106afc2b22
+    - 8626327380ec8417
+  zh:
+    - 3a0bfa2a1d96c851
+    - 509bca9984a5c47e
+    - 73459e17de922163
 /user-approval/per-session-policy:
-  en: 093752c0dda985d0
-  zh: 3774f0c770deedf5
+  en:
+    - 0be0ac84fa43ea25
+    - e2a9174f77f61424
+    - f76bf62e5064f3e1
+  zh:
+    - 28c7edde91a3b90b
+    - 953642db0edab01e
+    - b2bc29ba73da443a
 /user-approval/approval-request:
-  en: 044ddfc382eb745c
-  zh: c0010b23c94ab3af
+  en:
+    - 7ee0c96187a0a02b
+    - 9916897229161e3c
+  zh:
+    - 37b1acfcbfbf0c6e
+    - e73457fd6d00ab68
 /user-approval/dispatch-and-audit:
-  en: e7d666ceca9b5a0c
-  zh: 33196d9f19ab66ec
+  en:
+    - 108df5a2c1e513f2
+    - 80e7414482d59c95
+    - bcd133aadb5beb92
+  zh:
+    - 8584ed3769f308a8
+    - cf7387defe431e78
+    - e5ee82ffb25e559d

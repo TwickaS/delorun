@@ -150,6 +150,14 @@ export interface ApprovalRequest extends ApprovalRequestEvent {
   readonly signal?: AbortSignal
 }
 
+/**
+ * Who refused a `'rejected'` request when no person did, as {@link ApprovalService.refusedBy} reports it:
+ * - `'policy'` — the session's `'never'` policy, before any answerer ran;
+ * - `'rule'` — an answerer that decides by a fixed rule and never asks anyone, through
+ *   {@link ApprovalService.refuseUnasked}, such as an ACP client answering by its fixed permission setting.
+ */
+export type ApprovalRefuser = 'policy' | 'rule'
+
 /** Plugin config. All optional — `static Config` supplies the defaults. */
 export interface Config {
   /**
@@ -174,6 +182,10 @@ export class ApprovalService extends Service {
   })
 
   private approvalProjectionHandle!: ProjectionHandle<ApprovalState>
+  /** Requests an answerer refused through {@link refuseUnasked}, until their `request()` settles. */
+  private readonly ruleRefusals = new WeakSet<object>()
+  /** Settled requests that were rejected without asking a person, with who refused. */
+  private readonly refusers = new WeakMap<object, ApprovalRefuser>()
 
   constructor(ctx: Context, public config: Config) {
     super(ctx, 'approval')
@@ -242,6 +254,9 @@ export class ApprovalService extends Service {
    *   append commit point.
    */
   async request(req: ApprovalRequest): Promise<ApprovalOutcome> {
+    // A mark made before this request was dispatched never counts for it.
+    this.refusers.delete(req)
+    this.ruleRefusals.delete(req)
     const session = req.agent.session
     if (!this.approvalStateOf(session).turnOpen) {
       throw new Error(
@@ -257,9 +272,36 @@ export class ApprovalService extends Service {
       ...req.callId !== undefined ? { callId: req.callId } : {},
       ...req.reason !== undefined ? { reason: req.reason } : {},
     })
+    const unasked = this.effectivePolicy(session) === 'never' && req.lasting !== true
     const outcome = await this.decide(req, session)
+    const byRule = this.ruleRefusals.delete(req)
     session.append('approval/decided', { id, outcome })
+    if (outcome === 'rejected' && (unasked || byRule)) this.refusers.set(req, unasked ? 'policy' : 'rule')
     return outcome
+  }
+
+  /**
+   * Refuse a request by a fixed rule, without asking anyone. An answerer that decides for a program or by a setting,
+   * not by putting the question to a person, returns this in place of `'rejected'`, so the asker can say that nobody
+   * was asked ({@link refusedBy}). It can only refuse: there is no matching allow.
+   * @param req - the request the answerer was given.
+   * @returns `'rejected'`.
+   */
+  refuseUnasked(req: ApprovalRequestEvent): 'rejected' {
+    this.ruleRefusals.add(req)
+    return 'rejected'
+  }
+
+  /**
+   * Who refused a settled `'rejected'` request when no person did. The asker reads it with the same request object it
+   * passed to {@link request}, after that call settled, to word the refusal: a request a person may have refused, or
+   * one whose outcome was not `'rejected'`, reads `undefined`. An answerer that runs after another refused by rule,
+   * and passes that refusal on, keeps it.
+   * @param req - the request passed to {@link request}.
+   * @returns `'policy'` or `'rule'`, or undefined.
+   */
+  refusedBy(req: ApprovalRequest): ApprovalRefuser | undefined {
+    return this.refusers.get(req)
   }
 
   /**

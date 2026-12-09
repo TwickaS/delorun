@@ -201,7 +201,7 @@ describe('a main-chat turn whose only untrusted input is a fetched page, in prog
     expect(main.session.ownEvents().flatMap(event => (event.type === 'approval/decided' ? [event.data.outcome] : []))).toEqual(['allowed-once', 'allowed-once', 'rejected'])
     const said = main.session.ownEvents().flatMap(event => (event.type === 'tool/result' ? [event.data.message.content.map(block => (block.type === 'text' ? block.text : '')).join('')] : []))
     expect(said[0]).toContain('Release notes.')
-    expect(said[1]).toContain('rejected')
+    expect(said[1]).toContain('approval for tool "run_code" was refused')
     expect(provider.changes).toEqual([])
     expect(await beta()).toBe(BETA_AGENTS)
     expect(await tree()).toEqual(before)
