@@ -3,7 +3,10 @@
  * setup answers file, setup runs without questions, and Delorun starts. A local model server listens where Ollama does,
  * `127.0.0.1:11434`, played by the stand-in model on the OpenAI-compatible wire with no key. The studio opens on the
  * first-run guide, which finds the server; the person adds it, starts a chat, picks its model in the composer and sends
- * a message. The answer streams in, and after a reload the chat is still there. The install verified the release
+ * a message. The answer streams in, and after a reload the chat is still there. `delorun` hands the studio's
+ * address to the person's browser, played by a stand-in `xdg-open` that only writes the address down: its start token
+ * signs in once, for a cookie the studio's index answers, and the index refuses a request without the cookie and a second
+ * use of the address. The install verified the release
  * against the release log, every row of the default profile is active, the page raised no error, and the model saw
  * exactly one turn, keyless, on Chat Completions.
  *
@@ -12,10 +15,10 @@
  * @module @delorun/shake/scenarios/first-chat
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Locator, Page } from 'playwright'
-import { signInLink } from '../src/fixtures/home.ts'
+import { delorunEnvironment, signInLink } from '../src/fixtures/home.ts'
 import { expectSuccess, type Finished } from '../src/harness/processes.ts'
 import { scenario } from '../src/scenario.ts'
 import { startModelStub } from '../src/standins/model.ts'
@@ -93,13 +96,27 @@ async function send(page: Page): Promise<void> {
   await see(page, page.locator('[data-composer-input]').filter({ hasNotText: MESSAGE }), 'the composer emptied by sending')
 }
 
+/**
+ * Wait until a file exists and is not empty.
+ * @param file - the file.
+ * @param what - what it holds, for the error.
+ * @param timeoutMs - how long to wait.
+ */
+async function waitForFile(file: string, what: string, timeoutMs = 30_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (!existsSync(file) || readFileSync(file, 'utf8').trim() === '') {
+    if (Date.now() > deadline) throw new Error(`${what} did not arrive within ${String(timeoutMs / 1000)} s`)
+    await new Promise(resolve => setTimeout(resolve, 200))
+  }
+}
+
 export default scenario({
   id: 'first-chat',
   title: 'A fresh install finds a local model in the first-run guide and answers the first chat',
   sets: ['pr'],
   prompts: 0,
   model: [],
-  async run({ delorun, freshInstall, pageAt, step, log }) {
+  async run({ home, delorun, freshInstall, pageAt, step, log }) {
     step('a local model server listens where Ollama does, keyless')
     const local = await startModelStub({ port: OLLAMA_PORT, models: [LOCAL_MODEL] })
     const newHome = { DELORUN_HOME: '' }
@@ -113,9 +130,31 @@ export default scenario({
       newHome.DELORUN_HOME = installed.home
       const env = { DELORUN_HOME: installed.home, DEEPSEEK_API_KEY: '' }
 
-      step('setup runs without a terminal, so it asks nothing; then Delorun starts')
+      step('setup runs without a terminal, so it asks nothing; then Delorun starts and hands the studio to the person\'s browser')
       expectSuccess(await delorun(['setup'], 900_000, env), 'the first `delorun setup` on the new home')
-      expectSuccess(await delorun(['start'], 300_000, env), '`delorun start` on the new home')
+      // The person's computer has a display and a browser: a stand-in `xdg-open`, first on PATH, writes the address down.
+      const browser = join(home.root.tmp, 'browser')
+      const opened = join(browser, 'opened')
+      mkdirSync(browser, { recursive: true })
+      writeFileSync(join(browser, 'xdg-open'), `#!/bin/sh\nprintf '%s\\n' "$1" >> '${opened}'\n`, { mode: 0o755 })
+      const desktop = { DISPLAY: ':0', PATH: `${browser}:${delorunEnvironment(home.root).PATH ?? ''}` }
+      // `delorun` with no command, as a person types it: a start that opens the studio (`delorun start` opens it only with --open).
+      expectSuccess(await delorun([], 300_000, { ...env, ...desktop }), '`delorun` on the new home')
+      await waitForFile(opened, 'the studio\'s address in the person\'s browser')
+
+      step('the address signs in once: the index answers with its cookie, and refuses without it and on a second use')
+      const address = readFileSync(opened, 'utf8').trim().split('\n').at(-1) ?? ''
+      assert.match(address, /^http:\/\/127\.0\.0\.1:\d+\//u, `the browser was handed ${JSON.stringify(address)}, not the studio's address`)
+      const exchanged = await fetch(address, { redirect: 'manual' })
+      assert.equal(exchanged.status, 303, 'the start-token exchange of the browser\'s address did not sign in')
+      const cookie = (exchanged.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
+      assert.notEqual(cookie, '', 'the start-token exchange set no cookie')
+      const origin = new URL(address).origin
+      const index = await fetch(`${origin}/`, { headers: { cookie } })
+      assert.equal(index.status, 200, 'the studio\'s index refused the signed-in cookie')
+      assert.ok((await index.text()).includes('<div id="root"></div>'), 'the studio\'s index is not the studio\'s page')
+      assert.equal((await fetch(`${origin}/`)).status, 401, 'the studio\'s index answered a request without the cookie')
+      assert.equal((await fetch(address, { redirect: 'manual' })).status, 401, 'the browser\'s address signed in a second time')
       // A sign-in link is good for one sign-in, so the studio client and the page each take their own.
       const freshLink = async (): Promise<string> => {
         const opened = expectSuccess(await delorun(['open', '--print'], 120_000, env), '`delorun open --print` on the new home')
