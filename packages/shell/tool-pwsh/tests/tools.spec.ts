@@ -739,7 +739,7 @@ describe('sandbox escalation through ctx.approval', () => {
   })
 
   it.each([
-    ['rejected', 'user rejected'],
+    ['rejected', 'was refused; it stays denied'],
     ['cancelled', 'was cancelled'],
   ] as const)('maps an approval %s to its distinct failure', async (outcome, message) => {
     const { ctx, bash } = await setupSandboxed(true)
