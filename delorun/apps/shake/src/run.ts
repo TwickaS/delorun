@@ -42,7 +42,7 @@ import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
-import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
+import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, NEIGHBOUR_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
 
 export { INSTALLED_VERSION } from './trust.ts'
 
@@ -295,9 +295,10 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         serveUpdated: async () => { live(); return prepared.trust.serveUpdated() },
         serveUnhealthy: async () => { live(); return prepared.trust.serveUnhealthy() },
         serveMigrated: async () => { live(); return prepared.trust.serveMigrated() },
+        serveNeighbour: async () => { live(); return prepared.trust.serveNeighbour() },
       },
       studio: {
-        chat: async (message, folder) => { live(); return studio.studio.chat(message, folder) },
+        chat: async (message, folder, preset) => { live(); return studio.studio.chat(message, folder, preset) },
         send: async (sessionId, message) => { live(); return studio.studio.send(sessionId, message) },
         begin: async message => { live(); return studio.studio.begin(message) },
         prompt: async (sessionId, message) => { live(); return studio.studio.prompt(sessionId, message) },
@@ -505,6 +506,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
       migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
+      neighbour: () => derivedClosure(closure.base, closures, NEIGHBOUR_VERSION, 'neighbour'),
     })
     return { template, launcher: channel.launcher, launcherPackage: channel.launcherPackage, trust, packs: closure.base.directory }
   }, run)

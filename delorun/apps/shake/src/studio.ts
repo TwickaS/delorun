@@ -20,9 +20,10 @@ export interface ShakeStudio {
    * Create a chat, send its first message and wait for the turn's end.
    * @param message - the message.
    * @param folder - the folder the chat works in, under the root's home; `project/` by default. It is created when missing.
+   * @param preset - the agent preset the chat runs, such as `cordis` for Creator mode; the configured default when omitted.
    * @returns the chat's id.
    */
-  chat(message: string, folder?: string): Promise<string>
+  chat(message: string, folder?: string, preset?: string): Promise<string>
   /**
    * Send a message to a chat and wait for the turn's end.
    * @param sessionId - the chat.
@@ -154,10 +155,10 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     if (times.endReason !== 'completed') throw new Error(`the turn for "${message}" ended ${String(times.endReason)}`)
   }
   const studio: ShakeStudio = {
-    async chat(message, folder) {
+    async chat(message, folder, preset) {
       const directory = folder === undefined ? cwd : join(home, folder)
       mkdirSync(directory, { recursive: true })
-      const sessionId = sessionIdOf(await client.call('session/create', { cwd: directory }))
+      const sessionId = sessionIdOf(await client.call('session/create', { cwd: directory, ...preset === undefined ? {} : { agentPreset: preset } }))
       await turn(sessionId, message)
       return sessionId
     },
