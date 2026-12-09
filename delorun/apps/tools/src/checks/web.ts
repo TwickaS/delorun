@@ -48,6 +48,11 @@ const REACHING_DIRS = ['packages/client', 'apps/web'] as const
 const SPEC_SUFFIX = '.e2e.ts'
 /** Documentation changes neither reach the lane nor select a spec. */
 const DOCUMENTATION = /\.(?:md|i18n\.yaml)$/
+/**
+ * The directories that hold what the specs compare against: aria goldens (`*.expected.md`), recorded sessions and
+ * expected files. A file under one is a spec's input, never documentation, and it reaches the lane (#194).
+ */
+export const GOLDEN_ROOTS: readonly string[] = [`${WEB_SPEC_DIR}/expected`, 'snapshots/web']
 const BUDGETS = new URL('./budgets.json', import.meta.url)
 
 /** A workspace package: the fields the mapping reads. */
@@ -66,6 +71,8 @@ export interface WebSpec {
   readonly packages: readonly string[]
   /** Whether it imports `webkit` from `playwright`; the lane leaves such a spec out, since its WebKit leg needs WebKit's system libraries. */
   readonly webkit: boolean
+  /** The goldens its source names, by {@link goldenOf}; read for a golden that no spec carries the name of. */
+  readonly goldens?: readonly string[]
 }
 
 /** What a change selects for the lane. */
@@ -130,6 +137,33 @@ function isSpecFile(path: string): boolean {
 }
 
 /**
+ * The golden a repository-relative path is part of: the first name under a {@link GOLDEN_ROOTS} directory, without its
+ * suffixes, so `apps/web/tests/expected/agent-preset-selection/menu.expected.md` is `agent-preset-selection` and
+ * `apps/web/tests/expected/sidebar-drawer.expected.md` is `sidebar-drawer`.
+ * @param path - a repository-relative path.
+ * @returns the golden's name, or undefined for a path under no golden directory.
+ */
+export function goldenOf(path: string): string | undefined {
+  const root = GOLDEN_ROOTS.find(dir => path.startsWith(`${dir}/`))
+  if (root === undefined) return undefined
+  const name = path.slice(root.length + 1).split('/')[0]!.split('.')[0]!
+  return name === '' ? undefined : name
+}
+
+/**
+ * The specs that read the goldens a change touches: the spec whose file name is the golden's name, or, when no spec of
+ * the inventory has that name, every spec whose source names it.
+ * @param specs - the inventory, WebKit specs included, so a WebKit spec's golden selects no other spec.
+ * @param goldens - the goldens' names.
+ * @returns the specs, in inventory order.
+ */
+function goldenReaders(specs: readonly WebSpec[], goldens: ReadonlySet<string>): WebSpec[] {
+  const stem = (spec: WebSpec): string => posix.basename(spec.path).slice(0, -SPEC_SUFFIX.length)
+  const named = new Set(specs.map(stem))
+  return specs.filter(spec => [...goldens].some(golden => named.has(golden) ? stem(spec) === golden : spec.goldens?.includes(golden) === true))
+}
+
+/**
  * The innermost workspace package a repository-relative path lies in.
  * @param path - a repository-relative path.
  * @param packages - the workspace packages.
@@ -191,20 +225,22 @@ export function mapSpecToPackages(path: string, specifiers: readonly string[], p
  */
 export function readWebSpecs(root: string, packages: readonly WorkspacePackage[]): WebSpec[] {
   if (!existsSync(join(root, WEB_SPEC_DIR))) return []
+  const goldens = [...new Set(GOLDEN_ROOTS.flatMap(dir => existsSync(join(root, dir)) ? readdirSync(join(root, dir)).flatMap(name => goldenOf(`${dir}/${name}`) ?? []) : []))].sort()
   const paths = readdirSync(join(root, WEB_SPEC_DIR), { recursive: true, encoding: 'utf8' })
     .map(entry => `${WEB_SPEC_DIR}/${entry.split(sep).join('/')}`)
     .filter(path => path.endsWith(SPEC_SUFFIX))
     .sort()
   return paths.map(path => {
-    const { specifiers, webkit } = readSpecImports(path, readFileSync(join(root, path), 'utf8'))
-    return { path, packages: mapSpecToPackages(path, specifiers, packages), webkit }
+    const text = readFileSync(join(root, path), 'utf8')
+    const { specifiers, webkit } = readSpecImports(path, text)
+    return { path, packages: mapSpecToPackages(path, specifiers, packages), webkit, goldens: goldens.filter(golden => text.includes(golden)) }
   })
 }
 
 /**
  * What a change selects for the lane. The lane is reached by a non-documentation path under `packages/client` or
- * `apps/web`, or under a package that an inventory spec maps to. A spec is selected when it is itself changed or
- * maps to a changed package. With no change set and no target, the selection is the whole inventory. In the merge tier a
+ * `apps/web`, by a golden under {@link GOLDEN_ROOTS}, or by a path under a package that an inventory spec maps to. A spec
+ * is selected when it is itself changed, reads a changed golden ({@link goldenReaders}) or maps to a changed package. With no change set and no target, the selection is the whole inventory. In the merge tier a
  * change that reaches the lane runs specs whenever the inventory has any: above {@link WEB_SPEC_CAP}, or when no spec
  * maps to the change, it runs the bounded selection of {@link boundedWebSelection} instead of declining.
  * @param specs - the inventory.
@@ -226,17 +262,22 @@ export function selectWebLane(specs: readonly WebSpec[], paths: readonly string[
         : undefined
     return { reached: true, reason: `the whole inventory: ${String(inventory.length)} web e2e spec(s)${note}`, specs: declined === undefined ? inventory.map(spec => spec.path) : [], declined }
   }
-  const changes = paths.filter(path => !DOCUMENTATION.test(path))
+  // A golden is a spec's input, though it ends in .md: a change to it selects the spec that reads it (#194).
+  const changes = paths.filter(path => goldenOf(path) !== undefined || !DOCUMENTATION.test(path))
+  const goldens = new Set(changes.flatMap(path => goldenOf(path) ?? []))
   const importedDirs = new Set(inventory.flatMap(spec => spec.packages))
-  const reached = changes.some(path => REACHING_DIRS.some(dir => path.startsWith(`${dir}/`)) || importedDirs.has(containingPackage(path, packages) ?? ''))
+  const reached = goldens.size > 0 || changes.some(path => REACHING_DIRS.some(dir => path.startsWith(`${dir}/`)) || importedDirs.has(containingPackage(path, packages) ?? ''))
   if (!reached) return { reached: false, reason: 'no changed path reaches the lane', specs: [], declined: 'no changed path reaches the lane' }
-  // A changed spec selects itself only: its package is reached through every sibling's helper imports, so it is not a changed package.
-  const changedDirs = new Set(changes.filter(path => !isSpecFile(path)).flatMap(path => containingPackage(path, packages) ?? []))
-  const selected = inventory.filter(spec => changes.includes(spec.path) || spec.packages.some(dir => changedDirs.has(dir)))
+  // A changed spec or golden selects its own spec only: its package is reached through every sibling's helper imports,
+  // so it is not a changed package.
+  const changedDirs = new Set(changes.filter(path => !isSpecFile(path) && goldenOf(path) === undefined).flatMap(path => containingPackage(path, packages) ?? []))
+  const readers = goldenReaders(specs, goldens).map(spec => spec.path)
+  const selected = inventory.filter(spec => changes.includes(spec.path) || readers.includes(spec.path) || spec.packages.some(dir => changedDirs.has(dir)))
   const reason = `${String(selected.length)} of ${String(inventory.length)} web e2e spec(s) reached${note}`
   if (inventory.length === 0) return { reached, reason, specs: [], declined: `no web e2e spec in the inventory${note}` }
   if (merge && (selected.length === 0 || selected.length > WEB_SPEC_CAP)) {
-    const bounded = boundedWebSelection(inventory, selected, changes, changedDirs)
+    // A golden's reader ranks with a changed spec.
+    const bounded = boundedWebSelection(inventory, selected, [...changes, ...readers], changedDirs)
     const leftOut = selected.filter(spec => !bounded.includes(spec.path)).length
     return {
       reached, reason, specs: bounded,
