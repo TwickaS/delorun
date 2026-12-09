@@ -55,7 +55,7 @@ Delorun 目前是预览版，使用预览密钥签名，尚未经过外部安全
 
 ### 从源码运行
 
-要在源码检出中开发 Delorun 的代码，请安装 Node.js 24.9 或更高版本以及 pnpm，然后运行：
+要在源码检出中开发 Delorun 的代码，请安装 `.nvmrc` 固定的 Node.js 版本（24.22.0）或更高的 24.x 以及 pnpm，然后运行：
 
 ```sh
 pnpm install

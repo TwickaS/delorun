@@ -48,7 +48,7 @@ Install Node.js 24.9 or later, which Delorun needs every time it starts, and on 
 
 ### Run from source
 
-To work on Delorun's code from a checkout, install Node.js 24.9 or later and pnpm, then run:
+To work on Delorun's code from a checkout, install the Node.js release `.nvmrc` pins (24.22.0) or a later 24.x, and pnpm, then run:
 
 ```sh
 pnpm install

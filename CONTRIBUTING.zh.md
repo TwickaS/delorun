@@ -72,7 +72,7 @@ DeepSeek Harness 不接受外部 pull request。对上游自身代码的修复�
 
 ## 运行检查
 
-在仓库根目录运行 `pnpm install`，需要 Node.js 24.9 或更高版本。然后运行覆盖你所做变更的检查，并且只报告你实际运行过的命令：
+在仓库根目录运行 `pnpm install`，需要 `.nvmrc` 固定的 Node.js 版本（24.22.0）或更高的 24.x；检查会拒绝更早的版本。然后运行覆盖你所做变更的检查，并且只报告你实际运行过的命令：
 
 - `pnpm check` 针对你的变更所涉及的内容运行 Delorun 的检查，`pnpm check -- --plan` 只打印所选检查而不运行。
 - `pnpm run test` 运行单元测试。

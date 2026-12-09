@@ -80,7 +80,7 @@ import { declarationReaders, securityPackageDirs, sharingPolicy } from './checks
 import { isForkSuite, suiteUnits, type WithUnits } from './checks/units.ts'
 import { excerpt } from './checks/failure.ts'
 import { readTree } from './checks/tree.ts'
-import { nodeWarning, pinnedNodeMajor } from './setup-worktree.ts'
+import { nodeProblem, pinnedNode } from './setup-worktree.ts'
 import { git, repositoryRoot, runGit } from './git.ts'
 
 /** Where the runner keeps its state, relative to the repository root. */
@@ -732,11 +732,9 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const reads = values.list || values.plan
   // The pre-commit tier runs only light staged gates, so it neither waits for a running gate nor takes a memory scope.
   const light = reads || values['pre-commit']
-  // A pass on another Node major is not evidence for the pinned one, and tree-pass records are keyed by the major.
-  const pinned = pinnedNodeMajor(root)
-  if (!light && nodeWarning(process.version, pinned) !== undefined) {
-    throw new Error(`run-checks: Node ${process.version} is running and the repository pins Node ${String(pinned)} (.nvmrc); run \`nvm use\` and retry`)
-  }
+  // A pass on another Node is not evidence for the pinned one, and tree-pass records are keyed by the major.
+  const problem = light ? undefined : nodeProblem(process.version, pinnedNode(root))
+  if (problem !== undefined) throw new Error(`run-checks: ${problem}`)
 
   if (values.queue) {
     const budgetNow = machineBudget(cpus, memory, env, diskRotational(tmpdir()))

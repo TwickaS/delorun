@@ -70,7 +70,7 @@ DeepSeek Harness takes no outside pull requests. A fix to upstream's own code ca
 
 ## Run the checks
 
-Run `pnpm install` at the repository root with Node.js 24.9 or later. Then run the checks that cover your change, and report only the commands you ran:
+Run `pnpm install` at the repository root with the Node.js release `.nvmrc` pins (24.22.0) or a later 24.x; the checks refuse an earlier one. Then run the checks that cover your change, and report only the commands you ran:
 
 - `pnpm check` runs Delorun's checks for what your change touches, and `pnpm check -- --plan` prints the selection without running it.
 - `pnpm run test` runs the unit tests.
