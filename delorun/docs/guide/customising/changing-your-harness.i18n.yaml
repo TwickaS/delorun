@@ -140,8 +140,8 @@
 /changing-your-harness/working-on-a-plugin:
   en:
     - 3e0ef3b296362ba3
-    - 6907c716b8d389e6
     - 964df4dc6877884f
+    - a65980e4289693fc
     - aeb9de0518a66ebd
     - b64add57c6a9533b
     - e45b448fbf71833d
@@ -149,12 +149,12 @@
   zh:
     - 35355059fd53cea6
     - 5a7f38bad0baba24
-    - 90894dbac1507634
     - 98fad2bb783eae53
     - b89f6e59c380c5ee
     - d1264cfb864ac946
     - e22ce4d9b96dea0f
     - e601bea91513f840
+    - eeaedc9cc87a0345
 /changing-your-harness/when-your-agent-changes-a-plugin:
   en:
     - 10d66c0aa41365e3

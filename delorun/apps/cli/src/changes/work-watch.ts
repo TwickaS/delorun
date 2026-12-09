@@ -13,6 +13,12 @@
  * the watcher ends it without the person through the injected `expire`, which approves nothing and puts the version the
  * session started from back, and logs why it ended.
  *
+ * As in the [unreviewed watcher](./unreviewed-watch.ts), one exception defers a load, never drops it (#300): when every
+ * change that settled is under `src/` of a folder a running `delorun plugin dev` builds ([plugin dev patch](./plugin-dev-patch.ts)),
+ * the change alone changes nothing the plugin loads, so the watcher waits for the build's output, whose load carries the
+ * edit, and the plugin loads once per save. Any load ends the wait; when none comes within {@link DEV_BUILD_WAIT_MS},
+ * because the build failed, wrote nothing outside `src/` or never ran, the folder loads then.
+ *
  * @module @delorun/cli/changes/work-watch
  */
 import { mkdirSync, watch, type FSWatcher, type WatchListener } from 'node:fs'
@@ -33,6 +39,7 @@ import {
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
 import { isWatchLimitFailure, WATCH_LIMIT, watchLimitFacts, watchLimitReason, watchLimitRemedies, watchLimitWarning } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
+import { DEV_BUILD_WAIT_MS, devBuildsSource, isSourceChange } from './plugin-dev-patch.ts'
 
 /** How long, in milliseconds, the folder and the session record stay quiet before a change loads. */
 export const WORK_DEBOUNCE_MS = 300
@@ -57,6 +64,8 @@ export interface WorkWatchOptions {
   readonly expire: () => Promise<WorkFinished | undefined>
   /** How long events settle before a load; {@link WORK_DEBOUNCE_MS} by default. */
   readonly debounceMs?: number
+  /** How long a deferred change under `src/` waits for its build; {@link DEV_BUILD_WAIT_MS} by default. */
+  readonly buildWaitMs?: number
   /** The clock that decides when a session's end time passed; `() => new Date()` by default. */
   readonly now?: () => Date
 }
@@ -172,25 +181,54 @@ export function watchFailureWords(): WatchFailureWords {
 }
 
 /**
- * Follow the profile's work sessions and load each settled change of the open session's folder.
- * @param options - the profile, the Host's reload, the logger and the debounce.
+ * Follow the profile's work sessions and load each settled change of the open session's folder. A settled change that
+ * lies wholly under `src/` of a folder a running `delorun plugin dev` builds is deferred to that build, whose output
+ * loads with it; any load ends the wait, and the folder loads when none comes within the build wait.
+ * @param options - the profile, the Host's reload, the logger, the debounce and the build wait.
  * @returns the watcher.
  */
 export function watchWork(options: WorkWatchOptions): WorkWatch {
   const { home, profile, profileDir, reload, logger, expire } = options
   const debounceMs = options.debounceMs ?? WORK_DEBOUNCE_MS
+  const buildWaitMs = options.buildWaitMs ?? DEV_BUILD_WAIT_MS
   const now = options.now ?? (() => new Date())
   const ctx = { home, profile, profileDir, now }
   let timer: NodeJS.Timeout | undefined
   let ending: NodeJS.Timeout | undefined
   let settling = Promise.resolve()
   let folder: { readonly source: string, readonly watcher: FSWatcher } | undefined
+  /** Whether every event settling now names a path under `src/` of the session's folder; undefined when none settles. */
+  let sourceOnly: boolean | undefined
+  /** The load that ends a deferred change's wait for its build. */
+  let buildWait: NodeJS.Timeout | undefined
 
   const open = (path: string, recursive: boolean, listener: WatchListener<string>): FSWatcher => openWatch(logger, path, recursive, listener)
   const words = watchFailureWords()
-  const schedule = (): void => {
+  // The load reads the whole folder, so it carries every change a wait deferred and ends the wait.
+  const loadNow = (): void => {
+    clearTimeout(buildWait)
+    buildWait = undefined
+    settling = settling.then(settle)
+  }
+  // Load once events settle; changed names the path a folder event gave, and undefined (the session record, the end
+  // time, the start) loads whatever it is.
+  const schedule = (changed?: string | null): void => {
+    sourceOnly = (sourceOnly ?? true) && changed !== undefined && isSourceChange(changed)
     clearTimeout(timer)
-    timer = setTimeout(() => { settling = settling.then(settle) }, debounceMs)
+    timer = setTimeout(() => {
+      const deferred = sourceOnly === true
+      sourceOnly = undefined
+      const source = folder?.source
+      // Decided once per settle: the patch, the package and the registrations are read here, not on each event.
+      if (!deferred || source === undefined || !devBuildsSource(home, profileDir, source)) {
+        loadNow()
+        return
+      }
+      // The wait runs from the first deferred change, so no edit waits longer than the build wait.
+      if (buildWait !== undefined) return
+      buildWait = setTimeout(loadNow, buildWaitMs)
+      buildWait.unref()
+    }, debounceMs)
     timer.unref()
   }
   const follow = (source: string | undefined): void => {
@@ -202,7 +240,7 @@ export function watchWork(options: WorkWatchOptions): WorkWatch {
     folder = undefined
     if (source === undefined) return
     try {
-      folder = { source, watcher: open(source, true, (_event, name) => { if (!inGit(name)) schedule() }) }
+      folder = { source, watcher: open(source, true, (_event, name) => { if (!inGit(name)) schedule(name) }) }
     } catch (error) {
       logger.warn(`Delorun cannot watch ${source} for your work session: ${words.reason(error)}`)
     }
@@ -212,7 +250,7 @@ export function watchWork(options: WorkWatchOptions): WorkWatch {
     if (endsAt === undefined) return
     // A later look arms the timer again, so a far end time read from the record never overflows the timer's range.
     const delay = Math.min(Math.max(Date.parse(endsAt) - now().getTime(), 0), WORK_SESSION_MAX_MINUTES * 60_000)
-    ending = setTimeout(schedule, delay)
+    ending = setTimeout(() => { schedule() }, delay)
     ending.unref()
   }
   const ended = (finished: WorkFinished | undefined, endsAt: string): void => {
@@ -251,6 +289,7 @@ export function watchWork(options: WorkWatchOptions): WorkWatch {
     close: async () => {
       clearTimeout(timer)
       clearTimeout(ending)
+      clearTimeout(buildWait)
       sessions?.close()
       folder?.watcher.close()
       // A load already queued still runs, so the Host takes the last edit before the session ends; a folder it began

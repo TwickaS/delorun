@@ -1,52 +1,201 @@
 # Bilingual-pair consistency record for plugins.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/plugin-guides/plugins.md
 /:
-  en: d6415bd37a68c7e9
-  zh: 555cda09bbf8eb17
+  en:
+    - d6415bd37a68c7e9
+  zh:
+    - 555cda09bbf8eb17
 /write-a-plugin-for-delorun:
-  en: 7033bd001a8bc5af
-  zh: 18973f0b2c5d1a87
+  en:
+    - 48fab5faa4e3538d
+    - ce9c915e0d9da4ee
+  zh:
+    - 00d99d7eb1659e1a
+    - a9d639e5f98c50d8
+    - c497738db251c462
+    - dc82ea3d9c3631d8
 /write-a-plugin-for-delorun/summary:
-  en: b5a3792b73f4e014
-  zh: 89b53e912ff1bcd0
+  en:
+    - 30ac03ff33731529
+    - be36634e65b77841
+  zh:
+    - 4dd4816c9bffae1a
+    - f240e14408fd11cc
 /write-a-plugin-for-delorun/contents:
-  en: a435c1b76bedafd6
-  zh: 2d0b8f65efd64c74
+  en:
+    - 1d2686073a687b4d
+    - 2d432708a67ca2e8
+    - 3e1d15090e7452e1
+    - 4afc217ca152f01a
+    - 4ca8a3fc2ef20252
+    - 4e142156cc6faf38
+    - 5437159d4915f09c
+    - 5dcebe45a166ec90
+    - 624e5c6774ba967b
+    - 73df3d448ad5749c
+    - c0f7fffed74ea5be
+    - e314d5a7fa59084a
+    - e73ab88c22cbe461
+  zh:
+    - 02c37e80aae0d94e
+    - 206de1ff653154bc
+    - 2ac939850e8ecf7c
+    - 65a6fd623c4df5b8
+    - 91ff93258c950fd8
+    - a21d2964b385b92a
+    - b2cc3784169edb80
+    - b3bddcc1f6bcf652
+    - cd53310591dd5149
+    - d551ded75f1d8010
+    - df4666e85ee609d4
+    - e2ad7883ad597ffc
+    - e7ed18deb4d03ba4
+    - fd68004d9a627d8a
 /write-a-plugin-for-delorun/before-you-start:
-  en: 7cb02a74daf0d0dd
-  zh: c20801afdfcb25de
+  en:
+    - 7114972a517aa3b0
+    - 7a44cffa9ca78b24
+    - f0994b5bc6eab153
+  zh:
+    - 2e91c1eb2ec5cb01
+    - af59af8596c00b65
+    - cece0f5563d698b1
+    - d8f54854a82d7104
 /write-a-plugin-for-delorun/create-a-plugin:
-  en: 6961fee54b632fc7
-  zh: 11efdfd7d7763288
+  en:
+    - 04693a7b2b859788
+    - 0c2722261203e084
+    - 15ced4d67fb6358a
+    - 2dbc7f82f24da466
+    - 30d2611c02530547
+    - 73d943fc2d9dfb55
+    - a6bc850d840514e6
+    - ed465b8b6cd800e7
+  zh:
+    - 1d2f5059010fba98
+    - 6badcaa6575187c0
+    - 764e3a6a6b956164
+    - a1c9920b0cc02cdd
+    - a89176dd7a925361
+    - cdc2038caaf857b1
+    - cf90dab0a62165e6
+    - e94edd3b17a67280
+    - eb5d175a2b4cec4a
 /write-a-plugin-for-delorun/from-the-studio:
-  en: 7ea7627c6c46f07a
-  zh: eb7c88215d582906
+  en:
+    - 238d643933cffb31
+    - 6d6f91c174b22ba2
+    - 9ecad70dab2cae73
+  zh:
+    - 13a91821b05286fb
+    - 1e0c8e3550ce2ff8
+    - 35ea2024ba853c68
+    - 40b75a65bc176cb0
 /write-a-plugin-for-delorun/in-a-chat:
-  en: b9168539b488aa39
-  zh: 79346cd7549fd68c
+  en:
+    - 0776afbdf5d099aa
+    - 6a8e85e15facc638
+    - ed191a03b88eab6a
+  zh:
+    - 7f44a0b71f396e7b
+    - a360846010a17b6b
+    - c80dfdf02f4845b9
+    - ee5d9ce1947ddfb3
 /write-a-plugin-for-delorun/run-it-while-you-work-on-it:
-  en: 692658dab839d463
-  zh: fe87d8c9dbb61be5
+  en:
+    - 0cb0c448fc778ce0
+    - 429756042f1a1a9a
+    - 78f03e8c305664a8
+    - 7ab98573194136a4
+    - b5c60243102865cc
+    - bdda9dd455f0bb3f
+    - c99950670535912c
+    - d64c96b9d236a436
+  zh:
+    - 3424a6a4f296625f
+    - 4ea1e96c4fc677a9
+    - 6fb613b3c40c4f88
+    - 8c4b66529cead5c7
+    - 8ccef90968d9c694
+    - 91facd82780e7450
+    - aab39d21a63859fb
+    - bdc0b07f42d9ed08
+    - ea57954d4f197c55
 /write-a-plugin-for-delorun/check-its-versions:
-  en: 37f28d8869e9b959
-  zh: 89962be9923fb397
+  en:
+    - 9be672464771b009
+    - e78e0f15a0dba9a8
+  zh:
+    - 6fa82179f31e5332
+    - ca24eef14d30e24b
+    - f1d129da5941dfa9
 /write-a-plugin-for-delorun/install-it:
-  en: 2b10cfb681bfd945
-  zh: b6f6584528038593
+  en:
+    - 05663f87ccc1e8b7
+    - 3baabc6ff51b3ca9
+    - 86669a0a33b9e2d0
+    - 93794a4d2bfa59e0
+    - ac7b3064c59cd517
+    - b0ca56c18d96abdf
+    - d3a4dfefd1f14e9a
+    - d94d4116c3dc31ec
+    - f576082cfb4c0b1b
+  zh:
+    - 0c572f4c50538081
+    - 1dd4b8d061dd07a8
+    - 39182f7a50370660
+    - 3ce0aa51a55f95de
+    - 7bae13bcd86054ab
+    - 86669a0a33b9e2d0
+    - a741632e1373bca4
+    - b0ca56c18d96abdf
+    - c9d8ab1c7149a4aa
+    - ff74eb342277925f
 /write-a-plugin-for-delorun/builds-pnpm-refuses:
-  en: 29ee829feb09ada5
-  zh: 8b231de9fed0be87
+  en:
+    - 4ade363c8d682f42
+    - 7b535cf2ac048670
+    - eead65f14f3a5c84
+  zh:
+    - 19847da6b73bfa8b
+    - bb11c36a3ede7d77
+    - d74d42267a897e1b
+    - ecbd516b71db4188
 /write-a-plugin-for-delorun/when-it-does-not-load:
-  en: c457e23392c17b8f
-  zh: 28c53c8d8b7207c8
+  en:
+    - 1049bac09a941e2f
+    - 84ec66c7218da7b3
+    - 9cb964bda002abb7
+    - c37f63edf482f35f
+  zh:
+    - 1853a288c14ab814
+    - 1a8850f8c8cc8d0e
+    - 5260d007c74b183b
+    - cd967cf4b1f01f25
+    - dcc267adfd43f9b2
 /write-a-plugin-for-delorun/attach-a-debugger:
-  en: f226222e068e6850
-  zh: 242a704843d6fade
+  en:
+    - 3740842cae70cb42
+    - f21af8a3bbffa7f8
+  zh:
+    - 2f4d96c1590f9aa4
+    - cb5947a0c2380c43
+    - de1f9e93beed4996
 /write-a-plugin-for-delorun/overlays-for-one-start:
-  en: de3e6453ea9436c5
-  zh: 7685c8daeb775b75
+  en:
+    - 059f464c8e0a4094
+    - 6bd4de8bb9a1c71f
+  zh:
+    - 2c841c3b470051fb
+    - 31084f64cd6b0239
+    - 914dc25e65e18c14
 /write-a-plugin-for-delorun/forking-a-plugin-delorun-ships:
-  en: 216effde12093df7
-  zh: 239a86731e7bda0d
+  en:
+    - 2c21b97ee604eedb
+    - c10321e0d4d7e45f
+  zh:
+    - c8b20b083e6ce9f6
+    - d6598cb373a214be
