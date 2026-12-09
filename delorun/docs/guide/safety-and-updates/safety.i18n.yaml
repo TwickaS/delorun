@@ -325,6 +325,7 @@
 /what-delorun-protects/the-network-setting:
   en:
     - 23c335fcabcdd6d0
+    - 2d06a98bf767c08e
     - 3f6827ae9c84e727
     - 47a278dc4e25a748
     - 6ac0438c223a4acb
@@ -337,7 +338,6 @@
     - a10df1cc3d8a9253
     - b874f87e971d2f6d
     - c4f9e8b206450fdf
-    - e1d7434aab4965b3
     - f941c8f28b760b56
     - fa7840d4eaf23997
   zh:
@@ -357,7 +357,7 @@
     - c2d43cc12065e217
     - d00afe2c7ce3adba
     - d31b6b494814ad98
-    - e1443da8cfe71518
+    - fbbf6164e876b3f5
 /what-delorun-protects/the-web-fetch-guard:
   en:
     - 31224d3e7d68e13e

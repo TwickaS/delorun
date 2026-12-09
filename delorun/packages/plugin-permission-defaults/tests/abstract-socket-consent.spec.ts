@@ -36,7 +36,7 @@ interface Mounted {
   readonly network: CommandNetwork
   readonly work: string
   readonly home: string
-  readonly asked: { reason?: string, grants?: string, toolName: string }[]
+  readonly asked: { reason?: string, grants?: string, lasting?: boolean, toolName: string }[]
   readonly mode: { value: string }
   /** What the stand-in local provider's wrap meets: an earlier refusal, else the abstract-socket one for `found`. */
   readonly wrap: { earlier?: Error, found: () => AbstractSocketCheck }
@@ -182,6 +182,64 @@ describe('the first-refusal consent', () => {
     const m = await mounted('rejected')
     await consent(m).review(bash(m.work, { command: 'docker ps' }, 'pwsh'))
     expect(m.asked).toMatchObject([{ toolName: 'pwsh' }])
+  })
+
+  it.each([
+    ['workflow', { script: 'export default async () => 1' }],
+    ['run_code', { code: 'console.log(1)' }],
+  ])('asks before a %s run, whose guest process the same runner confines (#211)', async (name, args) => {
+    const m = await mounted('rejected')
+    await consent(m).review(bash(m.work, args, name))
+    expect(m.asked).toMatchObject([{ toolName: name }])
+  })
+
+  it('asks once per workspace whichever confined tool meets the refusal first', async () => {
+    const m = await mounted('allowed-once')
+    const review = consent(m)
+    await review.review(bash(m.work, { code: 'console.log(1)' }, 'run_code'))
+    await review.review(bash(m.work))
+    await review.review(bash(m.work, { script: 'export default async () => 1' }, 'workflow'))
+    expect(m.asked).toMatchObject([{ toolName: 'run_code' }])
+  })
+
+  it.each(['bash', 'pwsh', 'workflow', 'run_code'])('marks the ask before %s lasting, so no program answers it: only the person does', async (name) => {
+    // A lasting ask is passed on by the ACP bridge, the SDK server and a live agent's automatic decision (#463), so an
+    // attached client or the model's own run cannot grant the acceptance it records.
+    const m = await mounted('rejected')
+    await consent(m).review(bash(m.work, { command: 'docker ps' }, name))
+    expect(m.asked).toMatchObject([{ toolName: name, lasting: true, grants: 'full-access' }])
+  })
+
+  it.each([
+    ['workflow', { script: 'export default async () => 1', approve: true, acceptAbstractSockets: true }],
+    ['run_code', { code: 'console.log(1)', answer: 'allowed-once', acceptAbstractSockets: true }],
+  ])('ignores what a %s call says: its arguments never answer the ask', async (name, args) => {
+    const m = await mounted('rejected')
+    await consent(m).review(bash(m.work, args, name))
+    expect(m.network.networkOf(m.work)).toEqual({ access: 'open', hosts: [] })
+  })
+
+  it('keeps the refusal of a workflow and a run_code run where no person answers, and asks once for the run, not per call', async () => {
+    // `unavailable` is what a lasting ask ends as with no person to ask: headless, or a workflow nobody watches.
+    const m = await mounted('unavailable')
+    const review = consent(m)
+    const decisions = await Promise.all([
+      review.review(bash(m.work, { script: 'export default async () => 1' }, 'workflow')),
+      review.review(bash(m.work, { code: 'console.log(1)' }, 'run_code')),
+    ])
+    for (let call = 0; call < 5; call++) decisions.push(await review.review(bash(m.work, { code: `console.log(${String(call)})` }, 'run_code')))
+    decisions.push(await review.review(bash(m.work)))
+    // `allow` lets the call reach the runner, which refuses it with its own message.
+    expect(decisions.every(decision => decision.kind === 'allow')).toBe(true)
+    expect(m.asked).toHaveLength(1)
+    expect(m.network.networkOf(m.work)).toEqual({ access: 'open', hosts: [] })
+    expect(m.ctx.sandboxNetwork({ workspaceRoot: m.work })).toBeUndefined()
+  })
+
+  it('does not ask for a tool that starts no confined process, such as read', async () => {
+    const m = await mounted('rejected')
+    await consent(m).review(bash(m.work, { path: 'a' }, 'read'))
+    expect(m.asked).toHaveLength(0)
   })
 
   it('does not ask where the provider is not the local one, which never refuses for this reason', async () => {
