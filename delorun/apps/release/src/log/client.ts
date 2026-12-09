@@ -51,10 +51,40 @@ export interface LogSubmission {
  * fails after the log accepted it proves that entry the next time instead of logging another.
  */
 export interface LogKeep {
+  /**
+   * Called with each signed request and its position before it is submitted, so a run that dies after the log accepted
+   * it but before the answer is kept submits these very bytes again, which the log answers as an entry it holds.
+   */
+  readonly submitting?: (entry: HashedRekordRequest, signer: number) => Promise<void>
   /** Called once the log has accepted an entry, before any checkpoint is asked for, with the request's position. */
   readonly submitted?: (submission: LogSubmission, signer: number) => Promise<void>
   /** An entry the log accepted in an earlier run, to prove in place of a submission, with the request's position. */
   readonly resume?: { readonly submission: LogSubmission, readonly signer: number }
+  /**
+   * A request an earlier run submitted without keeping the log's answer, with its position: submitted again as it is, in
+   * place of a new request at that position, so the log answers it as an entry it holds instead of adding another.
+   */
+  readonly resubmit?: { readonly entry: HashedRekordRequest, readonly signer: number }
+}
+
+/** Rekor v2's answer to a request whose entry it holds: gRPC `ALREADY_EXISTS` (code 6) as HTTP 409, naming the index. */
+const EntryExists = z.looseObject({ code: z.literal(6), message: z.string().regex(/^an equivalent entry already exists in the transparency log with index (?:0|[1-9]\d{0,14})$/u) })
+
+/**
+ * The index a log names when it answers that it already holds an entry equivalent to the request.
+ * @param error - the submission's error.
+ * @returns the index, or `undefined` when the error is anything else.
+ */
+export function existingEntryIndex(error: unknown): number | undefined {
+  if (!(error instanceof LogSubmitError) || error.status !== 409) return undefined
+  let answer: unknown
+  try {
+    answer = JSON.parse(error.body)
+  } catch {
+    return undefined
+  }
+  const parsed = EntryExists.safeParse(answer)
+  return parsed.success ? Number(/(\d+)$/u.exec(parsed.data.message)![1]) : undefined
 }
 
 /** The size limit of a checkpoint note: a checkpoint with its signature lines is a few hundred bytes. */
@@ -228,19 +258,35 @@ async function fetchTile(prefix: string, path: string): Promise<Uint8Array | und
  * @param wait - waits between attempts.
  * @param document - which signed release file is logged: the manifest, or the packs file, whose bundle names it.
  * @param options - `accepted`, an entry the log accepted in an earlier run, proved instead of submitting `entry`; and
- *   `submitted`, told what the log answered before any checkpoint is asked for.
+ *   `submitted`, told what the log answered before any checkpoint is asked for. A log that answers HTTP 409, that it
+ *   holds an equivalent entry at an index ({@link existingEntryIndex}), is taken at its word only as far as the proof
+ *   goes: the bundle names `entry`'s own body ({@link entryBody}) at that index, so it verifies only when the index's
+ *   leaf in a witness-cosigned checkpoint is exactly that body; any other 409 is a refusal.
  * @returns the bundle, verified offline.
- * @throws Error when a kept entry's body does not name these bytes under the root, the log refuses the entry, a checkpoint does not parse, a tile the proof needs is not served or
+ * @throws Error when a kept entry's body does not name these bytes under the root, the log refuses the entry, the
+ *   entry at the index a 409 names is not this request's, a checkpoint does not parse, a tile the proof needs is not served or
  * has the wrong length, no checkpoint a listed witness cosigned covers the entry in time, or the bundle fails any
  * other step.
  */
 export async function logRelease(endpoints: LogEndpoints, root: RootMetadata, manifestName: string, manifest: Uint8Array, version: string, entry: HashedRekordRequest, attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs' = 'manifest', options: { readonly accepted?: LogSubmission, readonly submitted?: (submission: LogSubmission) => Promise<void> } = {}): Promise<ReleaseLogBundle> {
   let logged: { readonly logIndex: number, readonly integratedTime: number, readonly body: string }
+  let existing: number | undefined
   if (options.accepted === undefined) {
-    const answer: unknown = await (await submitEntry(endpoints.submit, entry)).json()
-    const submitted = Submitted.parse(answer)
-    // Protobuf JSON omits an int64 that is zero, so an absent index or time is 0.
-    logged = { logIndex: submitted.logIndex ?? 0, integratedTime: submitted.integratedTime ?? 0, body: submitted.canonicalizedBody }
+    let response: Response | undefined
+    try {
+      response = await submitEntry(endpoints.submit, entry)
+    } catch (error) {
+      existing = existingEntryIndex(error)
+      if (existing === undefined) throw error
+    }
+    if (response === undefined) {
+      // The log names an index and no body: the proof below holds this request's own body to that index's leaf.
+      logged = { logIndex: existing!, integratedTime: 0, body: entryBody(entry).toString('base64') }
+    } else {
+      const submitted = Submitted.parse(await response.json())
+      // Protobuf JSON omits an int64 that is zero, so an absent index or time is 0.
+      logged = { logIndex: submitted.logIndex ?? 0, integratedTime: submitted.integratedTime ?? 0, body: submitted.canonicalizedBody }
+    }
     await options.submitted?.({ entry, ...logged })
   } else {
     // A kept answer proves only an entry of this very file: its body must name these bytes, signed by a key the root lists.
@@ -267,7 +313,13 @@ export async function logRelease(endpoints: LogEndpoints, root: RootMetadata, ma
         verifyBundle(root, manifest, version, bundle, document)
         return bundle
       } catch (error) {
-        if (!(error instanceof LogVerificationError && error.failure === 'witness-cosignature-missing')) throw error
+        if (error instanceof LogVerificationError && error.failure === 'witness-cosignature-missing') {
+          // A later checkpoint may carry the cosignature.
+        } else if (existing !== undefined) {
+          throw new Error(`the log answered that it holds an entry equal to this ${manifestName}'s request at index ${String(existing)}, and that entry does not prove to be this request's: ${(error as Error).message}`, { cause: error })
+        } else {
+          throw error
+        }
       }
     }
     await wait()
@@ -303,7 +355,8 @@ export interface LoggedFile {
  * @param wait - waits between attempts.
  * @param document - which signed release file is logged.
  * @param warn - reports each refused key type.
- * @param keep - an entry an earlier run kept, proved instead of submitting any request, and what to tell once the log
+ * @param keep - an entry an earlier run kept, proved instead of submitting any request; or a request an earlier run
+ *   submitted, submitted again in its position's place; and what to tell before each submission and once the log
  *   accepts one ({@link LogKeep}).
  * @returns the bundle, the accepted request and its position.
  * @throws Error when no request is given, a request does not verify locally, the last request's type is refused, or
@@ -316,12 +369,17 @@ export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetada
   }
   if (entries.length === 0) throw new Error(`no key this machine holds may sign the log entry of ${name} under root ${String(root.version)}`)
   const typeOf = (entry: HashedRekordRequest): string => entry.hashedRekordRequestV002.signature.verifier.keyDetails
-  for (const [position, entry] of entries.entries()) {
+  // A request an earlier run submitted takes its position's place; the positions before it were refused that run.
+  const resubmit = keep.resubmit
+  if (resubmit !== undefined && resubmit.signer >= entries.length) throw new Error(`the kept log request of ${name} names request ${String(resubmit.signer)}, and there are ${String(entries.length)}`)
+  const tried = resubmit === undefined ? [...entries.entries()] : [[resubmit.signer, resubmit.entry] as const, ...[...entries.entries()].slice(resubmit.signer + 1)]
+  for (const [position, entry] of tried) {
     try {
       verifyEntryBody(root, bytes, version, entryBody(entry))
     } catch (error) {
       throw new Error(`the ${typeOf(entry)} log entry of ${name} does not verify under root ${String(root.version)}, so it was not submitted: ${(error as Error).message}`, { cause: error })
     }
+    await keep.submitting?.(entry, position)
     try {
       const submitted = keep.submitted === undefined ? undefined : (submission: LogSubmission): Promise<void> => keep.submitted!(submission, position)
       return { bundle: await logRelease(endpoints, root, name, bytes, version, entry, attempts, wait, document, submitted === undefined ? {} : { submitted }), entry, signer: position }

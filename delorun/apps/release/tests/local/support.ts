@@ -16,7 +16,7 @@ import { stampDelorunVersion } from '../../src/closure/delorun.ts'
 import { readEntryRequest } from '@delorun/release-formats/log/entry'
 import type { LogEndpoints } from '../../src/log/client.ts'
 import { rootFile, throwawayKeys, type Keys } from '../sign/fixture.ts'
-import { EntryTypeRefused, LogStandIn, WitnessStandIn } from '../log/standin.ts'
+import { EntryExists, EntryTypeRefused, LogStandIn, WitnessStandIn } from '../log/standin.ts'
 import { REPO, scratch, writeTree, type RunResult } from '../support.ts'
 
 /**
@@ -71,6 +71,8 @@ export interface ServeLogOptions {
   readonly uncosignedPolls?: number
   /** A fixed answer to an entry submission of the given key details, in place of the log's; `undefined` lets the log answer. */
   readonly answer?: (keyDetails: string) => { readonly status: number, readonly body: string } | undefined
+  /** How many entries the log accepts and then closes the connection without answering, as a run that dies there sees it. */
+  readonly lostAnswers?: number
 }
 
 /**
@@ -83,6 +85,7 @@ export interface ServeLogOptions {
  */
 export async function serveLog(test: CleanupScope, trusted: Trust, options: ServeLogOptions = {}): Promise<{ readonly origin: string, readonly endpoints: LogEndpoints }> {
   let polls = 0
+  let lost = 0
   const server = createServer((request, response) => {
     const chunks: Buffer[] = []
     request.on('data', (chunk: Buffer) => chunks.push(chunk))
@@ -101,9 +104,19 @@ export async function serveLog(test: CleanupScope, trusted: Trust, options: Serv
         try {
           logIndex = trusted.log.submit(parsed)
         } catch (error) {
+          if (error instanceof EntryExists) {
+            response.writeHead(409, { 'content-type': 'application/json' })
+            response.end(JSON.stringify({ code: 6, message: error.message, details: [] }))
+            return
+          }
           if (!(error instanceof EntryTypeRefused)) throw error
           response.writeHead(400, { 'content-type': 'application/json' })
           response.end(JSON.stringify({ code: 3, message: 'invalid hashedrekord request', details: [] }))
+          return
+        }
+        if (lost < (options.lostAnswers ?? 0)) {
+          lost++
+          response.destroy()
           return
         }
         response.writeHead(200, { 'content-type': 'application/json' })

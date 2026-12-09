@@ -29,8 +29,11 @@
  * meant to be logged there. The command asks the log for a witnessed checkpoint at most 60 times, `--log-poll-seconds`
  * apart (30 by default). `--state` is the timestamp signer's state file, created on the first release.
  * Every entry is permanent, so the command keeps what it logs in `<state>.logged/<version>/` (public data, no key): each
- * signed file before its entry is submitted and the log's answer before it asks for a checkpoint. When a run fails after
- * the log accepted an entry, run the same command again: it proves the kept entry instead of logging a second one, and
+ * signed file and its signed entry request before the request is submitted, and the log's answer before it asks for a
+ * checkpoint. When a run fails after the log accepted an entry, run the same command again: it proves the kept entry
+ * instead of logging a second one (a run that died before the answer was kept submits the kept request again, which the
+ * log answers with HTTP 409 and the index of the entry it holds, accepted only when that entry proves to be the
+ * request's), and
  * refuses, naming what differs, when the closure, commit, summary, notes or keys no longer sign the kept file byte for
  * byte. Remove the directory once the release is published.
  * `--log-entry-key` names a log-entry private key besides the targets key, with its entry key type, such as

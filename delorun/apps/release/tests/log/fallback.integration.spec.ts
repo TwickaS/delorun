@@ -11,9 +11,10 @@ import { describe, expect, it } from 'vitest'
 import type { LogEntryKey, RootMetadata } from '@delorun/contract-release-manifest'
 import { entryBody, entryRequest } from '@delorun/release-formats/log/entry'
 import { checkBundle } from '@delorun/release-verify/bundle'
-import { buildLocalRelease, releaseDirectory, type LocalReleaseRequest } from '../../src/local/release.ts'
-import { isEntryTypeRefusal, LogSubmitError, logWithFallback } from '../../src/log/client.ts'
+import { buildLocalRelease, keptLogFiles, releaseDirectory, type LocalReleaseRequest } from '../../src/local/release.ts'
+import { existingEntryIndex, isEntryTypeRefusal, LogSubmitError, logWithFallback } from '../../src/log/client.ts'
 import { readProductionKeysFile, PRODUCTION_KEYS_PATH } from '../../src/local/production-keys.ts'
+import { readBundle, verifyBundle } from '@delorun/release-formats/log/bundle'
 import { rootFile, throwawayKeys } from '../sign/fixture.ts'
 import { fixtureClosure, serveLog, type ServeLogOptions, type Trust } from '../local/support.ts'
 import { LogStandIn, WitnessStandIn } from './standin.ts'
@@ -182,5 +183,54 @@ describe('the signers a root allows', () => {
     const never = (): Promise<void> => Promise.reject(new Error('no wait'))
     await expect(logWithFallback({ submit: 'http://127.0.0.1:9/never', checkpoint: 'http://127.0.0.1:9/never', tiles: 'http://127.0.0.1:9/never' }, root, 'delorun-0.1.0.manifest.json', Buffer.from('manifest'), '0.1.0', [{ keyDetails: ECDSA_TYPE, key: unlisted }], 1, never, 'manifest', () => undefined))
       .rejects.toThrow('does not verify under root 1, so it was not submitted')
+  })
+})
+
+describe('a log that already holds the entry', () => {
+  it('log-resubmit-after-lost-answer: a rerun after the log accepted the entry and the run lost its answer submits the kept request again, which the log answers with HTTP 409 and the proof accepts, so the log holds one entry', async (test) => {
+    const { trusted, ecdsa, root } = trustWith(BOTH)
+    // The log appends the ECDSA entry and the connection closes before its answer, as a run that dies there sees it.
+    const { request: built, channel } = await request(test, trusted, ecdsa, { lostAnswers: 1 })
+    await expect(buildLocalRelease(built)).rejects.toThrow()
+    const kept = keptLogFiles(built.state, '0.1.0')
+    expect(existsSync(kept.manifestSubmitted)).toBe(false)
+    expect(JSON.parse(readFileSync(kept.manifestRequest, 'utf8'))).toMatchObject({ signer: 0, entry: { hashedRekordRequestV002: { signature: { verifier: { keyDetails: ECDSA_TYPE } } } } })
+    expect(trusted.log.submitted).toEqual([ECDSA_TYPE])
+
+    // ECDSA signs differently each time, so a newly signed request would be a second entry of the same manifest.
+    await buildLocalRelease({ ...built, now: new Date(built.now.getTime() + 60_000) })
+    expect(trusted.log.submitted).toEqual([ECDSA_TYPE, ECDSA_TYPE])
+    const directory = releaseDirectory(channel, '0.1.0')
+    const manifest = readFileSync(join(directory, 'delorun-0.1.0.manifest.json'))
+    const bundle = readBundle(readFileSync(join(directory, 'delorun-0.1.0.manifest.log.json')))
+    expect(bundle.entry.logIndex).toBe(0)
+    expect(verifyBundle(root, manifest, '0.1.0', bundle).treeSize).toBe(1)
+    expect(Buffer.from(bundle.entry.body, 'base64').equals(entryBody(JSON.parse(readFileSync(kept.manifestRequest, 'utf8')).entry))).toBe(true)
+  })
+
+  it('log-refuses-409-other-entry: refuses a 409 that names an index holding another entry, and publishes nothing', async (test) => {
+    const { trusted, ecdsa } = trustWith(BOTH)
+    // Index 0 holds an entry of another file; the log then answers every submission that it holds this one there.
+    trusted.log.submit(entryRequest(randomBytes(64), trusted.keys.targets))
+    const exists = JSON.stringify({ code: 6, message: 'an equivalent entry already exists in the transparency log with index 0', details: [] })
+    const { request: built, channel } = await request(test, trusted, ecdsa, { answer: () => ({ status: 409, body: exists }) })
+    await expect(buildLocalRelease(built)).rejects.toThrow(/the log answered that it holds an entry equal to this delorun-0\.1\.0\.manifest\.json's request at index 0, and that entry does not prove to be this request's: the inclusion proof does not reproduce/u)
+    expect(existsSync(releaseDirectory(channel, '0.1.0'))).toBe(false)
+    expect(existsSync(join(channel, 'timestamp.json'))).toBe(false)
+  })
+
+  it('reads an index only from Rekor\'s exact ALREADY_EXISTS answer at status 409', () => {
+    const index = (status: number, body: string): number | undefined => existingEntryIndex(new LogSubmitError('https://log.example.test', status, body))
+    const message = (text: string, code = 6): string => JSON.stringify({ code, message: text, details: [] })
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 4'))).toBe(4)
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 0'))).toBe(0)
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 04'))).toBeUndefined()
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 4 or 5'))).toBeUndefined()
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 1234567890123456'))).toBeUndefined()
+    expect(index(409, message('an equivalent entry already exists in the transparency log with index 4', 3))).toBeUndefined()
+    expect(index(400, message('an equivalent entry already exists in the transparency log with index 4'))).toBeUndefined()
+    expect(index(409, 'an equivalent entry already exists in the transparency log with index 4')).toBeUndefined()
+    expect(index(409, message('entry already exists'))).toBeUndefined()
+    expect(existingEntryIndex(new Error('an equivalent entry already exists in the transparency log with index 4'))).toBeUndefined()
   })
 })
