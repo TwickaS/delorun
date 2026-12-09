@@ -44,7 +44,7 @@ describe('the sharing rules', () => {
 
   it('mark the security-class checks, and the unscoped suites, which run the security packages', () => {
     const security = Object.keys(SHARE_RULES).filter(id => policy.security(check(id)))
-    expect(security).toEqual(['gates:secrets', 'gates:personal-data', 'gates:infrastructure', 'gates:security-digests', 'gates:fundamentals', 'tests:fork', 'tests:upstream-changed'])
+    expect(security).toEqual(['gates:secrets', 'gates:personal-data', 'gates:infrastructure', 'gates:security-digests', 'gates:fundamentals', 'gates:security-core', 'tests:fork', 'tests:upstream-changed'])
   })
 
   it('share a Delorun program\'s typecheck unless the program reads emitted declarations', () => {
