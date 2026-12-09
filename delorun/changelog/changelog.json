@@ -59,21 +59,6 @@
     {
       "area": "Install and update",
       "section": "Added",
-      "text": "`delorun verify` checks the installed release: its files against the signed manifest, the manifest's signature and timestamp, and the release's entry in the public transparency log, in a tree the log and a witness both signed. It trusts only the release root the launcher shipped and the roots an install walked from it, prints one line per check with a summary that says it is not a full verification of Delorun, and exits 1 when a check fails or the release signature could not be confirmed for a reason other than an unreachable log. It also names the directory of the launcher's roots it trusted and the release channel and log the installing launcher recorded. `--json` prints the same report for a machine, and `--offline` skips the log."
-    },
-    {
-      "area": "Install and update",
-      "section": "Added",
-      "text": "The installer, the launcher's start and `delorun verify` run one release-log check and keep one record of the newest log checkpoint they verified. A log that cannot be reached, answers with an error or is not signed by the log's key leaves the release unchecked and never stops a start; a log that is signed and then contradicts an earlier checkpoint, serves a broken proof or carries an invalid witness signature stops the start and names `delorun verify`. The check gives up after 90 seconds, and a running Delorun retries an unchecked release every 15 minutes."
-    },
-    {
-      "area": "Install and update",
-      "section": "Added",
-      "text": "A checkpoint stored by an earlier install is kept as the rollback floor only when the log proves it a prefix of its latest checkpoint; otherwise it is replaced, and the check says so. `delorun verify` says since when a release has stayed unchecked."
-    },
-    {
-      "area": "Install and update",
-      "section": "Added",
       "text": "`delorun repair` refuses to start an older program over chats when the home records which release wrote them and the release's data formats cannot be compared (`DATA_UNREADABLE`), and `--restore-copy` refuses a copy whose formats are newer than the release reads (`DATA_COPY_NEWER`). A restored copy's facts become the home's data-format record. A release signed by a local release build is refused from a `--from` folder as well when the launcher trusts the production keys, and `repair` reads the floor from the channel the home installed from."
     },
     {
@@ -258,6 +243,31 @@
     },
     {
       "area": "Install and update",
+      "section": "Changed",
+      "text": "`delorun verify` checks the installed release: its files against the signed manifest, the manifest's signature and timestamp, and the release's entry in the public transparency log, in a tree the log and a witness both signed. It trusts only the release root the launcher shipped and the roots an install walked from it, prints one line per check with a summary that says it is not a full verification of Delorun, and exits 1 when a check fails or the release signature could not be confirmed for a reason other than an unreachable log. It also names the directory of the launcher's roots it trusted and the release channel and log the installing launcher recorded. `--json` prints the same report for a machine, and `--offline` skips the log."
+    },
+    {
+      "area": "Install and update",
+      "section": "Changed",
+      "text": "The installer, the launcher's start and `delorun verify` run one release-log check and keep one record of the newest log checkpoint they verified. A log that cannot be reached, answers with an error or is not signed by the log's key leaves the release unchecked and never stops a start; a log that is signed and then contradicts an earlier checkpoint, serves a broken proof or carries an invalid witness signature stops the start and names `delorun verify`. The check gives up after 90 seconds, and an unchecked release is checked again at the next start."
+    },
+    {
+      "area": "Install and update",
+      "section": "Changed",
+      "text": "A checkpoint stored by an earlier install is kept as the rollback floor only when the log proves it a prefix of its latest checkpoint; otherwise it is replaced, and the check says so. `delorun verify` says since when a release has stayed unchecked."
+    },
+    {
+      "area": "Install and update",
+      "section": "Changed",
+      "text": "An update started from the studio's Settings → Updates pauses running chats too, as `delorun update` does, and they go on after the update. The dialog says so: **Pause chats, then update**, or **Stop chats and update**. Going back from the studio still waits for running chats to finish."
+    },
+    {
+      "area": "Install and update",
+      "section": "Changed",
+      "text": "`delorun update` no longer waits for running chats to finish their turns: each chat pauses at its next step, and once the new release runs it goes on with that step in the same turn. When the update goes back on its own, the chat goes on in the release you had. Helpers and background jobs still finish first."
+    },
+    {
+      "area": "Install and update",
       "section": "Fixed",
       "text": "`delorun recover restore` and `rollback` no longer say \"Your rows and settings are unchanged\" when the restore changed your profile's `cordis.patch.yml`. They say whether your rows and settings now match that version or already did, and say nothing when the file could not be read."
     },
@@ -338,6 +348,16 @@
     },
     {
       "area": "Install and update",
+      "section": "Fixed",
+      "text": "On the home of a 0.1.0 preview, the launcher now says that the home was installed by a preview whose signing root is retired, and that `npx delorun@latest repair` installs the current release into the same home and keeps your chats, settings and keys. It used to report the installed program as changed (`RUNTIME_CHANGED`), which read like tampering."
+    },
+    {
+      "area": "Install and update",
+      "section": "Fixed",
+      "text": "When the disk is full, `delorun update` and the installer now say so instead of telling you to check your connection: the message names the folder, how much space the update needs and how much was free, and asks you to free space. A used-up disk quota is named as a quota. What was downloaded is removed. A folder Delorun cannot write to is named as that, too."
+    },
+    {
+      "area": "Install and update",
       "section": "Security",
       "text": "Starting an installed runtime does not trust a release root merely because a file under `~/.delorun/trust/` names a newer version: the launcher keeps the root chain the install walked, checks that it leads from a root the launcher carries, and otherwise stops and offers a reinstall. It starts a runtime only when the release root the home stored is one the launcher ships."
     },
@@ -400,6 +420,11 @@
       "area": "Install and update",
       "section": "Security",
       "text": "Release root 2 lists the keys allowed to sign a release's log entry, ECDSA P-256 first and Ed25519ph as the alternative, and the logs whose checkpoints count. Delorun accepts a log entry only when a key the root lists for its type signed it, in a listed log cosigned by a listed witness, and verifies no release under a root without these lists, so a log that stops accepting one key type, or a new log shard, needs a root rotation by the offline root key and no client release. An earlier log listed after such a rotation verifies only the releases up to its last one, and a locally built 0.x release keeps installing under later roots that follow from root 2 and keep its targets key. Copies on 0.1.0-preview.2.7 or earlier cannot read root 2: run `npx delorun@latest repair` once; your home, chats and settings stay."
+    },
+    {
+      "area": "Install and update",
+      "section": "Security",
+      "text": "Releases from `0.5.0` are signed under a new release root, root 3, whose root key the maintainer made on an offline computer and keeps there. The launcher trusts only that root and the roots its root key signs, and installs a release built without an independent rebuild only while it is a 0.x or 1.x release under it. The preview root that signed the 0.1.0 previews is retired: nothing it signed installs any more, and a preview installation does not update to `0.5.0`: its `delorun update` stops with `root 3 does not follow root 2`. Run `npx delorun@latest repair` once instead: it installs the current release into the same home and keeps your chats, settings and keys. A newer launcher on a preview's home says so by name rather than reporting the installed program as changed. The trust page lists the new root's values once it is made, and the retired root's."
     },
     {
       "area": "Setup",
@@ -628,6 +653,11 @@
     },
     {
       "area": "Setup",
+      "section": "Added",
+      "text": "The guide page \"Move Delorun to another computer\" says how to move your chats, workspaces, plugins and settings to a new computer: what to copy, what you set again, and how to land project folders that live at another path."
+    },
+    {
+      "area": "Setup",
       "section": "Changed",
       "text": "Delorun's package scope, home folder and environment variables are named Delorun: `@delorun/…`, `~/.delorun` and `DELORUN_*`."
     },
@@ -820,6 +850,11 @@
       "area": "Setup",
       "section": "Fixed",
       "text": "A start on a computer with no browser prints one line, `delorun open --print` and its link, instead of naming `delorun open` and then refusing it on the next line."
+    },
+    {
+      "area": "Setup",
+      "section": "Fixed",
+      "text": "Some changes to how Delorun runs no longer stop it from starting. This applied when your profile's settings file held a computed value, such as a plugin setting you saved in the studio that keeps its default address. Turning on a preview feature with `delorun preview on`, running `delorun setup`, changing the studio's \"How Delorun runs\" settings or `delorun plugin mirror` rewrote the file and turned that value into plain text, and Delorun stopped at its next start. Those changes now write every computed value and comment back unchanged."
     },
     {
       "area": "Setup",
@@ -1293,6 +1328,21 @@
     },
     {
       "area": "Studio",
+      "section": "Added",
+      "text": "When a change to a plugin or to Delorun's own code cannot take effect while Delorun runs, the studio now says a restart is needed, names the changed modules, and asks you to run `delorun stop`, then `delorun start`. Delorun does not restart by itself, and the notice is gone after the next start."
+    },
+    {
+      "area": "Studio",
+      "section": "Added",
+      "text": "The studio's Restart pauses running chats instead of waiting for them to finish. Each chat stops at its next safe point, and the new Delorun continues it in the same turn, with no step run twice. While Restart waits, its card names each chat and says whether it has paused or is still finishing its step, and counts the helpers and background jobs it waits for. If something has not paused after a minute, you can keep waiting, or stop those chats while the paused ones carry on after the restart. Stop chats and restart still stops every running chat at once."
+    },
+    {
+      "area": "Studio",
+      "section": "Added",
+      "text": "What's new in the update notice reads a nightly's notes as the list of changes merged since the last nightly, with the flagged ones first under a plain mark and each reason. The update check's profile row also takes an optional hour of the day, unset by default, after which it looks for a newer release at the first wake each morning. Nothing is downloaded until you press Update now… or run `delorun update`."
+    },
+    {
+      "area": "Studio",
       "section": "Changed",
       "text": "The desktop app, the tray and the installed web app use Delorun's hex mark, in the brand colours, as their icon."
     },
@@ -1608,6 +1658,11 @@
     },
     {
       "area": "Studio",
+      "section": "Changed",
+      "text": "A restart from the studio is refused before anything stops when the profile would not start, or would start with a weaker sandbox, and the running Delorun keeps running. The studio shows the reason, and the restart's profile is checked again once its wait for running chats ends."
+    },
+    {
+      "area": "Studio",
       "section": "Fixed",
       "text": "Searching the sidebar now finds words inside chats. Before, the search showed \"Messages could not be searched.\" because the index it reads was switched off. The index is built in memory from your own chats when you first search; it sends nothing anywhere and leaves no copy of your chats on disk."
     },
@@ -1788,6 +1843,31 @@
     },
     {
       "area": "Studio",
+      "section": "Fixed",
+      "text": "In the agents list, a long description no longer squeezes an agent's name out of its one-line row: the name keeps its full width up to half the row, and the description takes the ellipsis."
+    },
+    {
+      "area": "Studio",
+      "section": "Fixed",
+      "text": "When the conversation plugin's browser half is reloaded in place, for example after a rebuild, the composer comes back empty under the open page instead of disappearing until the page is reloaded."
+    },
+    {
+      "area": "Studio",
+      "section": "Fixed",
+      "text": "PDF and spreadsheet previews open again in the side panel. Both previews had stopped loading, because each one needed a piece of shared code the studio could not load for it."
+    },
+    {
+      "area": "Studio",
+      "section": "Fixed",
+      "text": "A model server on your own computer that onboarding adds, such as Ollama or LM Studio, now answers chats without a key. Before, every turn failed with \"No API key for provider\" and no request reached the server."
+    },
+    {
+      "area": "Studio",
+      "section": "Fixed",
+      "text": "A model API added in Settings → Models with the key left blank, such as Ollama or LM Studio on this computer or on another computer in your network, now answers: on an OpenAI-compatible protocol the route carries a placeholder `Authorization: Bearer local` header, which a local server ignores and a service that needs a key answers with its own refusal. The placeholder is a fixed value, not a secret, and a key you store later replaces it."
+    },
+    {
+      "area": "Studio",
       "section": "Removed",
       "text": "Delorun's setup no longer offers DeepSeek account sign-in, the account entry in the menu is gone, and so are the account's Usage and Top-up pages. Use your own DeepSeek API key, which Delorun's model settings still accept. The account pages stay in upstream's code and are not reachable from Delorun's default setup."
     },
@@ -1878,6 +1958,16 @@
     },
     {
       "area": "Chats and workspaces",
+      "section": "Added",
+      "text": "A chat knows which Delorun runs it: an installed release, a release with your approved changes to Delorun itself, or a source checkout, with its home, profile, version and commit, and how a change to it takes effect. A chat on a checkout is told that the checkout is what runs, how to rebuild it and that you restart it."
+    },
+    {
+      "area": "Chats and workspaces",
+      "section": "Added",
+      "text": "A chat is told that the `delorun` command its commands run is the Delorun that runs the chat, with its home and profile, wherever Delorun puts that command first on the chat's `PATH`."
+    },
+    {
+      "area": "Chats and workspaces",
       "section": "Changed",
       "text": "A folder you open starts on the safer permission, so a chat can write inside it and asks before doing more; turning on full access for a folder takes one answer covering that folder, and a chat whose folder was never answered stays in the sandbox even when something tries to switch it."
     },
@@ -1925,6 +2015,26 @@
       "area": "Chats and workspaces",
       "section": "Fixed",
       "text": "Importing DeepSeek Harness chats no longer prints a MaxListenersExceededWarning for large chat logs."
+    },
+    {
+      "area": "Chats and workspaces",
+      "section": "Fixed",
+      "text": "A chat on Delorun built from a source checkout is no longer offered the `delorun-harness-copy` skill, which sent it to a copy of Delorun that a checkout does not have. The skill is offered where Delorun runs an installed release."
+    },
+    {
+      "area": "Chats and workspaces",
+      "section": "Fixed",
+      "text": "A message you queue while a chat is answering is no longer thrown away when Delorun stops, restarts or updates, including `delorun stop --now`, which cancels the running turn. It stays in the chat's queue and is answered first when you send your next message, as after pressing Stop."
+    },
+    {
+      "area": "Chats and workspaces",
+      "section": "Fixed",
+      "text": "`delorun` run by a chat is now the Delorun that runs the chat, even when another `delorun` (an older install or a launcher in `~/.local/bin`) comes first on your `PATH`. On Windows a chat still finds `delorun` on your `PATH`."
+    },
+    {
+      "area": "Chats and workspaces",
+      "section": "Fixed",
+      "text": "When a chat cannot be saved because the native lock addon is missing or cannot load, its error now names the addon and, for a source checkout, the command that builds it (`pnpm run build:native-system`), in place of a bare file path. Nothing is written without the lock."
     },
     {
       "area": "Safety and privacy",
@@ -2128,6 +2238,16 @@
     },
     {
       "area": "Safety and privacy",
+      "section": "Changed",
+      "text": "The full-access dialog, the terminal's full-access question and the default-permission confirmation now say plainly that under full access an agent's commands are not checked by the question Delorun asks before an agent changes your settings, skills or `AGENTS.md` files, so a command can change them without asking. The safety guide says the same."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Changed",
+      "text": "A chat without full access can now read its profile's settings (`cordis.patch.yml`, `cordis.yml` and `package.json` in the profile's folder), so it can see the settings you ask it to change. It cannot change those files, and your keys, grants and the rest of Delorun's folder stay hidden from it."
+    },
+    {
+      "area": "Safety and privacy",
       "section": "Fixed",
       "text": "A chat never turns a plugin on at any protection level: with protection off, `undo` and `restore` in the plugin manager, and a turn-on whose `enabled` is not the boolean `false`, wait for you at the computer, as an install does."
     },
@@ -2170,6 +2290,56 @@
       "area": "Safety and privacy",
       "section": "Fixed",
       "text": "A phone reaches the studio's own routes when the reach policy already allows the action they serve. Downloading a chat's Markdown copy, the Changes review tab, a plugin's artwork and a delivered file's card no longer answer 403 to an approved device. The chat archive still needs the `/export` command's confirmation, and the two routes that open a file on the computer's own screen stay at the computer."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "When Check now or the background full check could not run, for example while another Delorun command was changing the installed release, the Security panel showed the runtime files as failed. It now shows that this copy was not checked, with the reason, and the background check tries again. A changed runtime file and a failed release-log check still show as failed, and a check that did not run never shows an earlier pass. Wherever the signature was not checked, the panel no longer says \"Signature verified\"."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "When an agent edits your profile's settings (`cordis.patch.yml`), the question now names what the edit changes, such as \"the row llm-pi-ai (the model providers), at config › providers › example\", where it used to speak of \"presets and instructions\" whatever the edit was. A refusal repeats the same words."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "When an agent's edit to your profile's settings changes more than three places, the question now says how many others it changes, where it used to name the first three as if they were all."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "With full access on, an agent's edit to your profile's settings, a skill or an `AGENTS.md` now asks you, where it used to be refused at once without a card. When such an edit is refused, the agent is told who refused it (you, when asked; a stopped call; or no way to ask you) and what the edit would have changed, where it used to say \"the user refused\" even when nobody had been asked."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "A change to Delorun's own settings or to the instructions later chats load is now approved only by you. An ACP client or an SDK program used to receive the question and could allow it with nobody asked; for example, an ACP subagent set to `permission: allow` would have granted it automatically. They no longer receive it, and with nobody to ask the change is refused, saying it needs your approval."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "A write a consent refused, and a code run that failed because one of its writes was refused, no longer count as failed tool calls, so refusals alone no longer stop a chat's turn as if its tools were broken."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "The studio's release check, Check now and the background full check, runs `delorun verify` again when the npm launcher started Delorun. Before, the runtime refused the command line the launcher handed it, so the check never ran and the studio showed the runtime files as failed."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "Undoing a plugin change, or restoring an earlier version of your plugins, now also checks the version's home settings patch. A version whose home patch would turn off a protected plugin or change the settings it ships with is refused, as one whose profile files would is, and your files are left as they were."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "Safe mode keeps the third-party bundles out for as long as Delorun runs, not only at the start. Before, the first change to your configuration, a reload or a plugin change while in safe mode could load them again, and in a start whose settings files were unchanged that happened about two seconds in. A third-party bundle added while in safe mode also waits until you leave it. Installing or switching on a plugin while in safe mode is still checked against your whole configuration, so one that would turn off or change a protected plugin is refused. Safe mode turns off your own settings rows for the left-out plugins and for your local plugins as they were when it started; a row you add while in safe mode is yours and runs."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Fixed",
+      "text": "In a chat with full access, asking an agent to schedule recurring work now shows you the question, as it does under Workspace Write. Before, the question was refused without being shown and the agent was told you had declined."
     },
     {
       "area": "Safety and privacy",
@@ -2498,6 +2668,41 @@
     },
     {
       "area": "Safety and privacy",
+      "section": "Security",
+      "text": "The document preview sanitises HTML documents with DOMPurify 3.4.17, which fixes three DOMPurify advisories, and the development servers move to vite 8.2.6 and 6.4.6."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "The desktop app runs on Electron 44.11.5, which fixes GHSA-jr5w-w6x2-84p9 in Electron 44.7.0."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "JSON schema validation runs on fast-uri 3.1.9, which fixes the URI parsing advisories in 3.1.8."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "MCP servers and clients run on the MCP SDK 2.4.0 packages and SDK 1.32.2, which fix the October 2026 MCP SDK advisories, with patched hono, body-parser, qs and ip-address beneath them."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "The bundled Python that Office tasks use carries Pillow 13.0.0, which fixes the advisories against Pillow 12.3.0."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "The web fetch tool, the HTTP proxy and the fetch guard run on undici 8.12.4, which fixes the October 2026 undici advisories, and the copies of undici that build and test tools bring in move to 6.29.1 and 7.30.2."
+    },
+    {
+      "area": "Safety and privacy",
+      "section": "Security",
+      "text": "The studio, the relay and the gateway run on ws 8.23.1, which fixes the advisory in which a peer could exhaust memory by flooding ping frames while it stopped reading."
+    },
+    {
+      "area": "Safety and privacy",
       "section": "Removed",
       "text": "Feedback no longer goes to DeepSeek. Delorun's studio hides the feedback buttons and the `/feedback` command, and it sends no session-log prefix to DeepSeek's feedback collector."
     },
@@ -2730,6 +2935,11 @@
       "area": "Plugins",
       "section": "Added",
       "text": "A skill teaches the agent to work in your browser carefully: read the page first, hand sign-ins, codes and payments back to you, and close the tabs it opened."
+    },
+    {
+      "area": "Plugins",
+      "section": "Added",
+      "text": "Ask a chat in plain words to add a model provider, or to change another plugin's setting, and it does so with one question to you, under full access too. Before the change it saves your setup as a version named \"Before the agent changed …\", so you can go back from Settings → Setup versions or by asking the chat. The change is checked against the plugin's settings and put back if it does not load, and the chat never reads or writes a secret value."
     },
     {
       "area": "Plugins",
@@ -2978,6 +3188,46 @@
     },
     {
       "area": "Plugins",
+      "section": "Fixed",
+      "text": "Applying an agent's request to install a plugin from a folder, in the studio or with `delorun changes apply`, works with protection on: the plugin is linked and its folder's content waits for your review, where the apply used to fail with \"Delorun could not answer\". An install whose operation breaks part way now leaves your profile as it was."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "With hot reload's source watching switched on, a saved change to a module Delorun itself loads at start no longer vanishes without a word. Hot reload logs that the module keeps running its previous code until a restart, and still applies the other changes saved with it."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "A change to a linked plugin that ends Delorun as it loads, for example by calling `process.exit` when it is imported, is now left out like a change that makes the start fail. `delorun start` names the change and starts again without it. A start in the terminal or from the login item leaves the change out at the next start. Before, nothing was left out and every start failed."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "A start no longer leaves out your latest change to a plugin when the change did not cause the failure. When another program holds the studio's port, Delorun now fails before any plugin loads and names the port. When a disk is full, over your quota or read-only, Delorun checks with a write of its own, keeps the change and prints the command that leaves it out. A failed check of the installed release also keeps it. Before, Delorun said the change broke the start and kept it out after you fixed the real cause, until you applied it again."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "Adding a plugin, or applying an agent's plugin request, no longer has pnpm ask the registry, npm's by default or the one `--registry` names, for pnpm's own latest version: Delorun turns off pnpm's update notifier for the pnpm it carries, so a plugin operation asks the registry only for the packages it installs. `delorun changes apply` now runs that pnpm too, as the studio's Apply does, instead of a `pnpm` on your command path."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "A setting saved just as Delorun shuts down is no longer lost: when the shutdown interrupts the reload that confirms the change after the plugin was given the new value and reported no problem with it, the value stays in the profile for the next start instead of being rolled back. A value the plugin refused before the shutdown is still rolled back."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "Asking a chat to add a model provider works in an installed Delorun. Before, the change was always refused: either because a provider seemed to hold a secret value when none did, or with \"Cannot assign to read only property\"."
+    },
+    {
+      "area": "Plugins",
+      "section": "Fixed",
+      "text": "When a chat cannot change a setting because it already holds a secret stored in your profile, such as a provider's key written inline, it now says where that secret is and that moving it to an environment variable in Settings lets the change go ahead."
+    },
+    {
+      "area": "Plugins",
       "section": "Security",
       "text": "Installing a plugin checks it and every package it brings before any of its files are fetched or any install script runs: a package without an integrity hash, a git source not pinned to a full commit, a registry or download URL that is plain http, a known GitHub advisory, a version published in the last 24 hours and a name close to one you already have are each shown where you install it, on the Plugins page and in `delorun plugin`'s output. A known critical advisory stops the installation until you choose to install it anyway, with \"Install anyway\" or `--allow-advisory <id>`; everything else only warns. When the advisory or publish-time lookup cannot run, you are told so. Scopes and git owners you trust can be listed so their plugins show only critical advisories; linked and local plugin folders are not checked."
     },
@@ -3168,6 +3418,11 @@
     },
     {
       "area": "Commands",
+      "section": "Added",
+      "text": "`delorun import-home --folder <old>=<new>` lands the workspaces and chats of a project folder at its new path, for a home copied from another computer where your folders lived elsewhere. The preview lists each move, and the safety checks judge the folders where they land."
+    },
+    {
+      "area": "Commands",
       "section": "Changed",
       "text": "The messages `delorun setup` prints, the studio's starter prompts and the chat refusals use British English, such as \"catalogue\", \"summarise\" and \"organise\", and a check keeps American spellings out of Delorun's own text."
     },
@@ -3283,6 +3538,11 @@
     },
     {
       "area": "Commands",
+      "section": "Changed",
+      "text": "`delorun import-home --from` takes a copy of a Delorun home from another computer as well as a DeepSeek Harness home, and its preview, messages and help now name the source as \"the home you copy from\" instead of calling every source a DeepSeek Harness home."
+    },
+    {
+      "area": "Commands",
       "section": "Fixed",
       "text": "`delorun doctor` no longer warns that an added plugin pack \"did not load at the last start\" when it did. It now finds a pack by the plugins it adds."
     },
@@ -3335,6 +3595,71 @@
       "area": "Commands",
       "section": "Fixed",
       "text": "The check that builds the product website reports a checkout without the site's source pictures as a limit of that machine rather than a failure of the change. The pictures are real screenshots of the studio and are not in the repository, so the check now declines with a message naming `SITE_PICTURES_DIR` and the folder to point it at, instead of failing the build with the same message as an error."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "A `delorun` command that a chat runs inside its sandbox, where Delorun's folder is hidden, now says so and where to run it instead, before it reads anything. It no longer advises changing the folder's permissions, fails on a read-only file system, or reports that Delorun is not running. `delorun plugin new` and `delorun plugin check` still run there."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun plugin new` works again on Delorun built from a source checkout, where it stopped with \"Cannot find module '@deepseek-ai/dsh/package.json'\"."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun` run by a chat in a sandbox that does not hide Delorun's folder runs again, as before: it is refused only where the sandbox really hides the folder."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun doctor` now checks free space first, before writing anything, and prints the result as its first line. On a home disk with less than 16 MB free it stops there, instead of failing at the launcher's own first write, and names what is free, the largest folders Delorun keeps on that disk and what to do. A low home disk, or a full temporary folder's disk, gets a warning, and the rest of the doctor still runs."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "When the disk is full, every `delorun` command now says so instead of stopping with a bare `ENOSPC`. The message names the folder Delorun could not write to, usually the Delorun home, and says how much space was free, or that your disk quota is used up. It asks you to free space or have the quota raised. A disk that has become read-only is named as that, too."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun changes edit-harness` makes your copy of an installed release again: the copy now leaves out build outputs you would not edit (source maps, type declarations, WebAssembly modules, shared libraries and Windows executables), which had put every full release over the copy's 512 MiB limit. Delorun still runs those files from the installed release."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "With protection off, `delorun plugin dev` loads each save of a plugin that has a build script once, when its build has finished, instead of twice: the first load ran the previous build and recorded a second change for the same save. When the build fails or writes nothing outside `src/`, the save loads after 10 seconds."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun --profile <name> <command>`, the order the launcher's usage shows, runs the command for that profile. Before, Delorun refused the command word."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "With protection off, `delorun start` reports Delorun running after it applies an edit waiting in your copy of Delorun. Before, it ran your edit but said Delorun did not start after 120 seconds."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "A running Delorun whose installed program changed on disk can be stopped and looked at again: `delorun stop`, `delorun status`, `delorun logs` and `delorun doctor` no longer need the program to pass its check, and `doctor` names the files that changed."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`npx delorun@latest repair` no longer refuses while Delorun runs: it asks whether to stop it first, then repairs."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "`delorun stop --now` and the launcher's own stop no longer signal a process that a rewritten lock file names: they signal only a process that runs Delorun from this home's installed release."
+    },
+    {
+      "area": "Commands",
+      "section": "Fixed",
+      "text": "When your computer's limit of watched folders is used up, `delorun start` no longer stops with a bare `ENOSPC`. Delorun starts anyway, and its log names the limit (`fs.inotify.max_user_watches` on Linux, with its value), the command to raise it, and what Delorun does not notice until the next start, such as protection turned off or a plugin linked while it runs. For a plugin with a `build` script, `delorun plugin dev` stops with the same words, because its rebuild needs the watch."
     },
     {
       "area": "Commands",
@@ -3405,9 +3730,351 @@
       "area": "Compatibility",
       "section": "Fixed",
       "text": "The bench asks the host for a sign-in link for up to fifteen seconds after a studio start, because the studio answers on its port before the home process reports a host and `delorun open --print` then answers that no host is running."
+    },
+    {
+      "area": "Compatibility",
+      "section": "Fixed",
+      "text": "The batch tool refuses a landing before it builds anything when a member's message would fail the landing push's history checks, when a member's author would be silently replaced by `GIT_AUTHOR_NAME` or `GIT_AUTHOR_EMAIL`, or when a label holds a comma that `gh --label` would split."
+    },
+    {
+      "area": "Compatibility",
+      "section": "Fixed",
+      "text": "A member whose branch moved after the batch gated it is left open by the landing instead of being closed as landed."
     }
   ],
   "versions": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-09",
+      "preview": false,
+      "areas": [
+        {
+          "area": "Install and update",
+          "items": [
+            {
+              "section": "Changed",
+              "text": "`delorun verify` checks the installed release: its files against the signed manifest, the manifest's signature and timestamp, and the release's entry in the public transparency log, in a tree the log and a witness both signed. It trusts only the release root the launcher shipped and the roots an install walked from it, prints one line per check with a summary that says it is not a full verification of Delorun, and exits 1 when a check fails or the release signature could not be confirmed for a reason other than an unreachable log. It also names the directory of the launcher's roots it trusted and the release channel and log the installing launcher recorded. `--json` prints the same report for a machine, and `--offline` skips the log."
+            },
+            {
+              "section": "Changed",
+              "text": "The installer, the launcher's start and `delorun verify` run one release-log check and keep one record of the newest log checkpoint they verified. A log that cannot be reached, answers with an error or is not signed by the log's key leaves the release unchecked and never stops a start; a log that is signed and then contradicts an earlier checkpoint, serves a broken proof or carries an invalid witness signature stops the start and names `delorun verify`. The check gives up after 90 seconds, and an unchecked release is checked again at the next start."
+            },
+            {
+              "section": "Changed",
+              "text": "A checkpoint stored by an earlier install is kept as the rollback floor only when the log proves it a prefix of its latest checkpoint; otherwise it is replaced, and the check says so. `delorun verify` says since when a release has stayed unchecked."
+            },
+            {
+              "section": "Changed",
+              "text": "An update started from the studio's Settings → Updates pauses running chats too, as `delorun update` does, and they go on after the update. The dialog says so: **Pause chats, then update**, or **Stop chats and update**. Going back from the studio still waits for running chats to finish."
+            },
+            {
+              "section": "Changed",
+              "text": "`delorun update` no longer waits for running chats to finish their turns: each chat pauses at its next step, and once the new release runs it goes on with that step in the same turn. When the update goes back on its own, the chat goes on in the release you had. Helpers and background jobs still finish first."
+            },
+            {
+              "section": "Fixed",
+              "text": "On the home of a 0.1.0 preview, the launcher now says that the home was installed by a preview whose signing root is retired, and that `npx delorun@latest repair` installs the current release into the same home and keeps your chats, settings and keys. It used to report the installed program as changed (`RUNTIME_CHANGED`), which read like tampering."
+            },
+            {
+              "section": "Fixed",
+              "text": "When the disk is full, `delorun update` and the installer now say so instead of telling you to check your connection: the message names the folder, how much space the update needs and how much was free, and asks you to free space. A used-up disk quota is named as a quota. What was downloaded is removed. A folder Delorun cannot write to is named as that, too."
+            },
+            {
+              "section": "Security",
+              "text": "Releases from `0.5.0` are signed under a new release root, root 3, whose root key the maintainer made on an offline computer and keeps there. The launcher trusts only that root and the roots its root key signs, and installs a release built without an independent rebuild only while it is a 0.x or 1.x release under it. The preview root that signed the 0.1.0 previews is retired: nothing it signed installs any more, and a preview installation does not update to `0.5.0`: its `delorun update` stops with `root 3 does not follow root 2`. Run `npx delorun@latest repair` once instead: it installs the current release into the same home and keeps your chats, settings and keys. A newer launcher on a preview's home says so by name rather than reporting the installed program as changed. The trust page lists the new root's values once it is made, and the retired root's."
+            }
+          ]
+        },
+        {
+          "area": "Setup",
+          "items": [
+            {
+              "section": "Added",
+              "text": "The guide page \"Move Delorun to another computer\" says how to move your chats, workspaces, plugins and settings to a new computer: what to copy, what you set again, and how to land project folders that live at another path."
+            },
+            {
+              "section": "Fixed",
+              "text": "Some changes to how Delorun runs no longer stop it from starting. This applied when your profile's settings file held a computed value, such as a plugin setting you saved in the studio that keeps its default address. Turning on a preview feature with `delorun preview on`, running `delorun setup`, changing the studio's \"How Delorun runs\" settings or `delorun plugin mirror` rewrote the file and turned that value into plain text, and Delorun stopped at its next start. Those changes now write every computed value and comment back unchanged."
+            }
+          ]
+        },
+        {
+          "area": "Studio",
+          "items": [
+            {
+              "section": "Added",
+              "text": "When a change to a plugin or to Delorun's own code cannot take effect while Delorun runs, the studio now says a restart is needed, names the changed modules, and asks you to run `delorun stop`, then `delorun start`. Delorun does not restart by itself, and the notice is gone after the next start."
+            },
+            {
+              "section": "Added",
+              "text": "The studio's Restart pauses running chats instead of waiting for them to finish. Each chat stops at its next safe point, and the new Delorun continues it in the same turn, with no step run twice. While Restart waits, its card names each chat and says whether it has paused or is still finishing its step, and counts the helpers and background jobs it waits for. If something has not paused after a minute, you can keep waiting, or stop those chats while the paused ones carry on after the restart. Stop chats and restart still stops every running chat at once."
+            },
+            {
+              "section": "Added",
+              "text": "What's new in the update notice reads a nightly's notes as the list of changes merged since the last nightly, with the flagged ones first under a plain mark and each reason. The update check's profile row also takes an optional hour of the day, unset by default, after which it looks for a newer release at the first wake each morning. Nothing is downloaded until you press Update now… or run `delorun update`."
+            },
+            {
+              "section": "Changed",
+              "text": "A restart from the studio is refused before anything stops when the profile would not start, or would start with a weaker sandbox, and the running Delorun keeps running. The studio shows the reason, and the restart's profile is checked again once its wait for running chats ends."
+            },
+            {
+              "section": "Fixed",
+              "text": "In the agents list, a long description no longer squeezes an agent's name out of its one-line row: the name keeps its full width up to half the row, and the description takes the ellipsis."
+            },
+            {
+              "section": "Fixed",
+              "text": "When the conversation plugin's browser half is reloaded in place, for example after a rebuild, the composer comes back empty under the open page instead of disappearing until the page is reloaded."
+            },
+            {
+              "section": "Fixed",
+              "text": "PDF and spreadsheet previews open again in the side panel. Both previews had stopped loading, because each one needed a piece of shared code the studio could not load for it."
+            },
+            {
+              "section": "Fixed",
+              "text": "A model server on your own computer that onboarding adds, such as Ollama or LM Studio, now answers chats without a key. Before, every turn failed with \"No API key for provider\" and no request reached the server."
+            },
+            {
+              "section": "Fixed",
+              "text": "A model API added in Settings → Models with the key left blank, such as Ollama or LM Studio on this computer or on another computer in your network, now answers: on an OpenAI-compatible protocol the route carries a placeholder `Authorization: Bearer local` header, which a local server ignores and a service that needs a key answers with its own refusal. The placeholder is a fixed value, not a secret, and a key you store later replaces it."
+            }
+          ]
+        },
+        {
+          "area": "Chats and workspaces",
+          "items": [
+            {
+              "section": "Added",
+              "text": "A chat knows which Delorun runs it: an installed release, a release with your approved changes to Delorun itself, or a source checkout, with its home, profile, version and commit, and how a change to it takes effect. A chat on a checkout is told that the checkout is what runs, how to rebuild it and that you restart it."
+            },
+            {
+              "section": "Added",
+              "text": "A chat is told that the `delorun` command its commands run is the Delorun that runs the chat, with its home and profile, wherever Delorun puts that command first on the chat's `PATH`."
+            },
+            {
+              "section": "Fixed",
+              "text": "A chat on Delorun built from a source checkout is no longer offered the `delorun-harness-copy` skill, which sent it to a copy of Delorun that a checkout does not have. The skill is offered where Delorun runs an installed release."
+            },
+            {
+              "section": "Fixed",
+              "text": "A message you queue while a chat is answering is no longer thrown away when Delorun stops, restarts or updates, including `delorun stop --now`, which cancels the running turn. It stays in the chat's queue and is answered first when you send your next message, as after pressing Stop."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun` run by a chat is now the Delorun that runs the chat, even when another `delorun` (an older install or a launcher in `~/.local/bin`) comes first on your `PATH`. On Windows a chat still finds `delorun` on your `PATH`."
+            },
+            {
+              "section": "Fixed",
+              "text": "When a chat cannot be saved because the native lock addon is missing or cannot load, its error now names the addon and, for a source checkout, the command that builds it (`pnpm run build:native-system`), in place of a bare file path. Nothing is written without the lock."
+            }
+          ]
+        },
+        {
+          "area": "Safety and privacy",
+          "items": [
+            {
+              "section": "Changed",
+              "text": "The full-access dialog, the terminal's full-access question and the default-permission confirmation now say plainly that under full access an agent's commands are not checked by the question Delorun asks before an agent changes your settings, skills or `AGENTS.md` files, so a command can change them without asking. The safety guide says the same."
+            },
+            {
+              "section": "Changed",
+              "text": "A chat without full access can now read its profile's settings (`cordis.patch.yml`, `cordis.yml` and `package.json` in the profile's folder), so it can see the settings you ask it to change. It cannot change those files, and your keys, grants and the rest of Delorun's folder stay hidden from it."
+            },
+            {
+              "section": "Fixed",
+              "text": "When Check now or the background full check could not run, for example while another Delorun command was changing the installed release, the Security panel showed the runtime files as failed. It now shows that this copy was not checked, with the reason, and the background check tries again. A changed runtime file and a failed release-log check still show as failed, and a check that did not run never shows an earlier pass. Wherever the signature was not checked, the panel no longer says \"Signature verified\"."
+            },
+            {
+              "section": "Fixed",
+              "text": "When an agent edits your profile's settings (`cordis.patch.yml`), the question now names what the edit changes, such as \"the row llm-pi-ai (the model providers), at config › providers › example\", where it used to speak of \"presets and instructions\" whatever the edit was. A refusal repeats the same words."
+            },
+            {
+              "section": "Fixed",
+              "text": "When an agent's edit to your profile's settings changes more than three places, the question now says how many others it changes, where it used to name the first three as if they were all."
+            },
+            {
+              "section": "Fixed",
+              "text": "With full access on, an agent's edit to your profile's settings, a skill or an `AGENTS.md` now asks you, where it used to be refused at once without a card. When such an edit is refused, the agent is told who refused it (you, when asked; a stopped call; or no way to ask you) and what the edit would have changed, where it used to say \"the user refused\" even when nobody had been asked."
+            },
+            {
+              "section": "Fixed",
+              "text": "A change to Delorun's own settings or to the instructions later chats load is now approved only by you. An ACP client or an SDK program used to receive the question and could allow it with nobody asked; for example, an ACP subagent set to `permission: allow` would have granted it automatically. They no longer receive it, and with nobody to ask the change is refused, saying it needs your approval."
+            },
+            {
+              "section": "Fixed",
+              "text": "A write a consent refused, and a code run that failed because one of its writes was refused, no longer count as failed tool calls, so refusals alone no longer stop a chat's turn as if its tools were broken."
+            },
+            {
+              "section": "Fixed",
+              "text": "The studio's release check, Check now and the background full check, runs `delorun verify` again when the npm launcher started Delorun. Before, the runtime refused the command line the launcher handed it, so the check never ran and the studio showed the runtime files as failed."
+            },
+            {
+              "section": "Fixed",
+              "text": "Undoing a plugin change, or restoring an earlier version of your plugins, now also checks the version's home settings patch. A version whose home patch would turn off a protected plugin or change the settings it ships with is refused, as one whose profile files would is, and your files are left as they were."
+            },
+            {
+              "section": "Fixed",
+              "text": "Safe mode keeps the third-party bundles out for as long as Delorun runs, not only at the start. Before, the first change to your configuration, a reload or a plugin change while in safe mode could load them again, and in a start whose settings files were unchanged that happened about two seconds in. A third-party bundle added while in safe mode also waits until you leave it. Installing or switching on a plugin while in safe mode is still checked against your whole configuration, so one that would turn off or change a protected plugin is refused. Safe mode turns off your own settings rows for the left-out plugins and for your local plugins as they were when it started; a row you add while in safe mode is yours and runs."
+            },
+            {
+              "section": "Fixed",
+              "text": "In a chat with full access, asking an agent to schedule recurring work now shows you the question, as it does under Workspace Write. Before, the question was refused without being shown and the agent was told you had declined."
+            },
+            {
+              "section": "Security",
+              "text": "The document preview sanitises HTML documents with DOMPurify 3.4.17, which fixes three DOMPurify advisories, and the development servers move to vite 8.2.6 and 6.4.6."
+            },
+            {
+              "section": "Security",
+              "text": "The desktop app runs on Electron 44.11.5, which fixes GHSA-jr5w-w6x2-84p9 in Electron 44.7.0."
+            },
+            {
+              "section": "Security",
+              "text": "JSON schema validation runs on fast-uri 3.1.9, which fixes the URI parsing advisories in 3.1.8."
+            },
+            {
+              "section": "Security",
+              "text": "MCP servers and clients run on the MCP SDK 2.4.0 packages and SDK 1.32.2, which fix the October 2026 MCP SDK advisories, with patched hono, body-parser, qs and ip-address beneath them."
+            },
+            {
+              "section": "Security",
+              "text": "The bundled Python that Office tasks use carries Pillow 13.0.0, which fixes the advisories against Pillow 12.3.0."
+            },
+            {
+              "section": "Security",
+              "text": "The web fetch tool, the HTTP proxy and the fetch guard run on undici 8.12.4, which fixes the October 2026 undici advisories, and the copies of undici that build and test tools bring in move to 6.29.1 and 7.30.2."
+            },
+            {
+              "section": "Security",
+              "text": "The studio, the relay and the gateway run on ws 8.23.1, which fixes the advisory in which a peer could exhaust memory by flooding ping frames while it stopped reading."
+            }
+          ]
+        },
+        {
+          "area": "Plugins",
+          "items": [
+            {
+              "section": "Added",
+              "text": "Ask a chat in plain words to add a model provider, or to change another plugin's setting, and it does so with one question to you, under full access too. Before the change it saves your setup as a version named \"Before the agent changed …\", so you can go back from Settings → Setup versions or by asking the chat. The change is checked against the plugin's settings and put back if it does not load, and the chat never reads or writes a secret value."
+            },
+            {
+              "section": "Fixed",
+              "text": "Applying an agent's request to install a plugin from a folder, in the studio or with `delorun changes apply`, works with protection on: the plugin is linked and its folder's content waits for your review, where the apply used to fail with \"Delorun could not answer\". An install whose operation breaks part way now leaves your profile as it was."
+            },
+            {
+              "section": "Fixed",
+              "text": "With hot reload's source watching switched on, a saved change to a module Delorun itself loads at start no longer vanishes without a word. Hot reload logs that the module keeps running its previous code until a restart, and still applies the other changes saved with it."
+            },
+            {
+              "section": "Fixed",
+              "text": "A change to a linked plugin that ends Delorun as it loads, for example by calling `process.exit` when it is imported, is now left out like a change that makes the start fail. `delorun start` names the change and starts again without it. A start in the terminal or from the login item leaves the change out at the next start. Before, nothing was left out and every start failed."
+            },
+            {
+              "section": "Fixed",
+              "text": "A start no longer leaves out your latest change to a plugin when the change did not cause the failure. When another program holds the studio's port, Delorun now fails before any plugin loads and names the port. When a disk is full, over your quota or read-only, Delorun checks with a write of its own, keeps the change and prints the command that leaves it out. A failed check of the installed release also keeps it. Before, Delorun said the change broke the start and kept it out after you fixed the real cause, until you applied it again."
+            },
+            {
+              "section": "Fixed",
+              "text": "Adding a plugin, or applying an agent's plugin request, no longer has pnpm ask the registry, npm's by default or the one `--registry` names, for pnpm's own latest version: Delorun turns off pnpm's update notifier for the pnpm it carries, so a plugin operation asks the registry only for the packages it installs. `delorun changes apply` now runs that pnpm too, as the studio's Apply does, instead of a `pnpm` on your command path."
+            },
+            {
+              "section": "Fixed",
+              "text": "A setting saved just as Delorun shuts down is no longer lost: when the shutdown interrupts the reload that confirms the change after the plugin was given the new value and reported no problem with it, the value stays in the profile for the next start instead of being rolled back. A value the plugin refused before the shutdown is still rolled back."
+            },
+            {
+              "section": "Fixed",
+              "text": "Asking a chat to add a model provider works in an installed Delorun. Before, the change was always refused: either because a provider seemed to hold a secret value when none did, or with \"Cannot assign to read only property\"."
+            },
+            {
+              "section": "Fixed",
+              "text": "When a chat cannot change a setting because it already holds a secret stored in your profile, such as a provider's key written inline, it now says where that secret is and that moving it to an environment variable in Settings lets the change go ahead."
+            }
+          ]
+        },
+        {
+          "area": "Commands",
+          "items": [
+            {
+              "section": "Added",
+              "text": "`delorun import-home --folder <old>=<new>` lands the workspaces and chats of a project folder at its new path, for a home copied from another computer where your folders lived elsewhere. The preview lists each move, and the safety checks judge the folders where they land."
+            },
+            {
+              "section": "Changed",
+              "text": "`delorun import-home --from` takes a copy of a Delorun home from another computer as well as a DeepSeek Harness home, and its preview, messages and help now name the source as \"the home you copy from\" instead of calling every source a DeepSeek Harness home."
+            },
+            {
+              "section": "Fixed",
+              "text": "A `delorun` command that a chat runs inside its sandbox, where Delorun's folder is hidden, now says so and where to run it instead, before it reads anything. It no longer advises changing the folder's permissions, fails on a read-only file system, or reports that Delorun is not running. `delorun plugin new` and `delorun plugin check` still run there."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun plugin new` works again on Delorun built from a source checkout, where it stopped with \"Cannot find module '@deepseek-ai/dsh/package.json'\"."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun` run by a chat in a sandbox that does not hide Delorun's folder runs again, as before: it is refused only where the sandbox really hides the folder."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun doctor` now checks free space first, before writing anything, and prints the result as its first line. On a home disk with less than 16 MB free it stops there, instead of failing at the launcher's own first write, and names what is free, the largest folders Delorun keeps on that disk and what to do. A low home disk, or a full temporary folder's disk, gets a warning, and the rest of the doctor still runs."
+            },
+            {
+              "section": "Fixed",
+              "text": "When the disk is full, every `delorun` command now says so instead of stopping with a bare `ENOSPC`. The message names the folder Delorun could not write to, usually the Delorun home, and says how much space was free, or that your disk quota is used up. It asks you to free space or have the quota raised. A disk that has become read-only is named as that, too."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun changes edit-harness` makes your copy of an installed release again: the copy now leaves out build outputs you would not edit (source maps, type declarations, WebAssembly modules, shared libraries and Windows executables), which had put every full release over the copy's 512 MiB limit. Delorun still runs those files from the installed release."
+            },
+            {
+              "section": "Fixed",
+              "text": "With protection off, `delorun plugin dev` loads each save of a plugin that has a build script once, when its build has finished, instead of twice: the first load ran the previous build and recorded a second change for the same save. When the build fails or writes nothing outside `src/`, the save loads after 10 seconds."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun --profile <name> <command>`, the order the launcher's usage shows, runs the command for that profile. Before, Delorun refused the command word."
+            },
+            {
+              "section": "Fixed",
+              "text": "With protection off, `delorun start` reports Delorun running after it applies an edit waiting in your copy of Delorun. Before, it ran your edit but said Delorun did not start after 120 seconds."
+            },
+            {
+              "section": "Fixed",
+              "text": "A running Delorun whose installed program changed on disk can be stopped and looked at again: `delorun stop`, `delorun status`, `delorun logs` and `delorun doctor` no longer need the program to pass its check, and `doctor` names the files that changed."
+            },
+            {
+              "section": "Fixed",
+              "text": "`npx delorun@latest repair` no longer refuses while Delorun runs: it asks whether to stop it first, then repairs."
+            },
+            {
+              "section": "Fixed",
+              "text": "`delorun stop --now` and the launcher's own stop no longer signal a process that a rewritten lock file names: they signal only a process that runs Delorun from this home's installed release."
+            },
+            {
+              "section": "Fixed",
+              "text": "When your computer's limit of watched folders is used up, `delorun start` no longer stops with a bare `ENOSPC`. Delorun starts anyway, and its log names the limit (`fs.inotify.max_user_watches` on Linux, with its value), the command to raise it, and what Delorun does not notice until the next start, such as protection turned off or a plugin linked while it runs. For a plugin with a `build` script, `delorun plugin dev` stops with the same words, because its rebuild needs the watch."
+            }
+          ]
+        },
+        {
+          "area": "Compatibility",
+          "items": [
+            {
+              "section": "Fixed",
+              "text": "The batch tool refuses a landing before it builds anything when a member's message would fail the landing push's history checks, when a member's author would be silently replaced by `GIT_AUTHOR_NAME` or `GIT_AUTHOR_EMAIL`, or when a label holds a comma that `gh --label` would split."
+            },
+            {
+              "section": "Fixed",
+              "text": "A member whose branch moved after the batch gated it is left open by the landing instead of being closed as landed."
+            }
+          ]
+        }
+      ],
+      "fromUpstream": {
+        "ref": "dsh-v0.2.2-rc.3",
+        "items": []
+      },
+      "previews": []
+    },
     {
       "version": "0.1.0-preview.4",
       "date": "2026-11-26",
