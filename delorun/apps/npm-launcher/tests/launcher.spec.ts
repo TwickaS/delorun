@@ -1133,7 +1133,7 @@ describe('the release-log check at a start', () => {
    * @param args - the runtime's arguments.
    * @returns the exit status, what was printed and whether the runtime started.
    */
-  async function startWith(result: LauncherStartCheck, args: readonly string[] = []): Promise<{ readonly status: number, readonly printed: string, readonly started: boolean, readonly checked: RuntimeVersion[] }> {
+  async function startWith(result: LauncherStartCheck | Error, args: readonly string[] = []): Promise<{ readonly status: number, readonly printed: string, readonly started: boolean, readonly checked: RuntimeVersion[] }> {
     const fixture = await fixtureRelease()
     const recorded: Recorded = { launches: [], installs: [], retentions: 0 }
     const checked: RuntimeVersion[] = []
@@ -1150,11 +1150,49 @@ describe('the release-log check at a start', () => {
       startCheck: (checkedVersion, root) => {
         expect(root.version).toBe(1)
         checked.push(checkedVersion)
-        return Promise.resolve(result)
+        return result instanceof Error ? Promise.reject(result) : Promise.resolve(result)
       },
     }))
     return { status, printed, started, checked }
   }
+
+  /**
+   * The failure of the start check's write of its record, as Node gives it.
+   * @param code - the `errno` code.
+   * @returns the error.
+   */
+  function unwritableRecord(code: string): Error {
+    const path = '/home/.delorun/trust/.release-log.json.tmp-0'
+    return Object.assign(new Error(`${code}: the write failed, open '${path}'`), { code, syscall: 'open', path })
+  }
+
+  it.each([
+    ['a read-only file system', 'EROFS', 'NOT_WRITABLE: the file system is read-only'],
+    ['a used-up quota', 'EDQUOT', 'NO_SPACE: '],
+    ['a full disk', 'ENOSPC', 'NO_SPACE: '],
+  ])('answers stop, status, logs and doctor itself when the start check cannot write its record on %s, and refuses the rest (#270)', async (_name, code, reason) => {
+    for (const [args, status] of [[['stop'], 0], [['status'], 0], [['logs'], 0], [['doctor'], 1]] as const) {
+      const run = await startWith(unwritableRecord(code), args)
+      expect(run.status, args[0]).toBe(status)
+      expect(run.started).toBe(false)
+      expect(run.printed).toContain(`The launcher answered delorun ${args[0]} itself and ran no release: release 0.1.0 was not started, because its start check could not write its record to the home.`)
+      expect(run.printed).toContain(reason)
+    }
+    for (const args of [[], ['start'], ['update'], ['status', '--json']]) {
+      const run = await startWith(unwritableRecord(code), args)
+      expect(run.status, args.join(' ')).toBe(LAUNCHER_EXIT.failed)
+      expect(run.started).toBe(false)
+      expect(run.printed).toContain(reason)
+      expect(run.printed).not.toContain('The launcher answered')
+    }
+  })
+
+  it('answers nothing itself when the start check fails another way, such as a record it may not read', async () => {
+    const run = await startWith(unwritableRecord('EACCES'), ['status'])
+    expect(run.status).toBe(LAUNCHER_EXIT.failed)
+    expect(run.started).toBe(false)
+    expect(run.printed).not.toContain('The launcher answered')
+  })
 
   it('starts a verified release and prints nothing', async () => {
     const run = await startWith({ state: 'verified', stop: false })
