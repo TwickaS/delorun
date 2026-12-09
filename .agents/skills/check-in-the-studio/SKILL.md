@@ -16,6 +16,8 @@ The tool goes through the `StudioBrowser` interface in `delorun/apps/tools/src/s
 
 Never point the studio you test at the home of a person's own install. `DELORUN_HOME` and `DSH_HOME` are inherited, so a scratch home set through `HOME` alone is still the real home: Delorun resolves its home from `DELORUN_HOME` first, and upstream's tools read `DSH_HOME`. In the shell that starts the studio, set `DELORUN_HOME` to a new empty folder (mode 0700), and either set `DSH_HOME` to the same folder or remove it with `env -u DSH_HOME`. Print both variables before you start, and confirm the studio's folders appear under the scratch home and not the real one.
 
+Remove `NODE_PATH` too when the studio starts under the machine queue run from another checkout, such as `~/delorun/code/node_modules/.bin/tsx …/with-slots.ts`. That checkout's `tsx` shim sets `NODE_PATH` to its own `node_modules`, and the studio inherits it. It then resolves its required plugins from that checkout. It refuses them as "not this Delorun's own copy" and does not start. Unset it in the shell that starts the studio (`unset NODE_PATH` or `env -u NODE_PATH`).
+
 Then:
 
 1. Once per machine, install the browser the `playwright` adapter drives: `pnpm exec playwright install chromium`. `studio-browser.ts check` reports when it is missing.
