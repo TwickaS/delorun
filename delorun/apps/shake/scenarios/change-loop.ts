@@ -229,12 +229,12 @@ export default scenario({
     assert.ok(runs(await studio.rows(), PLUGIN.row), `${PLUGIN.row} does not run after the restart`)
 
     step('the person undoes the plugin: it unloads without a restart')
-    person.expect('terminal', new RegExp(`^Undo ${content}\\? \\[y/N\\]`, 'u')).allow()
+    person.expect('terminal', new RegExp(`^Undo ${content}\\b.*\\? \\[y/N\\]`, 'u')).allow()
     succeeded(await terminal(['changes', 'undo', content]), `\`delorun changes undo ${content}\``)
     await rowsUntil(`the Host still runs ${PLUGIN.row} after its undo`, rows => !runs(rows, PLUGIN.row))
 
     step('the person undoes the edit: Delorun runs its own bundle patch again after the next restart')
-    person.expect('terminal', new RegExp(`^Undo ${edit.id}\\? \\[y/N\\]`, 'u')).allow()
+    person.expect('terminal', new RegExp(`^Undo ${edit.id}\\b.*\\? \\[y/N\\]`, 'u')).allow()
     succeeded(await terminal(['changes', 'undo', edit.id]), `\`delorun changes undo ${edit.id}\``)
     await restart()
     assert.ok(runs(await studio.rows(), ROW_OFF), `${ROW_OFF} does not run after the edit's undo and a restart`)
