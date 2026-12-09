@@ -12,6 +12,8 @@ import type { JsonValue, ProgramApprovalAnswer, ProgramApprovalRequest, ProgramR
 
 /** What the program's model reads when the person rejects a call. */
 export const REJECTED_MESSAGE = 'The person rejected this tool call.'
+/** What the program's model reads when a call is refused without asking the person (`refuse`). */
+export const REFUSED_MESSAGE = 'Delorun refused this tool call automatically, without asking the person: a setting refuses it, or the question could not reach them.'
 /** What the program's model reads when the person stops the turn while the question is open. */
 export const CANCELLED_MESSAGE = 'The person stopped this turn.'
 
@@ -130,6 +132,8 @@ export function permissionResult(answer: ProgramApprovalAnswer, input: Record<st
         : { behavior: 'allow', updatedInput: input, updatedPermissions: [{ type: 'addRules', rules: [...rules], behavior: 'allow', destination: 'session' }] }
     case 'reject':
       return { behavior: 'deny', message: REJECTED_MESSAGE }
+    case 'refuse':
+      return { behavior: 'deny', message: REFUSED_MESSAGE }
     case 'cancel':
       return { behavior: 'deny', message: CANCELLED_MESSAGE, interrupt: true }
     default: {

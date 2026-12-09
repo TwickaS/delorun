@@ -136,7 +136,7 @@ export async function mountSeats(ctx: Context, config: Config, options: SeatMoun
         } catch (error: unknown) {
           logger.warn(`a refused question of ${child} could not be shown: ${String(error)}`)
         }
-        return Promise.resolve('reject')
+        return Promise.resolve('refuse')
       }
       return approver(agent, startSignal)(request)
     },

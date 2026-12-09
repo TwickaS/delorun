@@ -65,7 +65,7 @@ describe('the relay hook', () => {
   it('rejects, asking nobody, when the ledger fails for a reason other than the wait being aborted', async () => {
     const w = await hooked({ recorded: () => Promise.reject(new Error('the ledger is gone')) })
     const answer = await w.approver(w.child, new AbortController().signal)(question())
-    expect(answer).toBe('reject')
+    expect(answer).toBe('refuse')
   })
 
   it('goes on asking when the seat state cannot show the waiting question', async () => {
@@ -81,19 +81,19 @@ describe('the relay hook', () => {
   it('tells the chat, rejecting, that it refused a question from a session that is not a seat', async () => {
     const w = await hooked({})
     const other = { id: SessionId('not-a-seat'), session: w.child.session } as Agent
-    await expect(w.approver(other, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.approver(other, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.calls.notices).toEqual([{ child: other.id, kind: 'question-refused', text: expect.stringContaining('not a live agent') }])
   })
 
   it('tells the chat, rejecting, that it refused a question while no approval service runs', async () => {
     const w = await hooked({ approval: false })
-    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.calls.notices).toEqual([{ child: w.child.id, kind: 'question-refused', text: expect.stringContaining('approval service is not running') }])
   })
 
   it('still rejects when the notice cannot be logged', async () => {
     const w = await hooked({ approval: false, notice: () => { throw new Error('not loaded') } })
-    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
   })
 })
 
@@ -146,7 +146,7 @@ describe('the relay hook when the wait ends', () => {
   it('reports a refusal notice failure that is no Error', async () => {
     const w = await hooked({ approval: false, notice: () => { throw 'not loaded' } })
     const warnings = captureWarnings(w.ctx)
-    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.approver(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(warnings.join('\n')).toMatch(/refused question .* could not be shown.* not loaded/)
   })
 })
@@ -155,6 +155,6 @@ describe('the relay hook given a seat provider no configured seat serves', () =>
   it('rejects its question rather than guess a record name for it', async () => {
     const w = await hooked({ provider: 'ghost-seat' })
     const answer = w.approver(w.child, new AbortController().signal)(question())
-    await expect(answer).resolves.toBe('reject')
+    await expect(answer).resolves.toBe('refuse')
   })
 })

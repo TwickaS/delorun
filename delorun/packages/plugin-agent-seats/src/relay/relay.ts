@@ -240,12 +240,12 @@ export class SeatRelay {
   private async ask(child: Agent, startSignal: AbortSignal, request: ProgramApprovalRequest): Promise<Asked> {
     if (!this.isSeat(child)) {
       this.options.refused?.(child, request, 'not-a-seat')
-      return { answer: 'reject' }
+      return { answer: 'refuse' }
     }
     const approval = this.ctx.get('approval')
     if (approval === undefined) {
       this.options.refused?.(child, request, 'no-approval')
-      return { answer: 'reject' }
+      return { answer: 'refuse' }
     }
     const { promise: settled, resolve: finish } = Promise.withResolvers<void>()
     const entry: Pending = { controller: new AbortController(), settled, finish }
@@ -266,9 +266,11 @@ export class SeatRelay {
       if (recordedAs !== toolName) {
         // The card names the call by the record the person can read in the transcript; a record that says otherwise is not that call.
         this.ctx.logger('agent-seats').warn('a program question was rejected: call %s is recorded as %s, not %s', request.callId, recordedAs ?? 'nothing', toolName)
-        return { answer: 'reject' }
+        return { answer: 'refuse' }
       }
       const full = this.rootIsFullAccess(seat.root, approval)
+      // Read with the request, as the service reads it: a `never` policy on the child refuses before any answerer.
+      const unasked = full === 'rejected' || approval.effectivePolicy(child.session) === 'never'
       const says = programSays(this.options.agentName(child), request.reason)
       const built: ApprovalRequest = {
         agent: child,
@@ -284,25 +286,34 @@ export class SeatRelay {
       assertMarked(built)
       this.scope.adopt(built, full)
       const outcome = await approval.request(built)
-      const answer = this.answerOf(outcome, built, request)
+      const answer = this.answerOf(outcome, built, request, unasked)
       return answer === 'allow-run' ? { answer, askedSeq: this.calls.get(child.id)?.get(request.callId)?.askedSeq } : { answer }
     } catch (error) {
       if (signal.aborted) return { answer: 'cancel' }
       this.ctx.logger('agent-seats').warn('a program question could not be asked: %s', error instanceof Error ? error.message : String(error))
-      return { answer: 'reject' }
+      return { answer: 'refuse' }
     } finally {
       this.release(child.id, held, entry)
       entry.finish()
     }
   }
 
-  private answerOf(outcome: ApprovalOutcome, built: ApprovalRequest, request: ProgramApprovalRequest): ProgramApprovalAnswer {
+  /**
+   * The program's answer for the approval outcome. Only a rejection the person could have made is `reject`: one the
+   * Full access decision or a `never` policy made without a card, or an outcome no one gave, is `refuse`.
+   * @param outcome - the approval outcome.
+   * @param built - the request the relay sent.
+   * @param request - the program's question.
+   * @param unasked - whether a rejection was decided without asking the person.
+   * @returns the program's answer.
+   */
+  private answerOf(outcome: ApprovalOutcome, built: ApprovalRequest, request: ProgramApprovalRequest, unasked: boolean): ProgramApprovalAnswer {
     switch (outcome) {
       case 'allowed-once':
         return this.scope.take(built) && request.runRule !== undefined ? 'allow-run' : 'allow-once'
       case 'cancelled': return 'cancel'
-      case 'rejected':
-      case 'unavailable': return 'reject'
+      case 'rejected': return unasked ? 'refuse' : 'reject'
+      case 'unavailable': return 'refuse'
       default: return assertNever(outcome)
     }
   }
