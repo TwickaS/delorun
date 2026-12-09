@@ -1,13 +1,16 @@
 /**
  * An update a person decides on, its rollback, and the data copy that makes the rollback whole: the journey's steps 4a,
- * 4, 5, 7 and 8 on an install. Release 0.5.0 runs with a chat and the plugin fixture that runs on Delorun 0.5 only.
+ * 4, 5, 7 and 8 on an install. Release 0.5.0 runs with a chat, the plugin fixture that runs on Delorun 0.5 only, and
+ * the rest of the person's customisations (`plugins-survive`'s): a bundle turned off again, a shipped preset turned
+ * off, the theme, a preset of their own and a skill file.
  *
  * With no git on `PATH`, `delorun update --report` stops before it fetches anything and names what to install, while
  * the update check, which reads only the channel's signed files, still answers. Release 0.6.1 raises the chat-states
  * storage unit to a version 0.5.0 refuses: `delorun update --yes` does not confirm a report that disables the plugin,
- * and on a terminal the report names the plugin and the data change, the person applies it and takes the copy. A second
+ * and neither the customised files nor any file of the runtime store changes; on a terminal the report names the plugin
+ * and the data change, the person applies it and takes the copy, and every customisation is there under 0.6.1. A second
  * chat runs under 0.6.1; `delorun recover rollback` puts the copy back, sets the second chat aside, and 0.5.0 runs with
- * the first chat and the plugin active again.
+ * the first chat, the plugin active again and every customisation as it was.
  *
  * The same update without the copy runs, after which the rollback refuses to go back on the data, and `--profile-only`
  * goes back on the profile alone. The journey's step 6, an update whose Host fails its health check, is
@@ -18,18 +21,15 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readdirSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
+import { assertCustomised, changedSince, customisationDigests, customiseProfile, ENGINES, EXTRA, fileStats } from '../src/fixtures/customise.ts'
 import { packFixture } from '../src/fixtures/packages.ts'
 import { PROFILE } from '../src/fixtures/home.ts'
 import type { Finished } from '../src/harness/processes.ts'
 import { scenario, text, type ScenarioContext } from '../src/scenario.ts'
-import type { PluginRow } from '../src/studio.ts'
 import { INSTALLED_VERSION, MIGRATED_VERSION } from '../src/trust.ts'
 
 /** How long an update or a rollback may take: fetching, verifying and unpacking, then starting a Host and checking it. */
 const UPDATE_TIMEOUT_MS = 600_000
-
-/** The plugin fixture whose engines range is Delorun 0.5 only. */
-const ENGINES = { folder: 'engines-plugin', name: 'delorun-journey-engines-fixture', row: 'journey-engines-fixture', range: '>=0.5.0 <0.6.0' } as const
 
 /**
  * A command's output, both streams, as one text.
@@ -62,17 +62,6 @@ async function running(delorun: ScenarioContext['delorun']): Promise<string | un
 }
 
 /**
- * The rows the profile enables that are not active, other than the ones named.
- * @param rows - the rows.
- * @param allowed - the row ids that may be inactive.
- * @returns one line per such row.
- */
-function inactive(rows: readonly PluginRow[], allowed: readonly string[] = []): string[] {
-  return rows.filter(row => row.enabled && row.fiberPhase !== 'active' && !allowed.includes(row.entryId.split(':').at(-1) ?? ''))
-    .map(row => `${row.entryId} (${row.moduleName}): ${String(row.fiberPhase)}${row.diagnostic === undefined ? '' : ` — ${row.diagnostic}`}`)
-}
-
-/**
  * The entries of a folder, or none when it is missing.
  * @param directory - the folder.
  * @returns their names, sorted.
@@ -102,16 +91,22 @@ export default scenario({
     const delorunHome = home.root.delorunHome
     const runtimes = join(delorunHome, 'runtimes')
 
-    step(`a chat with an answer and the plugin for Delorun 0.5 under ${INSTALLED_VERSION}`)
+    step(`a chat with an answer, the plugin for Delorun 0.5 and the person's customisations under ${INSTALLED_VERSION}`)
     assert.equal(await running(delorun), INSTALLED_VERSION)
     const first = await studio.chat('Start a chat before the update.')
     assert.match(await studio.history(first), /The first answer\./u)
     const engines = await packFixture(home.root, ENGINES.folder)
+    const extra = await packFixture(home.root, EXTRA.folder)
+    const plugin = async (args: readonly string[]): Promise<void> => {
+      const finished = await delorun(['plugin', '--profile', PROFILE, ...args])
+      assert.equal(finished.code, 0, `delorun plugin ${args.join(' ')}:\n${output(finished)}`)
+    }
     await restart(async () => {
-      const added = await delorun(['plugin', '--profile', PROFILE, 'add', `file:${engines}`])
-      assert.equal(added.code, 0, `delorun plugin add:\n${output(added)}`)
+      await plugin(['add', `file:${engines}`])
+      await customiseProfile(delorunHome, plugin, extra)
     })
-    assert.equal((await studio.rows()).find(row => row.entryId.endsWith(ENGINES.row))?.fiberPhase, 'active', `${ENGINES.row} is not active`)
+    assertCustomised(await studio.rows(), 'active')
+    const customised = await customisationDigests(delorunHome)
 
     step('journey 4a: with no git on PATH, delorun update stops before it fetches anything, and the update check still answers')
     // A PATH of links to the tools allowed: the Node that runs Delorun, and no git.
@@ -130,10 +125,14 @@ export default scenario({
 
     step(`journey 4: --yes does not confirm an update to ${MIGRATED_VERSION} that disables the plugin, and nothing changes`)
     await trust.serveMigrated()
+    const store = await fileStats(runtimes)
     const unconfirmed = await delorun(['update', '--yes'], UPDATE_TIMEOUT_MS)
     assert.equal(unconfirmed.code, 1, output(unconfirmed))
     assert.match(output(unconfirmed), /--yes does not confirm it/u)
     assert.equal(await running(delorun), INSTALLED_VERSION)
+    // The report stages the target in the store (C3); nothing that was there before changes.
+    assert.deepEqual(changedSince(store, await fileStats(runtimes)), [], 'the runtime store changed before the person confirmed')
+    assert.deepEqual(changedSince(customised, await customisationDigests(delorunHome)), [], 'the customised files changed before the person confirmed')
 
     step(`journey 4 and 7: on a terminal the report names the plugin and the data change, and the person applies it with the copy`)
     person.expect('terminal', new RegExp(`Apply the update to Delorun ${literal(MIGRATED_VERSION)}`, 'u')).allow()
@@ -144,18 +143,20 @@ export default scenario({
     assert.ok(updated.output.includes(`Delorun ${MIGRATED_VERSION} keeps chat data in a format Delorun ${INSTALLED_VERSION} may not read.`), `the report does not name the data change:\n${updated.output}`)
     assert.ok(updated.output.includes(`Delorun ${MIGRATED_VERSION} runs now. The chat data from before is copied in data-copies/${MIGRATED_VERSION}.`), updated.output)
     assert.equal(await running(delorun), MIGRATED_VERSION)
-    assert.deepEqual(inactive(await studio.rows(), [ENGINES.row]), [], `rows the profile enables are not active under ${MIGRATED_VERSION}`)
+    assertCustomised(await studio.rows(), 'refused')
+    assert.deepEqual(changedSince(customised, await customisationDigests(delorunHome)), [], `the customised files changed with the update to ${MIGRATED_VERSION}`)
 
     step(`a second chat under ${MIGRATED_VERSION}`)
     const second = await studio.chat('Start a chat after the update.')
     assert.match(await studio.history(second), /The second answer\./u)
 
-    step(`journey 5 and 7: delorun recover rollback puts the copy back, sets the second chat aside, and ${INSTALLED_VERSION} runs with the first chat and the plugin`)
+    step(`journey 5 and 7: delorun recover rollback puts the copy back, sets the second chat aside, and ${INSTALLED_VERSION} runs with the first chat and every customisation`)
     const rolled = await whileHostRestarts(() => delorun(['recover', 'rollback'], UPDATE_TIMEOUT_MS))
     assert.equal(rolled.code, 0, output(rolled))
     assert.match(output(rolled), /set aside/u)
     assert.equal(await running(delorun), INSTALLED_VERSION)
-    assert.deepEqual(inactive(await studio.rows()), [], `rows the profile enables are not active after the rollback to ${INSTALLED_VERSION}`)
+    assertCustomised(await studio.rows(), 'active')
+    assert.deepEqual(changedSince(customised, await customisationDigests(delorunHome)), [], `the customised files are not as they were after the rollback to ${INSTALLED_VERSION}`)
     const chats = await studio.chats()
     assert.ok(chats.includes(first), 'the studio does not list the first chat after the rollback')
     assert.match(await studio.history(first), /The first answer\./u)
