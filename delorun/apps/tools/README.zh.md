@@ -15,7 +15,7 @@
 - `src/check-fork-boundary.ts` 是已退役的 `boundary` 检查留下的库部分：它读取台账以及与上游有差异的路径，`checkRepository` 依据台账检查一个仓库。它没有命令行。
 - `src/ledger-record.ts` 写入台账：桩条目、对不再有差异的条目的移除，以及安全摘要，如下文的差异台账一节所述。
 - `src/ledger-digests.ts` 计算并比较安全条目的摘要。
-- `src/security-core.ts` 读取安全核心清单 [`delorun/security-core.yml`](../../security-core.yml)，并据此写出 `.github/CODEOWNERS`；带 `--check` 时它就是 `gates:security-core` 门禁。它导出 `parseList`、`holdersOf` 与 `covers`，用来说明清单中哪些条目持有某个文件。
+- `src/security-core.ts` 读取安全核心清单 [`delorun/security-core.yml`](../../security-core.yml)，并据此写出 `.github/CODEOWNERS`；带 `--check` 时它就是 `gates:security-core` 门禁。它导出 `parseList`、`holdersOf` 与 `covers`，用来说明清单中哪些条目持有某个文件。它们按 GitHub 读取 code-owners 行的方式读取路径，因此不以斜杠结尾的路径也持有同名目录之下的文件；当只存在该目录时，检查仍会拒绝这样的路径。
 - `src/agent-pages.ts` 依据 `.agents/tools/tools.json` 与 `.agents/roles/` 中的角色卡，为每个编码工具在 `.agents/tools/` 下渲染一页；带 `--check` 时它就是 `gates:agent-pages` 门禁。
 - `src/demo-home.ts` 建出用来拍摄图片的演示主目录，见下文“演示主目录与图片”一节。
 - `src/fresh-home-smoke.ts` 从全新的临时主目录启动已发布的 studio，端口在 18600–18619 之间；当它没有监听、日志报告启动失败，或新手引导的设置记录没有应答时，就判为失败。请在 `pnpm run build:artifacts` 和 `delorun/packages` 的构建之后运行它，并在每次合并进集成分支之后运行它。

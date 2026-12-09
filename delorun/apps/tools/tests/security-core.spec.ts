@@ -259,6 +259,20 @@ describe('security-core patterns', () => {
     expect(covers('delorun/**/denial.spec.ts', 'packages/update/tests/denial.spec.ts')).toBe(false)
   })
 
+  it('a path without a trailing slash also covers what lies beneath a directory of that name, as GitHub reads it (#181)', () => {
+    expect(covers('CHARTER.md', 'CHARTER.md/x')).toBe(true)
+    expect(covers('delorun/security-core.yml', 'delorun/security-core.yml/part.yml')).toBe(true)
+    expect(covers('a/**/b', 'a/x/b/c')).toBe(true)
+    expect(covers('a/**/b', 'a/b/c/d')).toBe(true)
+    expect(covers('**/AGENTS.md', 'delorun/AGENTS.md/notes.md')).toBe(true)
+    expect(covers('scripts/verify-*.ts', 'scripts/verify-links.ts/index.ts')).toBe(true)
+    // Beneath the name only: a longer name, or a name further down, stays uncovered.
+    expect(covers('CHARTER.md', 'CHARTER.mdx/x')).toBe(false)
+    expect(covers('CHARTER.md', 'docs/CHARTER.md/x')).toBe(false)
+    expect(covers('a/**/b', 'a/x/bc/d')).toBe(false)
+    expect(covers('CHARTER.md', 'CHARTER.md/')).toBe(false)
+  })
+
   it('names the entries of each list that cover a file, and none for a file the list does not name', () => {
     expect(holdersOf(list(), 'packages/sandbox/sandbox-local/src/profiles.ts')).toEqual({ securityCore: ['The sandbox'], ownerMerge: [] })
     expect(holdersOf(list(), 'packages/sandbox/sandbox/tests/denial/escape.spec.ts')).toEqual({ securityCore: ['The sandbox'], ownerMerge: ['The denial tests'] })
@@ -322,9 +336,10 @@ describe('security-core check', () => {
     ])
   })
 
-  it('does not count a directory of that name as a listed file', () => {
+  it('does not count a directory of that name as a listed file, though GitHub holds the files beneath it (#181)', () => {
     const files = [...FILES.filter((file) => file !== 'delorun/security-core.yml'), 'delorun/security-core.yml/part.yml']
     expect(missingPaths(list(), files)).toEqual(['delorun/security-core.yml: security-core: The sandbox: delorun/security-core.yml is not a file; rename it in the list, or remove it with the code it named'])
+    expect(holdersOf(list(), 'delorun/security-core.yml/part.yml').securityCore).toEqual(['The sandbox'])
   })
 
   it('fails when the code-owners file differs from the list by one line, and when it is not there', () => {
